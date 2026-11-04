@@ -42,7 +42,8 @@
    "liquor": [
     "#a3b83a",
     "#dfe9a0"
-   ]
+   ],
+   "benefits": "Rich in catechins and vitamin C; gentle, focused energy."
   },
   {
    "id": "fukamushi",
@@ -75,7 +76,8 @@
    "liquor": [
     "#a3b83a",
     "#dfe9a0"
-   ]
+   ],
+   "benefits": "Extra-fine leaf releases more catechins; antioxidant-rich and refreshing."
   },
   {
    "id": "shincha",
@@ -108,7 +110,8 @@
    "liquor": [
     "#a3b83a",
     "#dfe9a0"
-   ]
+   ],
+   "benefits": "High in amino acids and vitamin C; a bright spring pick-me-up."
   },
   {
    "id": "gyokuro",
@@ -141,7 +144,8 @@
    "liquor": [
     "#a3b83a",
     "#dfe9a0"
-   ]
+   ],
+   "benefits": "Very high in L-theanine and caffeine: calm, clear alertness."
   },
   {
    "id": "kabusecha",
@@ -174,7 +178,8 @@
    "liquor": [
     "#a3b83a",
     "#dfe9a0"
-   ]
+   ],
+   "benefits": "Shading boosts L-theanine; relaxed focus with less bitterness."
   },
   {
    "id": "matcha",
@@ -207,7 +212,8 @@
    "liquor": [
     "#6f9e2a",
     "#bfe06a"
-   ]
+   ],
+   "benefits": "You drink the whole leaf: the most catechins and L-theanine of any tea."
   },
   {
    "id": "hojicha",
@@ -240,7 +246,8 @@
    "liquor": [
     "#8a4f1f",
     "#c98b4f"
-   ]
+   ],
+   "benefits": "Roasting lowers caffeine; soothing, easy on the stomach, good for evenings."
   },
   {
    "id": "genmaicha",
@@ -273,7 +280,8 @@
    "liquor": [
     "#b9b04a",
     "#e8e2a0"
-   ]
+   ],
+   "benefits": "Low in caffeine; toasted rice makes it light and comforting after meals."
   },
   {
    "id": "bancha",
@@ -306,7 +314,8 @@
    "liquor": [
     "#a3b83a",
     "#dfe9a0"
-   ]
+   ],
+   "benefits": "Mild and low in caffeine; a gentle everyday digestive tea."
   },
   {
    "id": "kukicha",
@@ -339,7 +348,8 @@
    "liquor": [
     "#a3b83a",
     "#dfe9a0"
-   ]
+   ],
+   "benefits": "Very low in caffeine and naturally sweet; calming any time of day."
   },
   {
    "id": "tamaryokucha",
@@ -372,7 +382,8 @@
    "liquor": [
     "#a3b83a",
     "#dfe9a0"
-   ]
+   ],
+   "benefits": "Catechin-rich green; refreshing and supports alertness."
   },
   {
    "id": "sejak",
@@ -405,7 +416,8 @@
    "liquor": [
     "#a3b83a",
     "#dfe9a0"
-   ]
+   ],
+   "benefits": "Delicate spring green with antioxidants and a soft lift."
   },
   {
    "id": "longjing",
@@ -438,7 +450,8 @@
    "liquor": [
     "#a3b83a",
     "#dfe9a0"
-   ]
+   ],
+   "benefits": "Antioxidant-rich catechins; light energy without heaviness."
   },
   {
    "id": "biluochun",
@@ -471,7 +484,8 @@
    "liquor": [
     "#a3b83a",
     "#dfe9a0"
-   ]
+   ],
+   "benefits": "Young buds rich in polyphenols and amino acids; fresh and uplifting."
   },
   {
    "id": "maofeng",
@@ -504,7 +518,8 @@
    "liquor": [
     "#a3b83a",
     "#dfe9a0"
-   ]
+   ],
+   "benefits": "Polyphenol-rich green; gentle stimulation and refreshment."
   },
   {
    "id": "houkui",
@@ -537,7 +552,8 @@
    "liquor": [
     "#a3b83a",
     "#dfe9a0"
-   ]
+   ],
+   "benefits": "Large leaves give a smooth, antioxidant-rich cup with mild caffeine."
   },
   {
    "id": "guapian",
@@ -570,7 +586,8 @@
    "liquor": [
     "#a3b83a",
     "#dfe9a0"
-   ]
+   ],
+   "benefits": "Mature leaf, robust antioxidants; traditionally drunk to cool the body."
   },
   {
    "id": "maojian",
@@ -603,7 +620,8 @@
    "liquor": [
     "#a3b83a",
     "#dfe9a0"
-   ]
+   ],
+   "benefits": "Catechin-rich and brisk; a clean energy boost."
   },
   {
    "id": "gunpowder",
@@ -636,7 +654,8 @@
    "liquor": [
     "#a3b83a",
     "#dfe9a0"
-   ]
+   ],
+   "benefits": "Strong green with plenty of antioxidants; refreshing and stimulating."
   },
   {
    "id": "chunmee",
@@ -669,7 +688,8 @@
    "liquor": [
     "#a3b83a",
     "#dfe9a0"
-   ]
+   ],
+   "benefits": "Antioxidant-rich green; brisk, clean and refreshing."
   },
   {
    "id": "jasmine",
@@ -702,7 +722,8 @@
    "liquor": [
     "#a3b83a",
     "#dfe9a0"
-   ]
+   ],
+   "benefits": "Green-tea antioxidants plus a jasmine aroma that many find relaxing."
   },
   {
    "id": "moroccanmint",
@@ -735,7 +756,8 @@
    "liquor": [
     "#a2a83c",
     "#dfe28f"
-   ]
+   ],
+   "benefits": "Green tea for alertness, mint to aid digestion after meals."
   },
   {
    "id": "azoresgreen",
@@ -768,7 +790,8 @@
    "liquor": [
     "#a3b83a",
     "#dfe9a0"
-   ]
+   ],
+   "benefits": "Grown without pesticides; catechin-rich and refreshing."
   },
   {
    "id": "silverneedle",
@@ -801,7 +824,8 @@
    "liquor": [
     "#d9c07a",
     "#f6eecb"
-   ]
+   ],
+   "benefits": "Minimally processed buds, high in antioxidants and light in caffeine."
   },
   {
    "id": "whitepeony",
@@ -834,7 +858,8 @@
    "liquor": [
     "#d9c07a",
     "#f6eecb"
-   ]
+   ],
+   "benefits": "Gentle antioxidants; traditionally drunk to cool and calm."
   },
   {
    "id": "shoumei",
@@ -867,7 +892,8 @@
    "liquor": [
     "#d9c07a",
     "#f6eecb"
-   ]
+   ],
+   "benefits": "Mellow white tea; low caffeine, traditionally used for comfort and digestion."
   },
   {
    "id": "moonlight",
@@ -892,7 +918,8 @@
    "liquor": [
     "#d9c07a",
     "#f6eecb"
-   ]
+   ],
+   "benefits": "Light, low-caffeine white tea with antioxidants."
   },
   {
    "id": "darjeelingwhite",
@@ -925,7 +952,8 @@
    "liquor": [
     "#d9c07a",
     "#f6eecb"
-   ]
+   ],
+   "benefits": "Delicate antioxidants with only a soft lift of caffeine."
   },
   {
    "id": "junshan",
@@ -958,7 +986,8 @@
    "liquor": [
     "#d6b445",
     "#f3e4a3"
-   ]
+   ],
+   "benefits": "Gentle yellow tea; mellow on the stomach with green-tea antioxidants."
   },
   {
    "id": "huoshan",
@@ -991,7 +1020,8 @@
    "liquor": [
     "#d6b445",
     "#f3e4a3"
-   ]
+   ],
+   "benefits": "Soft yellow tea; easy to digest with mild caffeine."
   },
   {
    "id": "mengding",
@@ -1024,7 +1054,8 @@
    "liquor": [
     "#d6b445",
     "#f3e4a3"
-   ]
+   ],
+   "benefits": "Mellow yellow tea, gentler on the stomach than most greens."
   },
   {
    "id": "tieguanyin",
@@ -1057,7 +1088,8 @@
    "liquor": [
     "#c4902c",
     "#efd387"
-   ]
+   ],
+   "benefits": "Polyphenol-rich oolong; traditionally drunk to aid digestion after rich food."
   },
   {
    "id": "dahongpao",
@@ -1090,7 +1122,8 @@
    "liquor": [
     "#9a5a1e",
     "#d49455"
-   ]
+   ],
+   "benefits": "Roasted rock oolong; warming and helps digestion after meals."
   },
   {
    "id": "rougui",
@@ -1123,7 +1156,8 @@
    "liquor": [
     "#9a5a1e",
     "#d49455"
-   ]
+   ],
+   "benefits": "Warming roasted oolong; traditionally taken after heavy food."
   },
   {
    "id": "shuixian",
@@ -1156,7 +1190,8 @@
    "liquor": [
     "#9a5a1e",
     "#d49455"
-   ]
+   ],
+   "benefits": "Smooth roasted oolong; warming and gentle on the stomach."
   },
   {
    "id": "dancong",
@@ -1189,7 +1224,8 @@
    "liquor": [
     "#c4902c",
     "#efd387"
-   ]
+   ],
+   "benefits": "Aromatic oolong with polyphenols; refreshing after meals."
   },
   {
    "id": "dongding",
@@ -1222,7 +1258,8 @@
    "liquor": [
     "#b5782a",
     "#e4b66e"
-   ]
+   ],
+   "benefits": "Medium roast; mellow on the stomach with steady energy."
   },
   {
    "id": "alishan",
@@ -1255,7 +1292,8 @@
    "liquor": [
     "#c4902c",
     "#efd387"
-   ]
+   ],
+   "benefits": "High-mountain oolong, rich in polyphenols; light and uplifting."
   },
   {
    "id": "milkoolong",
@@ -1288,7 +1326,8 @@
    "liquor": [
     "#c4902c",
     "#efd387"
-   ]
+   ],
+   "benefits": "Smooth and creamy; gentle polyphenols and moderate caffeine."
   },
   {
    "id": "orientalbeauty",
@@ -1321,7 +1360,8 @@
    "liquor": [
     "#b8641f",
     "#e7a35d"
-   ]
+   ],
+   "benefits": "Heavily oxidised oolong; mellow, low in bitterness, easy on the stomach."
   },
   {
    "id": "baozhong",
@@ -1354,7 +1394,8 @@
    "liquor": [
     "#c4902c",
     "#efd387"
-   ]
+   ],
+   "benefits": "Light oolong with antioxidants; floral and refreshing."
   },
   {
    "id": "assam",
@@ -1387,7 +1428,8 @@
    "liquor": [
     "#8a3a12",
     "#cf7a40"
-   ]
+   ],
+   "benefits": "Strong and malty; a solid caffeine kick for the morning."
   },
   {
    "id": "darjeeling1",
@@ -1420,7 +1462,8 @@
    "liquor": [
     "#c08a3a",
     "#ecc985"
-   ]
+   ],
+   "benefits": "Light black tea with antioxidants and a moderate lift."
   },
   {
    "id": "darjeeling2",
@@ -1453,7 +1496,8 @@
    "liquor": [
     "#8a3a12",
     "#cf7a40"
-   ]
+   ],
+   "benefits": "Theaflavin-rich black tea; steady energy and warmth."
   },
   {
    "id": "nilgiri",
@@ -1486,7 +1530,8 @@
    "liquor": [
     "#8a3a12",
     "#cf7a40"
-   ]
+   ],
+   "benefits": "Smooth black tea with antioxidants; refreshing hot or iced."
   },
   {
    "id": "ceylon",
@@ -1519,7 +1564,8 @@
    "liquor": [
     "#8a3a12",
     "#cf7a40"
-   ]
+   ],
+   "benefits": "Bright black tea with flavonoids; steady morning energy."
   },
   {
    "id": "kenya",
@@ -1552,7 +1598,8 @@
    "liquor": [
     "#8a2410",
     "#d65a3a"
-   ]
+   ],
+   "benefits": "High in theaflavins; strong, bold and energising."
   },
   {
    "id": "nepal",
@@ -1585,7 +1632,8 @@
    "liquor": [
     "#8a3a12",
     "#cf7a40"
-   ]
+   ],
+   "benefits": "Smooth black tea with antioxidants and moderate caffeine."
   },
   {
    "id": "keemun",
@@ -1618,7 +1666,8 @@
    "liquor": [
     "#8a3a12",
     "#cf7a40"
-   ]
+   ],
+   "benefits": "Mellow black tea; warming with a steady lift."
   },
   {
    "id": "dianhong",
@@ -1651,7 +1700,8 @@
    "liquor": [
     "#8a3a12",
     "#cf7a40"
-   ]
+   ],
+   "benefits": "Smooth and sweet black tea; warming and gently energising."
   },
   {
    "id": "goldenmonkey",
@@ -1676,7 +1726,8 @@
    "liquor": [
     "#8a3a12",
     "#cf7a40"
-   ]
+   ],
+   "benefits": "Bud-rich black tea; smooth energy, easy on the stomach."
   },
   {
    "id": "jinjunmei",
@@ -1709,7 +1760,8 @@
    "liquor": [
     "#8a3a12",
     "#cf7a40"
-   ]
+   ],
+   "benefits": "Bud-only black tea, rich in antioxidants and gentle on the stomach."
   },
   {
    "id": "lapsang",
@@ -1742,7 +1794,8 @@
    "liquor": [
     "#6a2a0e",
     "#b06036"
-   ]
+   ],
+   "benefits": "Smoky black tea; warming on cold days."
   },
   {
    "id": "rubyred",
@@ -1775,7 +1828,8 @@
    "liquor": [
     "#8a3a12",
     "#cf7a40"
-   ]
+   ],
+   "benefits": "Black tea with natural cinnamon-mint notes; uplifting and warming."
   },
   {
    "id": "azoresblack",
@@ -1808,7 +1862,8 @@
    "liquor": [
     "#8a3a12",
     "#cf7a40"
-   ]
+   ],
+   "benefits": "Grown without pesticides; full-bodied with a steady caffeine lift."
   },
   {
    "id": "earlgrey",
@@ -1841,7 +1896,8 @@
    "liquor": [
     "#8a3a12",
     "#cf7a40"
-   ]
+   ],
+   "benefits": "Black-tea energy with bergamot, whose aroma many find mood-lifting."
   },
   {
    "id": "ladygrey",
@@ -1874,7 +1930,8 @@
    "liquor": [
     "#8a3a12",
     "#cf7a40"
-   ]
+   ],
+   "benefits": "Softer caffeine lift with a bright, uplifting citrus aroma."
   },
   {
    "id": "englishbreakfast",
@@ -1907,7 +1964,8 @@
    "liquor": [
     "#7a300f",
     "#c46a38"
-   ]
+   ],
+   "benefits": "Full-bodied black tea for a strong morning wake-up."
   },
   {
    "id": "irishbreakfast",
@@ -1940,7 +1998,8 @@
    "liquor": [
     "#702a0c",
     "#bf6232"
-   ]
+   ],
+   "benefits": "Very strong black tea; the biggest caffeine kick of the blends."
   },
   {
    "id": "russiancaravan",
@@ -1973,7 +2032,8 @@
    "liquor": [
     "#8a3a12",
     "#cf7a40"
-   ]
+   ],
+   "benefits": "Warming blend with a gentle lift; comforting on cold days."
   },
   {
    "id": "masalachai",
@@ -2006,7 +2066,8 @@
    "liquor": [
     "#b88a5c",
     "#e8c9a3"
-   ]
+   ],
+   "benefits": "Ginger, cardamom and cinnamon warm the body and help digestion."
   },
   {
    "id": "turkish",
@@ -2039,7 +2100,8 @@
    "liquor": [
     "#8e2a10",
     "#d9603a"
-   ]
+   ],
+   "benefits": "Strong black tea with antioxidants; a social, energising glass."
   },
   {
    "id": "sheng",
@@ -2072,7 +2134,8 @@
    "liquor": [
     "#c79a32",
     "#ecd27f"
-   ]
+   ],
+   "benefits": "Brisk raw pu-erh; traditionally drunk to aid digestion of rich food."
   },
   {
    "id": "shou",
@@ -2105,7 +2168,8 @@
    "liquor": [
     "#3e1c0b",
     "#8a4a22"
-   ]
+   ],
+   "benefits": "Earthy and smooth; traditionally drunk after heavy meals to help digestion."
   },
   {
    "id": "liubao",
@@ -2138,7 +2202,8 @@
    "liquor": [
     "#5a2410",
     "#a0582e"
-   ]
+   ],
+   "benefits": "Fermented dark tea; traditionally drunk to cool the body and aid digestion."
   },
   {
    "id": "fuzhuan",
@@ -2171,7 +2236,8 @@
    "liquor": [
     "#5a2a10",
     "#a0602e"
-   ]
+   ],
+   "benefits": "Fermented brick tea; traditionally used to help digest fatty food."
   },
   {
    "id": "chamomile",
@@ -2204,7 +2270,8 @@
    "liquor": [
     "#d8a53a",
     "#f4dd9c"
-   ]
+   ],
+   "benefits": "Caffeine-free; calming, helps relaxation and sleep."
   },
   {
    "id": "peppermint",
@@ -2237,7 +2304,8 @@
    "liquor": [
     "#9a9a3a",
     "#d9d88a"
-   ]
+   ],
+   "benefits": "Caffeine-free; soothes the stomach and eases bloating."
   },
   {
    "id": "spearmint",
@@ -2270,7 +2338,8 @@
    "liquor": [
     "#9fa64a",
     "#dcdf95"
-   ]
+   ],
+   "benefits": "Caffeine-free; gentle on digestion and refreshing."
   },
   {
    "id": "lemonverbena",
@@ -2303,7 +2372,8 @@
    "liquor": [
     "#d8a53a",
     "#f4dd9c"
-   ]
+   ],
+   "benefits": "Caffeine-free; calming and helps digestion after meals."
   },
   {
    "id": "lemonbalm",
@@ -2336,7 +2406,8 @@
    "liquor": [
     "#d8a53a",
     "#f4dd9c"
-   ]
+   ],
+   "benefits": "Caffeine-free; traditionally used to calm nerves and help sleep."
   },
   {
    "id": "lemongrass",
@@ -2369,7 +2440,8 @@
    "liquor": [
     "#d8c25a",
     "#f4e8a6"
-   ]
+   ],
+   "benefits": "Caffeine-free; refreshing and soothing for digestion."
   },
   {
    "id": "linden",
@@ -2402,7 +2474,8 @@
    "liquor": [
     "#d8a53a",
     "#f4dd9c"
-   ]
+   ],
+   "benefits": "Caffeine-free; relaxing, traditionally drunk before bed and for colds."
   },
   {
    "id": "rooibos",
@@ -2435,7 +2508,8 @@
    "liquor": [
     "#a8401c",
     "#e07d4c"
-   ]
+   ],
+   "benefits": "Caffeine-free and rich in antioxidants; fine to drink any time."
   },
   {
    "id": "greenrooibos",
@@ -2468,7 +2542,8 @@
    "liquor": [
     "#c8a24a",
     "#eed596"
-   ]
+   ],
+   "benefits": "Caffeine-free, with even more antioxidants than red rooibos."
   },
   {
    "id": "honeybush",
@@ -2501,7 +2576,8 @@
    "liquor": [
     "#a55a24",
     "#df9a5e"
-   ]
+   ],
+   "benefits": "Caffeine-free and naturally sweet; rich in antioxidants."
   },
   {
    "id": "hibiscus",
@@ -2534,7 +2610,8 @@
    "liquor": [
     "#9e1530",
     "#e0485e"
-   ]
+   ],
+   "benefits": "Caffeine-free, vitamin C-rich; studies link it to lower blood pressure."
   },
   {
    "id": "rosehip",
@@ -2567,7 +2644,8 @@
    "liquor": [
     "#b4351f",
     "#e8775a"
-   ]
+   ],
+   "benefits": "Caffeine-free and very rich in vitamin C; good in cold season."
   },
   {
    "id": "fruitinfusion",
@@ -2600,7 +2678,8 @@
    "liquor": [
     "#a8203c",
     "#e05a72"
-   ]
+   ],
+   "benefits": "Caffeine-free and hydrating; a sweet, fruity alternative to juice."
   },
   {
    "id": "ginger",
@@ -2633,7 +2712,8 @@
    "liquor": [
     "#d0a24a",
     "#f2d998"
-   ]
+   ],
+   "benefits": "Warming; eases nausea and aids digestion."
   },
   {
    "id": "fennel",
@@ -2666,7 +2746,8 @@
    "liquor": [
     "#d8a53a",
     "#f4dd9c"
-   ]
+   ],
+   "benefits": "Caffeine-free; eases bloating and helps digestion."
   },
   {
    "id": "licorice",
@@ -2699,7 +2780,8 @@
    "liquor": [
     "#b88a3a",
     "#e8c788"
-   ]
+   ],
+   "benefits": "Naturally sweet and soothing for the throat; best as an occasional cup."
   },
   {
    "id": "lavender",
@@ -2732,7 +2814,8 @@
    "liquor": [
     "#b5a05a",
     "#e2d49c"
-   ]
+   ],
+   "benefits": "Caffeine-free; its aroma helps relaxation and winding down."
   },
   {
    "id": "rosepetal",
@@ -2765,7 +2848,8 @@
    "liquor": [
     "#c98a6a",
     "#f0c0a8"
-   ]
+   ],
+   "benefits": "Caffeine-free; fragrant and calming."
   },
   {
    "id": "elderflower",
@@ -2798,7 +2882,8 @@
    "liquor": [
     "#d8a53a",
     "#f4dd9c"
-   ]
+   ],
+   "benefits": "Caffeine-free; traditionally drunk at the first signs of a cold."
   },
   {
    "id": "chrysanthemum",
@@ -2831,7 +2916,8 @@
    "liquor": [
     "#d8b43a",
     "#f6e39a"
-   ]
+   ],
+   "benefits": "Caffeine-free; traditionally drunk to cool the body and rest tired eyes."
   },
   {
    "id": "butterflypea",
@@ -2864,7 +2950,8 @@
    "liquor": [
     "#1d3fa8",
     "#5c86e8"
-   ]
+   ],
+   "benefits": "Caffeine-free and full of antioxidant anthocyanins (the blue colour)."
   },
   {
    "id": "tulsi",
@@ -2897,7 +2984,8 @@
    "liquor": [
     "#d8a53a",
     "#f4dd9c"
-   ]
+   ],
+   "benefits": "Caffeine-free; traditionally used to ease stress."
   },
   {
    "id": "nettle",
@@ -2930,7 +3018,8 @@
    "liquor": [
     "#8a9a3a",
     "#cad582"
-   ]
+   ],
+   "benefits": "Caffeine-free and mineral-rich; traditionally used as a gentle tonic."
   },
   {
    "id": "moringa",
@@ -2963,7 +3052,8 @@
    "liquor": [
     "#8fa83a",
     "#cfe080"
-   ]
+   ],
+   "benefits": "Caffeine-free and nutrient-dense, with vitamins and antioxidants."
   },
   {
    "id": "cherrystem",
@@ -2996,7 +3086,8 @@
    "liquor": [
     "#9a4a2a",
     "#d68660"
-   ]
+   ],
+   "benefits": "Caffeine-free; a traditional Portuguese infusion to help shed retained water."
   },
   {
    "id": "mugicha",
@@ -3029,7 +3120,8 @@
    "liquor": [
     "#8a5a2a",
     "#c99460"
-   ]
+   ],
+   "benefits": "Caffeine-free and hydrating; cooling in summer and easy on the stomach."
   },
   {
    "id": "yerbamate",
@@ -3062,7 +3154,8 @@
    "liquor": [
     "#7b8a2a",
     "#c0cc6a"
-   ]
+   ],
+   "benefits": "Caffeine plus theobromine: steady energy and focus."
   },
   {
    "id": "guayusa",
@@ -3095,7 +3188,8 @@
    "liquor": [
     "#9a8a3a",
     "#d6c97f"
-   ]
+   ],
+   "benefits": "Caffeinated and rich in antioxidants; smooth, steady energy without jitters."
   }
  ]
 }

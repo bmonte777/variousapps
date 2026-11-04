@@ -105,6 +105,12 @@ body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px
 .thermo .win{position:absolute;top:-4px;bottom:-4px;border:2px solid var(--fg);border-radius:4px;min-width:6px}
 .thermo .scale{display:flex;justify-content:space-between;font:11px var(--mono);color:var(--muted);margin-top:4px;font-variant-numeric:tabular-nums}
 .notes{margin:0;line-height:1.55;max-width:62ch}
+.benefits{background:var(--surf);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;border-left:4px solid var(--tea-accent,var(--accent))}
+.benefits p{margin:0;line-height:1.5;font-size:15.5px}
+.dbody .label{margin:0 0 4px}
+body[data-skin="C"] .benefits{border:0;border-left:4px solid var(--lq)}
+body[data-skin="D"] .benefits{border:2px solid var(--line)}
+body[data-skin="E"] .benefits{background:transparent;border:0;border-left:3px solid var(--lq);border-radius:0}
 
 .timer{background:var(--surf);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:12px;align-items:stretch}
 .timer .head{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted)}

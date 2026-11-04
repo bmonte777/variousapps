@@ -92,7 +92,7 @@ $("#sort").addEventListener("change", (e) => { S.sort = e.target.value; save(); 
 
 function visible() {
   let r = TEAS.filter((t) => filterCat === "All" || (filterCat === "★ Favourites" ? S.favs.includes(t.id) : t.category === filterCat));
-  if (query) r = r.filter((t) => [t.name, t.aka, t.origin, t.category, t.notes].join(" ").toLowerCase().includes(query));
+  if (query) r = r.filter((t) => [t.name, t.aka, t.origin, t.category, t.notes, t.benefits].join(" ").toLowerCase().includes(query));
   const by = { name: (a, b) => a.name.localeCompare(b.name), temp: (a, b) => a.tempC[0] - b.tempC[0] || a.name.localeCompare(b.name),
     time: (a, b) => a.steepSec[0] - b.steepSec[0] || a.name.localeCompare(b.name),
     type: (a, b) => CATS.indexOf(a.category) - CATS.indexOf(b.category) };
@@ -151,7 +151,7 @@ function openDetail(id) {
     <div class="dbody">
       <div class="dhead plate">
         <h2 class="dname" id="dName">${esc(t.name)}</h2>
-        <div class="aka">${[t.aka, t.category, t.origin].filter(Boolean).map(esc).join(" · ")}</div>
+        <div class="aka">${[t.aka, t.category, t.origin !== t.category ? t.origin : ""].filter(Boolean).map(esc).join(" · ")}</div>
       </div>
       <div class="stats">
         <div class="stat"><b>${fmtG(grams(t))}</b><span>Leaf</span><small>${esc(tsp(t)) || "&nbsp;"}</small></div>
@@ -163,7 +163,8 @@ function openDetail(id) {
         <div class="track"><div class="win" style="left:${pct(t.tempC[0])}%;width:${w}%"></div></div>
         <div class="scale"><span>40°</span><span>60°</span><span>80°</span><span>100°C</span></div>
       </div>
-      <p class="notes">${esc(t.notes)}</p>
+      <div class="benefits"><h3 class="label">Benefits</h3><p>${esc(t.benefits)}</p></div>
+      <div><h3 class="label">How to brew</h3><p class="notes">${esc(t.notes)}</p></div>
       <div class="timer" id="timer">
         <div class="head"><span id="infLabel">Infusion 1 of ${maxInf}</span><span id="stateLabel">Ready</span></div>
         <div class="ring"><div><span class="clock" id="clock2">${mmss(defaultSteep(t))}</span></div></div>
