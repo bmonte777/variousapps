@@ -1,0 +1,163 @@
+<title>Steep Design Options</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700;12..96,800&family=Rozha+One&family=Karla:wght@400;700&family=Outfit:wght@300;400;600;800&family=Libre+Franklin:wght@400;600;800&display=swap">
+<style>
+/* Layout: page = intro + wrap-grid of five design cards, each card holds two phone screens (list + brew) */
+:root{
+  --bg:#eef0ec; --fg:#1d221f; --muted:#5d665f; --line:#cfd5cf; --card:#ffffff; --accent:#3b6b4c;
+  --f-ui:"Libre Franklin",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#141816;--fg:#e4e9e5;--muted:#9aa49d;--line:#2c332f;--card:#1c211e;--accent:#8fc4a1;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141816;--fg:#e4e9e5;--muted:#9aa49d;--line:#2c332f;--card:#1c211e;--accent:#8fc4a1;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-ui);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 48px}
+.top{max-width:1180px;margin:0 auto 20px;display:flex;gap:16px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.top h1{font-size:28px;margin:0 0 6px;text-wrap:balance;font-weight:800}
+.top p{margin:0;color:var(--muted);max-width:62ch;line-height:1.5}
+.mode{border:1px solid var(--line);background:var(--card);color:var(--fg);font:600 13px var(--f-ui);padding:9px 14px;border-radius:999px;cursor:pointer;display:flex;gap:8px;align-items:center}
+.mode:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.grid{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,560px),1fr));gap:20px}
+.opt{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+.opt header{display:flex;gap:10px;align-items:baseline;margin-bottom:4px}
+.opt .letter{font:800 13px var(--f-ui);letter-spacing:.08em;color:var(--accent)}
+.opt h2{margin:0;font-size:18px}
+.opt .why{color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 14px}
+.phones{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.phone{width:260px;max-width:100%;height:520px;border-radius:30px;overflow:hidden;position:relative;border:6px solid #0c0f0d;box-shadow:0 10px 30px #0002;background:var(--m-bg);color:var(--m-fg);font-family:var(--m-body);display:flex;flex-direction:column}
+.phone *{box-sizing:border-box}
+.note{max-width:1180px;margin:20px auto 0;color:var(--muted);font-size:13px;line-height:1.5}
+
+/* ---------- shared mock pieces ---------- */
+.m-head{padding:22px 16px 10px}
+.m-title{font-family:var(--m-disp);font-size:26px;line-height:1.05;margin:0}
+.m-sub{font-size:11px;color:var(--m-muted);margin-top:4px}
+.m-search{margin:8px 16px;padding:8px 12px;border-radius:var(--m-r);background:var(--m-surf);font-size:12px;color:var(--m-muted)}
+.m-chips{display:flex;gap:6px;padding:4px 16px 8px;overflow:hidden}
+.m-chip{font-size:10.5px;padding:4px 9px;border-radius:var(--m-r);background:var(--m-surf);white-space:nowrap;color:var(--m-fg)}
+.m-chip.on{background:var(--m-accent);color:var(--m-on)}
+.m-list{flex:1;overflow:hidden;padding:0 12px;display:flex;flex-direction:column;gap:8px}
+.m-row{display:flex;gap:10px;align-items:center;padding:8px;border-radius:var(--m-r);background:var(--m-surf)}
+.m-ph{width:44px;height:44px;border-radius:calc(var(--m-r) * .8);flex:none;background:radial-gradient(circle at 35% 35%,var(--lq2),var(--lq) 70%)}
+.m-name{font-weight:700;font-size:13px}
+.m-meta{font-size:10.5px;color:var(--m-muted);font-variant-numeric:tabular-nums;margin-top:2px}
+.m-tag{margin-left:auto;font:600 10px var(--m-mono);padding:3px 6px;border-radius:4px;background:var(--m-bg);font-variant-numeric:tabular-nums}
+.m-hero{height:170px;position:relative;background:radial-gradient(circle at 30% 30%,var(--lq2),var(--lq) 75%)}
+.m-hero .cap{position:absolute;left:10px;bottom:8px;font-size:9px;color:#fffc;background:#0006;padding:2px 6px;border-radius:4px}
+.m-body{padding:14px 16px;flex:1;display:flex;flex-direction:column;gap:12px}
+.m-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.m-stat{background:var(--m-surf);border-radius:var(--m-r);padding:8px;text-align:center}
+.m-stat b{display:block;font:700 17px var(--m-mono);font-variant-numeric:tabular-nums}
+.m-stat span{font-size:9.5px;color:var(--m-muted);text-transform:uppercase;letter-spacing:.06em}
+.m-btn{margin-top:auto;background:var(--m-accent);color:var(--m-on);text-align:center;padding:12px;border-radius:var(--m-r);font-weight:700;font-size:14px}
+.m-notes{font-size:11.5px;line-height:1.45;color:var(--m-muted)}
+
+/* ---------- A · Chashitsu ---------- */
+.A{--m-bg:#efe8d6;--m-fg:#23211c;--m-muted:#6f6a5c;--m-surf:#e4dcc6;--m-accent:#5a7a33;--m-on:#f6f2e6;--m-r:4px;--m-disp:"Shippori Mincho",serif;--m-body:"Zen Kaku Gothic New",sans-serif;--m-mono:"Zen Kaku Gothic New",sans-serif}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .A{--m-bg:#1d1c18;--m-fg:#ece6d6;--m-muted:#a49d8a;--m-surf:#2a2822;--m-accent:#93b562;--m-on:#1d1c18}}
+:root[data-theme="dark"] .A{--m-bg:#1d1c18;--m-fg:#ece6d6;--m-muted:#a49d8a;--m-surf:#2a2822;--m-accent:#93b562;--m-on:#1d1c18}
+.A .m-head{border-bottom:1px solid var(--m-surf)}
+.A .m-title::after{content:"茶";float:right;font-size:30px;color:var(--m-accent)}
+.A .m-row{background:transparent;border-bottom:1px solid var(--m-surf);border-radius:0}
+.A .m-ph{border-radius:50%}
+.A .seal{width:46px;height:46px;border:2px solid #a8322a;color:#a8322a;font:700 13px "Shippori Mincho",serif;display:grid;place-items:center;transform:rotate(-6deg);position:absolute;right:14px;top:120px;background:var(--m-bg)}
+
+/* ---------- B · Assay ---------- */
+.B{--m-bg:#fbfcfd;--m-fg:#0f1a24;--m-muted:#5b6774;--m-surf:#eef2f5;--m-accent:#0f5fa8;--m-on:#fff;--m-r:2px;--m-disp:"IBM Plex Mono",monospace;--m-body:"IBM Plex Sans",sans-serif;--m-mono:"IBM Plex Mono",monospace}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .B{--m-bg:#0d1319;--m-fg:#dce6ee;--m-muted:#8796a3;--m-surf:#17212a;--m-accent:#5aa9ec;--m-on:#0d1319}}
+:root[data-theme="dark"] .B{--m-bg:#0d1319;--m-fg:#dce6ee;--m-muted:#8796a3;--m-surf:#17212a;--m-accent:#5aa9ec;--m-on:#0d1319}
+.B .m-title{font-size:19px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.B .m-row{background:transparent;border:1px solid var(--m-surf)}
+.B .m-ph{border-radius:0}
+.B .thermo{height:10px;border-radius:5px;background:linear-gradient(90deg,#7fc6e8,#9bd37b 30%,#f2c94c 60%,#e2683c);position:relative}
+.B .thermo i{position:absolute;top:-4px;height:18px;border:2px solid var(--m-fg);border-radius:3px;background:#0000}
+.B .scale{display:flex;justify-content:space-between;font:10px var(--m-mono);color:var(--m-muted);margin-top:3px}
+
+/* ---------- C · Liquor ---------- */
+.C{--m-bg:#16110c;--m-fg:#f6ece0;--m-muted:#c2b19d;--m-surf:#ffffff12;--m-accent:#e9a23b;--m-on:#16110c;--m-r:16px;--m-disp:"Bricolage Grotesque",sans-serif;--m-body:"Bricolage Grotesque",sans-serif;--m-mono:"Bricolage Grotesque",sans-serif}
+:root[data-theme="light"] .C{--m-bg:#fff7ee;--m-fg:#2a1c10;--m-muted:#7c6650;--m-surf:#2a1c100d;--m-accent:#b86d10;--m-on:#fff7ee}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]) .C{--m-bg:#fff7ee;--m-fg:#2a1c10;--m-muted:#7c6650;--m-surf:#2a1c100d;--m-accent:#b86d10;--m-on:#fff7ee}}
+.C .m-title{font-weight:800;font-size:30px;letter-spacing:-.02em}
+.C .m-row{background:linear-gradient(90deg,var(--lq) 0,var(--lq) 6px,var(--m-surf) 6px)}
+.C .m-ph{border-radius:50%}
+.C .phone-detail{background:linear-gradient(180deg,var(--lq) 0,var(--m-bg) 62%)}
+.C .ring{width:150px;height:150px;border-radius:50%;margin:6px auto 0;background:conic-gradient(var(--m-accent) 0 62%,var(--m-surf) 62%);display:grid;place-items:center}
+.C .ring div{width:124px;height:124px;border-radius:50%;background:var(--m-bg);display:grid;place-items:center;font:800 30px var(--m-disp);font-variant-numeric:tabular-nums}
+
+/* ---------- D · Tea Tin ---------- */
+.D{--m-bg:#f3ede2;--m-fg:#1f1a14;--m-muted:#6b5e4e;--m-surf:#fffaf1;--m-accent:#b2302b;--m-on:#fff6e5;--m-r:0px;--m-disp:"Rozha One",serif;--m-body:"Karla",sans-serif;--m-mono:"Karla",sans-serif}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .D{--m-bg:#221c16;--m-fg:#f2e7d4;--m-muted:#b5a58f;--m-surf:#2e2620;--m-accent:#e0574e;--m-on:#221c16}}
+:root[data-theme="dark"] .D{--m-bg:#221c16;--m-fg:#f2e7d4;--m-muted:#b5a58f;--m-surf:#2e2620;--m-accent:#e0574e;--m-on:#221c16}
+.D .m-head{background:var(--m-accent);color:var(--m-on);text-align:center;border-bottom:4px double var(--m-on)}
+.D .m-head .m-sub{color:var(--m-on);opacity:.85;letter-spacing:.2em;text-transform:uppercase}
+.D .m-title{font-size:30px}
+.D .m-row{border:2px solid var(--m-fg);background:var(--m-surf)}
+.D .m-ph{border-radius:0;border:2px solid var(--m-fg)}
+.D .label{border:3px solid var(--m-fg);padding:10px;text-align:center;background:var(--m-surf)}
+.D .label h3{font:400 24px var(--m-disp);margin:0}
+.D .label small{letter-spacing:.2em;text-transform:uppercase;font-size:9.5px}
+
+/* ---------- E · Hourglass ---------- */
+.E{--m-bg:#f7f7f5;--m-fg:#111;--m-muted:#777;--m-surf:#ececea;--m-accent:var(--lq);--m-on:#fff;--m-r:999px;--m-disp:"Outfit",sans-serif;--m-body:"Outfit",sans-serif;--m-mono:"Outfit",sans-serif}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .E{--m-bg:#0a0a0a;--m-fg:#f2f2f2;--m-muted:#888;--m-surf:#1b1b1b}}
+:root[data-theme="dark"] .E{--m-bg:#0a0a0a;--m-fg:#f2f2f2;--m-muted:#888;--m-surf:#1b1b1b}
+.E .m-title{font-weight:300;font-size:32px}
+.E .m-row{border-radius:18px}
+.E .m-ph{border-radius:50%}
+.E .big{font:200 72px var(--m-disp);text-align:center;letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin:10px 0 0}
+.E .bar{height:4px;background:var(--m-surf);border-radius:2px}
+.E .bar i{display:block;height:100%;width:38%;background:var(--lq);border-radius:2px}
+</style>
+
+<div class="top">
+  <div>
+    <h1>Tea app · five design directions</h1>
+    <p>Each card shows the tea list and the brew screen with real entries from the app's 94-tea database. Coloured circles stand in for the photos, which load inside the real app. Pick one, or several to ship as switchable themes.</p>
+  </div>
+  <button class="mode" id="modeBtn" type="button" aria-label="Switch day or night mode"><span id="modeIcon">☀</span><span id="modeTxt">Day</span></button>
+</div>
+
+<div class="grid" id="grid"></div>
+<p class="note">Temperatures in °C, doses for a 250 ml cup (matcha: 70 ml bowl). Every direction includes Day and Night modes — use the switch above to see both.</p>
+
+<script>
+const TEAS=[
+ {n:"Sencha",c:"Green",o:"Japan",g:3,t:"70–80",s:"1:00–1:30",lq:"#9fbf3b",lq2:"#d9e98f"},
+ {n:"Silver Needle",c:"White",o:"China",g:4,t:"75–85",s:"4–5 min",lq:"#d8c27a",lq2:"#f6edc7"},
+ {n:"Tieguanyin",c:"Oolong",o:"China",g:4,t:"90–95",s:"3–5 min",lq:"#c79a2f",lq2:"#f1d78a"},
+ {n:"Assam",c:"Black",o:"India",g:2.5,t:"95–100",s:"3–5 min",lq:"#8a3a12",lq2:"#d1793f"},
+ {n:"Shou Pu-erh",c:"Dark",o:"China",g:4,t:"95–100",s:"3–4 min",lq:"#3f1d0c",lq2:"#8a4a22"},
+ {n:"Chamomile",c:"Herbal",o:"Herbal",g:2,t:"95–100",s:"5–7 min",lq:"#e0b53a",lq2:"#f7e3a0"}
+];
+const D={n:"Sencha",jp:"煎茶",o:"Japan",g:3,tsp:"1 tsp",t:"70–80",s:"1:00–1:30",rs:"3 re-steeps",lq:"#9fbf3b",lq2:"#d9e98f",notes:"Short steeps keep it sweet; second infusion only 20–30 s."};
+const chips=["All","Green","White","Yellow","Oolong","Black","Dark","Herbal"];
+const v=(x)=>`--lq:${x.lq};--lq2:${x.lq2}`;
+function list(cls,opts={}){
+  return `<div class="phone ${cls}"><div class="m-head"><h3 class="m-title">${opts.title||"Steep"}</h3><div class="m-sub">${opts.sub||"94 teas · 250 ml cup"}</div></div>
+  <div class="m-search">Search teas, origins…</div>
+  <div class="m-chips">${chips.map((c,i)=>`<span class="m-chip${i==0?" on":""}">${c}</span>`).join("")}</div>
+  <div class="m-list">${TEAS.map(x=>`<div class="m-row" style="${v(x)}"><div class="m-ph"></div><div><div class="m-name">${x.n}</div><div class="m-meta">${x.o} · ${x.g} g · ${x.s}</div></div><span class="m-tag">${x.t}°</span></div>`).join("")}</div></div>`;
+}
+function stats(){return `<div class="m-stats"><div class="m-stat"><b>${D.g} g</b><span>${D.tsp}</span></div><div class="m-stat"><b>${D.t}°</b><span>Celsius</span></div><div class="m-stat"><b>1:15</b><span>Steep</span></div></div>`}
+const detail={
+ A:()=>`<div class="phone A" style="${v(D)}"><div class="m-hero"><span class="cap">Photo · CC BY-SA</span></div><div class="seal">煎茶</div><div class="m-body"><div><h3 class="m-title">${D.n}</h3><div class="m-sub">${D.o} · Green · ${D.rs}</div></div>${stats()}<div class="m-notes">${D.notes}</div><div class="m-btn">Start brewing · 1:15</div></div></div>`,
+ B:()=>`<div class="phone B" style="${v(D)}"><div class="m-hero"><span class="cap">Photo · CC BY-SA</span></div><div class="m-body"><div><h3 class="m-title">${D.n}</h3><div class="m-sub">SPEC · GREEN · JP · ${D.rs.toUpperCase()}</div></div><div><div class="thermo"><i style="left:58%;width:14%"></i></div><div class="scale"><span>50°</span><span>70</span><span>80</span><span>100°</span></div></div>${stats()}<div class="m-btn">START TIMER  01:15</div></div></div>`,
+ C:()=>`<div class="phone C phone-detail" style="${v(D)}"><div class="m-body"><div><div class="m-sub">Green · Japan</div><h3 class="m-title">${D.n}</h3></div><div class="ring"><div>0:47</div></div>${stats()}<div class="m-btn">Pause</div></div></div>`,
+ D:()=>`<div class="phone D" style="${v(D)}"><div class="m-hero"><span class="cap">Photo · CC BY-SA</span></div><div class="m-body"><div class="label"><small>Finest Japanese green</small><h3>${D.n}</h3><small>Est. Shizuoka · ${D.jp}</small></div>${stats()}<div class="m-btn">Brew this tea</div></div></div>`,
+ E:()=>`<div class="phone E" style="${v(D)}"><div class="m-body"><div style="text-align:center"><div class="m-sub">Green · ${D.o}</div><h3 class="m-title">${D.n}</h3></div><div class="big">1:15</div><div class="bar"><i></i></div>${stats()}<div class="m-notes" style="text-align:center">${D.notes}</div><div class="m-btn">Start</div></div></div>`
+};
+const OPTS=[
+ ["A","Chashitsu","Japanese tearoom: straw-mat ground, ink-black type, matcha green and a red hanko seal. Calm, quiet, made for slow mornings.",list("A",{title:"Steep",sub:"お茶 · 94 teas"})],
+ ["B","Assay Lab","Lab spec sheet: crisp monospace numbers and a colour thermometer showing exactly where each tea's temperature window sits.",list("B",{title:"STEEP / 94",sub:"DOSE · TEMP °C · TIME"})],
+ ["C","Liquor","Each tea is tinted by the colour of its brew. The timer is a big ring that fills as the cup steeps. Night-first, glows in a dim kitchen.",list("C")],
+ ["D","Tea Tin","Vintage tin labels: framed name plates, double rules, bold red caddy band. Playful and very readable at a glance.",list("D",{title:"Steep & Co.",sub:"Purveyors of fine leaf"})],
+ ["E","Hourglass","Minimal and timer-first: huge thin digits, a progress line in the tea's own colour, nothing else on screen while it brews.",list("E")]
+];
+document.getElementById("grid").innerHTML=OPTS.map(([L,name,why,l])=>`<section class="opt"><header><span class="letter">${L}</span><h2>${name}</h2></header><p class="why">${why}</p><div class="phones">${l}${detail[L]()}</div></section>`).join("");
+
+const root=document.documentElement,btn=document.getElementById("modeBtn");
+function isDark(){const t=root.dataset.theme;return t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches}
+function paint(){const d=isDark();document.getElementById("modeIcon").textContent=d?"☾":"☀";document.getElementById("modeTxt").textContent=d?"Night":"Day"}
+btn.addEventListener("click",()=>{root.dataset.theme=isDark()?"light":"dark";try{localStorage.setItem("mode",root.dataset.theme)}catch(e){}paint()});
+try{const m=localStorage.getItem("mode");if(m)root.dataset.theme=m}catch(e){}
+paint();
+</script>

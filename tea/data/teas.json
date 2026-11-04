@@ -1,0 +1,2725 @@
+{
+ "version": 1,
+ "cupMlDefault": 250,
+ "categories": [
+  "Green",
+  "White",
+  "Yellow",
+  "Oolong",
+  "Black",
+  "Dark & Pu-erh",
+  "Herbal"
+ ],
+ "teas": [
+  {
+   "id": "sencha",
+   "name": "Sencha",
+   "aka": "煎茶",
+   "category": "Green",
+   "origin": "Japan",
+   "grams": 3,
+   "tsp": 1,
+   "tempC": [
+    70,
+    80
+   ],
+   "steepSec": [
+    60,
+    90
+   ],
+   "resteeps": 3,
+   "notes": "Short steeps keep it sweet; second infusion only 20–30 s.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Green tea Sencha.jpg",
+    "asset": "img/sencha.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Green_tea_Sencha.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Green_tea_Sencha.jpg?width=720",
+    "license": "CC BY-SA 3.0",
+    "author": "Stefan Kühn",
+    "publicDomain": false
+   }
+  },
+  {
+   "id": "fukamushi",
+   "name": "Fukamushi Sencha",
+   "aka": "Deep-steamed sencha",
+   "category": "Green",
+   "origin": "Japan",
+   "grams": 3,
+   "tsp": 1,
+   "tempC": [
+    65,
+    75
+   ],
+   "steepSec": [
+    45,
+    60
+   ],
+   "resteeps": 2,
+   "notes": "Fine leaf brews fast and cloudy — use a fine strainer.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Fukamushi Kakegawa Cha 201812mid.jpg",
+    "asset": "img/fukamushi.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Fukamushi_Kakegawa_Cha_201812mid.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Fukamushi_Kakegawa_Cha_201812mid.jpg?width=720",
+    "license": "CC BY 4.0",
+    "author": "Kakegawa City",
+    "publicDomain": false
+   }
+  },
+  {
+   "id": "shincha",
+   "name": "Shincha",
+   "aka": "First-flush sencha",
+   "category": "Green",
+   "origin": "Japan",
+   "grams": 3,
+   "tsp": 1,
+   "tempC": [
+    65,
+    75
+   ],
+   "steepSec": [
+    45,
+    75
+   ],
+   "resteeps": 2,
+   "notes": "Spring's first harvest; delicate, keep the water cool.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Shincha-2010.jpg",
+    "asset": "img/shincha.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Shincha-2010.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Shincha-2010.jpg?width=720",
+    "license": "CC BY-SA 3.0",
+    "author": "Camw",
+    "publicDomain": false
+   }
+  },
+  {
+   "id": "gyokuro",
+   "name": "Gyokuro",
+   "aka": "玉露",
+   "category": "Green",
+   "origin": "Japan",
+   "grams": 5,
+   "tsp": 2,
+   "tempC": [
+    50,
+    60
+   ],
+   "steepSec": [
+    90,
+    150
+   ],
+   "resteeps": 3,
+   "notes": "Shade-grown; very low temperature brings out umami.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Gyokuro-with-kyusu.jpg",
+    "asset": "img/gyokuro.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Gyokuro-with-kyusu.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Gyokuro-with-kyusu.jpg?width=720",
+    "license": "CC0",
+    "author": "Washing Machine",
+    "publicDomain": true
+   }
+  },
+  {
+   "id": "kabusecha",
+   "name": "Kabusecha",
+   "aka": "Covered tea",
+   "category": "Green",
+   "origin": "Japan",
+   "grams": 4,
+   "tsp": 1.5,
+   "tempC": [
+    60,
+    70
+   ],
+   "steepSec": [
+    90,
+    120
+   ],
+   "resteeps": 3,
+   "notes": "Between sencha and gyokuro in sweetness.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Green tea kabuse-cha.jpg",
+    "asset": "img/kabusecha.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Green_tea_kabuse-cha.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Green_tea_kabuse-cha.jpg?width=720",
+    "license": "CC BY-SA 3.0",
+    "author": "Shizuha",
+    "publicDomain": false
+   }
+  },
+  {
+   "id": "matcha",
+   "name": "Matcha (usucha)",
+   "aka": "抹茶",
+   "category": "Green",
+   "origin": "Japan",
+   "grams": 2,
+   "tsp": 1,
+   "tempC": [
+    75,
+    80
+   ],
+   "steepSec": [
+    15,
+    30
+   ],
+   "resteeps": 0,
+   "notes": "Whisk 2 g in 70 ml of water in an M-shaped motion until frothy.",
+   "cupMl": 70,
+   "photo": {
+    "file": "Matcha tea in bowl.jpg",
+    "asset": "img/matcha.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Matcha_tea_in_bowl.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Matcha_tea_in_bowl.jpg?width=720",
+    "license": "CC BY-SA 4.0",
+    "author": "Pinnaclematcha",
+    "publicDomain": false
+   }
+  },
+  {
+   "id": "hojicha",
+   "name": "Hojicha",
+   "aka": "Roasted green",
+   "category": "Green",
+   "origin": "Japan",
+   "grams": 3,
+   "tsp": 2,
+   "tempC": [
+    90,
+    95
+   ],
+   "steepSec": [
+    30,
+    60
+   ],
+   "resteeps": 2,
+   "notes": "Roasted, low in caffeine — good in the evening.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Houjicha.jpg",
+    "asset": "img/hojicha.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Houjicha.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Houjicha.jpg?width=720",
+    "license": "CC BY-SA 3.0",
+    "author": "FCartegnie",
+    "publicDomain": false
+   }
+  },
+  {
+   "id": "genmaicha",
+   "name": "Genmaicha",
+   "aka": "Brown-rice tea",
+   "category": "Green",
+   "origin": "Japan",
+   "grams": 3,
+   "tsp": 1.5,
+   "tempC": [
+    80,
+    85
+   ],
+   "steepSec": [
+    120,
+    180
+   ],
+   "resteeps": 1,
+   "notes": "Green tea with toasted rice; nutty and forgiving.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Genmaicha.jpg",
+    "asset": "img/genmaicha.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Genmaicha.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Genmaicha.jpg?width=720",
+    "license": "Public domain",
+    "author": "Teabuzzed",
+    "publicDomain": true
+   }
+  },
+  {
+   "id": "bancha",
+   "name": "Bancha",
+   "aka": "番茶",
+   "category": "Green",
+   "origin": "Japan",
+   "grams": 3,
+   "tsp": 1.5,
+   "tempC": [
+    85,
+    90
+   ],
+   "steepSec": [
+    60,
+    120
+   ],
+   "resteeps": 2,
+   "notes": "Everyday later-harvest tea; robust and light in caffeine.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Shizuoka bancha.jpg",
+    "asset": "img/bancha.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Shizuoka_bancha.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Shizuoka_bancha.jpg?width=720",
+    "license": "CC BY-SA 4.0",
+    "author": "Difference engine",
+    "publicDomain": false
+   }
+  },
+  {
+   "id": "kukicha",
+   "name": "Kukicha",
+   "aka": "Twig tea",
+   "category": "Green",
+   "origin": "Japan",
+   "grams": 3,
+   "tsp": 1.5,
+   "tempC": [
+    75,
+    80
+   ],
+   "steepSec": [
+    60,
+    120
+   ],
+   "resteeps": 2,
+   "notes": "Made from stems and twigs; sweet and creamy.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Kukicha.jpg",
+    "asset": "img/kukicha.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Kukicha.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Kukicha.jpg?width=720",
+    "license": "CC BY-SA 4.0",
+    "author": "Difference engine",
+    "publicDomain": false
+   }
+  },
+  {
+   "id": "tamaryokucha",
+   "name": "Tamaryokucha",
+   "aka": "Guricha",
+   "category": "Green",
+   "origin": "Japan",
+   "grams": 3,
+   "tsp": 1,
+   "tempC": [
+    75,
+    80
+   ],
+   "steepSec": [
+    60,
+    90
+   ],
+   "resteeps": 2,
+   "notes": "Curly-leaf Japanese green with a citrus note.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Tamaryokucha.jpg",
+    "asset": "img/tamaryokucha.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Tamaryokucha.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Tamaryokucha.jpg?width=720",
+    "license": "CC BY-SA 3.0",
+    "author": "Fanny Schertzer",
+    "publicDomain": false
+   }
+  },
+  {
+   "id": "sejak",
+   "name": "Sejak",
+   "aka": "세작",
+   "category": "Green",
+   "origin": "Korea",
+   "grams": 3,
+   "tsp": 1,
+   "tempC": [
+    65,
+    75
+   ],
+   "steepSec": [
+    90,
+    120
+   ],
+   "resteeps": 2,
+   "notes": "Korean early-spring green; nutty and soft.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Jakseol green tea leaves.jpg",
+    "asset": "img/sejak.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Jakseol_green_tea_leaves.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Jakseol_green_tea_leaves.jpg?width=720",
+    "license": "CC BY 2.0 KR",
+    "author": "예향",
+    "publicDomain": false
+   }
+  },
+  {
+   "id": "longjing",
+   "name": "Longjing (Dragon Well)",
+   "aka": "龙井",
+   "category": "Green",
+   "origin": "China",
+   "grams": 3,
+   "tsp": 1.5,
+   "tempC": [
+    75,
+    80
+   ],
+   "steepSec": [
+    120,
+    180
+   ],
+   "resteeps": 2,
+   "notes": "Flat pan-fired leaves; chestnut sweetness.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Longjing tea.jpg",
+    "asset": "img/longjing.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Longjing_tea.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Longjing_tea.jpg?width=720",
+    "license": "CC BY-SA 4.0",
+    "author": "Difference engine",
+    "publicDomain": false
+   }
+  },
+  {
+   "id": "biluochun",
+   "name": "Biluochun",
+   "aka": "碧螺春",
+   "category": "Green",
+   "origin": "China",
+   "grams": 3,
+   "tsp": 1,
+   "tempC": [
+    70,
+    75
+   ],
+   "steepSec": [
+    90,
+    120
+   ],
+   "resteeps": 2,
+   "notes": "Tiny downy spirals; add leaf on top of the water.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Biluochun (medium grade, spring 2007).jpg",
+    "asset": "img/biluochun.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Biluochun_%28medium_grade%2C_spring_2007%29.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Biluochun_%28medium_grade%2C_spring_2007%29.jpg?width=720",
+    "license": "CC BY-SA 3.0",
+    "author": "Verylikerice",
+    "publicDomain": false
+   }
+  },
+  {
+   "id": "maofeng",
+   "name": "Huangshan Maofeng",
+   "aka": "黄山毛峰",
+   "category": "Green",
+   "origin": "China",
+   "grams": 3,
+   "tsp": 1.5,
+   "tempC": [
+    80,
+    85
+   ],
+   "steepSec": [
+    120,
+    180
+   ],
+   "resteeps": 2,
+   "notes": "Floral, orchid-like aroma.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Maofeng (medium grade, spring 2007).jpg",
+    "asset": "img/maofeng.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Maofeng_%28medium_grade%2C_spring_2007%29.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Maofeng_%28medium_grade%2C_spring_2007%29.jpg?width=720",
+    "license": "CC BY-SA 3.0",
+    "author": "Verylikerice",
+    "publicDomain": false
+   }
+  },
+  {
+   "id": "houkui",
+   "name": "Taiping Houkui",
+   "aka": "太平猴魁",
+   "category": "Green",
+   "origin": "China",
+   "grams": 3,
+   "tsp": 3,
+   "tempC": [
+    80,
+    85
+   ],
+   "steepSec": [
+    180,
+    240
+   ],
+   "resteeps": 3,
+   "notes": "Very long flat leaves — brew in a tall glass.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Taiping houkui 05.jpg",
+    "asset": "img/houkui.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Taiping_houkui_05.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Taiping_houkui_05.jpg?width=720",
+    "license": "CC BY 4.0",
+    "author": "Pannet",
+    "publicDomain": false
+   }
+  },
+  {
+   "id": "guapian",
+   "name": "Lu'an Guapian",
+   "aka": "六安瓜片",
+   "category": "Green",
+   "origin": "China",
+   "grams": 3,
+   "tsp": 1.5,
+   "tempC": [
+    80,
+    85
+   ],
+   "steepSec": [
+    120,
+    180
+   ],
+   "resteeps": 2,
+   "notes": "Melon-seed shaped leaves, no buds; toasty finish.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Lu'an Melon Seed tea.jpg",
+    "asset": "img/guapian.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Lu%27an_Melon_Seed_tea.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Lu%27an_Melon_Seed_tea.jpg?width=720",
+    "license": "CC BY-SA 3.0",
+    "author": "PanShiBo",
+    "publicDomain": false
+   }
+  },
+  {
+   "id": "maojian",
+   "name": "Xinyang Maojian",
+   "aka": "信阳毛尖",
+   "category": "Green",
+   "origin": "China",
+   "grams": 3,
+   "tsp": 1,
+   "tempC": [
+    80,
+    85
+   ],
+   "steepSec": [
+    120,
+    180
+   ],
+   "resteeps": 2,
+   "notes": "Fine needle-like leaves; brisk and fresh.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Xinyang Maojian.jpg",
+    "asset": "img/maojian.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Xinyang_Maojian.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Xinyang_Maojian.jpg?width=720",
+    "license": "CC BY-SA 4.0",
+    "author": "Francesc Fort",
+    "publicDomain": false
+   }
+  },
+  {
+   "id": "gunpowder",
+   "name": "Gunpowder",
+   "aka": "Zhu Cha",
+   "category": "Green",
+   "origin": "China",
+   "grams": 2.5,
+   "tsp": 1,
+   "tempC": [
+    80,
+    85
+   ],
+   "steepSec": [
+    120,
+    180
+   ],
+   "resteeps": 2,
+   "notes": "Tightly rolled pellets; smoky and strong.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Twinings Gunpowder tea in pile.jpg",
+    "asset": "img/gunpowder.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Twinings_Gunpowder_tea_in_pile.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Twinings_Gunpowder_tea_in_pile.jpg?width=720",
+    "license": "Public domain",
+    "author": "Wikimedia Commons contributor",
+    "publicDomain": true
+   }
+  },
+  {
+   "id": "chunmee",
+   "name": "Chun Mee",
+   "aka": "珍眉",
+   "category": "Green",
+   "origin": "China",
+   "grams": 2.5,
+   "tsp": 1,
+   "tempC": [
+    80,
+    85
+   ],
+   "steepSec": [
+    120,
+    180
+   ],
+   "resteeps": 1,
+   "notes": "Eyebrow-shaped leaf; plum-like tartness.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Soultea Grüner Tee Chun Mee groß.jpg",
+    "asset": "img/chunmee.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Soultea_Gr%C3%BCner_Tee_Chun_Mee_gro%C3%9F.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Soultea_Gr%C3%BCner_Tee_Chun_Mee_gro%C3%9F.jpg?width=720",
+    "license": "CC BY 3.0",
+    "author": "soultea.de/André Helbig",
+    "publicDomain": false
+   }
+  },
+  {
+   "id": "jasmine",
+   "name": "Jasmine Pearls",
+   "aka": "茉莉龙珠",
+   "category": "Green",
+   "origin": "China",
+   "grams": 3,
+   "tsp": 1,
+   "tempC": [
+    75,
+    80
+   ],
+   "steepSec": [
+    120,
+    180
+   ],
+   "resteeps": 3,
+   "notes": "Scented with fresh jasmine blossoms; pearls unfurl slowly.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Jasmine tea pearls.jpg",
+    "asset": "img/jasmine.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Jasmine_tea_pearls.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Jasmine_tea_pearls.jpg?width=720",
+    "license": "CC0",
+    "author": "Fumikas Sagisavas",
+    "publicDomain": true
+   }
+  },
+  {
+   "id": "moroccanmint",
+   "name": "Moroccan Mint",
+   "aka": "Atay",
+   "category": "Green",
+   "origin": "Morocco",
+   "grams": 3,
+   "tsp": 1,
+   "tempC": [
+    90,
+    95
+   ],
+   "steepSec": [
+    180,
+    300
+   ],
+   "resteeps": 1,
+   "notes": "Gunpowder green + a handful of fresh spearmint; sugar to taste.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Moroccan Mint Tea - 1.jpg",
+    "asset": "img/moroccanmint.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Moroccan_Mint_Tea_-_1.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Moroccan_Mint_Tea_-_1.jpg?width=720",
+    "license": "CC BY-SA 4.0",
+    "author": "Sarkar Sayantan",
+    "publicDomain": false
+   }
+  },
+  {
+   "id": "azoresgreen",
+   "name": "Azores Green Tea",
+   "aka": "Gorreana Hysson",
+   "category": "Green",
+   "origin": "Portugal (Azores)",
+   "grams": 3,
+   "tsp": 1,
+   "tempC": [
+    75,
+    80
+   ],
+   "steepSec": [
+    120,
+    180
+   ],
+   "resteeps": 1,
+   "notes": "Europe's own tea gardens, São Miguel island.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Tea plantation of Gorreana, São Miguel Island, Azores, April 2019.jpg",
+    "asset": "img/azoresgreen.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Tea_plantation_of_Gorreana%2C_S%C3%A3o_Miguel_Island%2C_Azores%2C_April_2019.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Tea_plantation_of_Gorreana%2C_S%C3%A3o_Miguel_Island%2C_Azores%2C_April_2019.jpg?width=720",
+    "license": "CC BY-SA 4.0",
+    "author": "Luky001",
+    "publicDomain": false
+   }
+  },
+  {
+   "id": "silverneedle",
+   "name": "Silver Needle",
+   "aka": "白毫银针",
+   "category": "White",
+   "origin": "China",
+   "grams": 4,
+   "tsp": 2.5,
+   "tempC": [
+    75,
+    85
+   ],
+   "steepSec": [
+    240,
+    300
+   ],
+   "resteeps": 3,
+   "notes": "Only downy buds; honeyed and very gentle.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Bai Hao Yinzhen or Silver needle White Tea.JPG",
+    "asset": "img/silverneedle.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Bai_Hao_Yinzhen_or_Silver_needle_White_Tea.JPG",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Bai_Hao_Yinzhen_or_Silver_needle_White_Tea.JPG?width=720",
+    "license": "Public domain",
+    "author": "LDFrancis",
+    "publicDomain": true
+   }
+  },
+  {
+   "id": "whitepeony",
+   "name": "White Peony",
+   "aka": "白牡丹 Bai Mudan",
+   "category": "White",
+   "origin": "China",
+   "grams": 3,
+   "tsp": 2.5,
+   "tempC": [
+    80,
+    85
+   ],
+   "steepSec": [
+    180,
+    300
+   ],
+   "resteeps": 3,
+   "notes": "Buds and young leaves; fuller than silver needle.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Bai Mudan.jpg",
+    "asset": "img/whitepeony.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Bai_Mudan.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Bai_Mudan.jpg?width=720",
+    "license": "CC BY 3.0",
+    "author": "chaidrakon.ru",
+    "publicDomain": false
+   }
+  },
+  {
+   "id": "shoumei",
+   "name": "Shou Mei",
+   "aka": "寿眉",
+   "category": "White",
+   "origin": "China",
+   "grams": 3,
+   "tsp": 2.5,
+   "tempC": [
+    85,
+    90
+   ],
+   "steepSec": [
+    240,
+    300
+   ],
+   "resteeps": 3,
+   "notes": "Later-picked leaves; fruity, ages well.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Shou Mei tea.JPG",
+    "asset": "img/shoumei.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Shou_Mei_tea.JPG",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Shou_Mei_tea.JPG?width=720",
+    "license": "Public domain",
+    "author": "User:Matros",
+    "publicDomain": true
+   }
+  },
+  {
+   "id": "moonlight",
+   "name": "Moonlight White",
+   "aka": "月光白",
+   "category": "White",
+   "origin": "China",
+   "grams": 3,
+   "tsp": 2.5,
+   "tempC": [
+    80,
+    85
+   ],
+   "steepSec": [
+    180,
+    240
+   ],
+   "resteeps": 3,
+   "notes": "Yunnan white with dark/light leaves; sweet and fruity.",
+   "cupMl": 250,
+   "photo": null
+  },
+  {
+   "id": "darjeelingwhite",
+   "name": "Darjeeling White",
+   "aka": "",
+   "category": "White",
+   "origin": "India",
+   "grams": 3,
+   "tsp": 2,
+   "tempC": [
+    75,
+    80
+   ],
+   "steepSec": [
+    180,
+    240
+   ],
+   "resteeps": 2,
+   "notes": "Muscatel hints in a delicate white style.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Darjeeling White Tea.jpg",
+    "asset": "img/darjeelingwhite.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Darjeeling_White_Tea.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Darjeeling_White_Tea.jpg?width=720",
+    "license": "CC BY-SA 3.0",
+    "author": "Benoy",
+    "publicDomain": false
+   }
+  },
+  {
+   "id": "junshan",
+   "name": "Junshan Yinzhen",
+   "aka": "君山银针",
+   "category": "Yellow",
+   "origin": "China",
+   "grams": 3,
+   "tsp": 2,
+   "tempC": [
+    75,
+    80
+   ],
+   "steepSec": [
+    120,
+    180
+   ],
+   "resteeps": 2,
+   "notes": "Rare yellow tea; buds dance upright in a glass.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Yinzhen.jpg",
+    "asset": "img/junshan.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Yinzhen.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Yinzhen.jpg?width=720",
+    "license": "CC BY-SA 3.0",
+    "author": "Wikimedia Commons contributor",
+    "publicDomain": false
+   }
+  },
+  {
+   "id": "huoshan",
+   "name": "Huoshan Huangya",
+   "aka": "霍山黄芽",
+   "category": "Yellow",
+   "origin": "China",
+   "grams": 3,
+   "tsp": 1.5,
+   "tempC": [
+    75,
+    80
+   ],
+   "steepSec": [
+    120,
+    180
+   ],
+   "resteeps": 2,
+   "notes": "Mellow, sweet-corn notes.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Huoshan Huangya tea leaves.jpg",
+    "asset": "img/huoshan.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Huoshan_Huangya_tea_leaves.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Huoshan_Huangya_tea_leaves.jpg?width=720",
+    "license": "CC BY-SA 3.0",
+    "author": "Wikimedia Commons contributor",
+    "publicDomain": false
+   }
+  },
+  {
+   "id": "mengding",
+   "name": "Meng Ding Huangya",
+   "aka": "蒙顶黄芽",
+   "category": "Yellow",
+   "origin": "China",
+   "grams": 3,
+   "tsp": 1.5,
+   "tempC": [
+    75,
+    80
+   ],
+   "steepSec": [
+    120,
+    180
+   ],
+   "resteeps": 2,
+   "notes": "Sichuan yellow tea; smooth and nutty.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Yellow-Tea-Hunan (1).JPG",
+    "asset": "img/mengding.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Yellow-Tea-Hunan_%281%29.JPG",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Yellow-Tea-Hunan_%281%29.JPG?width=720",
+    "license": "CC BY-SA 4.0",
+    "author": "Whiteness",
+    "publicDomain": false
+   }
+  },
+  {
+   "id": "tieguanyin",
+   "name": "Tieguanyin",
+   "aka": "铁观音 Iron Goddess",
+   "category": "Oolong",
+   "origin": "China",
+   "grams": 4,
+   "tsp": 1.5,
+   "tempC": [
+    90,
+    95
+   ],
+   "steepSec": [
+    180,
+    300
+   ],
+   "resteeps": 4,
+   "notes": "Rolled leaf opens over several infusions; floral.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Tieguanyin2.jpg",
+    "asset": "img/tieguanyin.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Tieguanyin2.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Tieguanyin2.jpg?width=720",
+    "license": "Public domain",
+    "author": "Quelcrime",
+    "publicDomain": true
+   }
+  },
+  {
+   "id": "dahongpao",
+   "name": "Da Hong Pao",
+   "aka": "大红袍",
+   "category": "Oolong",
+   "origin": "China",
+   "grams": 4,
+   "tsp": 2,
+   "tempC": [
+    95,
+    100
+   ],
+   "steepSec": [
+    180,
+    240
+   ],
+   "resteeps": 4,
+   "notes": "Wuyi rock oolong; roasted, mineral finish.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Da Hong Pao Oolong tea leaf.jpg",
+    "asset": "img/dahongpao.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Da_Hong_Pao_Oolong_tea_leaf.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Da_Hong_Pao_Oolong_tea_leaf.jpg?width=720",
+    "license": "CC BY-SA 3.0",
+    "author": "Iateasquirrel",
+    "publicDomain": false
+   }
+  },
+  {
+   "id": "rougui",
+   "name": "Rou Gui",
+   "aka": "肉桂",
+   "category": "Oolong",
+   "origin": "China",
+   "grams": 4,
+   "tsp": 2,
+   "tempC": [
+    95,
+    100
+   ],
+   "steepSec": [
+    180,
+    240
+   ],
+   "resteeps": 4,
+   "notes": "Wuyi rock tea with a cinnamon-spice character.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Rou Gui Oolong tea leaf.jpg",
+    "asset": "img/rougui.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Rou_Gui_Oolong_tea_leaf.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Rou_Gui_Oolong_tea_leaf.jpg?width=720",
+    "license": "CC BY-SA 3.0",
+    "author": "Iateasquirrel",
+    "publicDomain": false
+   }
+  },
+  {
+   "id": "shuixian",
+   "name": "Shui Xian",
+   "aka": "水仙",
+   "category": "Oolong",
+   "origin": "China",
+   "grams": 4,
+   "tsp": 2,
+   "tempC": [
+    95,
+    100
+   ],
+   "steepSec": [
+    180,
+    240
+   ],
+   "resteeps": 4,
+   "notes": "Old-bush Wuyi oolong; woody and smooth.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Shui Xian.jpg",
+    "asset": "img/shuixian.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Shui_Xian.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Shui_Xian.jpg?width=720",
+    "license": "CC BY-SA 4.0",
+    "author": "Difference engine",
+    "publicDomain": false
+   }
+  },
+  {
+   "id": "dancong",
+   "name": "Phoenix Dancong",
+   "aka": "凤凰单丛",
+   "category": "Oolong",
+   "origin": "China",
+   "grams": 3,
+   "tsp": 2,
+   "tempC": [
+    90,
+    95
+   ],
+   "steepSec": [
+    120,
+    180
+   ],
+   "resteeps": 4,
+   "notes": "Single-bush oolong with intense natural fruit/floral aromas.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Duck shit aroma tea 2.jpg",
+    "asset": "img/dancong.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Duck_shit_aroma_tea_2.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Duck_shit_aroma_tea_2.jpg?width=720",
+    "license": "CC0",
+    "author": "Mx. Granger",
+    "publicDomain": true
+   }
+  },
+  {
+   "id": "dongding",
+   "name": "Dong Ding",
+   "aka": "冻顶",
+   "category": "Oolong",
+   "origin": "Taiwan",
+   "grams": 4,
+   "tsp": 1.5,
+   "tempC": [
+    90,
+    95
+   ],
+   "steepSec": [
+    180,
+    240
+   ],
+   "resteeps": 4,
+   "notes": "Medium-roast rolled oolong; nutty and sweet.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Dong Ding tea.jpg",
+    "asset": "img/dongding.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Dong_Ding_tea.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Dong_Ding_tea.jpg?width=720",
+    "license": "CC BY-SA 4.0",
+    "author": "Waliy sherpa",
+    "publicDomain": false
+   }
+  },
+  {
+   "id": "alishan",
+   "name": "Alishan High Mountain",
+   "aka": "阿里山",
+   "category": "Oolong",
+   "origin": "Taiwan",
+   "grams": 4,
+   "tsp": 1.5,
+   "tempC": [
+    85,
+    95
+   ],
+   "steepSec": [
+    180,
+    240
+   ],
+   "resteeps": 4,
+   "notes": "Green high-mountain oolong; creamy and floral.",
+   "cupMl": 250,
+   "photo": {
+    "file": "高山茶 1.jpg",
+    "asset": "img/alishan.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:%E9%AB%98%E5%B1%B1%E8%8C%B6_1.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/%E9%AB%98%E5%B1%B1%E8%8C%B6_1.jpg?width=720",
+    "license": "CC0",
+    "author": "Mx. Granger",
+    "publicDomain": true
+   }
+  },
+  {
+   "id": "milkoolong",
+   "name": "Milk Oolong",
+   "aka": "Jin Xuan 金萱",
+   "category": "Oolong",
+   "origin": "Taiwan",
+   "grams": 4,
+   "tsp": 1.5,
+   "tempC": [
+    85,
+    90
+   ],
+   "steepSec": [
+    180,
+    240
+   ],
+   "resteeps": 4,
+   "notes": "Naturally buttery, creamy cultivar.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Jin Xuan oolong tea.jpg",
+    "asset": "img/milkoolong.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Jin_Xuan_oolong_tea.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Jin_Xuan_oolong_tea.jpg?width=720",
+    "license": "CC BY-SA 4.0",
+    "author": "Difference engine",
+    "publicDomain": false
+   }
+  },
+  {
+   "id": "orientalbeauty",
+   "name": "Oriental Beauty",
+   "aka": "东方美人 Bai Hao",
+   "category": "Oolong",
+   "origin": "Taiwan",
+   "grams": 3,
+   "tsp": 2.5,
+   "tempC": [
+    85,
+    90
+   ],
+   "steepSec": [
+    180,
+    240
+   ],
+   "resteeps": 3,
+   "notes": "Insect-bitten leaves give honey and muscatel notes.",
+   "cupMl": 250,
+   "photo": {
+    "file": "동방미인1.jpg",
+    "asset": "img/orientalbeauty.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:%EB%8F%99%EB%B0%A9%EB%AF%B8%EC%9D%B81.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/%EB%8F%99%EB%B0%A9%EB%AF%B8%EC%9D%B81.jpg?width=720",
+    "license": "CC BY-SA 4.0",
+    "author": "Gcd822",
+    "publicDomain": false
+   }
+  },
+  {
+   "id": "baozhong",
+   "name": "Baozhong",
+   "aka": "包种",
+   "category": "Oolong",
+   "origin": "Taiwan",
+   "grams": 3,
+   "tsp": 2.5,
+   "tempC": [
+    85,
+    90
+   ],
+   "steepSec": [
+    180,
+    240
+   ],
+   "resteeps": 3,
+   "notes": "Lightly oxidised twisted leaf; very floral.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Spring pouchong tea leaves on plate.jpg",
+    "asset": "img/baozhong.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Spring_pouchong_tea_leaves_on_plate.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Spring_pouchong_tea_leaves_on_plate.jpg?width=720",
+    "license": "CC BY-SA 3.0",
+    "author": "Richard Corner",
+    "publicDomain": false
+   }
+  },
+  {
+   "id": "assam",
+   "name": "Assam",
+   "aka": "",
+   "category": "Black",
+   "origin": "India",
+   "grams": 2.5,
+   "tsp": 1,
+   "tempC": [
+    95,
+    100
+   ],
+   "steepSec": [
+    180,
+    300
+   ],
+   "resteeps": 1,
+   "notes": "Malty and strong; takes milk well.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Assam-Tee SFTGFOP1.jpg",
+    "asset": "img/assam.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Assam-Tee_SFTGFOP1.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Assam-Tee_SFTGFOP1.jpg?width=720",
+    "license": "CC BY-SA 3.0",
+    "author": "soultea.de/André Helbig",
+    "publicDomain": false
+   }
+  },
+  {
+   "id": "darjeeling1",
+   "name": "Darjeeling First Flush",
+   "aka": "",
+   "category": "Black",
+   "origin": "India",
+   "grams": 2.5,
+   "tsp": 1.5,
+   "tempC": [
+    85,
+    90
+   ],
+   "steepSec": [
+    150,
+    180
+   ],
+   "resteeps": 1,
+   "notes": "Spring harvest; light, floral — lower temp avoids bitterness.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Darjeeling-tea-first-flush-in-cup.jpg",
+    "asset": "img/darjeeling1.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Darjeeling-tea-first-flush-in-cup.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Darjeeling-tea-first-flush-in-cup.jpg?width=720",
+    "license": "CC BY-SA 2.5",
+    "author": "David J. Fred",
+    "publicDomain": false
+   }
+  },
+  {
+   "id": "darjeeling2",
+   "name": "Darjeeling Second Flush",
+   "aka": "",
+   "category": "Black",
+   "origin": "India",
+   "grams": 2.5,
+   "tsp": 1.5,
+   "tempC": [
+    90,
+    95
+   ],
+   "steepSec": [
+    180,
+    240
+   ],
+   "resteeps": 1,
+   "notes": "Summer harvest; the classic muscatel cup.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Darjeeling, India, Darjeeling tea leaves.jpg",
+    "asset": "img/darjeeling2.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Darjeeling%2C_India%2C_Darjeeling_tea_leaves.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Darjeeling%2C_India%2C_Darjeeling_tea_leaves.jpg?width=720",
+    "license": "CC BY 4.0",
+    "author": "Vyacheslav Argenberg",
+    "publicDomain": false
+   }
+  },
+  {
+   "id": "nilgiri",
+   "name": "Nilgiri",
+   "aka": "",
+   "category": "Black",
+   "origin": "India",
+   "grams": 2.5,
+   "tsp": 1,
+   "tempC": [
+    90,
+    95
+   ],
+   "steepSec": [
+    180,
+    240
+   ],
+   "resteeps": 1,
+   "notes": "Bright, fragrant South Indian black; great iced.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Tea plantations near Masinagudi, Nilgiris.jpg",
+    "asset": "img/nilgiri.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Tea_plantations_near_Masinagudi%2C_Nilgiris.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Tea_plantations_near_Masinagudi%2C_Nilgiris.jpg?width=720",
+    "license": "CC BY-SA 4.0",
+    "author": "Shaan Vinoth",
+    "publicDomain": false
+   }
+  },
+  {
+   "id": "ceylon",
+   "name": "Ceylon",
+   "aka": "",
+   "category": "Black",
+   "origin": "Sri Lanka",
+   "grams": 2.5,
+   "tsp": 1,
+   "tempC": [
+    95,
+    100
+   ],
+   "steepSec": [
+    180,
+    300
+   ],
+   "resteeps": 1,
+   "notes": "Bright and citrusy; works with or without milk.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Ceylon tea Leafs.JPG",
+    "asset": "img/ceylon.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Ceylon_tea_Leafs.JPG",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Ceylon_tea_Leafs.JPG?width=720",
+    "license": "CC BY 3.0",
+    "author": "HeroidShehu",
+    "publicDomain": false
+   }
+  },
+  {
+   "id": "kenya",
+   "name": "Kenyan Black",
+   "aka": "",
+   "category": "Black",
+   "origin": "Kenya",
+   "grams": 2.5,
+   "tsp": 1,
+   "tempC": [
+    95,
+    100
+   ],
+   "steepSec": [
+    180,
+    240
+   ],
+   "resteeps": 1,
+   "notes": "Brisk, bold, deep red cup.",
+   "cupMl": 250,
+   "photo": {
+    "file": "KER - Tea pickers working near Kericho, Kenya, 2012.jpg",
+    "asset": "img/kenya.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:KER_-_Tea_pickers_working_near_Kericho%2C_Kenya%2C_2012.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/KER_-_Tea_pickers_working_near_Kericho%2C_Kenya%2C_2012.jpg?width=720",
+    "license": "CC BY-SA 4.0",
+    "author": "Josep M. Gracia",
+    "publicDomain": false
+   }
+  },
+  {
+   "id": "nepal",
+   "name": "Nepal Black",
+   "aka": "",
+   "category": "Black",
+   "origin": "Nepal",
+   "grams": 2.5,
+   "tsp": 1.5,
+   "tempC": [
+    90,
+    95
+   ],
+   "steepSec": [
+    180,
+    240
+   ],
+   "resteeps": 1,
+   "notes": "Darjeeling-like neighbour; soft and fruity.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Kanyam tea garden Nepal.jpg",
+    "asset": "img/nepal.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Kanyam_tea_garden_Nepal.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Kanyam_tea_garden_Nepal.jpg?width=720",
+    "license": "CC BY 4.0",
+    "author": "Kankai Desk",
+    "publicDomain": false
+   }
+  },
+  {
+   "id": "keemun",
+   "name": "Keemun",
+   "aka": "祁门红茶",
+   "category": "Black",
+   "origin": "China",
+   "grams": 3,
+   "tsp": 1,
+   "tempC": [
+    90,
+    95
+   ],
+   "steepSec": [
+    180,
+    300
+   ],
+   "resteeps": 2,
+   "notes": "Winey, slightly smoky, cocoa notes.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Keemun FTGFOP (1).JPG",
+    "asset": "img/keemun.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Keemun_FTGFOP_%281%29.JPG",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Keemun_FTGFOP_%281%29.JPG?width=720",
+    "license": "CC BY-SA 4.0",
+    "author": "Whiteness",
+    "publicDomain": false
+   }
+  },
+  {
+   "id": "dianhong",
+   "name": "Dian Hong (Yunnan Black)",
+   "aka": "滇红",
+   "category": "Black",
+   "origin": "China",
+   "grams": 3,
+   "tsp": 2,
+   "tempC": [
+    90,
+    95
+   ],
+   "steepSec": [
+    180,
+    240
+   ],
+   "resteeps": 2,
+   "notes": "Golden-tipped; sweet pepper and cocoa.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Dianhong-Jinluo tea.jpg",
+    "asset": "img/dianhong.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Dianhong-Jinluo_tea.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Dianhong-Jinluo_tea.jpg?width=720",
+    "license": "CC0",
+    "author": "Fumikas Sagisavas",
+    "publicDomain": true
+   }
+  },
+  {
+   "id": "goldenmonkey",
+   "name": "Golden Monkey",
+   "aka": "金猴",
+   "category": "Black",
+   "origin": "China",
+   "grams": 3,
+   "tsp": 2,
+   "tempC": [
+    90,
+    95
+   ],
+   "steepSec": [
+    180,
+    240
+   ],
+   "resteeps": 2,
+   "notes": "Fujian black with golden tips; smooth and sweet.",
+   "cupMl": 250,
+   "photo": null
+  },
+  {
+   "id": "jinjunmei",
+   "name": "Jin Jun Mei",
+   "aka": "金骏眉",
+   "category": "Black",
+   "origin": "China",
+   "grams": 3,
+   "tsp": 2,
+   "tempC": [
+    85,
+    90
+   ],
+   "steepSec": [
+    120,
+    180
+   ],
+   "resteeps": 3,
+   "notes": "Bud-only Wuyi black; honey and malt.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Jin Jun Mei tea.jpg",
+    "asset": "img/jinjunmei.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Jin_Jun_Mei_tea.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Jin_Jun_Mei_tea.jpg?width=720",
+    "license": "CC BY-SA 3.0",
+    "author": "Msrasnw",
+    "publicDomain": false
+   }
+  },
+  {
+   "id": "lapsang",
+   "name": "Lapsang Souchong",
+   "aka": "正山小种",
+   "category": "Black",
+   "origin": "China",
+   "grams": 2.5,
+   "tsp": 1.5,
+   "tempC": [
+    95,
+    100
+   ],
+   "steepSec": [
+    180,
+    300
+   ],
+   "resteeps": 1,
+   "notes": "Pine-smoked; campfire aroma.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Lapsang souchong tea.jpg",
+    "asset": "img/lapsang.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Lapsang_souchong_tea.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Lapsang_souchong_tea.jpg?width=720",
+    "license": "CC BY-SA 3.0",
+    "author": "Deltabeignet",
+    "publicDomain": false
+   }
+  },
+  {
+   "id": "rubyred",
+   "name": "Ruby Red (Hong Yu)",
+   "aka": "红玉 Ruby 18",
+   "category": "Black",
+   "origin": "Taiwan",
+   "grams": 3,
+   "tsp": 2,
+   "tempC": [
+    90,
+    95
+   ],
+   "steepSec": [
+    180,
+    240
+   ],
+   "resteeps": 2,
+   "notes": "Sun Moon Lake black; cinnamon and mint notes.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Taiwanese tea no 18.jpg",
+    "asset": "img/rubyred.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Taiwanese_tea_no_18.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Taiwanese_tea_no_18.jpg?width=720",
+    "license": "CC BY-SA 4.0",
+    "author": "Alankang",
+    "publicDomain": false
+   }
+  },
+  {
+   "id": "azoresblack",
+   "name": "Azores Black Tea",
+   "aka": "Gorreana Orange Pekoe",
+   "category": "Black",
+   "origin": "Portugal (Azores)",
+   "grams": 2.5,
+   "tsp": 1,
+   "tempC": [
+    95,
+    100
+   ],
+   "steepSec": [
+    180,
+    240
+   ],
+   "resteeps": 1,
+   "notes": "Grown pesticide-free on São Miguel since 1883.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Cup of tea at the Gorreana tea factory.jpg",
+    "asset": "img/azoresblack.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Cup_of_tea_at_the_Gorreana_tea_factory.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Cup_of_tea_at_the_Gorreana_tea_factory.jpg?width=720",
+    "license": "CC BY-SA 4.0",
+    "author": "Kritzolina",
+    "publicDomain": false
+   }
+  },
+  {
+   "id": "earlgrey",
+   "name": "Earl Grey",
+   "aka": "",
+   "category": "Black",
+   "origin": "Blend",
+   "grams": 2.5,
+   "tsp": 1,
+   "tempC": [
+    95,
+    100
+   ],
+   "steepSec": [
+    180,
+    240
+   ],
+   "resteeps": 1,
+   "notes": "Black tea scented with bergamot oil.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Earl Grey Tea.jpg",
+    "asset": "img/earlgrey.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Earl_Grey_Tea.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Earl_Grey_Tea.jpg?width=720",
+    "license": "CC BY 3.0",
+    "author": "Sebastian Stabinger",
+    "publicDomain": false
+   }
+  },
+  {
+   "id": "ladygrey",
+   "name": "Lady Grey",
+   "aka": "",
+   "category": "Black",
+   "origin": "Blend",
+   "grams": 2.5,
+   "tsp": 1,
+   "tempC": [
+    95,
+    100
+   ],
+   "steepSec": [
+    180,
+    240
+   ],
+   "resteeps": 1,
+   "notes": "Earl Grey with extra citrus peel; softer.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Cup of Earl Gray.jpg",
+    "asset": "img/ladygrey.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Cup_of_Earl_Gray.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Cup_of_Earl_Gray.jpg?width=720",
+    "license": "CC BY 2.0",
+    "author": "David Wilmot",
+    "publicDomain": false
+   }
+  },
+  {
+   "id": "englishbreakfast",
+   "name": "English Breakfast",
+   "aka": "",
+   "category": "Black",
+   "origin": "Blend",
+   "grams": 2.5,
+   "tsp": 1,
+   "tempC": [
+    100,
+    100
+   ],
+   "steepSec": [
+    240,
+    300
+   ],
+   "resteeps": 1,
+   "notes": "Full-bodied morning blend; milk optional.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Mug of English breakfast tea.jpg",
+    "asset": "img/englishbreakfast.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Mug_of_English_breakfast_tea.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Mug_of_English_breakfast_tea.jpg?width=720",
+    "license": "CC BY 2.0",
+    "author": "Mark Hillary",
+    "publicDomain": false
+   }
+  },
+  {
+   "id": "irishbreakfast",
+   "name": "Irish Breakfast",
+   "aka": "",
+   "category": "Black",
+   "origin": "Blend",
+   "grams": 2.5,
+   "tsp": 1,
+   "tempC": [
+    100,
+    100
+   ],
+   "steepSec": [
+    240,
+    300
+   ],
+   "resteeps": 1,
+   "notes": "Assam-heavy and very strong.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Cup of Milk Tea.jpg",
+    "asset": "img/irishbreakfast.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Cup_of_Milk_Tea.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Cup_of_Milk_Tea.jpg?width=720",
+    "license": "CC BY-SA 4.0",
+    "author": "Gaurav Dhwaj Khadka",
+    "publicDomain": false
+   }
+  },
+  {
+   "id": "russiancaravan",
+   "name": "Russian Caravan",
+   "aka": "",
+   "category": "Black",
+   "origin": "Blend",
+   "grams": 2.5,
+   "tsp": 1.5,
+   "tempC": [
+    95,
+    100
+   ],
+   "steepSec": [
+    240,
+    300
+   ],
+   "resteeps": 1,
+   "notes": "Keemun + oolong + a touch of smoke.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Podstakannik foto 06052008.jpg",
+    "asset": "img/russiancaravan.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Podstakannik_foto_06052008.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Podstakannik_foto_06052008.jpg?width=720",
+    "license": "Public domain",
+    "author": "A. Myasnikov",
+    "publicDomain": true
+   }
+  },
+  {
+   "id": "masalachai",
+   "name": "Masala Chai",
+   "aka": "",
+   "category": "Black",
+   "origin": "India",
+   "grams": 3,
+   "tsp": 1,
+   "tempC": [
+    100,
+    100
+   ],
+   "steepSec": [
+    300,
+    420
+   ],
+   "resteeps": 0,
+   "notes": "Simmer tea with milk, ginger, cardamom, cinnamon, clove; strain.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Masala Chai.JPG",
+    "asset": "img/masalachai.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Masala_Chai.JPG",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Masala_Chai.JPG?width=720",
+    "license": "Public domain",
+    "author": "Miansari66",
+    "publicDomain": true
+   }
+  },
+  {
+   "id": "turkish",
+   "name": "Turkish Çay",
+   "aka": "Rize tea",
+   "category": "Black",
+   "origin": "Turkey",
+   "grams": 3,
+   "tsp": 1.5,
+   "tempC": [
+    100,
+    100
+   ],
+   "steepSec": [
+    600,
+    900
+   ],
+   "resteeps": 0,
+   "notes": "Brew strong in the top pot of a çaydanlık, dilute in the glass.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Turkish tea with classical glass.jpg",
+    "asset": "img/turkish.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Turkish_tea_with_classical_glass.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Turkish_tea_with_classical_glass.jpg?width=720",
+    "license": "CC0",
+    "author": "eXploration Etoile",
+    "publicDomain": true
+   }
+  },
+  {
+   "id": "sheng",
+   "name": "Sheng Pu-erh (Raw)",
+   "aka": "生普洱",
+   "category": "Dark & Pu-erh",
+   "origin": "China",
+   "grams": 4,
+   "tsp": 1.5,
+   "tempC": [
+    90,
+    95
+   ],
+   "steepSec": [
+    120,
+    180
+   ],
+   "resteeps": 5,
+   "notes": "Rinse leaves 5 s first; bright, bitter-sweet, ages over decades.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Pu-erh tea front.JPG",
+    "asset": "img/sheng.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Pu-erh_tea_front.JPG",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Pu-erh_tea_front.JPG?width=720",
+    "license": "CC BY-SA 3.0",
+    "author": "静葉",
+    "publicDomain": false
+   }
+  },
+  {
+   "id": "shou",
+   "name": "Shou Pu-erh (Ripe)",
+   "aka": "熟普洱",
+   "category": "Dark & Pu-erh",
+   "origin": "China",
+   "grams": 4,
+   "tsp": 1.5,
+   "tempC": [
+    95,
+    100
+   ],
+   "steepSec": [
+    180,
+    240
+   ],
+   "resteeps": 5,
+   "notes": "Rinse first; earthy, smooth, dark as coffee.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Soultea-Pu-erh-first-grade-kanne.jpg",
+    "asset": "img/shou.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Soultea-Pu-erh-first-grade-kanne.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Soultea-Pu-erh-first-grade-kanne.jpg?width=720",
+    "license": "CC BY 3.0",
+    "author": "soultea.de/André Helbig",
+    "publicDomain": false
+   }
+  },
+  {
+   "id": "liubao",
+   "name": "Liu Bao",
+   "aka": "六堡茶",
+   "category": "Dark & Pu-erh",
+   "origin": "China",
+   "grams": 4,
+   "tsp": 1.5,
+   "tempC": [
+    95,
+    100
+   ],
+   "steepSec": [
+    120,
+    180
+   ],
+   "resteeps": 5,
+   "notes": "Guangxi dark tea; betel-nut and wood notes.",
+   "cupMl": 250,
+   "photo": {
+    "file": "JinHua \"golden flower\" from Liu Bao - 28198313680.jpg",
+    "asset": "img/liubao.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:JinHua_%22golden_flower%22_from_Liu_Bao_-_28198313680.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/JinHua_%22golden_flower%22_from_Liu_Bao_-_28198313680.jpg?width=720",
+    "license": "CC BY-SA 2.0",
+    "author": "Cosmin Dordea",
+    "publicDomain": false
+   }
+  },
+  {
+   "id": "fuzhuan",
+   "name": "Fu Brick",
+   "aka": "茯砖 Fu Zhuan",
+   "category": "Dark & Pu-erh",
+   "origin": "China",
+   "grams": 4,
+   "tsp": 1.5,
+   "tempC": [
+    100,
+    100
+   ],
+   "steepSec": [
+    180,
+    300
+   ],
+   "resteeps": 4,
+   "notes": "Hunan brick with 'golden flowers'; can also be simmered.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Anhua Fuzhuan Fermented Tea.jpg",
+    "asset": "img/fuzhuan.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Anhua_Fuzhuan_Fermented_Tea.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Anhua_Fuzhuan_Fermented_Tea.jpg?width=720",
+    "license": "CC BY-SA 4.0",
+    "author": "Kasuga",
+    "publicDomain": false
+   }
+  },
+  {
+   "id": "chamomile",
+   "name": "Chamomile",
+   "aka": "Camomila",
+   "category": "Herbal",
+   "origin": "Herbal",
+   "grams": 2,
+   "tsp": 2,
+   "tempC": [
+    95,
+    100
+   ],
+   "steepSec": [
+    300,
+    420
+   ],
+   "resteeps": 0,
+   "notes": "Cover while steeping to keep the aroma in.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Loose chamomile tea.jpg",
+    "asset": "img/chamomile.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Loose_chamomile_tea.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Loose_chamomile_tea.jpg?width=720",
+    "license": "Public domain",
+    "author": "Ehedaya",
+    "publicDomain": true
+   }
+  },
+  {
+   "id": "peppermint",
+   "name": "Peppermint",
+   "aka": "Hortelã-pimenta",
+   "category": "Herbal",
+   "origin": "Herbal",
+   "grams": 2,
+   "tsp": 2,
+   "tempC": [
+    95,
+    100
+   ],
+   "steepSec": [
+    300,
+    420
+   ],
+   "resteeps": 1,
+   "notes": "Cover the cup; refreshing hot or iced.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Peppermint Tea in a pot - Abyssinia.jpg",
+    "asset": "img/peppermint.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Peppermint_Tea_in_a_pot_-_Abyssinia.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Peppermint_Tea_in_a_pot_-_Abyssinia.jpg?width=720",
+    "license": "CC0",
+    "author": "Andy Li",
+    "publicDomain": true
+   }
+  },
+  {
+   "id": "spearmint",
+   "name": "Spearmint",
+   "aka": "Hortelã",
+   "category": "Herbal",
+   "origin": "Herbal",
+   "grams": 2,
+   "tsp": 2,
+   "tempC": [
+    95,
+    100
+   ],
+   "steepSec": [
+    300,
+    420
+   ],
+   "resteeps": 1,
+   "notes": "Sweeter and milder than peppermint.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Mint leaves (Mentha spicata).jpg",
+    "asset": "img/spearmint.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Mint_leaves_%28Mentha_spicata%29.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Mint_leaves_%28Mentha_spicata%29.jpg?width=720",
+    "license": "CC BY-SA 4.0",
+    "author": "Commonists",
+    "publicDomain": false
+   }
+  },
+  {
+   "id": "lemonverbena",
+   "name": "Lemon Verbena",
+   "aka": "Lúcia-lima",
+   "category": "Herbal",
+   "origin": "Herbal",
+   "grams": 1.5,
+   "tsp": 2,
+   "tempC": [
+    95,
+    100
+   ],
+   "steepSec": [
+    300,
+    420
+   ],
+   "resteeps": 1,
+   "notes": "Bright lemon aroma; a Portuguese favourite.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Leaves of Aloysia citrodora.jpg",
+    "asset": "img/lemonverbena.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Leaves_of_Aloysia_citrodora.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Leaves_of_Aloysia_citrodora.jpg?width=720",
+    "license": "CC BY-SA 4.0",
+    "author": "ViajeroExtraviado",
+    "publicDomain": false
+   }
+  },
+  {
+   "id": "lemonbalm",
+   "name": "Lemon Balm",
+   "aka": "Erva-cidreira",
+   "category": "Herbal",
+   "origin": "Herbal",
+   "grams": 2,
+   "tsp": 2,
+   "tempC": [
+    95,
+    100
+   ],
+   "steepSec": [
+    300,
+    420
+   ],
+   "resteeps": 1,
+   "notes": "Gentle lemon-mint flavour.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Melissa officinalis, 2025-07-13.jpg",
+    "asset": "img/lemonbalm.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Melissa_officinalis%2C_2025-07-13.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Melissa_officinalis%2C_2025-07-13.jpg?width=720",
+    "license": "CC0",
+    "author": "Cbaile19",
+    "publicDomain": true
+   }
+  },
+  {
+   "id": "lemongrass",
+   "name": "Lemongrass",
+   "aka": "Capim-limão",
+   "category": "Herbal",
+   "origin": "Herbal",
+   "grams": 2,
+   "tsp": 1.5,
+   "tempC": [
+    100,
+    100
+   ],
+   "steepSec": [
+    300,
+    420
+   ],
+   "resteeps": 1,
+   "notes": "Bruise fresh stalks or use cut dried leaf.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Lemongrass Fresh.jpg",
+    "asset": "img/lemongrass.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Lemongrass_Fresh.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Lemongrass_Fresh.jpg?width=720",
+    "license": "CC0",
+    "author": "စာကလေး",
+    "publicDomain": true
+   }
+  },
+  {
+   "id": "linden",
+   "name": "Linden",
+   "aka": "Tília",
+   "category": "Herbal",
+   "origin": "Herbal",
+   "grams": 2,
+   "tsp": 2,
+   "tempC": [
+    95,
+    100
+   ],
+   "steepSec": [
+    300,
+    420
+   ],
+   "resteeps": 0,
+   "notes": "Honey-floral blossoms; classic before bed.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Tilia cordata flowers in a jar.jpg",
+    "asset": "img/linden.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Tilia_cordata_flowers_in_a_jar.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Tilia_cordata_flowers_in_a_jar.jpg?width=720",
+    "license": "CC0",
+    "author": "Gustamons",
+    "publicDomain": true
+   }
+  },
+  {
+   "id": "rooibos",
+   "name": "Rooibos",
+   "aka": "Red bush",
+   "category": "Herbal",
+   "origin": "South Africa",
+   "grams": 3,
+   "tsp": 1,
+   "tempC": [
+    100,
+    100
+   ],
+   "steepSec": [
+    300,
+    420
+   ],
+   "resteeps": 1,
+   "notes": "Caffeine-free; hard to over-steep.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Rooibos geschnitten.jpg",
+    "asset": "img/rooibos.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Rooibos_geschnitten.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Rooibos_geschnitten.jpg?width=720",
+    "license": "CC BY-SA 3.0",
+    "author": "soultea.de/André Helbig",
+    "publicDomain": false
+   }
+  },
+  {
+   "id": "greenrooibos",
+   "name": "Green Rooibos",
+   "aka": "Unfermented rooibos",
+   "category": "Herbal",
+   "origin": "South Africa",
+   "grams": 3,
+   "tsp": 1,
+   "tempC": [
+    85,
+    95
+   ],
+   "steepSec": [
+    240,
+    300
+   ],
+   "resteeps": 1,
+   "notes": "Lighter, grassier version of rooibos.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Greenrooibos.jpg",
+    "asset": "img/greenrooibos.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Greenrooibos.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Greenrooibos.jpg?width=720",
+    "license": "CC BY 3.0",
+    "author": "Badagnani",
+    "publicDomain": false
+   }
+  },
+  {
+   "id": "honeybush",
+   "name": "Honeybush",
+   "aka": "",
+   "category": "Herbal",
+   "origin": "South Africa",
+   "grams": 3,
+   "tsp": 1,
+   "tempC": [
+    100,
+    100
+   ],
+   "steepSec": [
+    300,
+    420
+   ],
+   "resteeps": 1,
+   "notes": "Like rooibos with a honeyed sweetness.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Honigbusch (Honeybush) geschnitten und getrocknet.jpg",
+    "asset": "img/honeybush.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Honigbusch_%28Honeybush%29_geschnitten_und_getrocknet.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Honigbusch_%28Honeybush%29_geschnitten_und_getrocknet.jpg?width=720",
+    "license": "CC BY-SA 3.0",
+    "author": "soultea.de/André Helbig",
+    "publicDomain": false
+   }
+  },
+  {
+   "id": "hibiscus",
+   "name": "Hibiscus",
+   "aka": "Karkadé / Bissap",
+   "category": "Herbal",
+   "origin": "Herbal",
+   "grams": 2,
+   "tsp": 1,
+   "tempC": [
+    100,
+    100
+   ],
+   "steepSec": [
+    300,
+    420
+   ],
+   "resteeps": 0,
+   "notes": "Tart and ruby-red; excellent cold.",
+   "cupMl": 250,
+   "photo": {
+    "file": "A glass of hibiscus tea 01.jpg",
+    "asset": "img/hibiscus.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:A_glass_of_hibiscus_tea_01.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/A_glass_of_hibiscus_tea_01.jpg?width=720",
+    "license": "CC BY 2.0",
+    "author": "claralieu",
+    "publicDomain": false
+   }
+  },
+  {
+   "id": "rosehip",
+   "name": "Rosehip",
+   "aka": "Rosa canina",
+   "category": "Herbal",
+   "origin": "Herbal",
+   "grams": 4,
+   "tsp": 1.5,
+   "tempC": [
+    100,
+    100
+   ],
+   "steepSec": [
+    480,
+    600
+   ],
+   "resteeps": 0,
+   "notes": "Crush the hips; long steep for full flavour.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Dried rosehips (Unsplash).jpg",
+    "asset": "img/rosehip.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Dried_rosehips_%28Unsplash%29.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Dried_rosehips_%28Unsplash%29.jpg?width=720",
+    "license": "CC0",
+    "author": "Maja Petric",
+    "publicDomain": true
+   }
+  },
+  {
+   "id": "fruitinfusion",
+   "name": "Fruit Infusion",
+   "aka": "Berry blend",
+   "category": "Herbal",
+   "origin": "Blend",
+   "grams": 4,
+   "tsp": 1.5,
+   "tempC": [
+    100,
+    100
+   ],
+   "steepSec": [
+    480,
+    600
+   ],
+   "resteeps": 0,
+   "notes": "Dried fruit pieces need fully boiling water and time.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Mixture for herbal tea 01.jpg",
+    "asset": "img/fruitinfusion.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Mixture_for_herbal_tea_01.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Mixture_for_herbal_tea_01.jpg?width=720",
+    "license": "CC BY-SA 4.0",
+    "author": "Miomir Magdevski",
+    "publicDomain": false
+   }
+  },
+  {
+   "id": "ginger",
+   "name": "Ginger",
+   "aka": "Gengibre",
+   "category": "Herbal",
+   "origin": "Herbal",
+   "grams": 5,
+   "tsp": 0,
+   "tempC": [
+    100,
+    100
+   ],
+   "steepSec": [
+    300,
+    600
+   ],
+   "resteeps": 0,
+   "notes": "5 g fresh slices (or 2 g dried); simmer for extra heat.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Ginger tea-01.jpg",
+    "asset": "img/ginger.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Ginger_tea-01.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Ginger_tea-01.jpg?width=720",
+    "license": "CC BY 2.0",
+    "author": "Gleb from St. Petersburg",
+    "publicDomain": false
+   }
+  },
+  {
+   "id": "fennel",
+   "name": "Fennel",
+   "aka": "Funcho",
+   "category": "Herbal",
+   "origin": "Herbal",
+   "grams": 2,
+   "tsp": 1,
+   "tempC": [
+    100,
+    100
+   ],
+   "steepSec": [
+    420,
+    600
+   ],
+   "resteeps": 0,
+   "notes": "Lightly crush the seeds first.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Fennel seeds 01.jpg",
+    "asset": "img/fennel.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Fennel_seeds_01.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Fennel_seeds_01.jpg?width=720",
+    "license": "CC BY-SA 4.0",
+    "author": "NanaYawBotar",
+    "publicDomain": false
+   }
+  },
+  {
+   "id": "licorice",
+   "name": "Licorice Root",
+   "aka": "Alcaçuz",
+   "category": "Herbal",
+   "origin": "Herbal",
+   "grams": 2,
+   "tsp": 1,
+   "tempC": [
+    100,
+    100
+   ],
+   "steepSec": [
+    420,
+    600
+   ],
+   "resteeps": 0,
+   "notes": "Naturally very sweet; often blended.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Liquiritiae radix suessholzwurzel.jpg",
+    "asset": "img/licorice.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Liquiritiae_radix_suessholzwurzel.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Liquiritiae_radix_suessholzwurzel.jpg?width=720",
+    "license": "Public domain",
+    "author": "Alcibiades",
+    "publicDomain": true
+   }
+  },
+  {
+   "id": "lavender",
+   "name": "Lavender",
+   "aka": "Alfazema",
+   "category": "Herbal",
+   "origin": "Herbal",
+   "grams": 1,
+   "tsp": 1,
+   "tempC": [
+    90,
+    95
+   ],
+   "steepSec": [
+    240,
+    300
+   ],
+   "resteeps": 0,
+   "notes": "Use sparingly — it turns soapy if overdone.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Lavender flowers (2).jpg",
+    "asset": "img/lavender.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Lavender_flowers_%282%29.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Lavender_flowers_%282%29.jpg?width=720",
+    "license": "CC BY-SA 4.0",
+    "author": "Humoyun Mehridinov",
+    "publicDomain": false
+   }
+  },
+  {
+   "id": "rosepetal",
+   "name": "Rose Petals",
+   "aka": "",
+   "category": "Herbal",
+   "origin": "Herbal",
+   "grams": 2,
+   "tsp": 3,
+   "tempC": [
+    90,
+    95
+   ],
+   "steepSec": [
+    240,
+    300
+   ],
+   "resteeps": 0,
+   "notes": "Delicate; pairs well with black or green tea.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Cup of rosebud tea with dried pink rose buds.jpg",
+    "asset": "img/rosepetal.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Cup_of_rosebud_tea_with_dried_pink_rose_buds.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Cup_of_rosebud_tea_with_dried_pink_rose_buds.jpg?width=720",
+    "license": "CC BY 4.0",
+    "author": "Loppy poppy",
+    "publicDomain": false
+   }
+  },
+  {
+   "id": "elderflower",
+   "name": "Elderflower",
+   "aka": "Sabugueiro",
+   "category": "Herbal",
+   "origin": "Herbal",
+   "grams": 2,
+   "tsp": 2,
+   "tempC": [
+    90,
+    95
+   ],
+   "steepSec": [
+    300,
+    420
+   ],
+   "resteeps": 0,
+   "notes": "Muscat-grape floral aroma.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Sambucus 1.jpg",
+    "asset": "img/elderflower.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Sambucus_1.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Sambucus_1.jpg?width=720",
+    "license": "CC0",
+    "author": "ата",
+    "publicDomain": true
+   }
+  },
+  {
+   "id": "chrysanthemum",
+   "name": "Chrysanthemum",
+   "aka": "菊花茶",
+   "category": "Herbal",
+   "origin": "China",
+   "grams": 2,
+   "tsp": 0,
+   "tempC": [
+    90,
+    95
+   ],
+   "steepSec": [
+    180,
+    300
+   ],
+   "resteeps": 2,
+   "notes": "About 5–6 dried flowers per cup; add rock sugar if you like.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Chrysanthemum tea (20240131).jpg",
+    "asset": "img/chrysanthemum.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Chrysanthemum_tea_%2820240131%29.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Chrysanthemum_tea_%2820240131%29.jpg?width=720",
+    "license": "CC0",
+    "author": "Fumikas Sagisavas",
+    "publicDomain": true
+   }
+  },
+  {
+   "id": "butterflypea",
+   "name": "Butterfly Pea Flower",
+   "aka": "Anchan",
+   "category": "Herbal",
+   "origin": "Southeast Asia",
+   "grams": 1,
+   "tsp": 0,
+   "tempC": [
+    90,
+    95
+   ],
+   "steepSec": [
+    300,
+    300
+   ],
+   "resteeps": 0,
+   "notes": "Deep blue; a squeeze of lemon turns it purple.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Butterfly-pea flower tea 1.jpg",
+    "asset": "img/butterflypea.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Butterfly-pea_flower_tea_1.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Butterfly-pea_flower_tea_1.jpg?width=720",
+    "license": "CC0",
+    "author": "Mx. Granger",
+    "publicDomain": true
+   }
+  },
+  {
+   "id": "tulsi",
+   "name": "Tulsi (Holy Basil)",
+   "aka": "",
+   "category": "Herbal",
+   "origin": "India",
+   "grams": 2,
+   "tsp": 2,
+   "tempC": [
+    100,
+    100
+   ],
+   "steepSec": [
+    300,
+    360
+   ],
+   "resteeps": 0,
+   "notes": "Peppery, clove-like herb.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Holy Basil edit2.jpg",
+    "asset": "img/tulsi.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Holy_Basil_edit2.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Holy_Basil_edit2.jpg?width=720",
+    "license": "CC BY-SA 2.5",
+    "author": "Muhammad Mahdi Karim",
+    "publicDomain": false
+   }
+  },
+  {
+   "id": "nettle",
+   "name": "Nettle",
+   "aka": "Urtiga",
+   "category": "Herbal",
+   "origin": "Herbal",
+   "grams": 2,
+   "tsp": 2,
+   "tempC": [
+    100,
+    100
+   ],
+   "steepSec": [
+    300,
+    420
+   ],
+   "resteeps": 0,
+   "notes": "Earthy and green, like spinach broth.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Urticae folium 029312.jpg",
+    "asset": "img/nettle.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Urticae_folium_029312.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Urticae_folium_029312.jpg?width=720",
+    "license": "CC BY-SA 3.0 DE",
+    "author": "Rillke",
+    "publicDomain": false
+   }
+  },
+  {
+   "id": "moringa",
+   "name": "Moringa",
+   "aka": "",
+   "category": "Herbal",
+   "origin": "Herbal",
+   "grams": 2,
+   "tsp": 1,
+   "tempC": [
+    90,
+    95
+   ],
+   "steepSec": [
+    300,
+    300
+   ],
+   "resteeps": 0,
+   "notes": "Grassy, green-tea-like leaf.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Kalamunggay (Moringa oleifera), Philippines.jpg",
+    "asset": "img/moringa.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Kalamunggay_%28Moringa_oleifera%29%2C_Philippines.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Kalamunggay_%28Moringa_oleifera%29%2C_Philippines.jpg?width=720",
+    "license": "CC0",
+    "author": "Obsidian Soul",
+    "publicDomain": true
+   }
+  },
+  {
+   "id": "cherrystem",
+   "name": "Cherry Stem",
+   "aka": "Pé de cereja",
+   "category": "Herbal",
+   "origin": "Portugal",
+   "grams": 3,
+   "tsp": 1,
+   "tempC": [
+    100,
+    100
+   ],
+   "steepSec": [
+    600,
+    600
+   ],
+   "resteeps": 0,
+   "notes": "Traditional Portuguese infusion; simmer the stems ~10 min.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Cherries With Stems (Unsplash).jpg",
+    "asset": "img/cherrystem.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Cherries_With_Stems_%28Unsplash%29.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Cherries_With_Stems_%28Unsplash%29.jpg?width=720",
+    "license": "CC0",
+    "author": "Rodion Kutsaev",
+    "publicDomain": true
+   }
+  },
+  {
+   "id": "mugicha",
+   "name": "Barley Tea",
+   "aka": "Mugicha / Boricha",
+   "category": "Herbal",
+   "origin": "Japan / Korea",
+   "grams": 5,
+   "tsp": 2,
+   "tempC": [
+    100,
+    100
+   ],
+   "steepSec": [
+    600,
+    600
+   ],
+   "resteeps": 0,
+   "notes": "Roasted barley; drink hot or chilled — or simmer.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Japanese-Barley tea-Mugicha.jpg",
+    "asset": "img/mugicha.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Japanese-Barley_tea-Mugicha.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Japanese-Barley_tea-Mugicha.jpg?width=720",
+    "license": "CC0",
+    "author": "WolfgangMichel",
+    "publicDomain": true
+   }
+  },
+  {
+   "id": "yerbamate",
+   "name": "Yerba Mate",
+   "aka": "",
+   "category": "Herbal",
+   "origin": "South America",
+   "grams": 3,
+   "tsp": 1.5,
+   "tempC": [
+    70,
+    80
+   ],
+   "steepSec": [
+    240,
+    300
+   ],
+   "resteeps": 2,
+   "notes": "Never boiling. In a traditional gourd use far more leaf and refill.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Traditional mate set calabash gourd with La Merced yerba mate.jpg",
+    "asset": "img/yerbamate.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Traditional_mate_set_calabash_gourd_with_La_Merced_yerba_mate.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Traditional_mate_set_calabash_gourd_with_La_Merced_yerba_mate.jpg?width=720",
+    "license": "CC BY-SA 4.0",
+    "author": "Siarhei Besarab",
+    "publicDomain": false
+   }
+  },
+  {
+   "id": "guayusa",
+   "name": "Guayusa",
+   "aka": "",
+   "category": "Herbal",
+   "origin": "Ecuador",
+   "grams": 3,
+   "tsp": 1.5,
+   "tempC": [
+    90,
+    100
+   ],
+   "steepSec": [
+    240,
+    360
+   ],
+   "resteeps": 1,
+   "notes": "Caffeinated holly leaf like mate, but smooth.",
+   "cupMl": 250,
+   "photo": {
+    "file": "Ilex guayusa getrocknet.jpg",
+    "asset": "img/guayusa.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Ilex_guayusa_getrocknet.jpg",
+    "download": "https://commons.wikimedia.org/wiki/Special:FilePath/Ilex_guayusa_getrocknet.jpg?width=720",
+    "license": "CC BY-SA 4.0",
+    "author": "Wambra",
+    "publicDomain": false
+   }
+  }
+ ]
+}
