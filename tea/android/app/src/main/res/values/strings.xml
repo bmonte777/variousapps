@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Steep</string>
+    <string name="title_activity_main">Steep</string>
+    <string name="package_name">com.bmonte.steep</string>
+    <string name="custom_url_scheme">com.bmonte.steep</string>
+</resources>

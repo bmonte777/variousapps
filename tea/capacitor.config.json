@@ -1,0 +1,9 @@
+{
+  "appId": "com.bmonte.steep",
+  "appName": "Steep",
+  "webDir": "web",
+  "android": { "allowMixedContent": false },
+  "plugins": {
+    "LocalNotifications": { "iconColor": "#5a7a33" }
+  }
+}

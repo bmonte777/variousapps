@@ -38,7 +38,11 @@
     "license": "CC BY-SA 3.0",
     "author": "Stefan Kühn",
     "publicDomain": false
-   }
+   },
+   "liquor": [
+    "#a3b83a",
+    "#dfe9a0"
+   ]
   },
   {
    "id": "fukamushi",
@@ -67,7 +71,11 @@
     "license": "CC BY 4.0",
     "author": "Kakegawa City",
     "publicDomain": false
-   }
+   },
+   "liquor": [
+    "#a3b83a",
+    "#dfe9a0"
+   ]
   },
   {
    "id": "shincha",
@@ -96,7 +104,11 @@
     "license": "CC BY-SA 3.0",
     "author": "Camw",
     "publicDomain": false
-   }
+   },
+   "liquor": [
+    "#a3b83a",
+    "#dfe9a0"
+   ]
   },
   {
    "id": "gyokuro",
@@ -125,7 +137,11 @@
     "license": "CC0",
     "author": "Washing Machine",
     "publicDomain": true
-   }
+   },
+   "liquor": [
+    "#a3b83a",
+    "#dfe9a0"
+   ]
   },
   {
    "id": "kabusecha",
@@ -154,7 +170,11 @@
     "license": "CC BY-SA 3.0",
     "author": "Shizuha",
     "publicDomain": false
-   }
+   },
+   "liquor": [
+    "#a3b83a",
+    "#dfe9a0"
+   ]
   },
   {
    "id": "matcha",
@@ -183,7 +203,11 @@
     "license": "CC BY-SA 4.0",
     "author": "Pinnaclematcha",
     "publicDomain": false
-   }
+   },
+   "liquor": [
+    "#6f9e2a",
+    "#bfe06a"
+   ]
   },
   {
    "id": "hojicha",
@@ -212,7 +236,11 @@
     "license": "CC BY-SA 3.0",
     "author": "FCartegnie",
     "publicDomain": false
-   }
+   },
+   "liquor": [
+    "#8a4f1f",
+    "#c98b4f"
+   ]
   },
   {
    "id": "genmaicha",
@@ -241,7 +269,11 @@
     "license": "Public domain",
     "author": "Teabuzzed",
     "publicDomain": true
-   }
+   },
+   "liquor": [
+    "#b9b04a",
+    "#e8e2a0"
+   ]
   },
   {
    "id": "bancha",
@@ -270,7 +302,11 @@
     "license": "CC BY-SA 4.0",
     "author": "Difference engine",
     "publicDomain": false
-   }
+   },
+   "liquor": [
+    "#a3b83a",
+    "#dfe9a0"
+   ]
   },
   {
    "id": "kukicha",
@@ -299,7 +335,11 @@
     "license": "CC BY-SA 4.0",
     "author": "Difference engine",
     "publicDomain": false
-   }
+   },
+   "liquor": [
+    "#a3b83a",
+    "#dfe9a0"
+   ]
   },
   {
    "id": "tamaryokucha",
@@ -328,7 +368,11 @@
     "license": "CC BY-SA 3.0",
     "author": "Fanny Schertzer",
     "publicDomain": false
-   }
+   },
+   "liquor": [
+    "#a3b83a",
+    "#dfe9a0"
+   ]
   },
   {
    "id": "sejak",
@@ -357,7 +401,11 @@
     "license": "CC BY 2.0 KR",
     "author": "예향",
     "publicDomain": false
-   }
+   },
+   "liquor": [
+    "#a3b83a",
+    "#dfe9a0"
+   ]
   },
   {
    "id": "longjing",
@@ -386,7 +434,11 @@
     "license": "CC BY-SA 4.0",
     "author": "Difference engine",
     "publicDomain": false
-   }
+   },
+   "liquor": [
+    "#a3b83a",
+    "#dfe9a0"
+   ]
   },
   {
    "id": "biluochun",
@@ -415,7 +467,11 @@
     "license": "CC BY-SA 3.0",
     "author": "Verylikerice",
     "publicDomain": false
-   }
+   },
+   "liquor": [
+    "#a3b83a",
+    "#dfe9a0"
+   ]
   },
   {
    "id": "maofeng",
@@ -444,7 +500,11 @@
     "license": "CC BY-SA 3.0",
     "author": "Verylikerice",
     "publicDomain": false
-   }
+   },
+   "liquor": [
+    "#a3b83a",
+    "#dfe9a0"
+   ]
   },
   {
    "id": "houkui",
@@ -473,7 +533,11 @@
     "license": "CC BY 4.0",
     "author": "Pannet",
     "publicDomain": false
-   }
+   },
+   "liquor": [
+    "#a3b83a",
+    "#dfe9a0"
+   ]
   },
   {
    "id": "guapian",
@@ -502,7 +566,11 @@
     "license": "CC BY-SA 3.0",
     "author": "PanShiBo",
     "publicDomain": false
-   }
+   },
+   "liquor": [
+    "#a3b83a",
+    "#dfe9a0"
+   ]
   },
   {
    "id": "maojian",
@@ -531,7 +599,11 @@
     "license": "CC BY-SA 4.0",
     "author": "Francesc Fort",
     "publicDomain": false
-   }
+   },
+   "liquor": [
+    "#a3b83a",
+    "#dfe9a0"
+   ]
   },
   {
    "id": "gunpowder",
@@ -560,7 +632,11 @@
     "license": "Public domain",
     "author": "Wikimedia Commons contributor",
     "publicDomain": true
-   }
+   },
+   "liquor": [
+    "#a3b83a",
+    "#dfe9a0"
+   ]
   },
   {
    "id": "chunmee",
@@ -589,7 +665,11 @@
     "license": "CC BY 3.0",
     "author": "soultea.de/André Helbig",
     "publicDomain": false
-   }
+   },
+   "liquor": [
+    "#a3b83a",
+    "#dfe9a0"
+   ]
   },
   {
    "id": "jasmine",
@@ -618,7 +698,11 @@
     "license": "CC0",
     "author": "Fumikas Sagisavas",
     "publicDomain": true
-   }
+   },
+   "liquor": [
+    "#a3b83a",
+    "#dfe9a0"
+   ]
   },
   {
    "id": "moroccanmint",
@@ -647,7 +731,11 @@
     "license": "CC BY-SA 4.0",
     "author": "Sarkar Sayantan",
     "publicDomain": false
-   }
+   },
+   "liquor": [
+    "#a2a83c",
+    "#dfe28f"
+   ]
   },
   {
    "id": "azoresgreen",
@@ -676,7 +764,11 @@
     "license": "CC BY-SA 4.0",
     "author": "Luky001",
     "publicDomain": false
-   }
+   },
+   "liquor": [
+    "#a3b83a",
+    "#dfe9a0"
+   ]
   },
   {
    "id": "silverneedle",
@@ -705,7 +797,11 @@
     "license": "Public domain",
     "author": "LDFrancis",
     "publicDomain": true
-   }
+   },
+   "liquor": [
+    "#d9c07a",
+    "#f6eecb"
+   ]
   },
   {
    "id": "whitepeony",
@@ -734,7 +830,11 @@
     "license": "CC BY 3.0",
     "author": "chaidrakon.ru",
     "publicDomain": false
-   }
+   },
+   "liquor": [
+    "#d9c07a",
+    "#f6eecb"
+   ]
   },
   {
    "id": "shoumei",
@@ -763,7 +863,11 @@
     "license": "Public domain",
     "author": "User:Matros",
     "publicDomain": true
-   }
+   },
+   "liquor": [
+    "#d9c07a",
+    "#f6eecb"
+   ]
   },
   {
    "id": "moonlight",
@@ -784,7 +888,11 @@
    "resteeps": 3,
    "notes": "Yunnan white with dark/light leaves; sweet and fruity.",
    "cupMl": 250,
-   "photo": null
+   "photo": null,
+   "liquor": [
+    "#d9c07a",
+    "#f6eecb"
+   ]
   },
   {
    "id": "darjeelingwhite",
@@ -813,7 +921,11 @@
     "license": "CC BY-SA 3.0",
     "author": "Benoy",
     "publicDomain": false
-   }
+   },
+   "liquor": [
+    "#d9c07a",
+    "#f6eecb"
+   ]
   },
   {
    "id": "junshan",
@@ -842,7 +954,11 @@
     "license": "CC BY-SA 3.0",
     "author": "Wikimedia Commons contributor",
     "publicDomain": false
-   }
+   },
+   "liquor": [
+    "#d6b445",
+    "#f3e4a3"
+   ]
   },
   {
    "id": "huoshan",
@@ -871,7 +987,11 @@
     "license": "CC BY-SA 3.0",
     "author": "Wikimedia Commons contributor",
     "publicDomain": false
-   }
+   },
+   "liquor": [
+    "#d6b445",
+    "#f3e4a3"
+   ]
   },
   {
    "id": "mengding",
@@ -900,7 +1020,11 @@
     "license": "CC BY-SA 4.0",
     "author": "Whiteness",
     "publicDomain": false
-   }
+   },
+   "liquor": [
+    "#d6b445",
+    "#f3e4a3"
+   ]
   },
   {
    "id": "tieguanyin",
@@ -929,7 +1053,11 @@
     "license": "Public domain",
     "author": "Quelcrime",
     "publicDomain": true
-   }
+   },
+   "liquor": [
+    "#c4902c",
+    "#efd387"
+   ]
   },
   {
    "id": "dahongpao",
@@ -958,7 +1086,11 @@
     "license": "CC BY-SA 3.0",
     "author": "Iateasquirrel",
     "publicDomain": false
-   }
+   },
+   "liquor": [
+    "#9a5a1e",
+    "#d49455"
+   ]
   },
   {
    "id": "rougui",
@@ -987,7 +1119,11 @@
     "license": "CC BY-SA 3.0",
     "author": "Iateasquirrel",
     "publicDomain": false
-   }
+   },
+   "liquor": [
+    "#9a5a1e",
+    "#d49455"
+   ]
   },
   {
    "id": "shuixian",
@@ -1016,7 +1152,11 @@
     "license": "CC BY-SA 4.0",
     "author": "Difference engine",
     "publicDomain": false
-   }
+   },
+   "liquor": [
+    "#9a5a1e",
+    "#d49455"
+   ]
   },
   {
    "id": "dancong",
@@ -1045,7 +1185,11 @@
     "license": "CC0",
     "author": "Mx. Granger",
     "publicDomain": true
-   }
+   },
+   "liquor": [
+    "#c4902c",
+    "#efd387"
+   ]
   },
   {
    "id": "dongding",
@@ -1074,7 +1218,11 @@
     "license": "CC BY-SA 4.0",
     "author": "Waliy sherpa",
     "publicDomain": false
-   }
+   },
+   "liquor": [
+    "#b5782a",
+    "#e4b66e"
+   ]
   },
   {
    "id": "alishan",
@@ -1103,7 +1251,11 @@
     "license": "CC0",
     "author": "Mx. Granger",
     "publicDomain": true
-   }
+   },
+   "liquor": [
+    "#c4902c",
+    "#efd387"
+   ]
   },
   {
    "id": "milkoolong",
@@ -1132,7 +1284,11 @@
     "license": "CC BY-SA 4.0",
     "author": "Difference engine",
     "publicDomain": false
-   }
+   },
+   "liquor": [
+    "#c4902c",
+    "#efd387"
+   ]
   },
   {
    "id": "orientalbeauty",
@@ -1161,7 +1317,11 @@
     "license": "CC BY-SA 4.0",
     "author": "Gcd822",
     "publicDomain": false
-   }
+   },
+   "liquor": [
+    "#b8641f",
+    "#e7a35d"
+   ]
   },
   {
    "id": "baozhong",
@@ -1190,7 +1350,11 @@
     "license": "CC BY-SA 3.0",
     "author": "Richard Corner",
     "publicDomain": false
-   }
+   },
+   "liquor": [
+    "#c4902c",
+    "#efd387"
+   ]
   },
   {
    "id": "assam",
@@ -1219,7 +1383,11 @@
     "license": "CC BY-SA 3.0",
     "author": "soultea.de/André Helbig",
     "publicDomain": false
-   }
+   },
+   "liquor": [
+    "#8a3a12",
+    "#cf7a40"
+   ]
   },
   {
    "id": "darjeeling1",
@@ -1248,7 +1416,11 @@
     "license": "CC BY-SA 2.5",
     "author": "David J. Fred",
     "publicDomain": false
-   }
+   },
+   "liquor": [
+    "#c08a3a",
+    "#ecc985"
+   ]
   },
   {
    "id": "darjeeling2",
@@ -1277,7 +1449,11 @@
     "license": "CC BY 4.0",
     "author": "Vyacheslav Argenberg",
     "publicDomain": false
-   }
+   },
+   "liquor": [
+    "#8a3a12",
+    "#cf7a40"
+   ]
   },
   {
    "id": "nilgiri",
@@ -1306,7 +1482,11 @@
     "license": "CC BY-SA 4.0",
     "author": "Shaan Vinoth",
     "publicDomain": false
-   }
+   },
+   "liquor": [
+    "#8a3a12",
+    "#cf7a40"
+   ]
   },
   {
    "id": "ceylon",
@@ -1335,7 +1515,11 @@
     "license": "CC BY 3.0",
     "author": "HeroidShehu",
     "publicDomain": false
-   }
+   },
+   "liquor": [
+    "#8a3a12",
+    "#cf7a40"
+   ]
   },
   {
    "id": "kenya",
@@ -1364,7 +1548,11 @@
     "license": "CC BY-SA 4.0",
     "author": "Josep M. Gracia",
     "publicDomain": false
-   }
+   },
+   "liquor": [
+    "#8a2410",
+    "#d65a3a"
+   ]
   },
   {
    "id": "nepal",
@@ -1393,7 +1581,11 @@
     "license": "CC BY 4.0",
     "author": "Kankai Desk",
     "publicDomain": false
-   }
+   },
+   "liquor": [
+    "#8a3a12",
+    "#cf7a40"
+   ]
   },
   {
    "id": "keemun",
@@ -1422,7 +1614,11 @@
     "license": "CC BY-SA 4.0",
     "author": "Whiteness",
     "publicDomain": false
-   }
+   },
+   "liquor": [
+    "#8a3a12",
+    "#cf7a40"
+   ]
   },
   {
    "id": "dianhong",
@@ -1451,7 +1647,11 @@
     "license": "CC0",
     "author": "Fumikas Sagisavas",
     "publicDomain": true
-   }
+   },
+   "liquor": [
+    "#8a3a12",
+    "#cf7a40"
+   ]
   },
   {
    "id": "goldenmonkey",
@@ -1472,7 +1672,11 @@
    "resteeps": 2,
    "notes": "Fujian black with golden tips; smooth and sweet.",
    "cupMl": 250,
-   "photo": null
+   "photo": null,
+   "liquor": [
+    "#8a3a12",
+    "#cf7a40"
+   ]
   },
   {
    "id": "jinjunmei",
@@ -1501,7 +1705,11 @@
     "license": "CC BY-SA 3.0",
     "author": "Msrasnw",
     "publicDomain": false
-   }
+   },
+   "liquor": [
+    "#8a3a12",
+    "#cf7a40"
+   ]
   },
   {
    "id": "lapsang",
@@ -1530,7 +1738,11 @@
     "license": "CC BY-SA 3.0",
     "author": "Deltabeignet",
     "publicDomain": false
-   }
+   },
+   "liquor": [
+    "#6a2a0e",
+    "#b06036"
+   ]
   },
   {
    "id": "rubyred",
@@ -1559,7 +1771,11 @@
     "license": "CC BY-SA 4.0",
     "author": "Alankang",
     "publicDomain": false
-   }
+   },
+   "liquor": [
+    "#8a3a12",
+    "#cf7a40"
+   ]
   },
   {
    "id": "azoresblack",
@@ -1588,7 +1804,11 @@
     "license": "CC BY-SA 4.0",
     "author": "Kritzolina",
     "publicDomain": false
-   }
+   },
+   "liquor": [
+    "#8a3a12",
+    "#cf7a40"
+   ]
   },
   {
    "id": "earlgrey",
@@ -1617,7 +1837,11 @@
     "license": "CC BY 3.0",
     "author": "Sebastian Stabinger",
     "publicDomain": false
-   }
+   },
+   "liquor": [
+    "#8a3a12",
+    "#cf7a40"
+   ]
   },
   {
    "id": "ladygrey",
@@ -1646,7 +1870,11 @@
     "license": "CC BY 2.0",
     "author": "David Wilmot",
     "publicDomain": false
-   }
+   },
+   "liquor": [
+    "#8a3a12",
+    "#cf7a40"
+   ]
   },
   {
    "id": "englishbreakfast",
@@ -1675,7 +1903,11 @@
     "license": "CC BY 2.0",
     "author": "Mark Hillary",
     "publicDomain": false
-   }
+   },
+   "liquor": [
+    "#7a300f",
+    "#c46a38"
+   ]
   },
   {
    "id": "irishbreakfast",
@@ -1704,7 +1936,11 @@
     "license": "CC BY-SA 4.0",
     "author": "Gaurav Dhwaj Khadka",
     "publicDomain": false
-   }
+   },
+   "liquor": [
+    "#702a0c",
+    "#bf6232"
+   ]
   },
   {
    "id": "russiancaravan",
@@ -1733,7 +1969,11 @@
     "license": "Public domain",
     "author": "A. Myasnikov",
     "publicDomain": true
-   }
+   },
+   "liquor": [
+    "#8a3a12",
+    "#cf7a40"
+   ]
   },
   {
    "id": "masalachai",
@@ -1762,7 +2002,11 @@
     "license": "Public domain",
     "author": "Miansari66",
     "publicDomain": true
-   }
+   },
+   "liquor": [
+    "#b88a5c",
+    "#e8c9a3"
+   ]
   },
   {
    "id": "turkish",
@@ -1791,7 +2035,11 @@
     "license": "CC0",
     "author": "eXploration Etoile",
     "publicDomain": true
-   }
+   },
+   "liquor": [
+    "#8e2a10",
+    "#d9603a"
+   ]
   },
   {
    "id": "sheng",
@@ -1820,7 +2068,11 @@
     "license": "CC BY-SA 3.0",
     "author": "静葉",
     "publicDomain": false
-   }
+   },
+   "liquor": [
+    "#c79a32",
+    "#ecd27f"
+   ]
   },
   {
    "id": "shou",
@@ -1849,7 +2101,11 @@
     "license": "CC BY 3.0",
     "author": "soultea.de/André Helbig",
     "publicDomain": false
-   }
+   },
+   "liquor": [
+    "#3e1c0b",
+    "#8a4a22"
+   ]
   },
   {
    "id": "liubao",
@@ -1878,7 +2134,11 @@
     "license": "CC BY-SA 2.0",
     "author": "Cosmin Dordea",
     "publicDomain": false
-   }
+   },
+   "liquor": [
+    "#5a2410",
+    "#a0582e"
+   ]
   },
   {
    "id": "fuzhuan",
@@ -1907,7 +2167,11 @@
     "license": "CC BY-SA 4.0",
     "author": "Kasuga",
     "publicDomain": false
-   }
+   },
+   "liquor": [
+    "#5a2a10",
+    "#a0602e"
+   ]
   },
   {
    "id": "chamomile",
@@ -1936,7 +2200,11 @@
     "license": "Public domain",
     "author": "Ehedaya",
     "publicDomain": true
-   }
+   },
+   "liquor": [
+    "#d8a53a",
+    "#f4dd9c"
+   ]
   },
   {
    "id": "peppermint",
@@ -1965,7 +2233,11 @@
     "license": "CC0",
     "author": "Andy Li",
     "publicDomain": true
-   }
+   },
+   "liquor": [
+    "#9a9a3a",
+    "#d9d88a"
+   ]
   },
   {
    "id": "spearmint",
@@ -1994,7 +2266,11 @@
     "license": "CC BY-SA 4.0",
     "author": "Commonists",
     "publicDomain": false
-   }
+   },
+   "liquor": [
+    "#9fa64a",
+    "#dcdf95"
+   ]
   },
   {
    "id": "lemonverbena",
@@ -2023,7 +2299,11 @@
     "license": "CC BY-SA 4.0",
     "author": "ViajeroExtraviado",
     "publicDomain": false
-   }
+   },
+   "liquor": [
+    "#d8a53a",
+    "#f4dd9c"
+   ]
   },
   {
    "id": "lemonbalm",
@@ -2052,7 +2332,11 @@
     "license": "CC0",
     "author": "Cbaile19",
     "publicDomain": true
-   }
+   },
+   "liquor": [
+    "#d8a53a",
+    "#f4dd9c"
+   ]
   },
   {
    "id": "lemongrass",
@@ -2081,7 +2365,11 @@
     "license": "CC0",
     "author": "စာကလေး",
     "publicDomain": true
-   }
+   },
+   "liquor": [
+    "#d8c25a",
+    "#f4e8a6"
+   ]
   },
   {
    "id": "linden",
@@ -2110,7 +2398,11 @@
     "license": "CC0",
     "author": "Gustamons",
     "publicDomain": true
-   }
+   },
+   "liquor": [
+    "#d8a53a",
+    "#f4dd9c"
+   ]
   },
   {
    "id": "rooibos",
@@ -2139,7 +2431,11 @@
     "license": "CC BY-SA 3.0",
     "author": "soultea.de/André Helbig",
     "publicDomain": false
-   }
+   },
+   "liquor": [
+    "#a8401c",
+    "#e07d4c"
+   ]
   },
   {
    "id": "greenrooibos",
@@ -2168,7 +2464,11 @@
     "license": "CC BY 3.0",
     "author": "Badagnani",
     "publicDomain": false
-   }
+   },
+   "liquor": [
+    "#c8a24a",
+    "#eed596"
+   ]
   },
   {
    "id": "honeybush",
@@ -2197,7 +2497,11 @@
     "license": "CC BY-SA 3.0",
     "author": "soultea.de/André Helbig",
     "publicDomain": false
-   }
+   },
+   "liquor": [
+    "#a55a24",
+    "#df9a5e"
+   ]
   },
   {
    "id": "hibiscus",
@@ -2226,7 +2530,11 @@
     "license": "CC BY 2.0",
     "author": "claralieu",
     "publicDomain": false
-   }
+   },
+   "liquor": [
+    "#9e1530",
+    "#e0485e"
+   ]
   },
   {
    "id": "rosehip",
@@ -2255,7 +2563,11 @@
     "license": "CC0",
     "author": "Maja Petric",
     "publicDomain": true
-   }
+   },
+   "liquor": [
+    "#b4351f",
+    "#e8775a"
+   ]
   },
   {
    "id": "fruitinfusion",
@@ -2284,7 +2596,11 @@
     "license": "CC BY-SA 4.0",
     "author": "Miomir Magdevski",
     "publicDomain": false
-   }
+   },
+   "liquor": [
+    "#a8203c",
+    "#e05a72"
+   ]
   },
   {
    "id": "ginger",
@@ -2313,7 +2629,11 @@
     "license": "CC BY 2.0",
     "author": "Gleb from St. Petersburg",
     "publicDomain": false
-   }
+   },
+   "liquor": [
+    "#d0a24a",
+    "#f2d998"
+   ]
   },
   {
    "id": "fennel",
@@ -2342,7 +2662,11 @@
     "license": "CC BY-SA 4.0",
     "author": "NanaYawBotar",
     "publicDomain": false
-   }
+   },
+   "liquor": [
+    "#d8a53a",
+    "#f4dd9c"
+   ]
   },
   {
    "id": "licorice",
@@ -2371,7 +2695,11 @@
     "license": "Public domain",
     "author": "Alcibiades",
     "publicDomain": true
-   }
+   },
+   "liquor": [
+    "#b88a3a",
+    "#e8c788"
+   ]
   },
   {
    "id": "lavender",
@@ -2400,7 +2728,11 @@
     "license": "CC BY-SA 4.0",
     "author": "Humoyun Mehridinov",
     "publicDomain": false
-   }
+   },
+   "liquor": [
+    "#b5a05a",
+    "#e2d49c"
+   ]
   },
   {
    "id": "rosepetal",
@@ -2429,7 +2761,11 @@
     "license": "CC BY 4.0",
     "author": "Loppy poppy",
     "publicDomain": false
-   }
+   },
+   "liquor": [
+    "#c98a6a",
+    "#f0c0a8"
+   ]
   },
   {
    "id": "elderflower",
@@ -2458,7 +2794,11 @@
     "license": "CC0",
     "author": "ата",
     "publicDomain": true
-   }
+   },
+   "liquor": [
+    "#d8a53a",
+    "#f4dd9c"
+   ]
   },
   {
    "id": "chrysanthemum",
@@ -2487,7 +2827,11 @@
     "license": "CC0",
     "author": "Fumikas Sagisavas",
     "publicDomain": true
-   }
+   },
+   "liquor": [
+    "#d8b43a",
+    "#f6e39a"
+   ]
   },
   {
    "id": "butterflypea",
@@ -2516,7 +2860,11 @@
     "license": "CC0",
     "author": "Mx. Granger",
     "publicDomain": true
-   }
+   },
+   "liquor": [
+    "#1d3fa8",
+    "#5c86e8"
+   ]
   },
   {
    "id": "tulsi",
@@ -2545,7 +2893,11 @@
     "license": "CC BY-SA 2.5",
     "author": "Muhammad Mahdi Karim",
     "publicDomain": false
-   }
+   },
+   "liquor": [
+    "#d8a53a",
+    "#f4dd9c"
+   ]
   },
   {
    "id": "nettle",
@@ -2574,7 +2926,11 @@
     "license": "CC BY-SA 3.0 DE",
     "author": "Rillke",
     "publicDomain": false
-   }
+   },
+   "liquor": [
+    "#8a9a3a",
+    "#cad582"
+   ]
   },
   {
    "id": "moringa",
@@ -2603,7 +2959,11 @@
     "license": "CC0",
     "author": "Obsidian Soul",
     "publicDomain": true
-   }
+   },
+   "liquor": [
+    "#8fa83a",
+    "#cfe080"
+   ]
   },
   {
    "id": "cherrystem",
@@ -2632,7 +2992,11 @@
     "license": "CC0",
     "author": "Rodion Kutsaev",
     "publicDomain": true
-   }
+   },
+   "liquor": [
+    "#9a4a2a",
+    "#d68660"
+   ]
   },
   {
    "id": "mugicha",
@@ -2661,7 +3025,11 @@
     "license": "CC0",
     "author": "WolfgangMichel",
     "publicDomain": true
-   }
+   },
+   "liquor": [
+    "#8a5a2a",
+    "#c99460"
+   ]
   },
   {
    "id": "yerbamate",
@@ -2690,7 +3058,11 @@
     "license": "CC BY-SA 4.0",
     "author": "Siarhei Besarab",
     "publicDomain": false
-   }
+   },
+   "liquor": [
+    "#7b8a2a",
+    "#c0cc6a"
+   ]
   },
   {
    "id": "guayusa",
@@ -2719,7 +3091,11 @@
     "license": "CC BY-SA 4.0",
     "author": "Wambra",
     "publicDomain": false
-   }
+   },
+   "liquor": [
+    "#9a8a3a",
+    "#d6c97f"
+   ]
   }
  ]
 }
