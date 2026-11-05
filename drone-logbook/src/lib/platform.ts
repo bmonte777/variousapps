@@ -42,6 +42,8 @@ export async function http(url: string, opts: HttpOptions = {}): Promise<HttpRes
     return wrap(res.status, lower(res.headers), text);
   }
   const f: typeof fetch = isTauri ? ((await import('@tauri-apps/plugin-http')).fetch as typeof fetch) : fetch;
+  // Windows: an empty Origin tells the Tauri plugin to send none (servers like DJI's refuse a foreign one).
+  if (isTauri) headers.Origin = '';
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), opts.timeoutMs ?? 60000);
   try {
@@ -62,7 +64,7 @@ export async function httpBytes(url: string, headers: Record<string, string> = {
     return { status: res.status, data, headers: lower(res.headers) };
   }
   const f: typeof fetch = isTauri ? ((await import('@tauri-apps/plugin-http')).fetch as typeof fetch) : fetch;
-  const res = await f(url, { headers });
+  const res = await f(url, { headers: isTauri ? { ...headers, Origin: '' } : headers });
   const h: Record<string, string> = {};
   res.headers.forEach((v, k) => (h[k.toLowerCase()] = v));
   return { status: res.status, data: new Uint8Array(await res.arrayBuffer()), headers: h };

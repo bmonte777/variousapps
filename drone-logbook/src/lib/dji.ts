@@ -53,6 +53,9 @@ export async function testKey(apiKey: string): Promise<string> {
     } catch {
       /* not JSON */
     }
+    if ((res.status === 403 || res.status === 401) && !msg) {
+      return `DJI blocked the request before checking the key (HTTP ${res.status}, empty answer). Update Drone Logbook to the latest build.`;
+    }
     if (res.status === 403 || res.status === 401 || /app_key/i.test(msg)) {
       return `DJI refused this key${msg ? ` (DJI says: "${msg}")` : ''}. It must be the App Key of an activated app of type "Open API".`;
     }

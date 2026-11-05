@@ -19,7 +19,9 @@ tauri-plugin-dialog = "2"
 tauri-plugin-fs = "2"
 tauri-plugin-opener = "2"
 # Windows' own TLS (SChannel) instead of rustls, so every server the system trusts works.
-tauri-plugin-http = { version = "2", default-features = false, features = ["native-tls", "http2", "charset", "system-proxy", "cookies"] }
+# "unsafe-headers" lets the app drop the Origin header the plugin adds by default:
+# DJI's keychain service answers 403 to any request carrying a foreign Origin.
+tauri-plugin-http = { version = "2", default-features = false, features = ["native-tls", "http2", "charset", "system-proxy", "cookies", "unsafe-headers"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 
