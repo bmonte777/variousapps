@@ -7,7 +7,10 @@ const compilerOptions = {
   module: ts.ModuleKind.ESNext,
   moduleResolution: ts.ModuleResolutionKind.Bundler,
   isolatedModules: true,
-  verbatimModuleSyntax: false,
+  // Keep every value import. Svelte components are usually referenced from markup, not from
+  // the script body, and a transpile-only pass would otherwise drop the import and leave a
+  // bare undefined identifier in the compiled template.
+  verbatimModuleSyntax: true,
   sourceMap: true,
   inlineSources: true,
   useDefineForClassFields: true,
