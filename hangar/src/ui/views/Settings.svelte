@@ -9,13 +9,15 @@
   import { store } from '../../lib/store.svelte';
   import { findOrCreateGist, syncNow, syncState } from '../../lib/sync.svelte';
   import { THEMES, type Theme } from '../../lib/themes';
-  import { auth, checkAccess, forgetToken, saveToken, type AccessCheck } from '../../lib/token.svelte';
+  import { auth, checkAccess, forgetClassic, forgetToken, saveClassic, saveToken, type AccessCheck } from '../../lib/token.svelte';
   import { ui } from '../../lib/ui.svelte';
   import Icon from '../Icon.svelte';
 
   let tokenInput = $state('');
   let tokenBusy = $state(false);
   let tokenMsg = $state('');
+  let classicInput = $state('');
+  let classicMsg = $state('');
   let checks = $state<AccessCheck[]>([]);
   let gistBusy = $state(false);
   let gistInput = $state(device.gistId);
@@ -56,6 +58,31 @@
     } finally {
       tokenBusy = false;
     }
+  }
+
+  async function onSaveClassic() {
+    classicMsg = '';
+    try {
+      await saveClassic(classicInput);
+      classicInput = '';
+      classicMsg = 'Saved.';
+      checks = await checkAccess();
+      if (!device.gistId) {
+        const id = await findOrCreateGist(false).catch(() => null);
+        if (id) {
+          gistInput = id;
+          syncNow();
+        }
+      }
+      repos.loadMinutes();
+    } catch (e) {
+      classicMsg = (e as Error).message;
+    }
+  }
+
+  async function onForgetClassic() {
+    await forgetClassic();
+    classicMsg = 'Removed.';
   }
 
   async function onCheck() {
@@ -138,11 +165,33 @@
             <b>Administration</b>: Read and write (public/private switch) ·
             <b>Contents</b>: Read-only (releases, files, commits) ·
             <b>Metadata</b>: Read-only (set automatically).</li>
-          <li><b>Account permissions</b>: <b>Gists</b>: Read and write (sync) · <b>Plan</b>: Read-only (Actions minutes).</li>
           <li>Click <b>Generate token</b>, then the copy button next to the new <b>github_pat_…</b> code.</li>
           <li>Paste it in the box above and tap <b>Save token</b>. Do the same on each device (or make one token per device).</li>
         </ol>
         <button class="btn small" onclick={() => openExternal('https://github.com/settings/personal-access-tokens/new')}><Icon name="external" size={18} />Open the token page</button>
+      </details>
+
+      <h3>Extra token (Gist sync and Actions minutes)</h3>
+      <p class="small muted">GitHub’s new tokens cannot reach Gists or billing, so these two use a second, classic token. It is kept like the first one and never synced.{auth.hasClassic ? ' One is saved on this device.' : ''}</p>
+      <label class="field">
+        <span class="label">{auth.hasClassic ? 'Replace the extra token' : 'Paste the extra token'}</span>
+        <input id="tok2" type="password" autocomplete="off" spellcheck="false" placeholder="ghp_…" bind:value={classicInput} />
+      </label>
+      <div class="row wrap">
+        <button class="btn primary" disabled={!classicInput.trim()} onclick={onSaveClassic}><Icon name="check" />Save extra token</button>
+        {#if auth.hasClassic}<button class="btn danger" onclick={onForgetClassic}>Remove</button>{/if}
+      </div>
+      {#if classicMsg}<p class="small">{classicMsg}</p>{/if}
+      <details class="howto" open={!auth.hasClassic}>
+        <summary><b>How to make the extra token on github.com</b></summary>
+        <ol class="steps small">
+          <li>Click your profile picture (top right) › <b>Settings</b> › <b>Developer settings</b> › <b>Personal access tokens</b> › <b>Tokens (classic)</b>.</li>
+          <li>Click <b>Generate new token</b> › <b>Generate new token (classic)</b>.</li>
+          <li><b>Note</b>: “Hangar extra”. <b>Expiration</b>: as long as you like.</li>
+          <li>Tick only two boxes: <b>gist</b>, and <b>user</b> (the main <b>user</b> box is enough).</li>
+          <li>Click <b>Generate token</b>, copy the <b>ghp_…</b> code, paste it above and tap <b>Save extra token</b>.</li>
+        </ol>
+        <button class="btn small" onclick={() => openExternal('https://github.com/settings/tokens/new?scopes=gist,user&description=Hangar%20extra')}><Icon name="external" size={18} />Open the page with the boxes pre-ticked</button>
       </details>
     </section>
 

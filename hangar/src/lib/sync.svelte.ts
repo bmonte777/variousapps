@@ -6,7 +6,7 @@ import { GitHubError } from './core/github';
 import { isOnline, platform } from './platform';
 import { device, onSharedChange, patchDevice, saveShared, shared, type SharedSettings } from './settings.svelte';
 import { store, type DevicePrefs, type QuotaEntry } from './store.svelte';
-import { auth, gh } from './token.svelte';
+import { auth, ghAccount as gh } from './token.svelte';
 
 const FILE = 'hangar.json';
 
@@ -113,9 +113,9 @@ export async function syncNow(): Promise<void> {
         ? e.status === 401
           ? 'GitHub turned the token down — check Settings › GitHub'
           : e.status === 404
-            ? 'Sync Gist not found, or the token lacks Gists › Read and write'
+            ? 'Sync Gist not found, or the token lacks the extra classic token with “gist” ticked (Settings › GitHub)'
             : e.status === 403
-              ? 'The token lacks Gists › Read and write'
+              ? 'The token lacks the extra classic token with “gist” ticked (Settings › GitHub)'
               : `GitHub: ${e.message}`
         : `Sync failed: ${(e as Error).message}`;
   } finally {

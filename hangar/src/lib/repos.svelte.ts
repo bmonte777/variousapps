@@ -5,7 +5,7 @@ import { listRuns, listWorkflows, runState, type GhRun, type GhWorkflow } from '
 import { GitHubError } from './core/github';
 import { catalog } from './catalog.svelte';
 import { device, patchShared, shared } from './settings.svelte';
-import { auth, gh } from './token.svelte';
+import { auth, gh, ghAccount } from './token.svelte';
 import { ui } from './ui.svelte';
 
 class Repos {
@@ -23,7 +23,7 @@ class Repos {
     if (!login) return;
     this.minutesLoading = true;
     try {
-      this.minutes = await actionsMinutes(gh(), login, shared.includedMinutes);
+      this.minutes = await actionsMinutes(ghAccount(), login, shared.includedMinutes);
     } finally {
       this.minutesLoading = false;
     }

@@ -6,10 +6,12 @@ import { http, secureGet, secureSet } from './platform';
 import { device, patchDevice } from './settings.svelte';
 
 const KEY = 'github_token';
+const KEY2 = 'github_token_classic';
 
 export const auth = $state({
   loaded: false,
   hasToken: false,
+  hasClassic: false,
   login: '',
   expires: null as string | null,
   status: '' as string,
@@ -17,6 +19,7 @@ export const auth = $state({
 });
 
 let token = '';
+let classic = '';
 
 export async function loadToken() {
   try {
@@ -24,13 +27,43 @@ export async function loadToken() {
   } catch {
     token = '';
   }
+  try {
+    classic = (await secureGet(KEY2)) || '';
+  } catch {
+    classic = '';
+  }
   auth.hasToken = !!token;
+  auth.hasClassic = !!classic;
   auth.login = device.login;
   auth.loaded = true;
 }
 
 export function gh(): GitHub {
   return new GitHub(http, token);
+}
+
+/** Gist sync and Actions minutes: the optional classic token if saved, else the main token. */
+export function ghAccount(): GitHub {
+  return new GitHub(http, classic || token);
+}
+
+export async function saveClassic(t: string): Promise<void> {
+  const v = t.trim();
+  if (!/^ghp_/.test(v)) throw new Error('A classic token starts with ghp_.');
+  try {
+    await new GitHub(http, v).json('/user');
+  } catch (e) {
+    throw new Error(e instanceof GitHubError && e.status === 401 ? 'GitHub turned this token down — it is mistyped, expired or revoked.' : `Could not reach GitHub: ${(e as Error).message}`);
+  }
+  await secureSet(KEY2, v);
+  classic = v;
+  auth.hasClassic = true;
+}
+
+export async function forgetClassic() {
+  await secureSet(KEY2, '');
+  classic = '';
+  auth.hasClassic = false;
 }
 
 export function tokenProblem(t: string): string | null {
@@ -111,15 +144,16 @@ export async function checkAccess(): Promise<AccessCheck[]> {
       return 'can read (re-running needs Actions › Read and write)';
     }, 'Actions › Read and write');
   }
+  const ga = ghAccount();
   await tryIt('Sync Gist', async () => {
-    const gs = await g.json<unknown[]>('/gists?per_page=1');
+    const gs = await ga.json<unknown[]>('/gists?per_page=1');
     return `can read${Array.isArray(gs) ? '' : ''} (saving needs Gists › Read and write)`;
-  }, 'Account permissions › Gists › Read and write');
+  }, 'the extra classic token with “gist” ticked (Settings › GitHub › Extra token)');
   await tryIt('Actions minutes', async () => {
     const now = new Date();
-    await g.json(`/users/${auth.login}/settings/billing/usage/summary?year=${now.getUTCFullYear()}&month=${now.getUTCMonth() + 1}&product=actions`);
+    await ga.json(`/users/${auth.login}/settings/billing/usage/summary?year=${now.getUTCFullYear()}&month=${now.getUTCMonth() + 1}&product=actions`);
     return 'can read';
-  }, 'Account permissions › Plan › Read-only');
+  }, 'the extra classic token with “user” ticked (Settings › GitHub › Extra token)');
   auth.ok = out.every((c) => c.ok);
   auth.status = auth.ok ? 'All set' : 'Some permissions are missing';
   return out;
