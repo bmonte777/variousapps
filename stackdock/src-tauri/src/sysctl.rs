@@ -96,7 +96,7 @@ mod imp {
     }
 
     fn description(pm: &PHYSICAL_MONITOR) -> String {
-        let d = &pm.szPhysicalMonitorDescription;
+        let d: [u16; 128] = pm.szPhysicalMonitorDescription;
         let end = d.iter().position(|c| *c == 0).unwrap_or(d.len());
         String::from_utf16_lossy(&d[..end])
     }
