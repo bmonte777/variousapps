@@ -1,0 +1,40 @@
+{
+  "name": "sprite-watch",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Red sprite and transient luminous event conditions forecast with a storm map — Android",
+  "author": "Bruno Monte",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "check": "svelte-check --tsconfig ./tsconfig.json",
+    "test": "node --test \"tests/*.test.ts\""
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.6.0",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/core": "^8.6.0",
+    "@capacitor/geolocation": "^8.0.0",
+    "@fontsource-variable/inter-tight": "^5.3.0",
+    "@fontsource-variable/martian-mono": "^5.3.0",
+    "@fontsource-variable/outfit": "^5.3.0",
+    "@fontsource-variable/public-sans": "^5.3.0",
+    "@fontsource-variable/red-hat-mono": "^5.3.0",
+    "@fontsource/atkinson-hyperlegible": "^5.3.0",
+    "@fontsource/b612-mono": "^5.3.0",
+    "@fontsource/saira-semi-condensed": "^5.3.0",
+    "maplibre-gl": "^6.16.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.6.0",
+    "@sveltejs/vite-plugin-svelte": "^7.3.1",
+    "@tsconfig/svelte": "^5.0.8",
+    "@types/geojson": "^7946.0.16",
+    "@types/node": "^22.10.0",
+    "svelte": "^5.57.3",
+    "svelte-check": "^4.7.7",
+    "typescript": "^5.9.3",
+    "vite": "^8.3.5"
+  }
+}

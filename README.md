@@ -10,3 +10,4 @@ Bruno's collection of personal apps. Each app lives in its own folder and builds
 | `hangar/` | Hangar — keeps all my apps up to date (discovery, updates, builds, Actions minutes) plus Quota for API keys and renewals · Android + Windows |
 | `pause/` | Pause — calm tray reminders for eyes, movement, water and posture, quiet during games and full-screen apps · Windows only |
 | `flight-generator/` | Flight Generator — random flight plans for MSFS 2024 / X-Plane: flight length (short/medium/long/mix) limited by aircraft, 1–10 flights, route map, PDF export · Android + Windows |
+| `sprite-watch/` | Sprite Watch — red sprite and transient-luminous-event conditions forecast: storm potential, viewing quality, where to aim, storm map with time slider · Android only |

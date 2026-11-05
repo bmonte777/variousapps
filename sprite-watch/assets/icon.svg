@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0B0714"/><stop offset=".62" stop-color="#1A0F2E"/><stop offset="1" stop-color="#2B1646"/></linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".42" r=".5"><stop offset="0" stop-color="#ff3b2f" stop-opacity=".42"/><stop offset="1" stop-color="#ff3b2f" stop-opacity="0"/></radialGradient>
+    <linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a5c"/><stop offset="1" stop-color="#ff3b2f"/></linearGradient>
+    <linearGradient id="sg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb08a"/><stop offset="1" stop-color="#ff4a36"/></linearGradient>
+    <linearGradient id="sg3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5a3c"/><stop offset="1" stop-color="#ff3b2f" stop-opacity=".15"/></linearGradient>
+    <linearGradient id="cl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b3b8c"/><stop offset="1" stop-color="#1c1030"/></linearGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <rect width="1024" height="1024" fill="url(#glow)"/>
+  <g fill="#e9defa" opacity=".7"><circle cx="150" cy="170" r="4"/><circle cx="860" cy="140" r="3"/><circle cx="230" cy="420" r="3"/><circle cx="800" cy="400" r="4"/><circle cx="90" cy="610" r="3"/><circle cx="940" cy="560" r="3"/></g>
+  <path d="M0 820 C 140 770 250 800 360 770 C 470 740 560 790 680 765 C 800 740 900 790 1024 770 L 1024 1024 L 0 1024 Z" fill="url(#cl)"/>
+  <path d="M512 770 L 486 840 L 516 840 L 494 920" stroke="#ffd9a8" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".9"/>
+  <g id="sprite">
+  <!-- upper diffuse cap with branches -->
+  <path d="M512 330 C 430 330 372 292 340 230 C 400 262 456 272 512 272 C 568 272 624 262 684 230 C 652 292 594 330 512 330 Z" fill="url(#sg)" opacity=".95"/>
+  <path d="M512 300 L 500 214 M512 300 L 524 206 M512 300 L 470 226 M512 300 L 556 224 M512 300 L 440 252 M512 300 L 584 250" stroke="url(#sg2)" stroke-width="9" stroke-linecap="round" fill="none" opacity=".85"/>
+  <!-- bright body -->
+  <path d="M470 330 C 480 362 490 392 496 420 L 528 420 C 534 392 544 362 554 330 Z" fill="#ff5a3c"/>
+  <ellipse cx="512" cy="330" rx="86" ry="26" fill="#ff6a45" opacity=".9"/>
+  <!-- hanging tendrils -->
+  <g stroke="url(#sg3)" stroke-width="10" stroke-linecap="round" fill="none">
+    <path d="M440 346 C 432 400 446 450 438 520"/>
+    <path d="M476 352 C 472 420 484 480 478 600"/>
+    <path d="M512 356 C 514 440 506 520 512 660"/>
+    <path d="M548 352 C 552 420 540 480 546 600"/>
+    <path d="M584 346 C 592 400 578 450 586 520"/>
+  </g>
+</g>
+
+</svg>
