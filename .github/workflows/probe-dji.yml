@@ -1,0 +1,13 @@
+name: probe-dji
+on: { push: { branches: [probe-dji] } }
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          U=https://dev.dji.com/openapi/v1/flight-records/keychains
+          B='{"version":1,"department":3,"keychainsArray":[]}'
+          for o in "" "Origin: http://tauri.localhost" "Origin: tauri://localhost" "Origin: null" "Origin: https://localhost" "Origin: capacitor://localhost"; do
+            echo "== [$o]"; curl -s -X POST $U -H "Content-Type: application/json" -H "Api-Key: bogus" ${o:+-H "$o"} -d "$B" -w "  -> HTTP %{http_code}\n"
+          done
+          echo "== okhttp-like UA, no origin"; curl -s -X POST $U -H "Content-Type: application/json" -H "Api-Key: bogus" -A "Dalvik/2.1.0 (Linux; U; Android 14)" -d "$B" -w "  -> HTTP %{http_code}\n"
