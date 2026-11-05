@@ -10,7 +10,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: pause-${{ github.ref }}
+  group: pause-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
 
 env:
@@ -64,6 +64,7 @@ jobs:
 
       - name: Capture design screenshots (manual runs)
         if: github.event_name == 'workflow_dispatch'
+        continue-on-error: true
         run: pnpm shots
 
       - uses: actions/upload-artifact@v4

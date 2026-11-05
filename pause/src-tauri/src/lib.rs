@@ -350,7 +350,7 @@ fn close_overlays(app: AppHandle) {
         if let Ok(mut data) = store.0.lock() {
             data.active = None;
             data.answered = true;
-        }
+        };
     }
     close_overlay_windows(&app);
 }

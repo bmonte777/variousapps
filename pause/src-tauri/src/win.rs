@@ -109,7 +109,7 @@ fn idle_seconds() -> u64 {
 fn foreground() -> (Option<String>, Option<String>) {
     unsafe {
         let hwnd = GetForegroundWindow();
-        if hwnd == 0 {
+        if hwnd.is_null() {
             return (None, None);
         }
         let title = window_title(hwnd);
@@ -143,7 +143,7 @@ unsafe fn process_exe(pid: u32) -> Option<String> {
         return None;
     }
     let handle: HANDLE = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid);
-    if handle == 0 {
+    if handle.is_null() {
         return None;
     }
     let result = process_exe_from_handle(handle);
@@ -173,19 +173,23 @@ fn focus_assist_active() -> bool {
         data: [0xA3BF_1C75, 0x0D83_063E],
     };
     let mut stamp: u32 = 0;
-    let mut profile: u32 = 0;
-    let mut size: u32 = std::mem::size_of::<u32>() as u32;
+    let mut payload = [0u8; 64];
+    let mut size: u32 = payload.len() as u32;
     let status = unsafe {
         NtQueryWnfStateData(
             &state,
             std::ptr::null(),
             std::ptr::null(),
             &mut stamp,
-            &mut profile as *mut u32 as *mut c_void,
+            payload.as_mut_ptr() as *mut c_void,
             &mut size,
         )
     };
-    status >= 0 && profile != 0
+    if status < 0 || size < 4 {
+        return false;
+    }
+    let profile = u32::from_ne_bytes([payload[0], payload[1], payload[2], payload[3]]);
+    profile != 0
 }
 
 fn toast_notifications_disabled() -> bool {
