@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.env
+.env.local
+*.log
+.DS_Store
+src-tauri/target/
+src-tauri/gen/
+# adb and the scrcpy server are downloaded by the build workflow (see scripts/fetch-engine.mjs)
+src-tauri/bin/*
+!src-tauri/bin/.gitkeep
+docs/screens/

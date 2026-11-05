@@ -1,0 +1,85 @@
+name: Tandem — Windows
+
+on:
+  push:
+    branches: [main]
+    paths: ["tandem/**", ".github/workflows/tandem.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tandem-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  TANDEM_VERSION: 1.0.${{ github.run_number }}
+  RELEASE_TAG: tandem-latest
+
+defaults:
+  run:
+    shell: bash
+    working-directory: tandem
+
+jobs:
+  windows:
+    name: Tandem — Windows installer
+    runs-on: windows-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tandem/package-lock.json
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: tandem/src-tauri
+
+      - name: Install JavaScript dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Protocol tests
+        run: npm test
+
+      - name: Type check
+        run: npm run check
+
+      - name: Download the mirroring engine (scrcpy server + adb, checksum-verified)
+        run: node scripts/fetch-engine.mjs
+
+      - name: Build the web front end
+        run: npm run build
+
+      - name: Native tests
+        run: cargo test --manifest-path src-tauri/Cargo.toml
+
+      - name: Set the release version
+        run: node -e "const fs=require('fs');const p='src-tauri/tauri.conf.json';const j=JSON.parse(fs.readFileSync(p));j.version=process.env.TANDEM_VERSION;fs.writeFileSync(p,JSON.stringify(j,null,2)+'\n')"
+
+      - name: Build the Windows installers
+        run: npx tauri build
+
+      - name: Name the installers
+        run: |
+          cp src-tauri/target/release/bundle/nsis/*.exe Tandem-Setup.exe
+          cp src-tauri/target/release/bundle/msi/*.msi Tandem.msi
+          ls -lh Tandem-Setup.exe Tandem.msi
+
+      - name: Make sure the Tandem release exists
+        working-directory: .
+        run: |
+          gh release view "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+          gh release create "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" \
+            --title "Tandem — latest build" --latest=false \
+            --notes "**Tandem — mirror, control and manage files on Android phones and tablets over USB-C (Windows 11).** Download **Tandem-Setup.exe** (recommended) or **Tandem.msi**, open it and finish the installer. On the phone or tablet, turn on USB debugging once (Tandem shows the steps), plug in the cable and tap Allow. Every new build replaces these two files."
+
+      - name: Publish the installers
+        run: gh release upload "$RELEASE_TAG" Tandem-Setup.exe Tandem.msi --clobber -R "$GITHUB_REPOSITORY"
