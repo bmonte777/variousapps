@@ -1,0 +1,53 @@
+{
+  "name": "drone-logbook",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Personal drone flight logbook for DJI flight records — Android and Windows",
+  "author": "Bruno Monte",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "check": "svelte-check --tsconfig ./tsconfig.json",
+    "test:parser": "node scripts/test-parser.mjs",
+    "tauri": "tauri"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.6.0",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/core": "^8.6.0",
+    "@capacitor/filesystem": "^8.1.5",
+    "@capacitor/share": "^8.0.3",
+    "@fontsource-variable/inter-tight": "^5.3.0",
+    "@fontsource-variable/martian-mono": "^5.3.0",
+    "@fontsource-variable/outfit": "^5.3.0",
+    "@fontsource-variable/public-sans": "^5.3.0",
+    "@fontsource-variable/red-hat-mono": "^5.3.0",
+    "@fontsource/atkinson-hyperlegible": "^5.3.0",
+    "@fontsource/b612": "^5.3.0",
+    "@fontsource/b612-mono": "^5.3.0",
+    "@fontsource/saira-semi-condensed": "^5.3.0",
+    "@tauri-apps/api": "^2.12.4",
+    "@tauri-apps/plugin-dialog": "^2.8.4",
+    "@tauri-apps/plugin-fs": "^2.7.1",
+    "@tauri-apps/plugin-http": "^2.8.3",
+    "@tauri-apps/plugin-opener": "^2.7.2",
+    "dji-log-parser-js": "0.5.7",
+    "exifr": "^7.1.3",
+    "fflate": "^0.8.3",
+    "idb": "^8.0.4",
+    "jspdf": "^4.2.1",
+    "maplibre-gl": "^6.16.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.6.0",
+    "@sveltejs/vite-plugin-svelte": "^7.3.1",
+    "@tauri-apps/cli": "^2.12.4",
+    "@tsconfig/svelte": "^5.0.8",
+    "@types/geojson": "^7946.0.16",
+    "svelte": "^5.57.3",
+    "svelte-check": "^4.7.7",
+    "typescript": "^5.9.3",
+    "vite": "^8.3.5"
+  }
+}

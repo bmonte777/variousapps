@@ -5,3 +5,4 @@ Bruno's collection of personal apps. Each app lives in its own folder and builds
 | Folder | App |
 |---|---|
 | `tea/` | Steep — tea brewing guide (dose, °C, time, timer) · Android + Windows |
+| `drone-logbook/` | Drone Logbook — DJI flight logbook, battery health, sync · Android + Windows |

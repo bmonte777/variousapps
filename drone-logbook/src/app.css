@@ -1,0 +1,415 @@
+:root {
+  --top-h: 60px;
+  --nav-h: 64px;
+  --rail-w: 84px;
+  --side-w: 430px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --map-pad-bottom: 0px;
+  --map-pad-left: 0px;
+  --tap: 44px;
+}
+
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 16px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+#app {
+  height: 100%;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+}
+a {
+  color: var(--accent-text);
+}
+
+/* ---------- shared building blocks ---------- */
+.num {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+}
+.label {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: var(--label-tracking);
+  text-transform: var(--label-case);
+  color: var(--muted);
+}
+.muted {
+  color: var(--muted);
+}
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  margin: 0;
+  line-height: 1.15;
+}
+h1 {
+  font-size: 24px;
+}
+h2 {
+  font-size: 19px;
+}
+h3 {
+  font-size: 16px;
+}
+.btn {
+  min-height: var(--tap);
+  min-width: var(--tap);
+  padding: 0 16px;
+  border-radius: var(--radius);
+  border: var(--border) solid var(--line-strong);
+  background: var(--surface2);
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 15px;
+  white-space: nowrap;
+}
+[data-theme='golden'] .btn {
+  border: 0;
+}
+.btn.primary {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
+}
+.btn.danger {
+  color: var(--danger);
+  border-color: var(--danger);
+  background: transparent;
+}
+.btn.ghost {
+  background: transparent;
+  border-color: transparent;
+}
+.btn.small {
+  min-height: 36px;
+  padding: 0 12px;
+  font-size: 14px;
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.icon-btn {
+  width: var(--tap);
+  height: var(--tap);
+  border-radius: var(--radius);
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.wrap {
+  flex-wrap: wrap;
+}
+.grow {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.card {
+  background: var(--surface);
+  border: var(--border) solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 14px;
+}
+.section {
+  margin-top: 18px;
+}
+.section > .label {
+  display: block;
+  margin-bottom: 8px;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.input,
+select.input,
+textarea.input {
+  min-height: var(--tap);
+  border-radius: var(--radius);
+  border: var(--border) solid var(--line-strong);
+  background: var(--surface2);
+  padding: 8px 12px;
+  width: 100%;
+  font-size: 16px;
+}
+[data-theme='golden'] .input {
+  border: 1px solid var(--line-strong);
+}
+textarea.input {
+  min-height: 96px;
+  resize: vertical;
+}
+.input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  font-size: 13.5px;
+  font-weight: 600;
+  background: var(--surface2);
+}
+[data-theme='blueprint'] .chip,
+[data-theme='strip'] .chip,
+[data-theme='altimeter'] .chip {
+  border-radius: var(--radius);
+}
+.chip.on {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
+}
+.seg {
+  display: inline-flex;
+  border: var(--border) solid var(--line-strong);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--surface2);
+}
+[data-theme='golden'] .seg {
+  border: 0;
+}
+.seg button {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 0;
+  background: transparent;
+  font-weight: 600;
+  font-size: 14px;
+}
+.seg button.on {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.grid2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.grid3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.stat {
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  background: var(--surface2);
+  border: var(--border) solid var(--line);
+  min-width: 0;
+}
+[data-theme='golden'] .stat {
+  border: 0;
+}
+.stat .v {
+  font-family: var(--font-num);
+  font-size: 21px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.stat .k {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: var(--label-tracking);
+  text-transform: var(--label-case);
+  color: var(--muted);
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+.pill.healthy {
+  background: color-mix(in srgb, var(--ok) 18%, transparent);
+  color: var(--ok);
+}
+.pill.watch {
+  background: color-mix(in srgb, var(--warn) 20%, transparent);
+  color: var(--warn);
+}
+.pill.retire {
+  background: color-mix(in srgb, var(--danger) 18%, transparent);
+  color: var(--danger);
+}
+.pill.new {
+  background: var(--surface2);
+  color: var(--muted);
+}
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  background: var(--surface2);
+  border: var(--border) solid var(--line);
+  text-align: left;
+  width: 100%;
+}
+[data-theme='golden'] .item {
+  border: 0;
+}
+.item .t {
+  font-weight: 650;
+}
+.item .s {
+  font-size: 13.5px;
+  color: var(--muted);
+}
+.empty {
+  padding: 28px 12px;
+  text-align: center;
+  color: var(--muted);
+}
+.divider {
+  height: 1px;
+  background: var(--line);
+  margin: 14px 0;
+}
+.scroll {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+.scroll::-webkit-scrollbar {
+  width: 8px;
+}
+.scroll::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border-radius: 4px;
+}
+input[type='range'] {
+  accent-color: var(--accent);
+  width: 100%;
+  height: 32px;
+}
+input[type='checkbox'] {
+  accent-color: var(--accent);
+  width: 22px;
+  height: 22px;
+}
+
+/* ---------- map ---------- */
+.maplibregl-ctrl-group {
+  background: var(--surface) !important;
+  border-radius: var(--radius) !important;
+  box-shadow: var(--shadow) !important;
+}
+.maplibregl-ctrl-group button {
+  width: 40px !important;
+  height: 40px !important;
+}
+.maplibregl-ctrl-group button + button {
+  border-top-color: var(--line) !important;
+}
+[data-mode='night'] .maplibregl-ctrl-icon {
+  filter: invert(1);
+}
+.maplibregl-ctrl-attrib {
+  font-size: 10px;
+}
+.maplibregl-ctrl-scale {
+  background: var(--surface) !important;
+  color: var(--text) !important;
+  border-color: var(--text) !important;
+  font-family: var(--font-num);
+}
+.aircraft-marker svg {
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
+}
+.aircraft-marker svg g {
+  stroke: var(--ac);
+}
+.aircraft-marker svg rect,
+.aircraft-marker svg path:last-child {
+  fill: var(--ac);
+}
+.aircraft-marker svg circle {
+  fill: var(--ac-bg);
+  fill-opacity: 0.6;
+}
+
+/* Flight Strip: charcoal board, buff/white strips carry their own ink */
+[data-theme='strip'] .side,
+[data-theme='strip'] .sheet,
+[data-theme='strip'] .board {
+  --muted: #b8ad92;
+  --line: #4b4e52;
+  color: #f1e8d0;
+}
+[data-theme='strip'] :is(.item, .stat, .card, .input, .chip, .seg, .btn, .strip-card, .tape, .pop) {
+  --muted: var(--ink-muted);
+  --line: #c9bc98;
+  color: var(--text);
+}
+[data-theme='strip'] .btn.primary,
+[data-theme='strip'] .chip.on,
+[data-theme='strip'] .seg button.on {
+  color: var(--on-accent);
+}
+[data-theme='strip'] .label {
+  letter-spacing: 0.08em;
+}
