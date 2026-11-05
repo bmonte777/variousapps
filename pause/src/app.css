@@ -1,0 +1,519 @@
+/* Pause — global surface language. Theme values arrive from themes.ts as CSS custom properties. */
+
+:root {
+  --tap: 38px;
+  --font-ui: 'Figtree Variable', system-ui, sans-serif;
+  --font-display: 'Instrument Serif', Georgia, serif;
+  --font-num: 'DM Mono', monospace;
+  --radius: 16px;
+  --radius-lg: 26px;
+  --button-radius: 999px;
+  --border-width: 1px;
+  --label-case: none;
+  --label-tracking: 0.01em;
+  --display-weight: 400;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+}
+
+html {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+}
+
+html[data-view='main'] body {
+  background-color: var(--bg);
+  background-image: var(--texture);
+  background-attachment: fixed;
+}
+
+html[data-view='break'] body {
+  background: var(--break-bg);
+}
+
+html[data-view='reminder'] body,
+html[data-view='quickpause'] body {
+  background: transparent;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+a {
+  color: var(--accent-text);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  margin: 0;
+  letter-spacing: -0.018em;
+  line-height: 1.06;
+}
+
+p {
+  margin: 0;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.num {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+}
+
+.label {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: var(--label-case);
+  letter-spacing: var(--label-tracking);
+  color: var(--muted);
+  font-family: var(--font-ui);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.faint {
+  color: var(--faint);
+}
+
+.card {
+  background: var(--surface);
+  border: var(--border-width) solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  position: relative;
+}
+
+.btn {
+  min-height: var(--tap);
+  padding: 0 15px;
+  border-radius: var(--button-radius);
+  border: var(--border-width) solid var(--line-strong);
+  background: var(--surface);
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  letter-spacing: 0.005em;
+  transition:
+    background 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    transform 160ms ease;
+}
+
+.btn:hover {
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.btn.primary:hover {
+  color: var(--on-accent);
+  filter: brightness(1.05);
+}
+
+.btn.ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--muted);
+}
+
+.btn.ghost:hover {
+  color: var(--text);
+  background: var(--surface-2);
+}
+
+.btn.soft {
+  background: var(--surface-2);
+  border-color: transparent;
+}
+
+.btn.small {
+  min-height: 30px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+
+.btn.tiny {
+  min-height: 26px;
+  padding: 0 8px;
+  font-size: 11px;
+  gap: 4px;
+}
+
+.btn:disabled {
+  opacity: 0.42;
+  cursor: default;
+  transform: none;
+}
+
+.icon-btn {
+  width: var(--tap);
+  height: var(--tap);
+  border-radius: var(--button-radius);
+  border: var(--border-width) solid transparent;
+  background: transparent;
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  transition:
+    background 160ms ease,
+    color 160ms ease,
+    border-color 160ms ease;
+}
+
+.icon-btn:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.icon-btn.bordered {
+  border-color: var(--line);
+  background: var(--surface);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 0 10px;
+  border-radius: var(--button-radius);
+  border: var(--border-width) solid var(--line);
+  background: var(--surface-2);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.chip .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.input {
+  width: 100%;
+  min-height: var(--tap);
+  border: var(--border-width) solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  padding: 7px 11px;
+  font-size: 13px;
+  outline: none;
+  transition: border-color 160ms ease;
+}
+
+.input:focus {
+  border-color: var(--accent);
+}
+
+.seg {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: var(--button-radius);
+  border: var(--border-width) solid var(--line);
+  background: var(--surface-2);
+  gap: 2px;
+}
+
+.seg button {
+  min-height: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.seg button.on {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 1px 4px color-mix(in srgb, var(--text) 10%, transparent);
+}
+
+.rule {
+  height: var(--border-width);
+  background: var(--line);
+  border: 0;
+  margin: 0;
+}
+
+.scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+.scroll::-webkit-scrollbar {
+  width: 8px;
+}
+
+.scroll::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border-radius: 8px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+/* ---------- the five surfaces ---------- */
+
+/* Stillwater: tender, airy, almost no edges. */
+[data-theme='stillwater'] .card {
+  border-color: color-mix(in srgb, var(--line) 68%, transparent);
+  box-shadow: var(--shadow);
+}
+[data-theme='stillwater'] .btn.primary {
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--accent) 24%, transparent);
+}
+[data-theme='stillwater'] .btn:not(.primary):not(.ghost) {
+  background: color-mix(in srgb, var(--surface) 80%, transparent);
+}
+
+/* Sunroom: thick cream stock and warm offset shadows. */
+[data-theme='sunroom'] .card {
+  border-color: color-mix(in srgb, var(--line-strong) 46%, transparent);
+  box-shadow:
+    0 1px 0 color-mix(in srgb, #fff 50%, transparent) inset,
+    6px 7px 0 color-mix(in srgb, var(--accent) 8%, transparent),
+    var(--shadow);
+}
+[data-theme='sunroom'] .btn {
+  border-width: 1px;
+  font-weight: 700;
+}
+[data-theme='sunroom'] .btn.primary {
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--accent) 54%, #5a2b13);
+}
+[data-theme='sunroom'] .btn:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+[data-theme='sunroom'] .label {
+  color: color-mix(in srgb, var(--muted) 90%, var(--accent));
+}
+[data-theme='sunroom'] h1,
+[data-theme='sunroom'] h2 {
+  font-variation-settings:
+    'SOFT' 48,
+    'WONK' 1;
+}
+
+/* Fernway: an annotated field notebook. Hairlines, squared corners, ledger air. */
+[data-theme='fernway'] .card {
+  box-shadow: none;
+  background-image: linear-gradient(
+    90deg,
+    transparent 0,
+    transparent 19px,
+    color-mix(in srgb, var(--line) 48%, transparent) 19px,
+    color-mix(in srgb, var(--line) 48%, transparent) 20px,
+    transparent 20px
+  );
+}
+[data-theme='fernway'] .btn {
+  letter-spacing: 0.02em;
+}
+[data-theme='fernway'] .btn.primary {
+  box-shadow: 3px 3px 0 color-mix(in srgb, var(--accent) 18%, transparent);
+}
+[data-theme='fernway'] .label {
+  color: var(--accent-text);
+}
+[data-theme='fernway'] h1 {
+  font-style: italic;
+}
+
+/* Nocturne: thin orbits, deep surfaces, a little starlight. */
+[data-theme='nocturne'] .card {
+  border-color: color-mix(in srgb, var(--line-strong) 55%, transparent);
+  background-image: var(--texture);
+  background-size: 420px 320px;
+}
+[data-theme='nocturne'] .btn.primary {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+[data-theme='nocturne'] .icon-btn.bordered {
+  border-color: color-mix(in srgb, var(--line-strong) 55%, transparent);
+}
+[data-theme='nocturne'] h1,
+[data-theme='nocturne'] h2 {
+  letter-spacing: 0;
+}
+
+/* Sumi: washi, hairlines, asymmetric air, a seal of vermilion. */
+[data-theme='sumi'] .card {
+  border-radius: 1px;
+  box-shadow: none;
+  border-color: var(--line-strong);
+  background-image: var(--texture);
+}
+[data-theme='sumi'] .btn {
+  border-radius: 1px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 11px;
+}
+[data-theme='sumi'] .btn.primary {
+  border-width: 2px;
+  border-color: var(--accent);
+}
+[data-theme='sumi'] .seg {
+  border-radius: 1px;
+}
+[data-theme='sumi'] .seg button {
+  border-radius: 0;
+}
+[data-theme='sumi'] .label {
+  color: var(--muted);
+}
+[data-theme='sumi'] h1 {
+  letter-spacing: -0.01em;
+}
+
+/* ---------- shared rhythm bits ---------- */
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.status-dot.quiet {
+  background: var(--warn);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--warn) 14%, transparent);
+}
+
+.status-dot.off {
+  background: var(--muted);
+  box-shadow: none;
+}
+
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  border: var(--border-width) solid var(--line);
+  border-radius: var(--button-radius);
+  background: var(--surface);
+  min-height: 30px;
+  overflow: hidden;
+}
+
+.stepper button {
+  width: 28px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+}
+
+.stepper button:hover {
+  color: var(--text);
+  background: var(--surface-2);
+}
+
+.stepper .stepper-value {
+  min-width: 44px;
+  text-align: center;
+  font-family: var(--font-num);
+  font-size: 11px;
+  color: var(--text);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

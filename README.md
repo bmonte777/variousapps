@@ -8,3 +8,4 @@ Bruno's collection of personal apps. Each app lives in its own folder and builds
 | `drone-logbook/` | Drone Logbook — DJI flight logbook, battery health, sync · Android + Windows |
 | `shiftclock/` | ShiftClock — sleep, nap, light, caffeine and meal plan for rotating shifts, roster import, alarms, sync · Android + Windows |
 | `hangar/` | Hangar — keeps all my apps up to date (discovery, updates, builds, Actions minutes) plus Quota for API keys and renewals · Android + Windows |
+| `pause/` | Pause — calm tray reminders for eyes, movement, water and posture, quiet during games and full-screen apps · Windows only |

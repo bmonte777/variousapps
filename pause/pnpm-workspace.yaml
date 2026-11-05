@@ -1,0 +1,5 @@
+minimumReleaseAgeExclude:
+  - vite@8.3.6
+nodeLinker: hoisted
+ignoredBuiltDependencies:
+  - svelte-preprocess
