@@ -6,3 +6,4 @@ Bruno's collection of personal apps. Each app lives in its own folder and builds
 |---|---|
 | `tea/` | Steep — tea brewing guide (dose, °C, time, timer) · Android + Windows |
 | `drone-logbook/` | Drone Logbook — DJI flight logbook, battery health, sync · Android + Windows |
+| `shiftclock/` | ShiftClock — sleep, nap, light, caffeine and meal plan for rotating shifts, roster import, alarms, sync · Android + Windows |
