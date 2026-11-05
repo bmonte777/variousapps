@@ -1,0 +1,83 @@
+name: StackDock — Windows
+
+on:
+  push:
+    branches: [main]
+    paths: ["stackdock/**", ".github/workflows/stackdock.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: stackdock-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  STACKDOCK_VERSION: 1.0.${{ github.run_number }}
+  RELEASE_TAG: stackdock-latest
+  CI: true
+
+defaults:
+  run:
+    shell: bash
+    working-directory: stackdock
+
+jobs:
+  windows:
+    name: StackDock — Windows installer
+    runs-on: windows-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: stackdock/package-lock.json
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: stackdock/src-tauri
+
+      - name: Install JavaScript dependencies
+        run: npm ci
+
+      - name: Logic tests
+        run: npm test
+
+      - name: Type check
+        run: npm run check
+
+      - name: Build the web front end
+        run: npm run build
+
+      - name: Native checks
+        run: cargo test --manifest-path src-tauri/Cargo.toml
+
+      - name: Set the release version
+        run: node -e "const fs=require('fs');const p='src-tauri/tauri.conf.json';const j=JSON.parse(fs.readFileSync(p));j.version=process.env.STACKDOCK_VERSION;fs.writeFileSync(p,JSON.stringify(j,null,2)+'\n')"
+
+      - name: Build the Windows installers
+        run: npm run tauri -- build
+
+      - name: Name the installers
+        run: |
+          cp src-tauri/target/release/bundle/nsis/*.exe StackDock-Setup.exe
+          cp src-tauri/target/release/bundle/msi/*.msi StackDock.msi
+          ls -lh StackDock-Setup.exe StackDock.msi
+
+      - name: Make sure the StackDock release exists
+        working-directory: .
+        run: |
+          gh release view "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+          gh release create "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" \
+            --title "StackDock — latest build" --latest=false \
+            --notes "**StackDock — a dock of folder stacks for Windows 11.** Download **StackDock-Setup.exe** (recommended) or **StackDock.msi**, open it and finish the installer. StackDock lives in the tray: left-click its icon to show or hide the dock, right-click for Settings, Day / Night mode and Quit. Every new build replaces these two files."
+
+      - name: Publish the installers
+        run: gh release upload "$RELEASE_TAG" StackDock-Setup.exe StackDock.msi --clobber -R "$GITHUB_REPOSITORY"

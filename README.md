@@ -12,3 +12,4 @@ Bruno's collection of personal apps. Each app lives in its own folder and builds
 | `flight-generator/` | Flight Generator — random flight plans for MSFS 2024 / X-Plane: flight length (short/medium/long/mix) limited by aircraft, 1–10 flights, route map, PDF export · Android + Windows |
 | `tandem/` | Tandem — mirror and control Android phones and tablets over USB-C (scrcpy engine), file manager with arrangeable icons, screenshots and recording · Windows only |
 | `sprite-watch/` | Sprite Watch — red sprite and transient-luminous-event conditions forecast: storm potential, viewing quality, where to aim, storm map with time slider · Android only |
+| `stackdock/` | StackDock — floating dock of folder stacks that open as grids, plus Controls (monitor brightness, volume, display mode, battery) and Day / Night mode · Windows only |
