@@ -16,11 +16,11 @@ export async function fetchKeychains(request: unknown, apiKey: string): Promise<
   if (!apiKey.trim()) throw new DjiKeyError('Add your DJI developer key in Settings → DJI key.');
   const res = await http(DJI_KEYCHAINS_URL, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'Api-Key': apiKey.trim() },
+    headers: { 'Content-Type': 'application/json', 'Api-Key': apiKey.replace(/\s+/g, '') },
     body: JSON.stringify(request),
     timeoutMs: 30000,
   });
-  if (res.status === 403 || res.status === 401) throw new DjiKeyError('DJI refused the key. Check it in Settings → DJI key (it is the SDK key of your Open API app).');
+  if (res.status === 403 || res.status === 401) throw new DjiKeyError('DJI refused the key. Check it in Settings → DJI key (the App Key of your activated Open API app).');
   if (!res.ok) throw new Error(`DJI keychain service answered ${res.status}`);
   let j: { data?: unknown; result?: { code: number; msg: string } };
   try {
@@ -37,18 +37,27 @@ export async function fetchKeychains(request: unknown, apiKey: string): Promise<
   return j.data;
 }
 
-/** Quick check of the key with an empty request — DJI answers 403 for a bad key. */
+/** Check the key against DJI. A key DJI does not know gets 403 "invalid open_api app_key". */
 export async function testKey(apiKey: string): Promise<string> {
+  const key = apiKey.replace(/\s+/g, '');
   try {
     const res = await http(DJI_KEYCHAINS_URL, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Api-Key': apiKey.trim() },
+      headers: { 'Content-Type': 'application/json', 'Api-Key': key },
       body: JSON.stringify({ version: 1, department: 3, keychainsArray: [] }),
       timeoutMs: 20000,
     });
-    if (res.status === 403 || res.status === 401) return 'DJI refused this key.';
+    let msg = '';
+    try {
+      msg = res.json<{ result?: { msg?: string } }>().result?.msg || '';
+    } catch {
+      /* not JSON */
+    }
+    if (res.status === 403 || res.status === 401 || /app_key/i.test(msg)) {
+      return `DJI refused this key${msg ? ` (DJI says: "${msg}")` : ''}. It must be the App Key of an activated app of type "Open API".`;
+    }
     if (res.ok) return 'DJI accepted the key.';
-    return `DJI answered ${res.status} — the key may still be fine; import a flight to be sure.`;
+    return `DJI answered ${res.status}${msg ? ` ("${msg}")` : ''} — the key is probably fine; import a flight to be sure.`;
   } catch (e) {
     return `Could not reach DJI: ${(e as Error).message}`;
   }

@@ -75,9 +75,9 @@
 
 <div class="section card stack">
   <div class="row"><Icon name="shield" /><h3 class="grow">DJI key</h3></div>
-  <p class="muted small">Recent flight records are encrypted. Paste the <b>SDK key</b> of your DJI developer “Open API” app. It stays on this device and is only sent to DJI, once per new flight.</p>
+  <p class="muted small">Recent flight records are encrypted. Paste the <b>App Key</b> of your activated DJI developer app of type <b>Open API</b> (a Mobile SDK or UX SDK app key does not work). It stays on this device and is only sent to DJI, once per new flight.</p>
   <div class="row">
-    <input class="input grow num" type={showKey ? 'text' : 'password'} autocomplete="off" placeholder="DJI SDK key" value={settings.djiApiKey} onchange={(e) => { patchSettings({ djiApiKey: (e.currentTarget as HTMLInputElement).value.trim() }); retryPending(); }} />
+    <input class="input grow num" type={showKey ? 'text' : 'password'} autocomplete="off" placeholder="DJI SDK key" value={settings.djiApiKey} onchange={(e) => { patchSettings({ djiApiKey: (e.currentTarget as HTMLInputElement).value.replace(/\s+/g, '') }); retryPending(); }} />
     <button class="icon-btn" onclick={() => (showKey = !showKey)} aria-label="Show key">{showKey ? '🙈' : '👁'}</button>
   </div>
   <div class="row wrap">
