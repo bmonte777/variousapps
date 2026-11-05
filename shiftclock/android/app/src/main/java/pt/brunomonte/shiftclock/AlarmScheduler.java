@@ -115,7 +115,6 @@ public final class AlarmScheduler {
             c.enableVibration(true);
             c.setVibrationPattern(new long[] {0, 600, 400, 600, 400, 600});
             c.setLockscreenVisibility(android.app.Notification.VISIBILITY_PUBLIC);
-            c.setBypassDnd(true);
             nm.createNotificationChannel(c);
         }
         if (nm.getNotificationChannel(CH_REMIND) == null) {

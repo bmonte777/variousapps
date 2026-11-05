@@ -197,7 +197,7 @@
       <PlanNum k="lon" label="Longitude" step={0.0001} min={-180} max={180} />
     </div>
     <div class="row wrap">
-      <button class="btn small" type="button" onclick={useLocation}><Icon name="location" size={18} />Use my location</button>
+      {#if !isAndroid}<button class="btn small" type="button" onclick={useLocation}><Icon name="location" size={18} />Use my location</button>{/if}
       <button class="btn small ghost" type="button" onclick={() => patchPlan({ lat: DEFAULT_PLAN.lat, lon: DEFAULT_PLAN.lon, place: 'Lisbon' })}>Lisbon</button>
     </div>
   </section>
@@ -233,7 +233,7 @@
           <li class:ok={android.notifications}><Icon name={android.notifications ? 'check' : 'info'} size={18} />Notifications {android.notifications ? 'allowed' : 'blocked'}{#if !android.notifications}<button class="btn small" type="button" onclick={askNotif}>Allow</button>{/if}</li>
           <li class:ok={android.exactAlarms}><Icon name={android.exactAlarms ? 'check' : 'info'} size={18} />Exact alarms {android.exactAlarms ? 'on' : 'off'}{#if !android.exactAlarms}<button class="btn small" type="button" onclick={() => open('exact')}>Turn on</button>{/if}</li>
           <li class:ok={android.fullScreen}><Icon name={android.fullScreen ? 'check' : 'info'} size={18} />Full-screen alarms {android.fullScreen ? 'allowed' : 'not allowed'}{#if !android.fullScreen}<button class="btn small" type="button" onclick={() => open('fullscreen')}>Allow</button>{/if}</li>
-          <li class:ok={android.batteryUnrestricted}><Icon name={android.batteryUnrestricted ? 'check' : 'info'} size={18} />Battery: {android.batteryUnrestricted ? 'no restrictions' : 'restricted'}{#if !android.batteryUnrestricted}<button class="btn small" type="button" onclick={() => open('battery')}>Fix</button>{/if}</li>
+          <li class:ok={android.batteryUnrestricted}><Icon name={android.batteryUnrestricted ? 'check' : 'info'} size={18} />Battery: {android.batteryUnrestricted ? 'no restrictions' : 'restricted'}{#if !android.batteryUnrestricted}<button class="btn small" type="button" onclick={() => open('app')}>Fix</button>{/if}</li>
         </ul>
       {/if}
       <h3>Xiaomi / Redmi / POCO (HyperOS, MIUI)</h3>

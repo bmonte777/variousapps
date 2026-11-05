@@ -111,7 +111,8 @@ public class ShiftAlarmPlugin extends Plugin {
                 }
                 break;
             case "battery":
-                i = new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + pkg));
+                // the list of battery-optimised apps (no special permission needed): pick ShiftClock › Don't optimise
+                i = new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS);
                 opened = "battery";
                 break;
             case "notifications":
