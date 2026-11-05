@@ -74,9 +74,28 @@ async function startServer() {
   return server;
 }
 
-async function settle(page) {
+function watch(page) {
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(`pageerror: ${error.stack || error.message}`));
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(`console: ${message.text()}`);
+  });
+  return errors;
+}
+
+async function settle(page, label, errors) {
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(450);
+  const info = await page.evaluate(() => ({
+    appHtml: document.getElementById('app')?.innerHTML.slice(0, 220) || '',
+    view: document.documentElement.dataset.view || '',
+    theme: document.documentElement.dataset.theme || '',
+    background: getComputedStyle(document.body).backgroundColor,
+    scripts: Array.from(document.scripts).map((script) => script.src),
+  }));
+  console.log(`[${label}]`, JSON.stringify(info));
+  if (errors.length) console.log(`[${label} errors]`, errors.join('\n'));
+  if (!info.appHtml) throw new Error(`[${label}] the app did not mount. ${errors.join(' | ')}`);
 }
 
 async function main() {
@@ -103,10 +122,11 @@ async function main() {
           colorScheme: mode === 'night' ? 'dark' : 'light',
         });
         const page = await context.newPage();
+        const errors = watch(page);
         await page.goto(`${base}/?view=app&theme=${theme}&mode=${mode}&demo=1`, {
           waitUntil: 'networkidle',
         });
-        await settle(page);
+        await settle(page, `main-${theme}-${mode}`, errors);
         await page.screenshot({
           path: join(outDir, `main-${theme}-${mode}.png`),
           animations: 'disabled',
@@ -120,11 +140,12 @@ async function main() {
           colorScheme: mode === 'night' ? 'dark' : 'light',
         });
         const breakPage = await breakContext.newPage();
+        const breakErrors = watch(breakPage);
         await breakPage.goto(
           `${base}/?view=break&type=move&monitors=2&theme=${theme}&mode=${mode}&demo=1`,
           { waitUntil: 'networkidle' },
         );
-        await settle(breakPage);
+        await settle(breakPage, `break-${theme}-${mode}`, breakErrors);
         await breakPage.screenshot({
           path: join(outDir, `break-${theme}-${mode}.png`),
           animations: 'disabled',

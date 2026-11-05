@@ -107,6 +107,7 @@
         onNotice('That shortcut is already taken.', 'warn');
         return false;
       }
+      onStartupError?.('');
       onNotice(`Global shortcut is now ${next}.`);
       return true;
     } catch {
