@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Status-bar icon: a hangar arch with an up arrow (white only, as Android requires). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M2,20V12A10,9 0 0,1 22,12V20H17V11H7V20ZM12,12.5L15.5,16H13.2V19H10.8V16H8.5Z"/>
+</vector>
