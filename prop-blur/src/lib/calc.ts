@@ -174,7 +174,7 @@ export function formatSeconds(seconds: number): string {
 
 export function formatDegrees(deg: number): string {
   if (!Number.isFinite(deg)) return '—';
-  if (deg >= 360) return `${Math.round(deg)}°`;
+  if (Math.abs(deg - Math.round(deg)) < 0.05) return `${Math.round(deg)}°`;
   if (deg >= 100) return `${Math.round(deg)}°`;
   if (deg >= 10) return `${deg.toFixed(1)}°`;
   return `${deg.toFixed(2)}°`;

@@ -188,10 +188,10 @@
 
 <style>
   .board {
-    width: 1560px;
+    width: 1600px;
     background: #17191b;
     color: #f2f0e8;
-    padding: 26px 28px 24px;
+    padding: 24px 22px 32px;
     font-family: 'Barlow', system-ui, sans-serif;
     border: 1px solid #2e3336;
     border-radius: 10px;
@@ -483,7 +483,7 @@
     letter-spacing: 0.03em;
   }
   .phone {
-    width: 194px;
+    width: 184px;
     flex-shrink: 0;
     background: var(--surface);
     border: var(--border) solid var(--line);

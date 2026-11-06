@@ -168,7 +168,7 @@
     margin-right: 2px;
   }
   .ap-row .chip {
-    min-height: 34px;
+    min-height: 44px;
     padding: 0 9px;
   }
   .ap-now {

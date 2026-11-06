@@ -174,10 +174,11 @@ class Store {
 
   get isEdited(): boolean {
     const a = this.aircraft;
+    const expectedBlades = this.rotorSpec ? this.rotorSpec.blades : a.blades;
     return (
-      Math.abs(this.state.engineRpm - a.engineRpm) > 0.5 ||
+      Math.abs(this.state.engineRpm - this.phaseRpm) > 0.5 ||
       Math.abs(this.state.gearRatio - a.gearRatio) > 0.0005 ||
-      this.state.blades !== a.blades
+      this.state.blades !== expectedBlades
     );
   }
 
@@ -197,7 +198,7 @@ class Store {
     this.set({
       aircraftId: a.id,
       rotor: rotor?.id || 'main',
-      engineRpm: rotor ? rotor.rpm : a.engineRpm,
+      engineRpm: rotor ? rotor.rpm : a.phases.takeoff,
       gearRatio: a.gearRatio,
       blades: rotor ? rotor.blades : a.blades,
       phases: { ...a.phases },
@@ -208,11 +209,13 @@ class Store {
   applyPresetValues() {
     const a = this.aircraft;
     const rotor = this.rotorSpec;
+    const phases = { ...a.phases };
+    const rpm = rotor ? rotor.rpm : (phases[this.state.phase] ?? a.engineRpm);
     this.set({
-      engineRpm: rotor ? rotor.rpm : a.engineRpm,
+      engineRpm: rpm,
       gearRatio: a.gearRatio,
       blades: rotor ? rotor.blades : a.blades,
-      phases: { ...a.phases },
+      phases,
     });
   }
 

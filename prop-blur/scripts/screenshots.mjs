@@ -122,7 +122,7 @@ async function main() {
     for (const [theme] of themes) {
       for (const mode of modes) {
         const context = await browser.newContext({
-          viewport: { width: 1440, height: 1200 },
+          viewport: { width: 1440, height: 1500 },
           deviceScaleFactor: 1,
           reducedMotion: 'reduce',
           colorScheme: mode === 'night' ? 'dark' : 'light',
@@ -155,6 +155,27 @@ async function main() {
       await page.screenshot({ path: join(shots, `phone-${theme}-day.png`), animations: 'disabled' });
       await context.close();
       console.log(`captured phone ${theme}`);
+    }
+
+    // Settings and How it works, plus one bright-sun check.
+    for (const [name, query] of [
+      ['settings-dial-day', 'view=settings&theme=dial&mode=day&shot=1'],
+      ['how-dial-day', 'view=how&theme=dial&mode=day&shot=1'],
+      ['dial-day-sun', 'view=calc&theme=dial&mode=day&sun=1&shot=1'],
+    ]) {
+      const context = await browser.newContext({
+        viewport: { width: 1440, height: 1500 },
+        deviceScaleFactor: 1,
+        reducedMotion: 'reduce',
+        colorScheme: 'light',
+      });
+      const page = await context.newPage();
+      const errors = watch(page);
+      await page.goto(`${base}/?${query}`, { waitUntil: 'networkidle' });
+      await settle(page, name, errors);
+      await page.screenshot({ path: join(shots, `${name}.png`), animations: 'disabled' });
+      await context.close();
+      console.log(`captured ${name}`);
     }
 
     // Design boards: one image per direction, plus the full gallery.

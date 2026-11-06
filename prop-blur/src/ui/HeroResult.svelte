@@ -46,7 +46,7 @@
       angle={store.actualAngle}
       label="BLUR ANGLE"
       sub={`${store.nearest.label} · ${store.state.blades} blades`}
-      size={208}
+      size={176}
     />
     <p class="dial-note">
       {store.actualLook.note}
@@ -58,8 +58,8 @@
   .hero {
     position: relative;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 22px;
+    grid-template-columns: minmax(0, 1fr) 190px;
+    gap: 18px;
     align-items: center;
     padding: 24px 26px;
     background: var(--surface);
@@ -208,6 +208,8 @@
     flex-direction: column;
     align-items: center;
     gap: 6px;
+    width: 190px;
+    min-width: 0;
   }
   .dial-note {
     margin: 0;
@@ -216,6 +218,25 @@
     font-size: 11.5px;
     line-height: 1.3;
     color: var(--muted);
+  }
+  @media (max-width: 1180px) {
+    .hero {
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    .hero-dial {
+      width: 100%;
+      flex-direction: row;
+      justify-content: flex-start;
+      gap: 14px;
+    }
+    .hero-dial :global(.gauge) {
+      width: 132px;
+    }
+    .dial-note {
+      text-align: left;
+      max-width: 36ch;
+    }
   }
   @media (max-width: 760px) {
     .hero {

@@ -98,7 +98,7 @@
   }
   .lenses button {
     flex-shrink: 0;
-    min-height: 38px;
+    min-height: 44px;
     padding: 0 9px;
     border: 1px solid var(--line);
     background: var(--surface2);
@@ -141,7 +141,7 @@
     margin: 1px 0 2px;
   }
   .ap-row .chip {
-    min-height: 36px;
+    min-height: 44px;
     flex: 1;
     justify-content: center;
   }

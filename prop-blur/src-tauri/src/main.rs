@@ -2,5 +2,5 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 fn main() {
-    drone_logbook_lib::run()
+    prop_blur_lib::run()
 }

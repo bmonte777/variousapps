@@ -1,4 +1,4 @@
-﻿<script lang="ts">
+<script lang="ts">
   import { formatDegrees } from '../lib/calc';
   import { store } from '../lib/store.svelte';
   import { ui } from '../lib/ui.svelte';
@@ -47,7 +47,7 @@
   <div class="preview-head">
     <div>
       <span class="label">Motion preview</span>
-      <h2>{store.aircraft.short} <span class="muted">Â· {n} {kind === 'rotor' ? 'blades' : 'blades'}</span></h2>
+      <h2>{store.aircraft.short} <span class="muted">· {n} blades</span></h2>
     </div>
     <div class="preview-controls">
       <div class="seg small" role="group" aria-label="Preview shutter">
@@ -95,24 +95,21 @@
         <text x="320" y="24" text-anchor="middle">{shutterLabel}</text>
       </g>
 
-      <!-- blur sectors, one per blade -->
-      <g class="arcs">
-        {#each Array(n) as _, i}
-          <g transform={`rotate(${i * step} ${cx} ${cy})`}>
-            {#if angle >= 359.5}
-              <circle cx={cx} cy={cy} r="118" fill="none" stroke="var(--arc-soft)" stroke-width="94" />
-              <circle cx={cx} cy={cy} r="164" fill="none" stroke="var(--arc)" stroke-width="1.6" opacity="0.7" />
-            {:else}
-              <path d={sector(angle, 62, 160)} fill="var(--arc-soft)" />
-              <path d={sector(angle, 62, 160)} fill="none" stroke="var(--arc)" stroke-width="1.1" opacity="0.55" />
-            {/if}
-          </g>
-        {/each}
-      </g>
-
-      <!-- ghost blades -->
+      <!-- ghost blades and their swept sectors rotate together -->
       <g class:stopped={paused || reduced || ui.shot} class="rotor">
         <g transform={`rotate(18 ${cx} ${cy})`}>
+          {#each Array(n) as _, i}
+            <g transform={`rotate(${i * step} ${cx} ${cy})`}>
+              {#if angle >= 359.5}
+                <circle cx={cx} cy={cy} r="118" fill="none" stroke="var(--arc-soft)" stroke-width="94" />
+                <circle cx={cx} cy={cy} r="164" fill="none" stroke="var(--arc)" stroke-width="1.6" opacity="0.7" />
+              {:else}
+                <path d={sector(angle, 62, 160)} fill="var(--arc-soft)" />
+                <path d={sector(angle, 62, 160)} fill="none" stroke="var(--arc)" stroke-width="1.1" opacity="0.55" />
+              {/if}
+            </g>
+          {/each}
+
           {#each Array(n) as _, b}
             {#each Array(ghosts) as _, g}
               {@const off = -angle * (g / Math.max(1, ghosts))}
@@ -145,7 +142,7 @@
         {/each}
         <line x1={190 + progress * 260} y1="380" x2={190 + progress * 260} y2="396" stroke="var(--accent)" stroke-width="3" />
         <text x="190" y="382" text-anchor="middle">0</text>
-        <text x="450" y="382" text-anchor="middle">360Â°</text>
+        <text x="450" y="382" text-anchor="middle">360°</text>
         <text x="320" y="406" text-anchor="middle" class="scale-label">{formatDegrees(angle)} sweep at {shutterLabel}</text>
       </g>
     </svg>
@@ -180,7 +177,7 @@
     gap: 8px;
   }
   .seg.small button {
-    min-height: 36px;
+    min-height: 44px;
     padding: 0 10px;
     font-size: 12px;
   }

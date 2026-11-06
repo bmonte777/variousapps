@@ -220,19 +220,14 @@
     padding: 3px 7px;
   }
   .cats {
-    display: flex;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     gap: 5px;
-    overflow-x: auto;
     padding-bottom: 3px;
     margin-bottom: 12px;
-    scrollbar-width: none;
-  }
-  .cats::-webkit-scrollbar {
-    display: none;
   }
   .cats button {
-    flex-shrink: 0;
-    min-height: 36px;
+    min-height: 44px;
     padding: 0 9px;
     border: 1px solid var(--line);
     background: var(--surface2);
@@ -242,7 +237,9 @@
     font-weight: 600;
     display: inline-flex;
     align-items: center;
+    justify-content: space-between;
     gap: 5px;
+    width: 100%;
   }
   .cats button.on {
     background: var(--text);
@@ -344,7 +341,7 @@
   }
   .stepper button {
     width: 38px;
-    min-height: 42px;
+    min-height: 44px;
     border: 0;
     background: transparent;
     font-size: 20px;
@@ -379,6 +376,7 @@
   }
   .source-head {
     width: 100%;
+    min-height: 44px;
     display: flex;
     align-items: center;
     gap: 8px;

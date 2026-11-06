@@ -184,7 +184,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    min-height: 40px;
+    min-height: 44px;
     padding: 5px 9px;
     cursor: pointer;
     list-style: none;

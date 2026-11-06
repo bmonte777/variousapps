@@ -1,4 +1,4 @@
-﻿<script lang="ts">
+<script lang="ts">
   import { onMount } from 'svelte';
   import { isAndroid } from './lib/platform';
   import { settings } from './lib/settings.svelte';
@@ -69,7 +69,7 @@
         </div>
         <footer class="foot">
           <span>Presets are starting points. Everything stays on this device.</span>
-          <button class="foot-link" onclick={() => ui.go('how')}>How the maths works â†’</button>
+          <button class="foot-link" onclick={() => ui.go('how')}>How the maths works →</button>
         </footer>
       </section>
     </main>
