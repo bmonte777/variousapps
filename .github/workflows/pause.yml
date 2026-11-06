@@ -78,18 +78,22 @@ jobs:
         run: cargo test --manifest-path src-tauri/Cargo.toml
 
       - name: Set the release version
+        if: github.ref == 'refs/heads/main'
         run: node -e "const fs=require('fs');const p='src-tauri/tauri.conf.json';const j=JSON.parse(fs.readFileSync(p));j.version=process.env.PAUSE_VERSION;fs.writeFileSync(p,JSON.stringify(j,null,2)+'\n')"
 
       - name: Build the Windows installers
+        if: github.ref == 'refs/heads/main'
         run: pnpm tauri build
 
       - name: Name the installers
+        if: github.ref == 'refs/heads/main'
         run: |
           cp src-tauri/target/release/bundle/nsis/*.exe Pause-Setup.exe
           cp src-tauri/target/release/bundle/msi/*.msi Pause.msi
           ls -lh Pause-Setup.exe Pause.msi
 
       - name: Make sure the Pause release exists
+        if: github.ref == 'refs/heads/main'
         working-directory: .
         run: |
           gh release view "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
@@ -98,4 +102,5 @@ jobs:
             --notes "**Pause — a calm Windows 11 tray companion.** Download **Pause-Setup.exe** (recommended) or **Pause.msi**, open it, and finish the installer. Pause starts hidden in the tray; right-click its ring icon for pause, resume, take a break now, settings and quit. Every new build replaces these two files."
 
       - name: Publish the installers
+        if: github.ref == 'refs/heads/main'
         run: gh release upload "$RELEASE_TAG" Pause-Setup.exe Pause.msi --clobber -R "$GITHUB_REPOSITORY"

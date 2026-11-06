@@ -40,19 +40,18 @@
     <path class="accent" d="m32 57-3-6 6-1.5" opacity=".6" />
     <path d="M55 84c4-3 14-3 19 0" opacity=".3" />
   {:else if kind === 'wrists'}
-    <path d="M8 81c9-8 18-13 28-16l12-4" />
-    <path d="M120 81c-9-8-18-13-28-16l-12-4" />
-    <path d="M46 62c-3-6-2-12 2-17 2-3 6-2 7 1l2 8" />
-    <path d="M57 54c-1-7 1-12 5-15 3-2 6 0 6 4l0 12" />
-    <path d="M68 55c1-7 4-11 8-12 3-1 5 1 4 5l-3 12" />
-    <path d="M46 62c5 9 17 11 26 5l8-7" />
-    <path d="M84 62c-2-5 0-10 4-13" />
-    <path class="accent" d="M88 55c6 4 7 10 3 15-3 4-8 5-12 3" />
-    <path class="accent" d="m80 75-4-3.5 3.5-3.5" />
-    <path class="accent" d="M35 53c-5 3-8 8-7 14 1 5 4 8 8 9" opacity=".55" />
-    <path class="accent" d="m33 78-4-2.5 3-4" opacity=".55" />
-    <path d="M22 88h85" opacity=".14" />
-    <circle cx="101" cy="43" r="1.6" fill="var(--accent)" stroke="none" opacity=".55" />
+    <!-- Open hand and wrist, with a small circling stretch arrow. -->
+    <path d="M47 104c2-9 4-16 5-23M63 104c-1-9-1-16 0-23" opacity=".72" />
+    <path
+      d="M48 82c-4-7-4-13-1-18 2-4 6-3 8 0l4 7 1-17c0-4 5-5 7-1l2 16 3-13c1-4 6-3 7 1l0 14 4-8c2-4 7-2 6 3l-3 15c-1 4-3 8-6 11-4 5-10 7-16 6-6-1-11-5-14-10Z"
+    />
+    <path d="M52 62c4 2 7 5 9 9M58 50c1 6 2 10 4 13M66 48c0 6 0 10 1 14" opacity=".35" />
+    <path d="M48 83c7 3 14 3 21 0" opacity=".45" />
+    <path class="accent" d="M30 72c3-13 14-22 28-22 9 0 17 4 23 11" />
+    <path class="accent" d="m80 56 3 6-7 1" />
+    <path class="accent" d="M85 84c-4 4-9 6-14 6" opacity=".55" />
+    <path class="accent" d="m69 94-4-3 4-3" opacity=".55" />
+    <circle cx="94" cy="38" r="1.6" fill="var(--accent)" stroke="none" opacity=".55" />
   {:else if kind === 'back'}
     <circle cx="46" cy="20" r="11" />
     <path d="M46 31c2 10 6 15 12 21 7 7 10 15 8 26" />

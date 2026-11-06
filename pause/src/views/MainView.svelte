@@ -1,4 +1,4 @@
-<script lang="ts">
+﻿<script lang="ts">
   import { onMount } from 'svelte';
   import {
     EMPTY_SYSTEM,
@@ -159,7 +159,7 @@
       return mmss(snapshot?.pauseRemainingSec ?? 0);
     }
     if (active) return mmss(remainingActive());
-    if (!next) return '—';
+    if (!next) return 'â€”';
     return mmss(next.remainingSec);
   }
 
@@ -168,7 +168,7 @@
     if (quietReason) return 'Held quietly';
     if (paused) return 'Pause is on';
     if (away) return 'Timers paused';
-    if (nextMeta) return `Next · ${nextMeta.label}`;
+    if (nextMeta) return `Next Â· ${nextMeta.label}`;
     return 'No reminders';
   }
 
@@ -230,28 +230,28 @@
     if (!snapshot) return;
     const at = Date.now();
     let progress = 0;
-    let tooltip = 'Pause — reminders';
+    let tooltip = 'Pause â€” reminders';
     let isPaused = snapshot.paused;
     const isActive = Boolean(snapshot.active);
     if (snapshot.paused) {
       progress = 0;
       tooltip = snapshot.pausedIndefinite
-        ? 'Pause — paused until you resume'
-        : `Pause — paused for ${Math.ceil(snapshot.pauseRemainingSec / 60)} min`;
+        ? 'Pause â€” paused until you resume'
+        : `Pause â€” paused for ${Math.ceil(snapshot.pauseRemainingSec / 60)} min`;
     } else if (snapshot.active) {
       progress = 1;
-      tooltip = `Pause — ${REMINDER_META[snapshot.active.kind].label.toLowerCase()} break`;
+      tooltip = `Pause â€” ${REMINDER_META[snapshot.active.kind].label.toLowerCase()} break`;
     } else if (snapshot.away) {
       progress = 0;
-      tooltip = 'Pause — away, timers paused';
+      tooltip = 'Pause â€” away, timers paused';
     } else if (snapshot.quietReason) {
       progress = snapshot.next?.progress ?? 0;
-      tooltip = `Pause — quiet (${snapshot.quietReason.replace('-', ' ')})`;
+      tooltip = `Pause â€” quiet (${snapshot.quietReason.replace('-', ' ')})`;
     } else if (snapshot.next) {
       progress = snapshot.next.progress;
-      tooltip = `Pause — ${REMINDER_META[snapshot.next.kind].label.toLowerCase()} in ${formatClockTime(snapshot.next.remainingSec)}`;
+      tooltip = `Pause â€” ${REMINDER_META[snapshot.next.kind].label.toLowerCase()} in ${formatClockTime(snapshot.next.remainingSec)}`;
     } else {
-      tooltip = 'Pause — reminders off';
+      tooltip = 'Pause â€” reminders off';
     }
     if (Math.abs(progress - trayLastProgress) < 0.025 && tooltip === trayLastTooltip && at - trayLastAt < 20_000) return;
     trayLastProgress = progress;
@@ -400,7 +400,7 @@
 
 <div class="shell" data-theme-name={theme.id}>
   <header class="masthead">
-    <button class="brand" type="button" onclick={() => goTab('today')} aria-label="Pause — Today">
+    <button class="brand" type="button" onclick={() => goTab('today')} aria-label="Pause â€” Today">
       <span class="brand-glyph"><Glyph theme={theme.id} size={30} /></span>
       <span class="brand-copy">
         <strong>Pause</strong>
@@ -526,7 +526,7 @@
             <span class="metric-of">of {todayRow.taken + todayRow.skipped}</span>
           </div>
           <p class="metric-note">
-            {todayRow.taken} taken · {todayRow.skipped} skipped
+            {todayRow.taken} taken Â· {todayRow.skipped} skipped
           </p>
         </article>
         <article class="metric card">
@@ -568,7 +568,7 @@
             {#if next?.kind === id && !paused && !quietReason}
               <span class="rhythm-next num">{mmss(next.remainingSec)}</span>
             {:else}
-              <span class="rhythm-style">{cfg.enabled ? styleLabel(cfg.style) : '—'}</span>
+              <span class="rhythm-style">{cfg.enabled ? styleLabel(cfg.style) : 'â€”'}</span>
             {/if}
           </button>
         {/each}
@@ -697,7 +697,7 @@
   .brand-copy small {
     color: var(--muted);
     font-family: var(--font-num);
-    font-size: 8.5px;
+    font-size: 9px;
     letter-spacing: 0.13em;
     text-transform: uppercase;
   }
@@ -716,7 +716,7 @@
     border: var(--border-width) solid var(--line);
     background: color-mix(in srgb, var(--surface) 78%, transparent);
     color: var(--muted);
-    font-size: 10.5px;
+    font-size: 11px;
     font-weight: 650;
     letter-spacing: 0.02em;
   }
@@ -749,7 +749,7 @@
     border-bottom: 2px solid transparent;
     background: transparent;
     color: var(--muted);
-    font-size: 11.5px;
+    font-size: 12px;
     font-weight: 650;
     letter-spacing: 0.01em;
     transition:
@@ -787,13 +787,13 @@
     justify-content: space-between;
     gap: 12px;
     color: var(--muted);
-    font-size: 10.5px;
+    font-size: 11px;
     letter-spacing: 0.02em;
     margin-bottom: 8px;
   }
   .intro-clock {
     font-family: var(--font-num);
-    font-size: 9.5px;
+    font-size: 10px;
     letter-spacing: 0.08em;
     color: var(--faint);
   }
@@ -805,7 +805,7 @@
   }
   .intro-copy {
     color: var(--muted);
-    font-size: 11.5px;
+    font-size: 12px;
     max-width: 48ch;
     line-height: 1.5;
   }
@@ -830,7 +830,7 @@
   }
   .hero-label {
     color: var(--accent-text);
-    font-size: 9.5px;
+    font-size: 10px;
     font-weight: 700;
     letter-spacing: 0.12em;
   }
@@ -839,7 +839,7 @@
     align-items: flex-start;
     gap: 7px;
     color: var(--text);
-    font-size: 12.5px;
+    font-size: 13px;
     line-height: 1.4;
     max-width: 32ch;
     position: relative;
@@ -927,7 +927,7 @@
   .ring-caption {
     margin-top: 4px;
     font-family: var(--font-ui);
-    font-size: 7.5px;
+    font-size: 8.5px;
     font-weight: 700;
     letter-spacing: 0.12em;
     text-transform: uppercase;
@@ -1058,12 +1058,12 @@
     line-height: 1.15;
   }
   .rhythm-copy strong {
-    font-size: 10.5px;
+    font-size: 11px;
     font-weight: 650;
   }
   .rhythm-copy small {
     color: var(--muted);
-    font-size: 8.5px;
+    font-size: 9px;
     margin-top: 2px;
     white-space: nowrap;
   }
@@ -1071,7 +1071,7 @@
   .rhythm-style {
     margin-left: auto;
     font-family: var(--font-num);
-    font-size: 8.5px;
+    font-size: 9px;
     color: var(--faint);
     letter-spacing: -0.03em;
     white-space: nowrap;
@@ -1086,7 +1086,7 @@
     justify-content: center;
     gap: 6px;
     color: var(--faint);
-    font-size: 9.5px;
+    font-size: 10px;
     margin: 10px 0 2px;
   }
 
@@ -1262,7 +1262,7 @@
     height: 39px;
     text-transform: uppercase;
     letter-spacing: 0.12em;
-    font-size: 8.5px;
+    font-size: 9px;
     border: 1px solid transparent;
     border-bottom: 0;
     padding: 0 10px;
@@ -1350,7 +1350,7 @@
     border-radius: 1px;
     text-transform: uppercase;
     letter-spacing: 0.09em;
-    font-size: 8.5px;
+    font-size: 9px;
   }
   :global([data-theme='sumi']) .intro {
     border-left: 2px solid var(--accent);
@@ -1399,3 +1399,4 @@
     }
   }
 </style>
+

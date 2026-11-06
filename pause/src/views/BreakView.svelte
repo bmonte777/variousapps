@@ -287,25 +287,25 @@
   }
   .brand-kind {
     font-family: var(--font-num);
-    font-size: 8px;
-    letter-spacing: 0.18em;
+    font-size: 9px;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
-    opacity: 0.7;
+    opacity: 0.78;
   }
   .break-meta {
     display: flex;
     align-items: center;
     gap: 16px;
     font-family: var(--font-num);
-    font-size: 8px;
-    letter-spacing: 0.12em;
+    font-size: 9px;
+    letter-spacing: 0.11em;
     text-transform: uppercase;
-    opacity: 0.6;
+    opacity: 0.72;
   }
   .clock {
-    font-size: 10px;
+    font-size: 11px;
     letter-spacing: 0.03em;
-    opacity: 0.85;
+    opacity: 0.9;
   }
 
   .break-stage {
@@ -333,8 +333,8 @@
     color: var(--break-ink);
     opacity: 0.7;
     font-family: var(--font-num);
-    font-size: 9px;
-    letter-spacing: 0.14em;
+    font-size: 9.5px;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
     margin-bottom: 15px;
   }
@@ -427,20 +427,20 @@
   .timer-caption,
   .timer-note {
     font-family: var(--font-ui);
-    font-size: 8px;
-    letter-spacing: 0.14em;
+    font-size: 9px;
+    letter-spacing: 0.13em;
     text-transform: uppercase;
     color: var(--break-ink);
-    opacity: 0.5;
+    opacity: 0.54;
   }
   .timer-caption {
     margin-top: 5px;
   }
   .timer-note {
-    opacity: 0.38;
+    opacity: 0.44;
     font-family: var(--font-num);
-    font-size: 7.5px;
-    letter-spacing: 0.1em;
+    font-size: 8.5px;
+    letter-spacing: 0.09em;
     text-transform: none;
   }
 
@@ -463,21 +463,21 @@
     flex-direction: column;
     align-items: center;
     gap: 1px;
-    padding: 8px 8px 9px;
+    padding: 9px 8px 10px;
     border-radius: var(--radius);
-    border: 1px solid color-mix(in srgb, var(--break-ink) 13%, transparent);
-    background: color-mix(in srgb, var(--surface) 34%, transparent);
+    border: 1px solid color-mix(in srgb, var(--break-ink) 19%, transparent);
+    background: color-mix(in srgb, var(--surface) 47%, transparent);
     backdrop-filter: blur(9px);
     transition:
       background 400ms ease,
       border-color 400ms ease;
   }
   .stretch.current {
-    border-color: color-mix(in srgb, var(--accent) 58%, transparent);
-    background: color-mix(in srgb, var(--surface) 53%, transparent);
+    border-color: color-mix(in srgb, var(--accent) 65%, transparent);
+    background: color-mix(in srgb, var(--surface) 68%, transparent);
   }
   .stretch :global(.stretch-art) {
-    max-height: 70px;
+    max-height: 76px;
     width: auto;
     color: var(--break-ink);
   }
@@ -486,8 +486,8 @@
     left: 8px;
     top: 7px;
     font-family: var(--font-num);
-    font-size: 7.5px;
-    opacity: 0.38;
+    font-size: 8.5px;
+    opacity: 0.48;
   }
   .stretch-copy {
     display: flex;
@@ -499,21 +499,21 @@
   }
   .stretch-copy strong {
     font-family: var(--font-ui);
-    font-size: 9.5px;
+    font-size: 11px;
     font-weight: 700;
   }
   .stretch-copy span {
-    font-size: 8px;
-    opacity: 0.54;
-    line-height: 1.35;
+    font-size: 9px;
+    opacity: 0.72;
+    line-height: 1.4;
   }
   .stretch-hint {
     text-align: center;
     color: var(--break-ink);
-    opacity: 0.38;
+    opacity: 0.52;
     font-family: var(--font-ui);
-    font-size: 8.5px;
-    margin-top: 8px;
+    font-size: 9.5px;
+    margin-top: 9px;
   }
 
   .break-foot {
@@ -536,8 +536,8 @@
     align-items: center;
     gap: 5px;
     color: var(--break-ink);
-    opacity: 0.58;
-    font-size: 9px;
+    opacity: 0.66;
+    font-size: 10px;
     font-family: var(--font-ui);
     letter-spacing: 0.02em;
   }
@@ -547,8 +547,8 @@
     border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
     border-radius: 999px;
     opacity: 1;
-    padding: 4px 9px;
-    font-size: 9px;
+    padding: 4px 10px;
+    font-size: 10px;
   }
   .strict-note strong {
     font-weight: 500;
@@ -571,9 +571,9 @@
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    padding: 0 17px;
+    padding: 0 19px;
     font-family: var(--font-ui);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 650;
     letter-spacing: 0.01em;
     transition:

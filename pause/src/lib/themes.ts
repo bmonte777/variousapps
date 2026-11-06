@@ -58,20 +58,15 @@ export interface Theme {
 
 const svg = (source: string) => `url("data:image/svg+xml,${encodeURIComponent(source)}")`;
 
-const paperGrain = (ink: string, opacity: number) =>
-  svg(
-    `<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 ${ink === '#000000' ? 0 : 0.7} 0 0 0 0 ${ink === '#000000' ? 0 : 0.5} 0 0 0 0 ${ink === '#000000' ? 0 : 0.35} 0 0 0 ${opacity} 0'/></filter><rect width='180' height='180' filter='url(%23n)'/></svg>`,
-  );
-
 const stillTexture =
   'radial-gradient(110% 80% at 100% 0%, rgba(122,165,145,0.13), transparent 52%), linear-gradient(180deg, rgba(255,255,255,0.28), transparent 38%)';
 const stillTextureNight =
   'radial-gradient(100% 70% at 85% 0%, rgba(126,190,166,0.12), transparent 50%), linear-gradient(180deg, rgba(255,255,255,0.025), transparent 35%)';
 
 const sunTexture =
-  'radial-gradient(75% 55% at 12% 0%, rgba(255,207,126,0.4), transparent 70%), radial-gradient(70% 60% at 100% 100%, rgba(198,105,68,0.1), transparent 65%)';
+  'radial-gradient(75% 55% at 12% 0%, rgba(255,207,126,0.42), transparent 70%), radial-gradient(70% 60% at 100% 100%, rgba(198,105,68,0.11), transparent 65%), repeating-linear-gradient(90deg, rgba(94,63,32,0.028) 0 1px, transparent 1px 7px)';
 const sunTextureNight =
-  'radial-gradient(65% 50% at 10% 0%, rgba(240,163,111,0.14), transparent 70%), radial-gradient(55% 50% at 100% 100%, rgba(186,160,97,0.08), transparent 65%)';
+  'radial-gradient(65% 50% at 10% 0%, rgba(240,163,111,0.16), transparent 70%), radial-gradient(55% 50% at 100% 100%, rgba(186,160,97,0.08), transparent 65%), repeating-linear-gradient(90deg, rgba(255,224,188,0.015) 0 1px, transparent 1px 8px)';
 
 const fernTexture = svg(
   `<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><g fill='none' stroke='#49694e' stroke-opacity='.12' stroke-width='1'><path d='M-10 210C40 190 52 150 54 112c2-38 16-68 42-88'/><path d='M54 112c-14-4-25-14-30-26M54 112c8-14 12-30 10-45M64 165c-16-4-28-14-34-29M70 165c9-16 14-32 13-49M98 75c-9-12-13-27-11-42M105 75c9-12 14-26 14-41'/><path d='M185 280c-4-50 12-87 42-112 16-13 30-18 46-20'/><path d='M205 219c-14 2-27-2-37-12M214 196c-12 8-26 10-40 7M251 187c-7-14-8-28-4-42'/></g></svg>`,
@@ -81,9 +76,12 @@ const nocturneStars = svg(
   `<svg xmlns='http://www.w3.org/2000/svg' width='420' height='320'><g fill='#B9AED0' fill-opacity='.3'><circle cx='28' cy='44' r='1'/><circle cx='96' cy='18' r='.7'/><circle cx='172' cy='74' r='1.2'/><circle cx='248' cy='38' r='.6'/><circle cx='318' cy='96' r='1'/><circle cx='382' cy='30' r='.8'/><circle cx='58' cy='158' r='.7'/><circle cx='142' cy='196' r='.5'/><circle cx='226' cy='140' r='1.1'/><circle cx='302' cy='214' r='.6'/><circle cx='376' cy='172' r='.9'/><circle cx='18' cy='274' r='1'/><circle cx='118' cy='298' r='.6'/><circle cx='202' cy='252' r='.8'/><circle cx='338' cy='292' r='1.2'/></g><g fill='none' stroke='#B9AED0' stroke-opacity='.12' stroke-width='.6'><path d='M172 74L226 140 302 214M226 140l-84 56M318 96l58 76'/></g></svg>`,
 );
 
-const sumiTexture = svg(
-  `<svg xmlns='http://www.w3.org/2000/svg' width='420' height='420'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='.02 .45' numOctaves='2' seed='8'/><feColorMatrix values='0 0 0 0 .34 0 0 0 0 .3 0 0 0 0 .22 0 0 0 .07 0'/></filter><rect width='420' height='420' filter='url(%23f)'/></svg>`,
-);
+// Washi fibres: transparent CSS weaves instead of an SVG noise filter, which rendered as an
+// opaque dark card and swallowed the Day palette.
+const sumiTexture =
+  'repeating-linear-gradient(0deg, rgba(80,68,49,0.03) 0 1px, transparent 1px 6px), repeating-linear-gradient(90deg, rgba(80,68,49,0.02) 0 1px, transparent 1px 9px), radial-gradient(110% 80% at 20% 0%, rgba(255,255,255,0.32), transparent 62%)';
+const sumiTextureNight =
+  'repeating-linear-gradient(0deg, rgba(240,232,214,0.022) 0 1px, transparent 1px 6px), repeating-linear-gradient(90deg, rgba(240,232,214,0.015) 0 1px, transparent 1px 9px), radial-gradient(110% 80% at 20% 0%, rgba(255,255,255,0.035), transparent 62%)';
 
 export const THEMES: Theme[] = [
   {
@@ -197,7 +195,7 @@ export const THEMES: Theme[] = [
       warn: '#9D7408',
       danger: '#A4412D',
       shadow: '0 18px 38px rgba(89,57,24,0.16)',
-      texture: `${paperGrain('#000000', 0.05)}, ${sunTexture}`,
+      texture: sunTexture,
       breakBg:
         'radial-gradient(95% 95% at 70% 5%, #FFF3D2 0%, #F6D8AE 38%, #EDBE91 66%, #E4A47B 100%)',
       breakDeep: '#D88963',
@@ -419,7 +417,7 @@ export const THEMES: Theme[] = [
       warn: '#99701F',
       danger: '#B4432D',
       shadow: '0 20px 48px rgba(32,27,19,0.14)',
-      texture: `${sumiTexture}, linear-gradient(180deg, rgba(255,255,255,0.2), transparent 40%)`,
+      texture: sumiTexture,
       breakBg:
         'radial-gradient(100% 100% at 50% 40%, #F8F4EA 0%, #EEE8DB 50%, #DED4C2 100%)',
       breakDeep: '#CFC4B2',
@@ -447,7 +445,7 @@ export const THEMES: Theme[] = [
       warn: '#D5B46E',
       danger: '#E27961',
       shadow: '0 24px 60px rgba(0,0,0,0.48)',
-      texture: sumiTexture,
+      texture: sumiTextureNight,
       breakBg:
         'radial-gradient(85% 80% at 50% 40%, #2B2822 0%, #1D1B18 38%, #121210 72%, #0A0A09 100%)',
       breakDeep: '#080807',

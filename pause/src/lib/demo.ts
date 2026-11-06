@@ -35,7 +35,7 @@ if (params.get('demo') === '1') {
   // Today should look alive without pretending the current focus streak is already enormous.
   const today = stats.days[dayKey(now.getTime())];
   today!.taken = 3;
-  today!.skipped = 0;
+  today!.skipped = 1;
   today!.water = 5;
   today!.longestFocusSec = 52 * 60;
   try {

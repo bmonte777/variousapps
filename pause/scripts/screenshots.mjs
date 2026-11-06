@@ -98,6 +98,46 @@ async function settle(page, label, errors) {
   if (!info.appHtml) throw new Error(`[${label}] the app did not mount. ${errors.join(' | ')}`);
 }
 
+async function captureTab(browser, theme, mode, tab) {
+  const context = await browser.newContext({
+    viewport: { width: 600, height: 720 },
+    deviceScaleFactor: 1.5,
+    reducedMotion: 'reduce',
+    colorScheme: mode === 'night' ? 'dark' : 'light',
+  });
+  const page = await context.newPage();
+  const errors = watch(page);
+  await page.goto(`${base}/?view=app&theme=${theme}&mode=${mode}&demo=1`, { waitUntil: 'networkidle' });
+  await settle(page, `qa-${tab}-${theme}-${mode}`, errors);
+  await page.locator('nav.tabs button.tab').filter({ hasText: tab }).click();
+  await page.waitForTimeout(260);
+  const name = `qa-${tab.toLowerCase()}-${theme}-${mode}.png`;
+  await page.screenshot({ path: join(outDir, name), animations: 'disabled' });
+  await context.close();
+  console.log(`captured ${name}`);
+}
+
+async function captureOverlay(browser, theme, mode, type, style) {
+  const [width, height] = style === 'toast' ? [470, 206] : [444, 330];
+  const context = await browser.newContext({
+    viewport: { width, height },
+    deviceScaleFactor: 2,
+    reducedMotion: 'reduce',
+    colorScheme: mode === 'night' ? 'dark' : 'light',
+  });
+  const page = await context.newPage();
+  const errors = watch(page);
+  await page.goto(
+    `${base}/?view=reminder&type=${type}&style=${style}&theme=${theme}&mode=${mode}&demo=1`,
+    { waitUntil: 'networkidle' },
+  );
+  await settle(page, `qa-overlay-${type}-${style}-${theme}-${mode}`, errors);
+  const name = `qa-overlay-${type}-${style}-${theme}-${mode}.png`;
+  await page.screenshot({ path: join(outDir, name), animations: 'disabled', omitBackground: true });
+  await context.close();
+  console.log(`captured ${name}`);
+}
+
 async function main() {
   if (!existsSync(join(dist, 'index.html'))) {
     throw new Error('dist/index.html is missing. Run the web build first.');
@@ -116,7 +156,7 @@ async function main() {
     for (const theme of themes) {
       for (const mode of modes) {
         const context = await browser.newContext({
-          viewport: { width: 600, height: 840 },
+          viewport: { width: 600, height: 720 },
           deviceScaleFactor: 1.5,
           reducedMotion: 'reduce',
           colorScheme: mode === 'night' ? 'dark' : 'light',
@@ -154,6 +194,15 @@ async function main() {
         console.log(`captured ${theme} ${mode}`);
       }
     }
+
+    // A few extra reviews that are useful while designing, but not part of the 20 required
+    // theme captures: the week chart, settings panels and the two reminder window voices.
+    await captureTab(browser, 'stillwater', 'day', 'Week');
+    await captureTab(browser, 'stillwater', 'day', 'Settings');
+    await captureTab(browser, 'sunroom', 'day', 'Settings');
+    await captureTab(browser, 'sumi', 'day', 'Settings');
+    await captureOverlay(browser, 'stillwater', 'day', 'eyes', 'card');
+    await captureOverlay(browser, 'sunroom', 'day', 'water', 'toast');
   } finally {
     await browser.close();
     server.close();
