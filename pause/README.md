@@ -66,7 +66,19 @@ Each theme changes the type pairing, surface language, controls and the full bre
 
 ## Screenshots
 
-Day and Night captures of every main window and break screen live in [docs/screens](docs/screens). The design contact sheets are in [design](design).
+Day and Night captures of every main window and break screen live in [docs/screens](docs/screens).
+
+![Five break-screen directions in the Day palettes](design/directions-day.png)
+
+The five rooms at Night:
+
+![Five break-screen directions in the Night palettes](design/directions-night.png)
+
+All ten main windows together:
+
+![The main window in every theme, Day and Night](design/main-windows.png)
+
+The full design contact sheets are in [design](design).
 
 ## Privacy
 
