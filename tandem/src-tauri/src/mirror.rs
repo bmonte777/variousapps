@@ -287,53 +287,19 @@ pub async fn start(serial: String, opts: MirrorOptions, jar: PathBuf) -> Result<
         msg
     };
 
-    // Connect the video socket: retry until the server is listening (it answers with one byte).
-    let mut video = None;
-    for _ in 0..120 {
-        if !server_alive.load(std::sync::atomic::Ordering::SeqCst) {
+    let alive = server_alive.clone();
+    let (streams, device_name) = match handshake(port, opts.audio, move || alive.load(std::sync::atomic::Ordering::SeqCst)).await {
+        Ok(v) => v,
+        Err(HandshakeError::ServerGone) | Err(HandshakeError::NoAnswer) => {
             tokio::time::sleep(Duration::from_millis(150)).await;
             let text = log.lock().unwrap().clone();
             return Err(fail(friendly_server_error(&text), &serial, port, &server_task));
         }
-        if let Ok(mut s) = TcpStream::connect(("127.0.0.1", port)).await {
-            let _ = s.set_nodelay(true);
-            let mut b = [0u8; 1];
-            if let Ok(Ok(1)) = tokio::time::timeout(Duration::from_secs(3), s.read(&mut b)).await {
-                video = Some(s);
-                break;
-            }
+        Err(HandshakeError::Failed(msg)) => {
+            let text = log.lock().unwrap().clone();
+            let msg = if text.to_lowercase().contains("exception") { friendly_server_error(&text) } else { msg };
+            return Err(fail(msg, &serial, port, &server_task));
         }
-        tokio::time::sleep(Duration::from_millis(100)).await;
-    }
-    let Some(mut video) = video else {
-        let text = log.lock().unwrap().clone();
-        return Err(fail(friendly_server_error(&text), &serial, port, &server_task));
-    };
-
-    let mut name = [0u8; DEVICE_NAME_LEN];
-    if tokio::time::timeout(Duration::from_secs(10), video.read_exact(&mut name)).await.is_err() {
-        return Err(fail("The device stopped answering while starting.".into(), &serial, port, &server_task));
-    }
-    let end = name.iter().position(|b| *b == 0).unwrap_or(DEVICE_NAME_LEN);
-    let device_name = String::from_utf8_lossy(&name[..end]).into_owned();
-
-    let audio = if opts.audio {
-        match TcpStream::connect(("127.0.0.1", port)).await {
-            Ok(s) => {
-                let _ = s.set_nodelay(true);
-                Some(s)
-            }
-            Err(e) => return Err(fail(format!("Couldn't open the audio channel: {e}"), &serial, port, &server_task)),
-        }
-    } else {
-        None
-    };
-    let control = match TcpStream::connect(("127.0.0.1", port)).await {
-        Ok(s) => {
-            let _ = s.set_nodelay(true);
-            s
-        }
-        Err(e) => return Err(fail(format!("Couldn't open the control channel: {e}"), &serial, port, &server_task)),
     };
 
     let token = token();
@@ -343,7 +309,7 @@ pub async fn start(serial: String, opts: MirrorOptions, jar: PathBuf) -> Result<
         token: token.clone(),
         device_name: device_name.clone(),
         port,
-        streams: Mutex::new(Some(Streams { video, audio, control })),
+        streams: Mutex::new(Some(streams)),
         relay: Mutex::new(None),
         server_task: Mutex::new(Some(server_task)),
         out: Mutex::new(None),
@@ -375,6 +341,62 @@ pub async fn start(serial: String, opts: MirrorOptions, jar: PathBuf) -> Result<
         audio: opts.audio,
         engine: format!("scrcpy {}", scrcpy_version()),
     })
+}
+
+#[derive(Debug)]
+enum HandshakeError {
+    /// The server process on the device exited.
+    ServerGone,
+    /// The server never started listening.
+    NoAnswer,
+    Failed(String),
+}
+
+async fn connect_channel(port: u16, what: &str) -> Result<TcpStream, HandshakeError> {
+    let s = tokio::time::timeout(Duration::from_secs(5), TcpStream::connect(("127.0.0.1", port)))
+        .await
+        .map_err(|_| HandshakeError::Failed(format!("The device didn't open the {what} channel.")))?
+        .map_err(|e| HandshakeError::Failed(format!("Couldn't open the {what} channel: {e}")))?;
+    let _ = s.set_nodelay(true);
+    Ok(s)
+}
+
+/// Connect to the scrcpy server the way scrcpy's own client does (tunnel_forward mode):
+/// 1. connect the video socket, retrying until the server answers with its one "dummy" byte;
+/// 2. connect the audio socket (when sound is on), then the control socket;
+/// 3. only then read the 64-byte device name — the server sends it after all sockets are accepted.
+async fn handshake(port: u16, audio: bool, alive: impl Fn() -> bool) -> Result<(Streams, String), HandshakeError> {
+    let mut video = None;
+    for _ in 0..150 {
+        if !alive() {
+            return Err(HandshakeError::ServerGone);
+        }
+        if let Ok(mut s) = TcpStream::connect(("127.0.0.1", port)).await {
+            let _ = s.set_nodelay(true);
+            let mut b = [0u8; 1];
+            // Before the server listens, adb accepts and immediately closes (read returns 0).
+            if let Ok(Ok(1)) = tokio::time::timeout(Duration::from_secs(3), s.read(&mut b)).await {
+                video = Some(s);
+                break;
+            }
+        }
+        tokio::time::sleep(Duration::from_millis(100)).await;
+    }
+    let Some(mut video) = video else {
+        return Err(if alive() { HandshakeError::NoAnswer } else { HandshakeError::ServerGone });
+    };
+    let audio = if audio { Some(connect_channel(port, "sound").await?) } else { None };
+    let control = connect_channel(port, "control").await?;
+
+    let mut name = [0u8; DEVICE_NAME_LEN];
+    match tokio::time::timeout(Duration::from_secs(15), video.read_exact(&mut name)).await {
+        Ok(Ok(_)) => {}
+        Ok(Err(_)) => return Err(if alive() { HandshakeError::Failed("The device closed the connection while starting.".into()) } else { HandshakeError::ServerGone }),
+        Err(_) => return Err(HandshakeError::Failed("The device stopped answering while starting.".into())),
+    }
+    let end = name.iter().position(|b| *b == 0).unwrap_or(DEVICE_NAME_LEN);
+    let device_name = String::from_utf8_lossy(&name[..end]).into_owned();
+    Ok((Streams { video, audio, control }, device_name))
 }
 
 fn forward_log(session_id: &str, line: &str) {
@@ -672,6 +694,64 @@ mod tests {
         let a = TcpStream::connect(l.local_addr().unwrap()).await.unwrap();
         let (b, _) = l.accept().await.unwrap();
         (a, b)
+    }
+
+    /// Behaves like scrcpy-server 5.x's DesktopConnection.open (tunnel_forward=true) followed by
+    /// sendDeviceMeta: accept video → dummy byte → accept audio → accept control → device name.
+    async fn fake_scrcpy_server(audio: bool, delay_listen_ms: u64) -> (u16, tokio::task::JoinHandle<Vec<TcpStream>>) {
+        // Reserve a port, then (like adb before the device socket exists) accept-and-close until ready.
+        let listener = TcpListener::bind(("127.0.0.1", 0)).await.unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let h = tokio::spawn(async move {
+            let started = std::time::Instant::now();
+            loop {
+                let (s, _) = listener.accept().await.unwrap();
+                if started.elapsed() < Duration::from_millis(delay_listen_ms) {
+                    drop(s); // adb: device socket not there yet
+                    continue;
+                }
+                let mut video = s;
+                video.write_all(&[0]).await.unwrap();
+                let mut socks = vec![];
+                if audio {
+                    let (a, _) = listener.accept().await.unwrap();
+                    socks.push(a);
+                }
+                let (c, _) = listener.accept().await.unwrap();
+                socks.push(c);
+                let mut name = [0u8; DEVICE_NAME_LEN];
+                name[..12].copy_from_slice(b"Xiaomi Pad 7");
+                video.write_all(&name).await.unwrap();
+                video.write_all(&0x6832_3634u32.to_be_bytes()).await.unwrap();
+                socks.insert(0, video);
+                return socks;
+            }
+        });
+        (port, h)
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
+    async fn handshake_follows_scrcpy_server_order() {
+        for audio in [true, false] {
+            let (port, server) = fake_scrcpy_server(audio, 400).await;
+            let (mut streams, name) = tokio::time::timeout(Duration::from_secs(10), handshake(port, audio, || true))
+                .await
+                .expect("handshake must not deadlock")
+                .expect("handshake failed");
+            assert_eq!(name, "Xiaomi Pad 7");
+            assert_eq!(streams.audio.is_some(), audio);
+            assert_eq!(streams.video.read_u32().await.unwrap(), 0x6832_3634);
+            let socks = server.await.unwrap();
+            assert_eq!(socks.len(), if audio { 3 } else { 2 });
+        }
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
+    async fn handshake_reports_dead_server() {
+        let listener = TcpListener::bind(("127.0.0.1", 0)).await.unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let r = handshake(port, true, || false).await;
+        assert!(matches!(r, Err(HandshakeError::ServerGone)));
     }
 
     #[tokio::test(flavor = "multi_thread")]
