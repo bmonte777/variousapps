@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#242a2d"/>
+      <stop offset="1" stop-color="#121517"/>
+    </linearGradient>
+    <linearGradient id="blade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff9e9"/>
+      <stop offset="1" stop-color="#c9c2b1"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" rx="224" fill="url(#metal)"/>
+  <rect x="30" y="30" width="964" height="964" rx="200" fill="none" stroke="#3a4245" stroke-width="10"/>
+  <circle cx="512" cy="512" r="360" fill="none" stroke="#333b3e" stroke-width="22"/>
+  <path d="M 512 152 A 360 360 0 0 1 842 374" fill="none" stroke="#ff6a2a" stroke-width="46" stroke-linecap="round"/>
+  <g>
+    <g transform="rotate(18 512 512)">
+      <path d="M512 470 C 585 395 618 255 564 181 C 539 148 485 148 460 181 C 406 255 439 395 512 470 Z" fill="url(#blade)"/>
+      <path d="M512 470 C 585 395 618 255 564 181 C 539 148 485 148 460 181 C 406 255 439 395 512 470 Z" fill="url(#blade)" transform="rotate(90 512 512)"/>
+      <path d="M512 470 C 585 395 618 255 564 181 C 539 148 485 148 460 181 C 406 255 439 395 512 470 Z" fill="url(#blade)" transform="rotate(180 512 512)"/>
+      <path d="M512 470 C 585 395 618 255 564 181 C 539 148 485 148 460 181 C 406 255 439 395 512 470 Z" fill="url(#blade)" transform="rotate(270 512 512)"/>
+    </g>
+  </g>
+  <circle cx="512" cy="512" r="82" fill="#768084" stroke="#121517" stroke-width="12"/>
+  <circle cx="512" cy="512" r="34" fill="#171b1d" stroke="#ff6a2a" stroke-width="16"/>
+  <circle cx="512" cy="512" r="8" fill="#ff6a2a"/>
+</svg>

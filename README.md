@@ -13,3 +13,4 @@ Bruno's collection of personal apps. Each app lives in its own folder and builds
 | `tandem/` | Tandem — mirror and control Android phones and tablets over USB-C (scrcpy engine), file manager with arrangeable icons, screenshots and recording · Windows only |
 | `sprite-watch/` | Sprite Watch — red sprite and transient-luminous-event conditions forecast: storm potential, viewing quality, where to aim, storm map with time slider · Android only |
 | `stackdock/` | StackDock — floating dock of folder stacks that open as grids, plus Controls (monitor brightness, volume, display mode, battery) and Day / Night mode · Windows only |
+| `prop-blur/` | Prop-Blur Calc — shutter speed for the propeller or rotor blur you want, with aircraft presets, panning and ND helpers · Android + Windows |

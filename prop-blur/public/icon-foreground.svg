@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="blade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff9e9"/>
+      <stop offset="1" stop-color="#c9c2b1"/>
+    </linearGradient>
+  </defs>
+  <circle cx="512" cy="512" r="360" fill="none" stroke="#e8e2d2" stroke-opacity="0.3" stroke-width="22"/>
+  <path d="M 512 152 A 360 360 0 0 1 842 374" fill="none" stroke="#ff6a2a" stroke-width="46" stroke-linecap="round"/>
+  <g transform="rotate(18 512 512)">
+    <path d="M512 470 C 585 395 618 255 564 181 C 539 148 485 148 460 181 C 406 255 439 395 512 470 Z" fill="url(#blade)"/>
+    <path d="M512 470 C 585 395 618 255 564 181 C 539 148 485 148 460 181 C 406 255 439 395 512 470 Z" fill="url(#blade)" transform="rotate(90 512 512)"/>
+    <path d="M512 470 C 585 395 618 255 564 181 C 539 148 485 148 460 181 C 406 255 439 395 512 470 Z" fill="url(#blade)" transform="rotate(180 512 512)"/>
+    <path d="M512 470 C 585 395 618 255 564 181 C 539 148 485 148 460 181 C 406 255 439 395 512 470 Z" fill="url(#blade)" transform="rotate(270 512 512)"/>
+  </g>
+  <circle cx="512" cy="512" r="82" fill="#768084"/>
+  <circle cx="512" cy="512" r="34" fill="#171b1d" stroke="#ff6a2a" stroke-width="16"/>
+  <circle cx="512" cy="512" r="8" fill="#ff6a2a"/>
+</svg>
