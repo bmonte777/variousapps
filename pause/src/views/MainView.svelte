@@ -1,4 +1,4 @@
-﻿<script lang="ts">
+<script lang="ts">
   import { onMount } from 'svelte';
   import {
     EMPTY_SYSTEM,
@@ -159,7 +159,7 @@
       return mmss(snapshot?.pauseRemainingSec ?? 0);
     }
     if (active) return mmss(remainingActive());
-    if (!next) return 'â€”';
+    if (!next) return '—';
     return mmss(next.remainingSec);
   }
 
@@ -168,7 +168,7 @@
     if (quietReason) return 'Held quietly';
     if (paused) return 'Pause is on';
     if (away) return 'Timers paused';
-    if (nextMeta) return `Next Â· ${nextMeta.label}`;
+    if (nextMeta) return `Next · ${nextMeta.label}`;
     return 'No reminders';
   }
 
@@ -230,28 +230,28 @@
     if (!snapshot) return;
     const at = Date.now();
     let progress = 0;
-    let tooltip = 'Pause â€” reminders';
+    let tooltip = 'Pause — reminders';
     let isPaused = snapshot.paused;
     const isActive = Boolean(snapshot.active);
     if (snapshot.paused) {
       progress = 0;
       tooltip = snapshot.pausedIndefinite
-        ? 'Pause â€” paused until you resume'
-        : `Pause â€” paused for ${Math.ceil(snapshot.pauseRemainingSec / 60)} min`;
+        ? 'Pause — paused until you resume'
+        : `Pause — paused for ${Math.ceil(snapshot.pauseRemainingSec / 60)} min`;
     } else if (snapshot.active) {
       progress = 1;
-      tooltip = `Pause â€” ${REMINDER_META[snapshot.active.kind].label.toLowerCase()} break`;
+      tooltip = `Pause — ${REMINDER_META[snapshot.active.kind].label.toLowerCase()} break`;
     } else if (snapshot.away) {
       progress = 0;
-      tooltip = 'Pause â€” away, timers paused';
+      tooltip = 'Pause — away, timers paused';
     } else if (snapshot.quietReason) {
       progress = snapshot.next?.progress ?? 0;
-      tooltip = `Pause â€” quiet (${snapshot.quietReason.replace('-', ' ')})`;
+      tooltip = `Pause — quiet (${snapshot.quietReason.replace('-', ' ')})`;
     } else if (snapshot.next) {
       progress = snapshot.next.progress;
-      tooltip = `Pause â€” ${REMINDER_META[snapshot.next.kind].label.toLowerCase()} in ${formatClockTime(snapshot.next.remainingSec)}`;
+      tooltip = `Pause — ${REMINDER_META[snapshot.next.kind].label.toLowerCase()} in ${formatClockTime(snapshot.next.remainingSec)}`;
     } else {
-      tooltip = 'Pause â€” reminders off';
+      tooltip = 'Pause — reminders off';
     }
     if (Math.abs(progress - trayLastProgress) < 0.025 && tooltip === trayLastTooltip && at - trayLastAt < 20_000) return;
     trayLastProgress = progress;
@@ -400,7 +400,7 @@
 
 <div class="shell" data-theme-name={theme.id}>
   <header class="masthead">
-    <button class="brand" type="button" onclick={() => goTab('today')} aria-label="Pause â€” Today">
+    <button class="brand" type="button" onclick={() => goTab('today')} aria-label="Pause — Today">
       <span class="brand-glyph"><Glyph theme={theme.id} size={30} /></span>
       <span class="brand-copy">
         <strong>Pause</strong>
@@ -526,7 +526,7 @@
             <span class="metric-of">of {todayRow.taken + todayRow.skipped}</span>
           </div>
           <p class="metric-note">
-            {todayRow.taken} taken Â· {todayRow.skipped} skipped
+            {todayRow.taken} taken · {todayRow.skipped} skipped
           </p>
         </article>
         <article class="metric card">
@@ -568,7 +568,7 @@
             {#if next?.kind === id && !paused && !quietReason}
               <span class="rhythm-next num">{mmss(next.remainingSec)}</span>
             {:else}
-              <span class="rhythm-style">{cfg.enabled ? styleLabel(cfg.style) : 'â€”'}</span>
+              <span class="rhythm-style">{cfg.enabled ? styleLabel(cfg.style) : '—'}</span>
             {/if}
           </button>
         {/each}

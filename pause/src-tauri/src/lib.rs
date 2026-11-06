@@ -238,9 +238,9 @@ async fn show_reminder(app: AppHandle, active: ActiveReminder) -> Result<(), Str
     }
 
     let (logical_width, logical_height) = if active.style == "toast" {
-        (470.0, 206.0)
+        (470.0, 180.0)
     } else {
-        (444.0, 330.0)
+        (444.0, 280.0)
     };
 
     let monitor = cursor_monitor(&app)

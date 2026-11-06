@@ -129,8 +129,8 @@
     width: 100%;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    gap: 8px;
+    justify-content: flex-start;
+    gap: 7px;
     padding: 14px 15px 12px 18px;
     background: color-mix(in srgb, var(--surface) 96%, transparent);
     border: var(--border-width) solid var(--line-strong);
@@ -258,7 +258,7 @@
     display: flex;
     align-items: center;
     gap: 5px;
-    margin-top: 2px;
+    margin-top: auto;
     position: relative;
     z-index: 1;
     padding-top: 7px;
@@ -274,7 +274,7 @@
     align-items: center;
     gap: 5px;
     padding: 0 10px;
-    font-size: 9.5px;
+    font-size: 10px;
     font-weight: 650;
     white-space: nowrap;
   }

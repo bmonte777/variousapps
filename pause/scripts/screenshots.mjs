@@ -118,7 +118,7 @@ async function captureTab(browser, theme, mode, tab) {
 }
 
 async function captureOverlay(browser, theme, mode, type, style) {
-  const [width, height] = style === 'toast' ? [470, 206] : [444, 330];
+  const [width, height] = style === 'toast' ? [470, 180] : [444, 280];
   const context = await browser.newContext({
     viewport: { width, height },
     deviceScaleFactor: 2,

@@ -61,9 +61,6 @@
     <text x={cx} y={baseline + 17} text-anchor="middle" class="day-label" class:today={i === days.length - 1}>
       {weekday(day.date)}
     </text>
-    <text x={cx} y={baseline + 31} text-anchor="middle" class="day-number">
-      {day.date.slice(8).replace(/^0/, '')}
-    </text>
     <circle
       cx={cx}
       cy={209 - (day.water / maxWater) * 16}
@@ -100,11 +97,6 @@
   .day-label.today {
     fill: var(--text);
     font-weight: 800;
-  }
-  .day-number {
-    font-family: var(--font-num);
-    font-size: 7.5px;
-    fill: var(--faint);
   }
   .axis-label {
     font-family: var(--font-ui);

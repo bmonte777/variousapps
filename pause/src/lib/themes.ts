@@ -79,9 +79,9 @@ const nocturneStars = svg(
 // Washi fibres: transparent CSS weaves instead of an SVG noise filter, which rendered as an
 // opaque dark card and swallowed the Day palette.
 const sumiTexture =
-  'repeating-linear-gradient(0deg, rgba(80,68,49,0.03) 0 1px, transparent 1px 6px), repeating-linear-gradient(90deg, rgba(80,68,49,0.02) 0 1px, transparent 1px 9px), radial-gradient(110% 80% at 20% 0%, rgba(255,255,255,0.32), transparent 62%)';
+  'repeating-linear-gradient(2deg, rgba(80,68,49,0.026) 0 1px, transparent 1px 7px), radial-gradient(120% 90% at 25% 0%, rgba(255,255,255,0.32), transparent 65%)';
 const sumiTextureNight =
-  'repeating-linear-gradient(0deg, rgba(240,232,214,0.022) 0 1px, transparent 1px 6px), repeating-linear-gradient(90deg, rgba(240,232,214,0.015) 0 1px, transparent 1px 9px), radial-gradient(110% 80% at 20% 0%, rgba(255,255,255,0.035), transparent 62%)';
+  'repeating-linear-gradient(2deg, rgba(240,232,214,0.018) 0 1px, transparent 1px 7px), radial-gradient(120% 90% at 25% 0%, rgba(255,255,255,0.04), transparent 65%)';
 
 export const THEMES: Theme[] = [
   {
