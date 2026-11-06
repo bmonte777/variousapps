@@ -105,7 +105,8 @@ jobs:
       - name: Install
         run: pnpm install --frozen-lockfile --node-linker=hoisted
       - name: Build the app
-        env: { PB_VERSION: 1.0.${{ github.run_number }} }
+        env:
+          PB_VERSION: 1.0.${{ github.run_number }}
         run: pnpm build
       - name: Copy into the Android project
         run: pnpm exec cap sync android
@@ -161,7 +162,8 @@ jobs:
       - name: Install
         run: pnpm install --frozen-lockfile --node-linker=hoisted
       - name: Build the app
-        env: { PB_VERSION: 1.0.${{ github.run_number }} }
+        env:
+          PB_VERSION: 1.0.${{ github.run_number }}
         run: pnpm build
       - name: Set version
         run: node -e "const f='src-tauri/tauri.conf.json';const fs=require('fs');const j=JSON.parse(fs.readFileSync(f));j.version=process.env.PB_VERSION;fs.writeFileSync(f,JSON.stringify(j,null,2)+'\n')"
