@@ -685,7 +685,7 @@ fn reveal(path: String) -> Result<(), String> {
 
 // ------------------------------------------------------------------ floating button
 #[tauri::command]
-fn bubble_set(app: AppHandle, show: bool, x: Option<f64>, y: Option<f64>, size: Option<f64>) -> Result<(), String> {
+async fn bubble_set(app: AppHandle, show: bool, x: Option<f64>, y: Option<f64>, size: Option<f64>) -> Result<(), String> {
     let size = size.unwrap_or(64.0).clamp(40.0, 120.0);
     if let Some(b) = app.get_webview_window("bubble") {
         if show {
@@ -749,7 +749,7 @@ fn capture_menu(app: &AppHandle, with_open: bool) -> tauri::Result<Menu<tauri::W
 }
 
 #[tauri::command]
-fn bubble_menu(app: AppHandle) -> Result<(), String> {
+async fn bubble_menu(app: AppHandle) -> Result<(), String> {
     let menu = capture_menu(&app, false).map_err(|e| e.to_string())?;
     if let Some(b) = app.get_webview_window("bubble") {
         b.popup_menu(&menu).map_err(|e| e.to_string())?;
