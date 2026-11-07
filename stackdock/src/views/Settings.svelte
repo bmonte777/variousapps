@@ -4,6 +4,7 @@
   import { disable, enable, isEnabled } from '@tauri-apps/plugin-autostart';
   import { bridge, EVENTS, inTauri, on } from '../lib/bridge.ts';
   import { STACK_GLYPHS } from '../lib/glyphs.ts';
+  import { pinStack, unpinStack } from '../lib/pins.ts';
   import { store, useTheme } from '../lib/settings.svelte.ts';
   import { baseName, loadStack, makeStack, newId } from '../lib/stackdata.ts';
   import type { ControlsConfig, Edge, Entry, Source } from '../lib/types.ts';
@@ -28,6 +29,62 @@
     // keep a valid selection
     if (store.ready && !selected && stacks.length) selectedId = stacks[0].id;
   });
+
+  // A taskbar shortcut is refreshed a moment after its stack's name or look changes.
+  let pinError = $state('');
+  let pinBusy = $state(false);
+  let lastPinKey = '';
+  let repinTimer: ReturnType<typeof setTimeout> | undefined;
+
+  $effect(() => {
+    const st = selected;
+    if (!st?.pinnedPath) return;
+    const key = `${st.id}|${st.name}|${st.color}|${st.glyph}|${st.style}`;
+    if (!lastPinKey.startsWith(`${st.id}|`)) {
+      lastPinKey = key; // a different stack was selected: take this as the baseline
+      return;
+    }
+    if (key === lastPinKey) return;
+    lastPinKey = key;
+    const id = st.id;
+    repinTimer = setTimeout(() => void repin(id), 700);
+    return () => clearTimeout(repinTimer);
+  });
+
+  // If the shortcut was deleted or unpinned in Windows, forget it here too.
+  $effect(() => {
+    const st = selected;
+    if (!st?.pinnedPath || !inTauri) return;
+    const path = st.pinnedPath;
+    void bridge.pathExists(path).then((ok) => {
+      if (!ok && st.pinnedPath === path) {
+        st.pinnedPath = undefined;
+        store.saveNow();
+      }
+    });
+  });
+
+  async function repin(id: string) {
+    pinError = '';
+    try {
+      await pinStack(id);
+    } catch (e) {
+      pinError = String(e);
+    }
+  }
+
+  async function togglePin() {
+    if (!selected) return;
+    pinBusy = true;
+    pinError = '';
+    try {
+      if (selected.pinnedPath) await unpinStack(selected.id);
+      else await pinStack(selected.id);
+    } catch (e) {
+      pinError = String(e);
+    }
+    pinBusy = false;
+  }
 
   $effect(() => {
     const st = selected ? ($state.snapshot(selected) as typeof selected) : null;
@@ -73,6 +130,7 @@
 
   function removeSelected() {
     if (selectedIdx < 0) return;
+    if (selected?.pinnedPath) void unpinStack(selected.id).catch(() => {});
     store.s.stacks.splice(selectedIdx, 1);
     selectedId = store.s.stacks[Math.min(selectedIdx, store.s.stacks.length - 1)]?.id ?? null;
     store.save();
@@ -143,7 +201,11 @@
     { key: 'volume', title: 'Volume and mute', note: 'Master volume of your sound output' },
     { key: 'display', title: 'Display mode', note: 'PC screen only, duplicate, extend, second screen only' },
     { key: 'battery', title: 'Battery', note: 'Shown on laptops and tablets only' },
-    { key: 'shortcuts', title: 'Windows settings shortcuts', note: 'Display, Sound, Wi-Fi, Bluetooth, Night light, Power, Notifications' },
+    { key: 'wifi', title: 'Wi-Fi switch', note: 'Turn Wi-Fi on or off without opening Windows Settings' },
+    { key: 'bluetooth', title: 'Bluetooth switch', note: 'Turn Bluetooth on or off without opening Windows Settings' },
+    { key: 'taskbar', title: 'Hide taskbar', note: 'Turn the Windows taskbar auto-hide on or off' },
+    { key: 'power', title: 'Power mode', note: 'Saver, Balanced or Performance' },
+    { key: 'shortcuts', title: 'More Windows settings', note: 'Display resolution and scale, Sound output, Night light, Notifications' },
   ];
 
   const tabs: { id: Tab; label: string; glyph: string }[] = [
@@ -274,6 +336,13 @@
             </section>
 
             <section>
+              <h3>Taskbar</h3>
+              <div class="checks">
+                <label class="check"><button class="switch" class:on={!!selected.pinnedPath} aria-label="Pin to taskbar" disabled={pinBusy} onclick={togglePin}></button>Pin this stack to the taskbar</label>
+              </div>
+              <p class="hint">Adds one taskbar icon that opens this stack. Single-app pins are not changed: remove any you no longer want yourself.</p>
+              {#if pinError}<p class="hint" style="color:#ff7b7b">{pinError}</p>{/if}
+
               <h3>Order</h3>
               <div class="grid2">
                 <div>

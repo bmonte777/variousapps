@@ -2,10 +2,12 @@
 //!
 //! The webview owns the look, the settings and the stack logic. This side owns what must
 //! live at the Windows edge: the always-on-top dock window and its popup, the tray icon,
-//! shell icons, folder listing and the system controls (brightness, volume, display, battery).
+//! taskbar pins, shell icons, folder listing and the system controls.
 
 mod fsx;
 mod icons;
+mod pins;
+mod quick;
 mod sysctl;
 
 use serde::Deserialize;
@@ -28,6 +30,7 @@ const SETTINGS: &str = "settings";
 const CONFIG_EVENT: &str = "stackdock://config";
 const POPUP_EVENT: &str = "stackdock://popup";
 const SELECT_EVENT: &str = "stackdock://select-stack";
+const OPEN_STACK_EVENT: &str = "stackdock://open-stack";
 /// Transparent margin inside the popup window that holds the panel's drop shadow.
 const POPUP_PAD: f64 = 18.0;
 const POPUP_GAP: f64 = 8.0;
@@ -46,6 +49,10 @@ struct PopupState {
     key: String,
     anchor: Option<Anchor>,
     edge: String,
+    /// True when the anchor is a screen point (a click on a taskbar pin), not a dock icon.
+    absolute: bool,
+    /// A stack to open as soon as the popup view is ready.
+    pending: Option<String>,
     shown_at: Option<Instant>,
     last_blur: Option<Instant>,
     last_key: String,
@@ -53,9 +60,19 @@ struct PopupState {
 
 struct DockShown(AtomicBool);
 struct IconCache(Mutex<HashMap<String, String>>);
+/// Stack ID passed on the command line when StackDock was started by a taskbar pin.
+struct LaunchStack(Mutex<Option<String>>);
 
 fn es<E: std::fmt::Display>(e: E) -> String {
     e.to_string()
+}
+
+/// The stack ID after `--stack`, if the command line has one.
+fn stack_arg(args: &[String]) -> Option<String> {
+    let i = args.iter().position(|a| a == pins::ARG)?;
+    args.get(i + 1)
+        .cloned()
+        .filter(|s| !s.is_empty() && !s.starts_with("--"))
 }
 
 // ------------------------------------------------------------------ config
@@ -114,6 +131,11 @@ fn stat_paths(paths: Vec<String>) -> Vec<fsx::Entry> {
 }
 
 #[tauri::command]
+fn path_exists(path: String) -> bool {
+    std::path::Path::new(&path).exists()
+}
+
+#[tauri::command]
 async fn get_icon(
     app: AppHandle,
     path: String,
@@ -159,6 +181,35 @@ fn open_url(app: AppHandle, url: String) -> Result<(), String> {
     app.opener().open_url(url, None::<&str>).map_err(es)
 }
 
+// ------------------------------------------------------------- taskbar pins
+
+fn icons_dir(app: &AppHandle) -> Result<PathBuf, String> {
+    Ok(app.path().app_config_dir().map_err(es)?.join("icons"))
+}
+
+#[tauri::command]
+async fn pin_stack(
+    app: AppHandle,
+    stack_id: String,
+    name: String,
+    png_base64: String,
+    old_path: Option<String>,
+) -> Result<String, String> {
+    let dir = icons_dir(&app)?;
+    tauri::async_runtime::spawn_blocking(move || {
+        pins::pin(&dir, &stack_id, &name, &png_base64, old_path.as_deref())
+    })
+    .await
+    .map_err(es)?
+}
+
+#[tauri::command]
+async fn unpin_stack(path: String) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || pins::unpin(&path))
+        .await
+        .map_err(es)?
+}
+
 // ---------------------------------------------------------------- controls
 
 #[tauri::command]
@@ -179,7 +230,11 @@ async fn set_brightness(id: String, value: u32) -> Result<(), String> {
 async fn get_volume() -> sysctl::Volume {
     tauri::async_runtime::spawn_blocking(sysctl::get_volume)
         .await
-        .unwrap_or(sysctl::Volume { available: false, level: 0.0, muted: false })
+        .unwrap_or(sysctl::Volume {
+            available: false,
+            level: 0.0,
+            muted: false,
+        })
 }
 
 #[tauri::command]
@@ -206,14 +261,56 @@ fn display_mode(mode: String) -> Result<(), String> {
     sysctl::display_mode(&mode)
 }
 
+#[tauri::command]
+async fn quick_state() -> quick::QuickState {
+    tauri::async_runtime::spawn_blocking(quick::state)
+        .await
+        .unwrap_or_default()
+}
+
+#[tauri::command]
+async fn set_radio(kind: String, on: bool) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || quick::set_radio(&kind, on))
+        .await
+        .map_err(es)?
+}
+
+#[tauri::command]
+async fn set_taskbar_autohide(on: bool) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || quick::set_taskbar_autohide(on))
+        .await
+        .map_err(es)
+}
+
+#[tauri::command]
+async fn set_power_plan(plan: String) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || quick::set_power_plan(&plan))
+        .await
+        .map_err(es)?
+}
+
 // ----------------------------------------------------------------- windows
 
+/// Work area, scale factor and origin of the primary monitor, in physical pixels.
 fn dock_monitor_area(win: &WebviewWindow) -> Option<(i32, i32, i32, i32, f64)> {
     let monitor = win
         .primary_monitor()
         .ok()
         .flatten()
         .or_else(|| win.current_monitor().ok().flatten())?;
+    let wa = monitor.work_area();
+    Some((
+        wa.position.x,
+        wa.position.y,
+        wa.size.width as i32,
+        wa.size.height as i32,
+        monitor.scale_factor(),
+    ))
+}
+
+/// Work area and scale of the monitor under a screen point.
+fn monitor_at(win: &WebviewWindow, x: f64, y: f64) -> Option<(i32, i32, i32, i32, f64)> {
+    let monitor = win.monitor_from_point(x, y).ok().flatten()?;
     let wa = monitor.work_area();
     Some((
         wa.position.x,
@@ -244,7 +341,8 @@ fn dock_layout(app: AppHandle, width: f64, height: f64, edge: String) -> Result<
         "right" => (wx + ww - pw, wy + (wh - ph) / 2),
         _ => (wx + (ww - pw) / 2, wy + wh - ph),
     };
-    win.set_size(PhysicalSize::new(pw.max(1) as u32, ph.max(1) as u32)).map_err(es)?;
+    win.set_size(PhysicalSize::new(pw.max(1) as u32, ph.max(1) as u32))
+        .map_err(es)?;
     win.set_position(PhysicalPosition::new(x, y)).map_err(es)?;
     show_dock_if_wanted(&app, &win);
     Ok(())
@@ -286,7 +384,9 @@ fn popup_show(
     anchor: Anchor,
     edge: String,
 ) -> Result<(), String> {
-    let popup = app.get_webview_window(POPUP).ok_or("popup window missing")?;
+    let popup = app
+        .get_webview_window(POPUP)
+        .ok_or("popup window missing")?;
     {
         let state = app.state::<Mutex<PopupState>>();
         let mut s = state.lock().unwrap();
@@ -308,47 +408,154 @@ fn popup_show(
         s.key = key;
         s.anchor = Some(anchor);
         s.edge = edge;
+        s.absolute = false;
     }
-    app.emit_to(POPUP, POPUP_EVENT, serde_json::json!({ "kind": kind, "stackId": stack_id }))
-        .map_err(es)
+    app.emit_to(
+        POPUP,
+        POPUP_EVENT,
+        serde_json::json!({ "kind": kind, "stackId": stack_id }),
+    )
+    .map_err(es)
 }
 
-/// Places the popup (logical size, including its shadow margin) beside the stored anchor.
+/// Opens a stack beside the mouse pointer. Used by taskbar pins, where the pointer is on the
+/// pinned icon when the stack opens.
+#[tauri::command]
+fn open_stack_at_cursor(app: AppHandle, stack_id: String) -> Result<(), String> {
+    let popup = app
+        .get_webview_window(POPUP)
+        .ok_or("popup window missing")?;
+    let dock = app.get_webview_window(DOCK).ok_or("dock window missing")?;
+    let cursor = dock.cursor_position().map_err(es)?;
+    let key = format!("stack:{stack_id}");
+    {
+        let state = app.state::<Mutex<PopupState>>();
+        let mut s = state.lock().unwrap();
+        let now = Instant::now();
+        if popup.is_visible().unwrap_or(false) && s.key == key {
+            let _ = popup.hide();
+            s.last_key = key;
+            s.last_blur = Some(now);
+            return Ok(());
+        }
+        // Clicking the pin while its popup is open first takes focus (closing the popup);
+        // don't reopen it straight away.
+        if s.last_key == key {
+            if let Some(t) = s.last_blur {
+                if now.duration_since(t) < Duration::from_millis(350) {
+                    return Ok(());
+                }
+            }
+        }
+        s.key = key;
+        s.anchor = Some(Anchor {
+            x: cursor.x,
+            y: cursor.y,
+            w: 0.0,
+            h: 0.0,
+        });
+        s.absolute = true;
+        s.pending = Some(stack_id.clone());
+    }
+    app.emit_to(
+        POPUP,
+        POPUP_EVENT,
+        serde_json::json!({ "kind": "stack", "stackId": stack_id }),
+    )
+    .map_err(es)
+}
+
+/// The popup view asks for a stack that was requested before it finished loading.
+#[tauri::command]
+fn take_pending_popup(app: AppHandle) -> Option<String> {
+    app.state::<Mutex<PopupState>>()
+        .lock()
+        .unwrap()
+        .pending
+        .take()
+}
+
+/// The dock asks, once at start-up, for a stack that a taskbar pin launched StackDock with.
+#[tauri::command]
+fn take_launch_stack(app: AppHandle) -> Option<String> {
+    app.state::<LaunchStack>().0.lock().unwrap().take()
+}
+
+/// Places the popup (logical size, including its shadow margin) beside the anchor.
 #[tauri::command]
 fn popup_place(app: AppHandle, width: f64, height: f64) -> Result<(), String> {
-    let popup = app.get_webview_window(POPUP).ok_or("popup window missing")?;
+    let popup = app
+        .get_webview_window(POPUP)
+        .ok_or("popup window missing")?;
     let dock = app.get_webview_window(DOCK).ok_or("dock window missing")?;
-    let (anchor, edge) = {
+    let (anchor, edge, absolute) = {
         let state = app.state::<Mutex<PopupState>>();
         let s = state.lock().unwrap();
         match &s.anchor {
-            Some(a) => (a.clone(), s.edge.clone()),
+            Some(a) => (a.clone(), s.edge.clone(), s.absolute),
             None => return Ok(()),
         }
     };
-    let (wx, wy, ww, wh, scale) = dock_monitor_area(&dock).ok_or("no monitor")?;
-    let dpos = dock.outer_position().map_err(es)?;
-    let ax = dpos.x as f64 + anchor.x * scale;
-    let ay = dpos.y as f64 + anchor.y * scale;
-    let aw = anchor.w * scale;
-    let ah = anchor.h * scale;
+    let (ax, ay, aw, ah, (wx, wy, ww, wh, scale)) = if absolute {
+        let area = monitor_at(&dock, anchor.x, anchor.y).ok_or("no monitor")?;
+        (anchor.x, anchor.y, 0.0, 0.0, area)
+    } else {
+        let area = dock_monitor_area(&dock).ok_or("no monitor")?;
+        let dpos = dock.outer_position().map_err(es)?;
+        let s = area.4;
+        (
+            dpos.x as f64 + anchor.x * s,
+            dpos.y as f64 + anchor.y * s,
+            anchor.w * s,
+            anchor.h * s,
+            area,
+        )
+    };
     let (pw, ph) = (width * scale, height * scale);
     let (pad, gap) = (POPUP_PAD * scale, POPUP_GAP * scale);
-    let (mut x, mut y) = match edge.as_str() {
-        "top" => (ax + aw / 2.0 - pw / 2.0, ay + ah + gap - pad),
-        "left" => (ax + aw + gap - pad, ay + ah / 2.0 - ph / 2.0),
-        "right" => (ax - gap - (pw - pad), ay + ah / 2.0 - ph / 2.0),
-        _ => (ax + aw / 2.0 - pw / 2.0, ay - gap - (ph - pad)),
+    let (mut x, mut y) = if absolute {
+        // A taskbar pin: open above the taskbar when it is at the bottom, below when at the top.
+        let below = ay < wy as f64 + wh as f64 / 2.0;
+        (
+            ax - pw / 2.0,
+            if below {
+                ay + gap - pad
+            } else {
+                ay - gap - (ph - pad)
+            },
+        )
+    } else {
+        match edge.as_str() {
+            "top" => (ax + aw / 2.0 - pw / 2.0, ay + ah + gap - pad),
+            "left" => (ax + aw + gap - pad, ay + ah / 2.0 - ph / 2.0),
+            "right" => (ax - gap - (pw - pad), ay + ah / 2.0 - ph / 2.0),
+            _ => (ax + aw / 2.0 - pw / 2.0, ay - gap - (ph - pad)),
+        }
     };
     // Keep the panel (not just the window) inside the work area.
-    let (minx, maxx) = ((wx as f64) - pad + 6.0 * scale, (wx + ww) as f64 - pw + pad - 6.0 * scale);
-    let (miny, maxy) = ((wy as f64) - pad + 6.0 * scale, (wy + wh) as f64 - ph + pad - 6.0 * scale);
+    let (minx, maxx) = (
+        wx as f64 - pad + 6.0 * scale,
+        (wx + ww) as f64 - pw + pad - 6.0 * scale,
+    );
+    let (miny, maxy) = (
+        wy as f64 - pad + 6.0 * scale,
+        (wy + wh) as f64 - ph + pad - 6.0 * scale,
+    );
     x = x.min(maxx).max(minx);
     y = y.min(maxy).max(miny);
-    popup.set_size(PhysicalSize::new(pw.round() as u32, ph.round() as u32)).map_err(es)?;
-    popup.set_position(PhysicalPosition::new(x.round() as i32, y.round() as i32)).map_err(es)?;
+    popup
+        .set_size(PhysicalSize::new(pw.round() as u32, ph.round() as u32))
+        .map_err(es)?;
+    popup
+        .set_position(PhysicalPosition::new(x.round() as i32, y.round() as i32))
+        .map_err(es)?;
     if !popup.is_visible().unwrap_or(false) {
-        app.state::<Mutex<PopupState>>().lock().unwrap().shown_at = Some(Instant::now());
+        {
+            let state = app.state::<Mutex<PopupState>>();
+            let mut s = state.lock().unwrap();
+            s.shown_at = Some(Instant::now());
+            s.pending = None;
+        }
         popup.show().map_err(es)?;
         let _ = popup.set_focus();
     }
@@ -389,11 +596,20 @@ fn build_tray(app: &AppHandle) -> tauri::Result<()> {
     let settings = MenuItem::with_id(app, "settings", "Settings…", true, None::<&str>)?;
     let day = MenuItem::with_id(app, "theme-day", "Day mode", true, None::<&str>)?;
     let night = MenuItem::with_id(app, "theme-night", "Night mode", true, None::<&str>)?;
-    let auto = MenuItem::with_id(app, "theme-auto", "Follow Windows (auto)", true, None::<&str>)?;
+    let auto = MenuItem::with_id(
+        app,
+        "theme-auto",
+        "Follow Windows (auto)",
+        true,
+        None::<&str>,
+    )?;
     let quit = MenuItem::with_id(app, "quit", "Quit StackDock", true, None::<&str>)?;
     let sep1 = PredefinedMenuItem::separator(app)?;
     let sep2 = PredefinedMenuItem::separator(app)?;
-    let menu = Menu::with_items(app, &[&toggle, &settings, &sep1, &day, &night, &auto, &sep2, &quit])?;
+    let menu = Menu::with_items(
+        app,
+        &[&toggle, &settings, &sep1, &day, &night, &auto, &sep2, &quit],
+    )?;
 
     let mut builder = TrayIconBuilder::with_id("stackdock")
         .tooltip("StackDock")
@@ -429,15 +645,25 @@ fn build_tray(app: &AppHandle) -> tauri::Result<()> {
 
 pub fn run() {
     tauri::Builder::default()
-        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
-            show_settings(app, None)
-        }))
-        .plugin(tauri_plugin_autostart::init(MacosLauncher::LaunchAgent, None))
+        .plugin(tauri_plugin_single_instance::init(
+            |app, args, _cwd| match stack_arg(&args) {
+                // A taskbar pin was clicked while StackDock is already running.
+                Some(id) => {
+                    let _ = app.emit_to(DOCK, OPEN_STACK_EVENT, id);
+                }
+                None => show_settings(app, None),
+            },
+        ))
+        .plugin(tauri_plugin_autostart::init(
+            MacosLauncher::LaunchAgent,
+            None,
+        ))
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
         .manage(Mutex::new(PopupState::default()))
         .manage(DockShown(AtomicBool::new(true)))
         .manage(IconCache(Mutex::new(HashMap::new())))
+        .manage(LaunchStack(Mutex::new(None)))
         .on_window_event(|window, event| match (window.label(), event) {
             (SETTINGS, WindowEvent::CloseRequested { api, .. }) => {
                 api.prevent_close();
@@ -464,10 +690,13 @@ pub fn run() {
             save_config,
             list_dir,
             stat_paths,
+            path_exists,
             get_icon,
             open_path,
             reveal_path,
             open_url,
+            pin_stack,
+            unpin_stack,
             list_brightness,
             set_brightness,
             get_volume,
@@ -475,9 +704,16 @@ pub fn run() {
             set_mute,
             get_battery,
             display_mode,
+            quick_state,
+            set_radio,
+            set_taskbar_autohide,
+            set_power_plan,
             dock_layout,
             set_dock_visible,
             popup_show,
+            open_stack_at_cursor,
+            take_pending_popup,
+            take_launch_stack,
             popup_place,
             popup_hide,
             open_settings,
@@ -486,8 +722,12 @@ pub fn run() {
         .setup(|app| {
             let handle = app.handle().clone();
             build_tray(&handle)?;
+            // Started by a taskbar pin: open that stack, not Settings.
+            let launch = stack_arg(&std::env::args().collect::<Vec<_>>());
+            let from_pin = launch.is_some();
+            *app.state::<LaunchStack>().0.lock().unwrap() = launch;
             // First run: there is no config yet, so show Settings to create the first stacks.
-            if config_path(&handle).map(|p| !p.exists()).unwrap_or(false) {
+            if !from_pin && config_path(&handle).map(|p| !p.exists()).unwrap_or(false) {
                 show_settings(&handle, None);
             }
             Ok(())

@@ -48,6 +48,14 @@
       void place();
     }).then((off) => offs.push(off));
     if (inTauri) {
+      // A taskbar pin may have asked for a stack before this view was listening.
+      void bridge.takePendingPopup().then((id) => {
+        if (!id) return;
+        request = { kind: 'stack', stackId: id };
+        seq++;
+        open = true;
+        void place();
+      });
       void getCurrentWindow()
         .onFocusChanged(({ payload }) => {
           if (!payload) open = false;

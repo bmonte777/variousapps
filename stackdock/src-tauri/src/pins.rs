@@ -1,0 +1,218 @@
+//! Taskbar pins for stacks. A pinned stack is a shortcut in the user's taskbar pinned folder
+//! (the same folder Windows uses when you pin an app). It points back at StackDock with the
+//! stack's ID, so clicking it opens that stack.
+
+use std::path::{Path, PathBuf};
+
+/// Command-line switch that carries the stack ID.
+pub const ARG: &str = "--stack";
+
+/// A file-name-safe version of a stack name.
+pub fn sanitize(name: &str) -> String {
+    let cleaned: String = name
+        .chars()
+        .map(|c| {
+            if "\\/:*?\"<>|".contains(c) || c.is_control() {
+                ' '
+            } else {
+                c
+            }
+        })
+        .collect();
+    let joined = cleaned.split_whitespace().collect::<Vec<_>>().join(" ");
+    let short: String = joined.chars().take(60).collect();
+    if short.is_empty() {
+        "Stack".into()
+    } else {
+        short
+    }
+}
+
+/// Wraps a PNG in an .ico container. Windows Vista and later read PNG-compressed icons.
+pub fn wrap_ico(png: &[u8]) -> Vec<u8> {
+    let mut out = Vec::with_capacity(22 + png.len());
+    out.extend_from_slice(&[0, 0, 1, 0, 1, 0]); // reserved, type = icon, one image
+    out.extend_from_slice(&[0, 0, 0, 0]); // width, height (0 = 256), palette, reserved
+    out.extend_from_slice(&1u16.to_le_bytes()); // colour planes
+    out.extend_from_slice(&32u16.to_le_bytes()); // bits per pixel
+    out.extend_from_slice(&(png.len() as u32).to_le_bytes());
+    out.extend_from_slice(&22u32.to_le_bytes()); // image data offset
+    out.extend_from_slice(png);
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn names_are_safe_for_file_systems() {
+        assert_eq!(sanitize("  Work:  notes/2026  "), "Work notes 2026");
+        assert_eq!(sanitize("???"), "Stack");
+    }
+
+    #[test]
+    fn ico_header_points_at_the_png() {
+        let png = [137u8, 80, 78, 71];
+        let ico = wrap_ico(&png);
+        assert_eq!(&ico[0..4], &[0, 0, 1, 0]);
+        assert_eq!(u32::from_le_bytes([ico[14], ico[15], ico[16], ico[17]]), 4);
+        assert_eq!(u32::from_le_bytes([ico[18], ico[19], ico[20], ico[21]]), 22);
+        assert_eq!(&ico[22..], &png);
+    }
+}
+
+#[cfg(windows)]
+mod imp {
+    use super::{sanitize, wrap_ico, ARG};
+    use base64::Engine;
+    use std::fmt::Display;
+    use std::path::{Path, PathBuf};
+    use windows::core::{w, Interface, HSTRING, PCWSTR};
+    use windows::Win32::Graphics::Gdi::InvalidateRect;
+    use windows::Win32::System::Com::{
+        CoCreateInstance, CoInitializeEx, CoUninitialize, IPersistFile, CLSCTX_INPROC_SERVER,
+        COINIT_APARTMENTTHREADED,
+    };
+    use windows::Win32::UI::Shell::{
+        IShellLinkW, SHChangeNotify, ShellLink, SHCNE_ASSOCCHANGED, SHCNF_FLUSH,
+    };
+    use windows::Win32::UI::WindowsAndMessaging::FindWindowW;
+
+    fn es<E: Display>(e: E) -> String {
+        e.to_string()
+    }
+
+    struct Com(bool);
+    impl Com {
+        fn new() -> Self {
+            Com(unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED) }.is_ok())
+        }
+    }
+    impl Drop for Com {
+        fn drop(&mut self) {
+            if self.0 {
+                unsafe { CoUninitialize() };
+            }
+        }
+    }
+
+    /// Where Windows keeps taskbar pins.
+    fn pin_folder() -> Result<PathBuf, String> {
+        let appdata = std::env::var("APPDATA").map_err(es)?;
+        Ok(PathBuf::from(appdata)
+            .join(r"Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar"))
+    }
+
+    fn create_shortcut(
+        path: &Path,
+        target: &Path,
+        args: &str,
+        icon: &Path,
+        description: &str,
+    ) -> Result<(), String> {
+        let _com = Com::new();
+        unsafe {
+            let link: IShellLinkW = CoCreateInstance(
+                &ShellLink,
+                None::<&windows::core::IUnknown>,
+                CLSCTX_INPROC_SERVER,
+            )
+            .map_err(es)?;
+            let target_str = target.to_string_lossy().into_owned();
+            link.SetPath(&HSTRING::from(target_str.as_str()))
+                .map_err(es)?;
+            link.SetArguments(&HSTRING::from(args)).map_err(es)?;
+            if let Some(dir) = target.parent() {
+                let dir_str = dir.to_string_lossy().into_owned();
+                link.SetWorkingDirectory(&HSTRING::from(dir_str.as_str()))
+                    .map_err(es)?;
+            }
+            let icon_str = icon.to_string_lossy().into_owned();
+            link.SetIconLocation(&HSTRING::from(icon_str.as_str()), 0)
+                .map_err(es)?;
+            link.SetDescription(&HSTRING::from(description))
+                .map_err(es)?;
+            let file: IPersistFile = link.cast().map_err(es)?;
+            let path_str = path.to_string_lossy().into_owned();
+            file.Save(&HSTRING::from(path_str.as_str()), true)
+                .map_err(es)?;
+        }
+        Ok(())
+    }
+
+    /// Makes Explorer redraw the taskbar so a new or removed pin shows straight away.
+    fn refresh_taskbar() {
+        unsafe {
+            SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_FLUSH, None, None);
+            if let Ok(hwnd) = FindWindowW(w!("Shell_TrayWnd"), PCWSTR::null()) {
+                let _ = InvalidateRect(Some(hwnd), None, true);
+            }
+        }
+    }
+
+    /// Creates (or re-creates, when renamed) the taskbar pin for a stack and returns its path.
+    pub fn pin(
+        icons_dir: &Path,
+        stack_id: &str,
+        name: &str,
+        png_b64: &str,
+        old_path: Option<&str>,
+    ) -> Result<String, String> {
+        let png = base64::engine::general_purpose::STANDARD
+            .decode(png_b64)
+            .map_err(es)?;
+        std::fs::create_dir_all(icons_dir).map_err(es)?;
+        let icon = icons_dir.join(format!("{stack_id}.ico"));
+        std::fs::write(&icon, wrap_ico(&png)).map_err(es)?;
+
+        let folder = pin_folder()?;
+        std::fs::create_dir_all(&folder).map_err(es)?;
+        if let Some(old) = old_path {
+            let _ = std::fs::remove_file(old);
+        }
+        let base = sanitize(name);
+        let mut path = folder.join(format!("{base}.lnk"));
+        if path.exists() {
+            path = folder.join(format!("{base} ({stack_id}).lnk"));
+        }
+
+        let exe = std::env::current_exe().map_err(es)?;
+        create_shortcut(
+            &path,
+            &exe,
+            &format!("{ARG} {stack_id}"),
+            &icon,
+            &format!("StackDock - {name}"),
+        )?;
+        refresh_taskbar();
+        Ok(path.to_string_lossy().into_owned())
+    }
+
+    /// Removes a pin. Only files inside the taskbar pinned folder can be removed.
+    pub fn unpin(path: &str) -> Result<(), String> {
+        let folder = pin_folder()?.to_string_lossy().to_lowercase();
+        if !path.to_lowercase().starts_with(&folder) {
+            return Err("That is not a taskbar pin.".into());
+        }
+        let p = Path::new(path);
+        if p.exists() {
+            std::fs::remove_file(p).map_err(es)?;
+        }
+        refresh_taskbar();
+        Ok(())
+    }
+}
+
+#[cfg(windows)]
+pub use imp::{pin, unpin};
+
+#[cfg(not(windows))]
+pub fn pin(_: &Path, _: &str, _: &str, _: &str, _: Option<&str>) -> Result<String, String> {
+    Err("Taskbar pins are only available on Windows.".into())
+}
+
+#[cfg(not(windows))]
+pub fn unpin(_: &str) -> Result<(), String> {
+    Ok(())
+}

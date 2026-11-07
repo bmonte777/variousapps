@@ -2,7 +2,7 @@
   import { onMount } from 'svelte';
   import { bridge } from '../lib/bridge.ts';
   import { store } from '../lib/settings.svelte.ts';
-  import type { Battery, MonitorBrightness, Volume } from '../lib/types.ts';
+  import type { Battery, MonitorBrightness, QuickState, Volume } from '../lib/types.ts';
   import Glyph from './Glyph.svelte';
   import ThemeToggle from './ThemeToggle.svelte';
 
@@ -17,7 +17,55 @@
   let battery = $state<Battery>({ present: false, percent: 0, charging: false, onAc: true });
   let busyVolume = false;
   let status = $state('');
+  let quick = $state<QuickState | null>(null);
   const timers = new Map<string, ReturnType<typeof setTimeout>>();
+
+  const plans = [
+    { id: 'saver', label: 'Saver' },
+    { id: 'balanced', label: 'Balanced' },
+    { id: 'performance', label: 'Performance' },
+  ] as const;
+
+  async function refreshQuick() {
+    quick = await bridge.quickState().catch(() => quick);
+  }
+
+  function patchQuick(p: Partial<QuickState>) {
+    if (quick) quick = { ...quick, ...p };
+  }
+
+  function setRadio(kind: 'wifi' | 'bluetooth', on: boolean) {
+    patchQuick({ [kind]: on } as Partial<QuickState>);
+    bridge.setRadio(kind, on).then(
+      () => (status = ''),
+      (e) => {
+        status = String(e);
+        void refreshQuick();
+      },
+    );
+  }
+
+  function setAutohide(on: boolean) {
+    patchQuick({ taskbarAutohide: on });
+    bridge.setTaskbarAutohide(on).then(
+      () => (status = ''),
+      (e) => {
+        status = String(e);
+        void refreshQuick();
+      },
+    );
+  }
+
+  function setPlan(plan: (typeof plans)[number]['id']) {
+    patchQuick({ power: plan });
+    bridge.setPowerPlan(plan).then(
+      () => (status = ''),
+      (e) => {
+        status = String(e);
+        void refreshQuick();
+      },
+    );
+  }
 
   const modes = [
     { id: 'internal', label: 'PC screen only', glyph: 'monitor' },
@@ -26,13 +74,11 @@
     { id: 'external', label: 'Second screen only', glyph: 'second' },
   ] as const;
 
+  // Only the options Windows offers no direct API for. Everything else is switched here.
   const shortcuts = [
-    { label: 'Display', glyph: 'monitor', uri: 'ms-settings:display' },
-    { label: 'Sound', glyph: 'speaker', uri: 'ms-settings:sound' },
-    { label: 'Wi-Fi', glyph: 'wifi', uri: 'ms-settings:network-wifi' },
-    { label: 'Bluetooth', glyph: 'bluetooth', uri: 'ms-settings:bluetooth' },
+    { label: 'Resolution & scale', glyph: 'monitor', uri: 'ms-settings:display' },
+    { label: 'Sound output', glyph: 'speaker', uri: 'ms-settings:sound' },
     { label: 'Night light', glyph: 'night', uri: 'ms-settings:nightlight' },
-    { label: 'Power', glyph: 'battery', uri: 'ms-settings:powersleep' },
     { label: 'Notifications', glyph: 'bell', uri: 'ms-settings:notifications' },
   ];
 
@@ -98,6 +144,7 @@
     now = new Date();
     void readFast().then(onready);
     void readMonitors();
+    void refreshQuick().then(onready);
     const fast = setInterval(() => void readFast(), 2500);
     const tick = setInterval(() => (now = new Date()), 1000);
     return () => {
@@ -109,7 +156,9 @@
   onMount(onready);
 
   const pct = (n: number, min = 0, max = 100) => `${((n - min) / Math.max(1, max - min)) * 100}%`;
-  const anySection = $derived(c.brightness || c.volume || c.display || c.shortcuts);
+  const anySection = $derived(
+    c.brightness || c.volume || c.display || c.wifi || c.bluetooth || c.taskbar || c.power || c.shortcuts,
+  );
 </script>
 
 <section class="ctl">
@@ -202,9 +251,52 @@
     </div>
   {/if}
 
+  {#if c.wifi || c.bluetooth || c.taskbar}
+    <div class="card">
+      <h3><Glyph name="wifi" size={16} />Connections</h3>
+      {#if c.wifi}
+        <div class="line">
+          <span class="lab">Wi-Fi</span>
+          {#if quick?.wifi === null || quick?.wifi === undefined}
+            <span class="hint inline">Not available on this PC</span>
+          {:else}
+            <button class="tg" role="switch" aria-checked={quick?.wifi ?? false} aria-label="Wi-Fi" onclick={() => setRadio('wifi', !quick?.wifi)}></button>
+          {/if}
+        </div>
+      {/if}
+      {#if c.bluetooth}
+        <div class="line">
+          <span class="lab">Bluetooth</span>
+          {#if quick?.bluetooth === null || quick?.bluetooth === undefined}
+            <span class="hint inline">Not available on this PC</span>
+          {:else}
+            <button class="tg" role="switch" aria-checked={quick?.bluetooth ?? false} aria-label="Bluetooth" onclick={() => setRadio('bluetooth', !quick?.bluetooth)}></button>
+          {/if}
+        </div>
+      {/if}
+      {#if c.taskbar}
+        <div class="line">
+          <span class="lab">Hide taskbar</span>
+          <button class="tg" role="switch" aria-checked={quick?.taskbarAutohide ?? false} aria-label="Hide taskbar automatically" onclick={() => setAutohide(!quick?.taskbarAutohide)}></button>
+        </div>
+      {/if}
+    </div>
+  {/if}
+
+  {#if c.power}
+    <div class="card">
+      <h3><Glyph name="bolt" size={16} />Power mode</h3>
+      <div class="seg3">
+        {#each plans as p}
+          <button class:on={quick?.power === p.id} onclick={() => setPlan(p.id)}>{p.label}</button>
+        {/each}
+      </div>
+    </div>
+  {/if}
+
   {#if c.shortcuts}
     <div class="card">
-      <h3><Glyph name="gear" size={16} />Windows settings</h3>
+      <h3><Glyph name="gear" size={16} />More Windows settings</h3>
       <div class="shortcuts">
         {#each shortcuts as s}
           <button class="sc" onclick={() => bridge.openUrl(s.uri)}>
@@ -371,5 +463,58 @@
   }
   .sc:hover {
     border-color: var(--accent);
+  }
+  .hint.inline {
+    margin: 0 0 0 auto;
+  }
+  .tg {
+    position: relative;
+    margin-left: auto;
+    width: 40px;
+    height: 22px;
+    flex: none;
+    border: 0;
+    border-radius: 11px;
+    background: var(--line);
+    cursor: pointer;
+    transition: background 0.15s var(--ease);
+  }
+  .tg::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #fff;
+    transition: transform 0.15s var(--ease);
+  }
+  .tg[aria-checked='true'] {
+    background: var(--accent);
+  }
+  .tg[aria-checked='true']::after {
+    transform: translateX(18px);
+  }
+  .seg3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    padding: 3px;
+    border-radius: 10px;
+    background: var(--bg-2);
+  }
+  .seg3 button {
+    height: 30px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    cursor: pointer;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .seg3 button.on {
+    background: var(--accent);
+    color: #fff;
   }
 </style>

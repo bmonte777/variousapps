@@ -148,6 +148,7 @@ export function normalizeSettings(raw: unknown): Settings {
         foldersFirst: o.foldersFirst !== false,
         view: pick(o.view, ['grid', 'list'] as const, 'grid'),
         showHidden: o.showHidden === true,
+        ...(typeof o.pinnedPath === 'string' && o.pinnedPath ? { pinnedPath: o.pinnedPath } : {}),
       };
     });
   const c = (r.controls && typeof r.controls === 'object' ? r.controls : {}) as Record<string, unknown>;
@@ -169,6 +170,10 @@ export function normalizeSettings(raw: unknown): Settings {
       display: flag('display'),
       battery: flag('battery'),
       shortcuts: flag('shortcuts'),
+      wifi: flag('wifi'),
+      bluetooth: flag('bluetooth'),
+      taskbar: flag('taskbar'),
+      power: flag('power'),
     },
   };
 }

@@ -1,6 +1,6 @@
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
-import type { Anchor, Battery, Edge, Entry, MonitorBrightness, Volume } from './types.ts';
+import type { Anchor, Battery, Edge, Entry, MonitorBrightness, QuickState, Volume } from './types.ts';
 
 export const inTauri = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
 
@@ -8,6 +8,7 @@ export const EVENTS = {
   config: 'stackdock://config',
   popup: 'stackdock://popup',
   selectStack: 'stackdock://select-stack',
+  openStack: 'stackdock://open-stack',
 } as const;
 
 export interface PopupRequest {
@@ -43,6 +44,7 @@ const demo = {
     { id: 'ddc:0:0', name: 'DELL U2723QE', min: 0, max: 100, current: 70, kind: 'ddc' },
     { id: 'ddc:1:0', name: 'LG ULTRAGEAR', min: 0, max: 100, current: 45, kind: 'ddc' },
   ] as MonitorBrightness[],
+  quick: { wifi: true, bluetooth: false, taskbarAutohide: false, power: 'balanced' } as QuickState,
 };
 
 function demoInvoke(cmd: string, args: Record<string, unknown> = {}): unknown {
@@ -69,6 +71,11 @@ function demoInvoke(cmd: string, args: Record<string, unknown> = {}): unknown {
     case 'list_brightness': return demo.brightness;
     case 'get_volume': return demo.volume;
     case 'get_battery': return { present: true, percent: 78, charging: false, onAc: false } as Battery;
+    case 'quick_state': return demo.quick;
+    case 'path_exists': return true;
+    case 'take_pending_popup':
+    case 'take_launch_stack': return null;
+    case 'pin_stack': return 'C:\\Users\\Bruno\\AppData\\Roaming\\Microsoft\\Internet Explorer\\Quick Launch\\User Pinned\\TaskBar\\Demo.lnk';
     default: return null;
   }
 }
@@ -98,6 +105,20 @@ export const bridge = {
   setMute: (muted: boolean) => call<void>('set_mute', { muted }),
   getBattery: () => call<Battery>('get_battery'),
   displayMode: (mode: 'internal' | 'clone' | 'extend' | 'external') => call<void>('display_mode', { mode }),
+
+  quickState: () => call<QuickState>('quick_state'),
+  setRadio: (kind: 'wifi' | 'bluetooth', on: boolean) => call<void>('set_radio', { kind, on }),
+  setTaskbarAutohide: (on: boolean) => call<void>('set_taskbar_autohide', { on }),
+  setPowerPlan: (plan: 'saver' | 'balanced' | 'performance') => call<void>('set_power_plan', { plan }),
+
+  /** Makes (or refreshes) the taskbar shortcut for a stack. Returns the shortcut's path. */
+  pinStack: (stackId: string, name: string, pngBase64: string, oldPath: string | null) =>
+    call<string>('pin_stack', { stackId, name, pngBase64, oldPath }),
+  unpinStack: (path: string) => call<void>('unpin_stack', { path }),
+  pathExists: (path: string) => call<boolean>('path_exists', { path }),
+  openStackAtCursor: (stackId: string) => call<void>('open_stack_at_cursor', { stackId }),
+  takeLaunchStack: () => call<string | null>('take_launch_stack'),
+  takePendingPopup: () => call<string | null>('take_pending_popup'),
 
   dockLayout: (width: number, height: number, edge: Edge) => call<void>('dock_layout', { width, height, edge }),
   setDockVisible: (visible: boolean) => call<void>('set_dock_visible', { visible }),

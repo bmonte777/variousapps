@@ -2,7 +2,7 @@
 
 A floating dock of **folder stacks** for Windows 11, for keeping files organised. Click a stack and its files open as a grid beside the dock, like stacks on a Mac. Windows only.
 
-It also has a **Controls** panel (monitor brightness, volume, display mode, battery, Windows settings shortcuts) and a **Day / Night / Auto** display mode that every window follows.
+It also has a **Controls** panel (monitor brightness, volume, Wi-Fi, Bluetooth, taskbar auto-hide, power mode, display mode, battery) and a **Day / Night / Auto** display mode that every window follows. Each stack can also be pinned to the **Windows taskbar** as one icon.
 
 ## Install
 
@@ -21,6 +21,16 @@ It also has a **Controls** panel (monitor brightness, volume, display mode, batt
 ### Day / Night mode
 Settings (bottom of the left menu), the Controls panel, the stack popup (sun / moon button), the dock's right-click menu and the tray menu all switch between **Day**, **Night** and **Auto** (follows Windows).
 
+### Taskbar stacks
+Each stack can have its own icon on the Windows taskbar, so a whole stack is one taskbar icon instead of many app icons.
+
+1. Open Settings → Stacks, pick a stack and switch on **Pin this stack to the taskbar**. (You can also right-click a stack on the dock and choose **Pin to taskbar**.)
+2. Click the new taskbar icon to open that stack beside the taskbar.
+3. Edit the stack's name, colour or symbol and the taskbar icon updates a moment later.
+4. To remove it, switch the pin off, or right-click the stack and choose **Remove from taskbar**.
+
+StackDock does not remove your existing app pins. Remove those yourself (right-click → Unpin) if you don't want them any more.
+
 ### Controls panel
 Press the sliders button at the end of the dock.
 
@@ -30,9 +40,12 @@ Press the sliders button at the end of the dock.
 | Volume and mute | Master volume of the current sound output. |
 | Display mode | PC screen only, Duplicate, Extend, Second screen only (same as Win + P). |
 | Battery | Shown on laptops and tablets. |
-| Windows settings | Buttons that open Display, Sound, Wi-Fi, Bluetooth, Night light, Power and Notifications. |
+| Wi-Fi and Bluetooth | Switches that turn the radios on or off. Shown as unavailable when the PC has no such radio. |
+| Hide taskbar | Turns the Windows taskbar auto-hide on or off. |
+| Power mode | Saver, Balanced or Performance (the Windows power plan). |
+| More Windows settings | Buttons for the few options Windows gives no direct control for: Display resolution and scale, Sound output, Night light and Notifications. |
 
-Each part can be switched off in Settings → Controls.
+Each part can be switched off in Settings → Controls. Radios and power modes are changed directly by StackDock, so you should not need Windows Settings for them.
 
 ### Dock settings
 Position (bottom, left, right, top), icon size, magnify on hover, auto-hide, show the Controls button, start with Windows.

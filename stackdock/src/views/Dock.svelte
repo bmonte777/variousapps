@@ -2,8 +2,9 @@
   import { onMount } from 'svelte';
   import { getCurrentWebview } from '@tauri-apps/api/webview';
   import { Menu, MenuItem, PredefinedMenuItem } from '@tauri-apps/api/menu';
-  import { ask } from '@tauri-apps/plugin-dialog';
-  import { bridge, inTauri } from '../lib/bridge.ts';
+  import { ask, message } from '@tauri-apps/plugin-dialog';
+  import { bridge, EVENTS, inTauri, on } from '../lib/bridge.ts';
+  import { pinStack, unpinStack } from '../lib/pins.ts';
   import { store, useTheme } from '../lib/settings.svelte.ts';
   import { baseName, loadStack, makeStack, newId } from '../lib/stackdata.ts';
   import type { Anchor, Entry, Stack } from '../lib/types.ts';
@@ -201,6 +202,9 @@
         ? [{ text: 'Open in File Explorer', action: () => void bridge.openPath(firstFolder.path) }]
         : []),
       { sep: true },
+      st.pinnedPath
+        ? { text: 'Remove from taskbar', action: () => void unpinStack(st.id).catch(reportError) }
+        : { text: 'Pin to taskbar', action: () => void pinStack(st.id).catch(reportError) },
       { text: 'Edit stack…', action: () => void bridge.openSettings(st.id) },
       {
         text: 'Remove stack',
@@ -210,6 +214,7 @@
             kind: 'warning',
           });
           if (!ok) return;
+          if (st.pinnedPath) await unpinStack(st.id).catch(() => {});
           const idx = store.s.stacks.findIndex((x) => x.id === st.id);
           if (idx >= 0) store.s.stacks.splice(idx, 1);
           store.saveNow();
@@ -269,9 +274,21 @@
     store.saveNow();
   }
 
+  function reportError(err: unknown) {
+    console.error('StackDock:', err);
+    void message(String(err), { title: 'StackDock', kind: 'error' });
+  }
+
   onMount(() => {
     void store.init();
     if (!inTauri) return;
+    const offs: (() => void)[] = [];
+    // A taskbar pin that is already running sends the stack ID here.
+    void on<string>(EVENTS.openStack, (id) => void bridge.openStackAtCursor(id)).then((off) => offs.push(off));
+    // Started by a taskbar pin: open its stack once the dock is ready.
+    void bridge.takeLaunchStack().then((id) => {
+      if (id) void bridge.openStackAtCursor(id);
+    });
     let off: (() => void) | undefined;
     getCurrentWebview()
       .onDragDropEvent((event) => {
@@ -291,7 +308,10 @@
         }
       })
       .then((fn) => (off = fn));
-    return () => off?.();
+    return () => {
+      off?.();
+      offs.forEach((f) => f());
+    };
   });
 </script>
 

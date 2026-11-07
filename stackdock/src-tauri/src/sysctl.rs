@@ -37,11 +37,11 @@ mod imp {
     use std::os::windows::process::CommandExt;
     use std::process::Command;
     use windows::core::Result as WinResult;
+    use windows::core::BOOL;
     use windows::Win32::Devices::Display::{
         DestroyPhysicalMonitors, GetMonitorBrightness, GetNumberOfPhysicalMonitorsFromHMONITOR,
         GetPhysicalMonitorsFromHMONITOR, SetMonitorBrightness, PHYSICAL_MONITOR,
     };
-    use windows::core::BOOL;
     use windows::Win32::Foundation::{LPARAM, RECT};
     use windows::Win32::Graphics::Gdi::{EnumDisplayMonitors, HDC, HMONITOR};
     use windows::Win32::Media::Audio::Endpoints::IAudioEndpointVolume;
@@ -103,12 +103,21 @@ mod imp {
 
     fn has_battery() -> bool {
         let mut st = SYSTEM_POWER_STATUS::default();
-        unsafe { GetSystemPowerStatus(&mut st).is_ok() && st.BatteryFlag != 128 && st.BatteryFlag != 255 }
+        unsafe {
+            GetSystemPowerStatus(&mut st).is_ok() && st.BatteryFlag != 128 && st.BatteryFlag != 255
+        }
     }
 
     fn powershell(script: &str) -> Option<String> {
         let out = Command::new("powershell")
-            .args(["-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-Command", script])
+            .args([
+                "-NoProfile",
+                "-NonInteractive",
+                "-WindowStyle",
+                "Hidden",
+                "-Command",
+                script,
+            ])
             .creation_flags(CREATE_NO_WINDOW)
             .output()
             .ok()?;
@@ -124,7 +133,9 @@ mod imp {
             let pms = physical(monitor);
             for (pi, pm) in pms.iter().enumerate() {
                 let (mut min, mut cur, mut max) = (0u32, 0u32, 0u32);
-                let ok = unsafe { GetMonitorBrightness(pm.hPhysicalMonitor, &mut min, &mut cur, &mut max) };
+                let ok = unsafe {
+                    GetMonitorBrightness(pm.hPhysicalMonitor, &mut min, &mut cur, &mut max)
+                };
                 if ok != 0 && max > min {
                     let mut name = description(pm);
                     if name.is_empty() {
@@ -171,7 +182,9 @@ mod imp {
             let script = format!(
                 "Invoke-CimMethod -InputObject (Get-CimInstance -Namespace root/WMI -ClassName WmiMonitorBrightnessMethods | Select-Object -First 1) -MethodName WmiSetBrightness -Arguments @{{Timeout=1;Brightness={v}}} | Out-Null"
             );
-            return powershell(&script).map(|_| ()).ok_or_else(|| "could not set the built-in display".to_string());
+            return powershell(&script)
+                .map(|_| ())
+                .ok_or_else(|| "could not set the built-in display".to_string());
         }
         let mut parts = id.split(':');
         let (Some("ddc"), Some(mi), Some(pi)) = (parts.next(), parts.next(), parts.next()) else {
@@ -186,7 +199,11 @@ mod imp {
         let result = match pms.get(pi) {
             Some(pm) => {
                 let ok = unsafe { SetMonitorBrightness(pm.hPhysicalMonitor, value) };
-                if ok != 0 { Ok(()) } else { Err("this monitor did not accept the change".to_string()) }
+                if ok != 0 {
+                    Ok(())
+                } else {
+                    Err("this monitor did not accept the change".to_string())
+                }
             }
             None => Err("monitor not found".to_string()),
         };
@@ -214,7 +231,8 @@ mod imp {
 
     fn endpoint() -> WinResult<IAudioEndpointVolume> {
         unsafe {
-            let enumerator: IMMDeviceEnumerator = CoCreateInstance(&MMDeviceEnumerator, None, CLSCTX_ALL)?;
+            let enumerator: IMMDeviceEnumerator =
+                CoCreateInstance(&MMDeviceEnumerator, None, CLSCTX_ALL)?;
             let device = enumerator.GetDefaultAudioEndpoint(eRender, eMultimedia)?;
             device.Activate::<IAudioEndpointVolume>(CLSCTX_ALL, None)
         }
@@ -232,7 +250,11 @@ mod imp {
                 })
             }
         };
-        read().unwrap_or(Volume { available: false, level: 0.0, muted: false })
+        read().unwrap_or(Volume {
+            available: false,
+            level: 0.0,
+            muted: false,
+        })
     }
 
     pub fn set_volume(level: f32) -> Result<(), String> {
@@ -247,7 +269,10 @@ mod imp {
     pub fn set_mute(muted: bool) -> Result<(), String> {
         let _com = Com::new();
         let ep = endpoint().map_err(|e| e.to_string())?;
-        unsafe { ep.SetMute(muted, std::ptr::null()).map_err(|e| e.to_string()) }
+        unsafe {
+            ep.SetMute(muted, std::ptr::null())
+                .map_err(|e| e.to_string())
+        }
     }
 
     // ----------------------------------------------------------------- battery
@@ -256,11 +281,20 @@ mod imp {
         let mut st = SYSTEM_POWER_STATUS::default();
         let ok = unsafe { GetSystemPowerStatus(&mut st).is_ok() };
         if !ok || st.BatteryFlag == 128 || st.BatteryFlag == 255 {
-            return Battery { present: false, percent: 0, charging: false, on_ac: st.ACLineStatus == 1 };
+            return Battery {
+                present: false,
+                percent: 0,
+                charging: false,
+                on_ac: st.ACLineStatus == 1,
+            };
         }
         Battery {
             present: true,
-            percent: if st.BatteryLifePercent == 255 { 0 } else { st.BatteryLifePercent as u32 },
+            percent: if st.BatteryLifePercent == 255 {
+                0
+            } else {
+                st.BatteryLifePercent as u32
+            },
             charging: st.BatteryFlag & 8 != 0,
             on_ac: st.ACLineStatus == 1,
         }
@@ -292,13 +326,36 @@ pub use imp::*;
 #[cfg(not(windows))]
 mod stub {
     use super::*;
-    pub fn list_brightness() -> Vec<MonitorBrightness> { Vec::new() }
-    pub fn set_brightness(_id: &str, _value: u32) -> Result<(), String> { Err("Windows only".into()) }
-    pub fn get_volume() -> Volume { Volume { available: false, level: 0.0, muted: false } }
-    pub fn set_volume(_level: f32) -> Result<(), String> { Err("Windows only".into()) }
-    pub fn set_mute(_muted: bool) -> Result<(), String> { Err("Windows only".into()) }
-    pub fn get_battery() -> Battery { Battery { present: false, percent: 0, charging: false, on_ac: true } }
-    pub fn display_mode(_mode: &str) -> Result<(), String> { Err("Windows only".into()) }
+    pub fn list_brightness() -> Vec<MonitorBrightness> {
+        Vec::new()
+    }
+    pub fn set_brightness(_id: &str, _value: u32) -> Result<(), String> {
+        Err("Windows only".into())
+    }
+    pub fn get_volume() -> Volume {
+        Volume {
+            available: false,
+            level: 0.0,
+            muted: false,
+        }
+    }
+    pub fn set_volume(_level: f32) -> Result<(), String> {
+        Err("Windows only".into())
+    }
+    pub fn set_mute(_muted: bool) -> Result<(), String> {
+        Err("Windows only".into())
+    }
+    pub fn get_battery() -> Battery {
+        Battery {
+            present: false,
+            percent: 0,
+            charging: false,
+            on_ac: true,
+        }
+    }
+    pub fn display_mode(_mode: &str) -> Result<(), String> {
+        Err("Windows only".into())
+    }
 }
 
 #[cfg(not(windows))]

@@ -23,6 +23,8 @@ export interface Stack {
   foldersFirst: boolean;
   view: StackView;
   showHidden: boolean;
+  /** Taskbar pin shortcut currently made for this stack, if any. */
+  pinnedPath?: string;
 }
 
 export interface ControlsConfig {
@@ -32,6 +34,17 @@ export interface ControlsConfig {
   display: boolean;
   battery: boolean;
   shortcuts: boolean;
+  wifi: boolean;
+  bluetooth: boolean;
+  taskbar: boolean;
+  power: boolean;
+}
+
+export interface QuickState {
+  wifi: boolean | null;
+  bluetooth: boolean | null;
+  taskbarAutohide: boolean;
+  power: 'saver' | 'balanced' | 'performance' | 'custom';
 }
 
 export interface Settings {
@@ -105,6 +118,10 @@ export const DEFAULT_CONTROLS: ControlsConfig = {
   display: true,
   battery: true,
   shortcuts: true,
+  wifi: true,
+  bluetooth: true,
+  taskbar: true,
+  power: true,
 };
 
 export const DEFAULT_SETTINGS: Settings = {
