@@ -69,6 +69,13 @@ pub fn start_server() -> io::Result<()> {
 pub fn kill_server() {
     if let Ok(mut s) = connect_raw() {
         let _ = send_request(&mut s, "host:kill");
+        let _ = s.set_read_timeout(Some(Duration::from_secs(2)));
+        let _ = read_status(&mut s);
+        // Wait until the server has really exited, so its files aren't left locked.
+        let until = Instant::now() + Duration::from_secs(3);
+        while Instant::now() < until && connect_raw().is_ok() {
+            std::thread::sleep(Duration::from_millis(100));
+        }
     }
 }
 
