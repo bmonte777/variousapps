@@ -5,6 +5,16 @@
   import { ACTION, BUTTON, KEY, classifyKey, fitSize, mapPoint } from '../lib/protocol';
   import { QUALITY, app, deviceName, folderFor, settings, startMirror, toast, type Tab } from '../lib/state.svelte';
   import Icon from './Icon.svelte';
+  import { copyReport } from '../lib/report';
+
+  async function report() {
+    try {
+      await copyReport();
+      toast('Connection report copied — paste it into the chat with Claude', 'ok', { label: 'Open log folder', run: () => api.openLogFolder() });
+    } catch (e) {
+      toast(`Couldn't build the report: ${e}`, 'error');
+    }
+  }
 
   let { tab, visible, online, toggleFullscreen }: { tab: Tab; visible: boolean; online: boolean; toggleFullscreen: () => void } = $props();
 
@@ -257,6 +267,7 @@
           <p>{s.message}</p>
           <div class="row">
             <button class="btn primary" onclick={() => { tab.session = null; startMirror(tab); }}><Icon name="refresh" size={16} />Try again</button>
+            <button class="btn" onclick={report}><Icon name="doc" size={16} />Copy report</button>
             <button class="btn" onclick={() => api.deviceAction(tab.serial, 'open-developer-options').catch(() => {})}>Open Developer options</button>
           </div>
         </div>

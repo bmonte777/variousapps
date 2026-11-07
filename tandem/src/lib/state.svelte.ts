@@ -140,6 +140,7 @@ export const app = $state({
   folders: { pictures: '', videos: '', downloads: '' } as Folders,
   engine: { adbFound: true, serverFound: true, scrcpy: '', appVersion: '' },
   settingsOpen: false,
+  foreignAdb: [] as string[],
   fullscreen: false,
   onTop: false,
 });
@@ -230,6 +231,7 @@ export async function closeTab(serial: string) {
 
 export async function initApp() {
   app.engine = await api.engineInfo();
+  api.foreignAdb().then((l) => (app.foreignAdb = l)).catch(() => {});
   app.folders = await api.defaultFolders();
   const onDevices = (list: DeviceRow[]) => {
     const before = new Set(app.devices.filter((d) => d.state === 'device').map((d) => d.serial));

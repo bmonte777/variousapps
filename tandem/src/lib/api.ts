@@ -128,7 +128,15 @@ export const api = {
   mirrorLog: (sessionId: string) => call<string>('mirror_log', { sessionId }),
   deviceAction: (serial: string, action: string) => call<void>('device_action', { serial, action }),
   installApk: (serial: string, local: string) => call<string>('install_apk', { serial, local }),
+  foreignAdb: () => call<string[]>('foreign_adb'),
+  connectionReport: (windowInfo: string) => call<string>('connection_report', { windowInfo }),
+  openLogFolder: () => call<void>('open_log_folder'),
 };
+
+/** Add a line to Tandem's log file (never throws). */
+export function logEvent(area: string, text: string) {
+  call('log_event', { area, text }).catch(() => {});
+}
 
 /** Save bytes to a new file (numbered if the name is taken); returns the path used. */
 export async function writeFile(path: string, data: Uint8Array): Promise<string> {

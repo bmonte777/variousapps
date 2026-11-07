@@ -5,6 +5,20 @@
   import Icon from '../ui/Icon.svelte';
   import SetupGuide from '../ui/SetupGuide.svelte';
   import DeviceShape from '../ui/DeviceShape.svelte';
+  import { copyReport } from '../lib/report';
+
+  let reporting = $state(false);
+  async function report() {
+    reporting = true;
+    try {
+      await copyReport();
+      toast('Connection report copied — paste it into the chat with Claude', 'ok', { label: 'Open log folder', run: () => api.openLogFolder() });
+    } catch (e) {
+      toast(`Couldn't build the report: ${e}`, 'error');
+    } finally {
+      reporting = false;
+    }
+  }
 
   const ready = $derived(app.devices.filter((d) => d.state === 'device'));
   const waiting = $derived(app.devices.filter((d) => d.state !== 'device'));
@@ -57,6 +71,9 @@
             <Icon name="info" size={16} />{showGuide ? 'Hide setup help' : 'Setup help'}
           </button>
         {/if}
+        <button class="btn ghost" onclick={report} disabled={reporting} title="Copies a report of this PC's USB link, drivers, devices and the log">
+          <Icon name="doc" size={16} />{reporting ? 'Building report…' : 'Connection report'}
+        </button>
         <button class="btn ghost" onclick={restart} disabled={restarting} title="Restarts adb, the USB link Tandem uses">
           <Icon name="refresh" size={16} />{restarting ? 'Restarting…' : 'Restart USB connection'}
         </button>
@@ -67,6 +84,17 @@
       <div class="notice error">
         <Icon name="alert" />
         <p>Part of Tandem's engine is missing from its install folder. Download Tandem-Setup.exe again and reinstall.</p>
+      </div>
+    {/if}
+
+    {#if app.foreignAdb.length}
+      <div class="notice warn">
+        <Icon name="alert" />
+        <div>
+          <p><strong>Another program's adb is running on this PC.</strong> It can take over the USB link and stop devices from connecting.</p>
+          {#each app.foreignAdb as p}<p class="mono path">{p}</p>{/each}
+          <p class="muted">Close that program (phone suites, Android Studio, other mirroring tools), or end <span class="mono">adb.exe</span> in Task Manager → Details, then choose Restart USB connection.</p>
+        </div>
       </div>
     {/if}
 
@@ -311,6 +339,24 @@
   }
   .notice p {
     margin: 0;
+  }
+  .notice.warn {
+    align-items: flex-start;
+    border-color: var(--accent);
+    color: var(--text);
+    background: color-mix(in srgb, var(--accent) 7%, var(--surface));
+  }
+  .notice.warn > :global(svg) {
+    color: var(--accent);
+    margin-top: 2px;
+  }
+  .notice.warn div {
+    display: grid;
+    gap: 4px;
+  }
+  .notice .path {
+    font-size: 12.5px;
+    overflow-wrap: anywhere;
   }
   @media (max-width: 980px) {
     .device {

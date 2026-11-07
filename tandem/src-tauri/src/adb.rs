@@ -50,10 +50,15 @@ pub fn start_server() -> io::Result<()> {
         return Ok(());
     }
     let exe = adb_path().ok_or_else(|| err("The bundled adb tool is missing — reinstall Tandem."))?;
-    let mut child = hidden_command(exe).arg("start-server").spawn()?;
+    crate::tlog!("adb", "starting the adb server: {}", exe.display());
+    let mut child = hidden_command(exe).arg("start-server").spawn().map_err(|e| {
+        crate::tlog!("adb", "couldn't run adb.exe: {e}");
+        e
+    })?;
     let started = Instant::now();
     loop {
-        if let Some(_status) = child.try_wait()? {
+        if let Some(status) = child.try_wait()? {
+            crate::tlog!("adb", "adb start-server finished ({status}) in {} ms", started.elapsed().as_millis());
             break;
         }
         if started.elapsed() > Duration::from_secs(20) {
@@ -68,6 +73,7 @@ pub fn start_server() -> io::Result<()> {
 /// Stop the adb server (used when the app quits, so the USB connection is released).
 pub fn kill_server() {
     if let Ok(mut s) = connect_raw() {
+        crate::tlog!("adb", "stopping the adb server");
         let _ = send_request(&mut s, "host:kill");
         let _ = s.set_read_timeout(Some(Duration::from_secs(2)));
         let _ = read_status(&mut s);

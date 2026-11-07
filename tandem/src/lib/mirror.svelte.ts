@@ -1,6 +1,6 @@
 // One live mirroring session: receives the device's video and audio over the local relay,
 // decodes them with the GPU (WebCodecs) and sends touches, keys and clipboard back.
-import { api, appendFile, writeClipboard, writeFile, type MirrorOptions } from './api';
+import { api, appendFile, logEvent, writeClipboard, writeFile, type MirrorOptions } from './api';
 import {
   ACTION,
   BUTTON,
@@ -69,6 +69,18 @@ export class MirrorSession {
   private closed = false;
   onFirstFrame: (() => void) | null = null;
   private gotFrame = false;
+  // Counters for the log and for explaining a missing picture.
+  private videoPackets = 0;
+  private keyFrames = 0;
+  private decodedFrames = 0;
+  private decoderErrors = 0;
+  private lastDecoderError = '';
+  private accel: HardwareAcceleration = 'no-preference';
+  private pictureTimer: ReturnType<typeof setTimeout> | null = null;
+
+  private log(text: string) {
+    logEvent('mirror', `${this.serial}: ${text}`);
+  }
 
   constructor(
     public serial: string,
@@ -97,9 +109,11 @@ export class MirrorSession {
     try {
       info = await api.mirrorStart(this.serial, this.options);
     } catch (e) {
+      this.log(`start failed: ${e}`);
       this.fail(String(e));
       return;
     }
+    this.log(`engine connected (${info.deviceName}); opening the video channel`);
     if (this.closed) {
       api.mirrorStop(info.sessionId);
       return;
@@ -115,7 +129,10 @@ export class MirrorSession {
       if (typeof ev.data === 'string') this.onText(ev.data);
       else this.onBinary(ev.data as ArrayBuffer);
     };
-    ws.onclose = () => {
+    ws.onopen = () => this.log('video channel open in the window');
+    this.pictureTimer = setTimeout(() => this.noPicture(), 12_000);
+    ws.onclose = (ev) => {
+      this.log(`video channel closed (code ${ev.code}${this.closed ? ', stopped by you' : ''})`);
       if (!this.closed && this.state !== 'error') {
         if (this.state !== 'ended') this.message = 'Mirroring stopped — the device closed the connection.';
         this.state = 'ended';
@@ -123,7 +140,8 @@ export class MirrorSession {
       this.cleanup();
     };
     ws.onerror = () => {
-      if (this.state === 'starting') this.fail('Couldn\'t connect to the local video channel.');
+      this.log('video channel error in the window');
+      if (this.state === 'starting') this.fail('Couldn\'t connect to the local video channel. A security program on this PC may be blocking connections to 127.0.0.1.');
     };
     this.statTimer = setInterval(() => {
       this.fps = this.frames;
@@ -136,7 +154,26 @@ export class MirrorSession {
   private fail(msg: string) {
     this.state = 'error';
     this.message = msg;
+    this.log(`stopped with error: ${msg}`);
     this.cleanup();
+  }
+
+  /** No picture 12 s after connecting: say why, based on what arrived. */
+  private noPicture() {
+    this.pictureTimer = null;
+    if (this.gotFrame || this.closed || this.state !== 'starting') return;
+    this.log(
+      `no picture after 12 s: ${this.videoPackets} video packets, ${this.keyFrames} key frames, ${this.decodedFrames} decoded, ` +
+        `${this.decoderErrors} decoder errors (${this.lastDecoderError || 'none'}), codec ${this.codecString || 'not set'}, mode ${this.accel}`,
+    );
+    if (!this.videoPackets) {
+      this.fail('Connected to the device, but it sent no picture. Unlock the device screen and choose Try again.');
+    } else {
+      this.fail(
+        `The picture arrives from the device, but this PC couldn't decode it${this.lastDecoderError ? ` (${this.lastDecoderError})` : ''}. ` +
+          'Update the graphics driver and Microsoft Edge WebView2, or choose the Fast quality in Settings, then Try again.',
+      );
+    }
   }
 
   private onText(raw: string) {
@@ -182,6 +219,7 @@ export class MirrorSession {
         }
         break;
       case 'ended':
+        this.log(`device ended the session: ${m.reason}`);
         this.state = 'ended';
         this.message = m.reason;
         break;
@@ -196,6 +234,8 @@ export class MirrorSession {
   }
 
   private onVideo(p: MediaPacket) {
+    this.videoPackets++;
+    if (p.key) this.keyFrames++;
     if (p.config) {
       // SPS/PPS: (re)configure the decoder; it's prepended to the next key frame.
       this.pendingConfig = p.data.slice();
@@ -238,7 +278,18 @@ export class MirrorSession {
     }
     const decoder = new VideoDecoder({
       output: (frame) => this.draw(frame),
-      error: () => {
+      error: (e) => {
+        this.decoderErrors++;
+        this.lastDecoderError = `${e?.name ?? 'Error'}: ${e?.message ?? e}`;
+        this.log(`video decoder error #${this.decoderErrors} (${this.accel}): ${this.lastDecoderError}`);
+        // The graphics card refused the stream: switch to the processor's decoder.
+        if (this.accel !== 'prefer-software') {
+          this.accel = 'prefer-software';
+          this.log('switching to software video decoding');
+        } else if (this.decoderErrors >= 4 && !this.gotFrame) {
+          this.fail(`This PC couldn't decode the device's video (${this.lastDecoderError}). Update Microsoft Edge WebView2 and the graphics driver, then Try again.`);
+          return;
+        }
         // Rebuild on the next config/key frame.
         this.needKey = true;
         this.decoder = null;
@@ -246,11 +297,16 @@ export class MirrorSession {
         this.send(simpleMsg(TYPE.resetVideo));
       },
     });
-    decoder.configure({
-      codec: this.codecString,
-      optimizeForLatency: true,
-      hardwareAcceleration: 'no-preference',
-    });
+    try {
+      decoder.configure({
+        codec: this.codecString,
+        optimizeForLatency: true,
+        hardwareAcceleration: this.accel,
+      });
+      this.log(`video decoder configured: ${this.codecString} (${this.codecLabel}), ${this.accel}`);
+    } catch (e) {
+      this.log(`video decoder configure failed: ${e}`);
+    }
     this.decoder = decoder;
   }
 
@@ -268,7 +324,11 @@ export class MirrorSession {
     }
     frame.close();
     this.frames++;
+    this.decodedFrames++;
     if (!this.gotFrame) {
+      this.log(`first picture ${this.frame.width}×${this.frame.height} (${this.accel})`);
+      if (this.pictureTimer) clearTimeout(this.pictureTimer);
+      this.pictureTimer = null;
       this.gotFrame = true;
       this.state = 'live';
       this.message = '';
@@ -421,6 +481,8 @@ export class MirrorSession {
   }
 
   private cleanup() {
+    if (this.pictureTimer) clearTimeout(this.pictureTimer);
+    this.pictureTimer = null;
     if (this.statTimer) clearInterval(this.statTimer);
     this.statTimer = null;
     try {

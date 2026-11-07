@@ -101,6 +101,10 @@ export async function invoke(cmd: string, args: Record<string, any> = {}): Promi
     }
     case 'mirror_log':
       return '';
+    case 'foreign_adb':
+      return params.has('foreign') ? ['C:\\Program Files (x86)\\Xiaomi\\MiPhoneAssistant\\adb.exe'] : [];
+    case 'connection_report':
+      return `=== Tandem ===\nDemo report\n\n=== Window (WebView2) ===\n${args.windowInfo}`;
     default:
       return null;
   }

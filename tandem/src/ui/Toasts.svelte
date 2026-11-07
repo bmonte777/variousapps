@@ -57,6 +57,7 @@
     font-weight: 650;
     padding: 4px 10px;
     border-radius: 12px;
+    white-space: nowrap;
   }
   .x {
     display: grid;

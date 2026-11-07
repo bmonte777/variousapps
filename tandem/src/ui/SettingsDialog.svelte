@@ -4,6 +4,8 @@
   import { QUALITY, app, folderFor, settings, toast, type Quality } from '../lib/state.svelte';
   import { THEMES } from '../lib/themes';
   import Icon from './Icon.svelte';
+  import { copyReport } from '../lib/report';
+  let reporting = $state(false);
 
   let { onclose }: { onclose: () => void } = $props();
   let section = $state<'look' | 'mirror' | 'input' | 'folders' | 'about'>('look');
@@ -168,6 +170,27 @@
           <dt>USB link</dt><dd>Android Debug Bridge (adb), bundled</dd>
         </dl>
         <p class="lead">Tandem streams the device's own hardware-encoded video over the USB cable and decodes it on this PC's graphics card, the same method scrcpy uses.</p>
+        <h3>Logs and connection report</h3>
+        <p class="lead">Tandem logs every connection step, device change and error. The report adds this PC's USB link, drivers, devices and video decoding support — copy it and paste it into the chat with Claude when something doesn't connect.</p>
+        <div class="row-btns">
+          <button
+            class="btn primary"
+            disabled={reporting}
+            onclick={async () => {
+              reporting = true;
+              try {
+                await copyReport();
+                toast('Connection report copied', 'ok');
+              } catch (e) {
+                toast(String(e), 'error');
+              } finally {
+                reporting = false;
+              }
+            }}><Icon name="doc" size={15} />{reporting ? 'Building report…' : 'Copy connection report'}</button
+          >
+          <button class="btn" onclick={() => api.openLogFolder().catch((e) => toast(String(e), 'error'))}><Icon name="open" size={15} />Open log folder</button>
+        </div>
+        <h3>USB connection</h3>
         <button
           class="btn"
           onclick={async () => {
@@ -429,5 +452,10 @@
   }
   .about dd {
     margin: 0;
+  }
+  .row-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
   }
 </style>

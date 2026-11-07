@@ -10,6 +10,7 @@ Mirror, control and manage files on Android phones and tablets from a Windows 11
 - **Files** — browse internal storage and SD cards; icon or list view with adjustable icon size and photo thumbnails; sort by name, date, size or type, or **arrange icons by dragging** (the order is kept per folder); new folder, rename, move (drag onto a folder), copy, cut/paste, delete; copy to and from the PC with progress and cancel; preview photos and videos; open any file in its Windows app.
 - **Drag in from Explorer** — drop files on the file list (copies into that folder or onto a folder icon) or on the mirrored screen (copies to Downloads; an APK is installed).
 - **Layouts** — Screen, Files, or Both side by side with a resizable divider; full screen (F11); keep Tandem on top.
+- **Logs** — every connection step, device change and error goes to `%LOCALAPPDATA%\pt.brunomonte.tandem\logs\tandem.log`. **Connection report** (Devices page, error screen, Settings → About) copies a full report: USB link, other programs' adb, Windows USB drivers, devices, video decoding support and the latest log lines.
 - **Look** — four designs (Bench, Darkroom, Blueprint, Atlas), each with Day and Night, plus Follow Windows. Picked in Settings; the Day/Night switch is in the top bar.
 
 ## Install

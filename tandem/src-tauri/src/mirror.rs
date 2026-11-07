@@ -166,9 +166,12 @@ fn install_server(serial: &str, jar: &PathBuf) -> io::Result<()> {
     let mut conn = SyncConn::open(serial)?;
     let st = conn.stat(&remote)?;
     if st.exists() && st.size as u64 == local_size {
+        crate::tlog!("mirror", "engine already on the device ({remote}, {local_size} bytes)");
         return Ok(());
     }
+    let t = std::time::Instant::now();
     conn.push(jar, &remote, &mut |_| true)?;
+    crate::tlog!("mirror", "copied engine to the device ({local_size} bytes, {} ms)", t.elapsed().as_millis());
     Ok(())
 }
 
@@ -212,18 +215,36 @@ pub async fn start(serial: String, opts: MirrorOptions, jar: PathBuf) -> Result<
     let ws = ws_port().await.map_err(|e| format!("Couldn't open the local video channel: {e}"))?;
     let scid = fastrand::u32(1..0x7fff_ffff);
     let socket_name = format!("localabstract:scrcpy_{scid:08x}");
+    crate::tlog!(
+        "mirror",
+        "start {serial}: scrcpy {} · {}",
+        scrcpy_version(),
+        server_args(&opts, scid).join(" ")
+    );
+    let started = std::time::Instant::now();
 
     // Install the server, forward a local port to its socket and launch it (blocking adb work).
     let (port, shell) = {
         let serial = serial.clone();
         let opts = opts.clone();
         tokio::task::spawn_blocking(move || -> io::Result<(u16, std::net::TcpStream)> {
-            install_server(&serial, &jar)?;
+            install_server(&serial, &jar).map_err(|e| {
+                crate::tlog!("mirror", "copying the engine failed: {e}");
+                e
+            })?;
             let port = free_port()?;
-            adb::forward(&serial, port, &socket_name)?;
+            adb::forward(&serial, port, &socket_name).map_err(|e| {
+                crate::tlog!("mirror", "port forward tcp:{port} -> {socket_name} failed: {e}");
+                e
+            })?;
+            crate::tlog!("mirror", "forwarded tcp:{port} -> {socket_name}");
             match launch_server(&serial, &opts, scid) {
-                Ok(shell) => Ok((port, shell)),
+                Ok(shell) => {
+                    crate::tlog!("mirror", "engine launched");
+                    Ok((port, shell))
+                }
                 Err(e) => {
+                    crate::tlog!("mirror", "launching the engine failed: {e}");
                     adb::kill_forward(&serial, port);
                     Err(e)
                 }
@@ -260,6 +281,7 @@ pub async fn start(serial: String, opts: MirrorOptions, jar: PathBuf) -> Result<
                             if line.is_empty() {
                                 continue;
                             }
+                            crate::log::line("engine", &line);
                             {
                                 let mut l = log.lock().unwrap();
                                 l.push_str(&line);
@@ -277,10 +299,12 @@ pub async fn start(serial: String, opts: MirrorOptions, jar: PathBuf) -> Result<
                 }
             }
             alive.store(false, std::sync::atomic::Ordering::SeqCst);
+            crate::tlog!("mirror", "engine process on the device exited");
         })
     };
 
     let fail = |msg: String, serial: &str, port: u16, server_task: &JoinHandle<()>| {
+        crate::tlog!("mirror", "start failed after {} ms: {msg}", started.elapsed().as_millis());
         server_task.abort();
         let serial = serial.to_string();
         std::thread::spawn(move || adb::kill_forward(&serial, port));
@@ -302,6 +326,12 @@ pub async fn start(serial: String, opts: MirrorOptions, jar: PathBuf) -> Result<
         }
     };
 
+    crate::tlog!(
+        "mirror",
+        "connected to \"{device_name}\" in {} ms (sound channel: {})",
+        started.elapsed().as_millis(),
+        if streams.audio.is_some() { "yes" } else { "no" }
+    );
     let token = token();
     let session = Arc::new(Session {
         id: session_id.clone(),
@@ -355,6 +385,10 @@ enum HandshakeError {
 async fn connect_channel(port: u16, what: &str) -> Result<TcpStream, HandshakeError> {
     let s = tokio::time::timeout(Duration::from_secs(5), TcpStream::connect(("127.0.0.1", port)))
         .await
+        .map_err(|e| {
+            crate::tlog!("mirror", "{what} channel: connect timed out");
+            e
+        })
         .map_err(|_| HandshakeError::Failed(format!("The device didn't open the {what} channel.")))?
         .map_err(|e| HandshakeError::Failed(format!("Couldn't open the {what} channel: {e}")))?;
     let _ = s.set_nodelay(true);
@@ -383,10 +417,13 @@ async fn handshake(port: u16, audio: bool, alive: impl Fn() -> bool) -> Result<(
         tokio::time::sleep(Duration::from_millis(100)).await;
     }
     let Some(mut video) = video else {
+        crate::tlog!("mirror", "video channel: the engine never answered ({})", if alive() { "still running" } else { "exited" });
         return Err(if alive() { HandshakeError::NoAnswer } else { HandshakeError::ServerGone });
     };
+    crate::tlog!("mirror", "video channel open");
     let audio = if audio { Some(connect_channel(port, "sound").await?) } else { None };
     let control = connect_channel(port, "control").await?;
+    crate::tlog!("mirror", "control channel open, waiting for the device name");
 
     let mut name = [0u8; DEVICE_NAME_LEN];
     match tokio::time::timeout(Duration::from_secs(15), video.read_exact(&mut name)).await {
@@ -554,6 +591,7 @@ async fn relay(
         r = &mut video_task => r.unwrap_or_else(|_| "stopped".into()),
         r = &mut input_task => r.unwrap_or_else(|_| "stopped".into()),
     };
+    crate::tlog!("mirror", "session {} ended: {reason}", session.id);
     if reason != "closed" {
         let mut why = reason.clone();
         if why == "eof" {

@@ -2,6 +2,8 @@
 //! operations and transfers. The window talks to it through the commands below.
 
 pub mod adb;
+pub mod diag;
+pub mod log;
 pub mod files;
 pub mod mirror;
 pub mod sync;
@@ -17,6 +19,48 @@ use tauri_plugin_opener::OpenerExt;
 static DEVICES: Mutex<Vec<adb::DeviceRow>> = Mutex::new(Vec::new());
 static SERVER_JAR: OnceLock<PathBuf> = OnceLock::new();
 static CACHE_DIR: OnceLock<PathBuf> = OnceLock::new();
+static FOREIGN_ADB: Mutex<Vec<String>> = Mutex::new(Vec::new());
+
+/// A line from the window (decoder, connection and error events).
+#[tauri::command]
+fn log_event(area: String, text: String) {
+    log::line(&format!("window/{area}"), &text);
+}
+
+/// adb programs from other software running on this PC (they can take over the USB link).
+#[tauri::command]
+async fn foreign_adb() -> Result<Vec<String>, String> {
+    blocking(|| {
+        let list = diag::foreign_adb();
+        *FOREIGN_ADB.lock().unwrap() = list.clone();
+        Ok(list)
+    })
+    .await
+}
+
+/// Build the connection report, save it next to the log and return it.
+#[tauri::command]
+async fn connection_report(app: AppHandle, window_info: String) -> Result<String, String> {
+    let version = app.package_info().version.to_string();
+    let jar = SERVER_JAR.get().cloned();
+    blocking(move || {
+        let mut text = diag::report(&version, jar.as_ref());
+        text.push_str(&format!("\n=== Window (WebView2) ===\n{}\n", window_info.trim_end()));
+        if let Some(dir) = log::dir() {
+            let _ = std::fs::write(dir.join("tandem-report.txt"), text.replace('\n', "\r\n"));
+        }
+        tlog!("app", "connection report created");
+        Ok(text)
+    })
+    .await
+}
+
+#[tauri::command]
+fn open_log_folder(app: AppHandle) -> Result<(), String> {
+    let dir = log::dir().cloned().ok_or("No log folder")?;
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    app.opener().open_path(dir.to_string_lossy(), None::<&str>).map_err(|e| e.to_string())
+}
 
 fn blocking<T: Send + 'static>(f: impl FnOnce() -> Result<T, String> + Send + 'static) -> impl std::future::Future<Output = Result<T, String>> {
     async move { tauri::async_runtime::spawn_blocking(f).await.map_err(|e| e.to_string())? }
@@ -51,6 +95,7 @@ fn devices() -> Vec<adb::DeviceRow> {
 #[tauri::command]
 async fn restart_adb() -> Result<(), String> {
     blocking(|| {
+        tlog!("adb", "restart requested from the window");
         mirror::stop_device(None);
         adb::kill_server();
         std::thread::sleep(Duration::from_millis(600));
@@ -67,6 +112,10 @@ fn track_devices(app: AppHandle) {
                 let mut d = DEVICES.lock().unwrap();
                 std::mem::replace(&mut *d, list.clone())
             };
+            if previous != list {
+                let desc: Vec<String> = list.iter().map(|d| format!("{} {} ({})", d.serial, d.state, if d.model.is_empty() { "?" } else { &d.model })).collect();
+                tlog!("devices", "{}", if desc.is_empty() { "no devices".to_string() } else { desc.join(", ") });
+            }
             // Stop mirroring for devices that went away or lost authorization.
             for old in previous.iter().filter(|o| o.state == "device") {
                 if !list.iter().any(|n| n.serial == old.serial && n.state == "device") {
@@ -75,7 +124,8 @@ fn track_devices(app: AppHandle) {
             }
             let _ = app2.emit("devices", &list);
         });
-        if result.is_err() {
+        if let Err(e) = &result {
+            tlog!("adb", "device tracking stopped ({e}); restarting the adb server");
             {
                 let mut d = DEVICES.lock().unwrap();
                 if !d.is_empty() {
@@ -359,6 +409,9 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_clipboard_manager::init())
         .setup(|app| {
+            let logs = app.path().app_log_dir().unwrap_or_else(|_| std::env::temp_dir().join("Tandem").join("logs"));
+            log::init(&logs);
+            tlog!("app", "Tandem {} starting", app.package_info().version);
             let res = app.path().resource_dir().unwrap_or_else(|_| PathBuf::from("."));
             let exe = if cfg!(windows) { "adb.exe" } else { "adb" };
             adb::set_adb_path(res.join("bin").join(exe));
@@ -370,7 +423,14 @@ pub fn run() {
             let _ = CACHE_DIR.set(cache);
             let handle = app.handle().clone();
             std::thread::spawn(move || {
-                let _ = adb::start_server();
+                let foreign = diag::foreign_adb();
+                for p in &foreign {
+                    tlog!("adb", "another program's adb is running: {p}");
+                }
+                *FOREIGN_ADB.lock().unwrap() = foreign;
+                if let Err(e) = adb::start_server() {
+                    tlog!("adb", "couldn't start the adb server: {e}");
+                }
                 track_devices(handle);
             });
             Ok(())
@@ -402,6 +462,10 @@ pub fn run() {
             mirror_log,
             device_action,
             install_apk,
+            log_event,
+            foreign_adb,
+            connection_report,
+            open_log_folder,
         ])
         .build(tauri::generate_context!())
         .expect("error while building Tandem");
