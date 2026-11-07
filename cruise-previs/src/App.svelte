@@ -17,8 +17,11 @@
   // ---- persisted UI prefs (browser storage can be unavailable: always guarded)
   const load = (k: string, d: string) => { try { return localStorage.getItem('cruise-previs:' + k) ?? d; } catch { return d; } };
   const save = (k: string, v: string) => { try { localStorage.setItem('cruise-previs:' + k, v); } catch { /* ignore */ } };
-  const prefersDark = typeof matchMedia !== 'undefined' && matchMedia('(prefers-color-scheme: dark)').matches;
-  let theme = $state(load('theme', prefersDark ? 'night' : 'night'));
+  // Default display: the host's light/dark choice if it set one, else the system setting, else Night.
+  const hostTheme = document.documentElement.dataset.theme;
+  const prefersLight = typeof matchMedia !== 'undefined' && matchMedia('(prefers-color-scheme: light)').matches;
+  const initialTheme = hostTheme === 'light' || hostTheme === 'day' ? 'day' : hostTheme === 'dark' || hostTheme === 'night' ? 'night' : prefersLight ? 'day' : 'night';
+  let theme = $state(load('theme', initialTheme));
   let frame = $state(load('frame', '16:9')); // '16:9' | '2.39'
   let grid = $state(load('grid', '1') === '1');
   let leftOpen = $state(true);

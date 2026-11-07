@@ -12,6 +12,7 @@ import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js';
 import { DEG, type Model, type ShotsData } from './flight';
 
 export const MAP_LAYER = 1; // objects only the top-down map camera sees
+export const LOCATOR_LAYER = 2; // drone locator ring for the chase and orbit cameras
 
 export const enu = (x: number, y: number, z = 0) => new THREE.Vector3(x, z, -y);
 export function sunVector(el: number, az: number) {
@@ -483,6 +484,7 @@ export class World {
   mapGroup = new THREE.Group(); lineMats: LineMaterial[] = []; currentPhaseLine: Line2 | null = null;
   mapDrone: THREE.Mesh; mapShip: THREE.Mesh; mapWedge: THREE.Mesh; mapHome: THREE.Mesh; mapClear: THREE.Line;
   sunDir = new THREE.Vector3();
+  locator: THREE.Sprite;
 
   constructor(model: Model, renderer: THREE.WebGLRenderer) {
     this.model = model; this.data = model.data; this.terrain = new Terrain(this.data);
@@ -516,6 +518,11 @@ export class World {
 
     this.ship = buildShip(d); s.add(this.ship);
     this.drone = buildDrone(d); s.add(this.drone.root);
+    // constant-size locator ring so the 33 cm aircraft can be found from far away
+    const rc = document.createElement('canvas'); rc.width = rc.height = 64; const rx = rc.getContext('2d')!;
+    rx.strokeStyle = '#ff3b30'; rx.lineWidth = 4; rx.beginPath(); rx.arc(32, 32, 26, 0, 7); rx.stroke();
+    this.locator = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(rc), sizeAttenuation: false, depthTest: false, transparent: true }));
+    this.locator.scale.setScalar(0.035); this.locator.layers.set(LOCATOR_LAYER); this.locator.renderOrder = 20; s.add(this.locator);
 
     // ---- map overlays
     const flightCols = ['#ff9f1c', '#2ec4b6'];
@@ -600,6 +607,7 @@ export class World {
     const st = m.state(t);
     const r = this.drone;
     r.root.position.copy(enu(st.x, st.y, st.z + 0.07));
+    this.locator.position.copy(r.root.position);
     r.root.rotation.order = 'YXZ'; r.root.rotation.set(0, -st.heading * DEG, 0);
     r.body.rotation.order = 'XZY'; r.body.rotation.set(-st.tiltFwd * DEG, 0, -st.tiltRight * DEG);
     r.gimbal.rotation.x = st.gimbal * DEG;

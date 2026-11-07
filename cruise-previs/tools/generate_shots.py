@@ -862,7 +862,7 @@ def main():
         validation=dict(min_hull_clearance_rule_m=MIN_HULL_CLEARANCE_M, issues=checks),
     )
     os.makedirs(os.path.join(ROOT, "src", "data"), exist_ok=True)
-    with open(os.path.join(ROOT, "src", "data", "shots.json"), "w") as f:
+    with open(os.path.join(ROOT, "src", "data", "shots.json"), "w", encoding="utf-8") as f:
         json.dump(data, f, indent=1)
     return data, checks
 

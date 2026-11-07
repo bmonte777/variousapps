@@ -9,7 +9,8 @@
   color-scheme: dark;
 }
 :root,
-:root[data-theme='night'] {
+:root[data-theme='night'],
+:root[data-theme='dark'] {
   --bg: #0e1418;
   --fg: #e8eef1;
   --muted: #93a3ab;
@@ -22,7 +23,8 @@
   --accent: #ffb547;
   --on-accent: #1b1204;
 }
-:root[data-theme='day'] {
+:root[data-theme='day'],
+:root[data-theme='light'] {
   color-scheme: light;
   --bg: #eef1f2;
   --fg: #142026;

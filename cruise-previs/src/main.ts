@@ -4,7 +4,7 @@ import App from './App.svelte';
 
 try {
   const t = localStorage.getItem('cruise-previs:theme');
-  if (t) document.documentElement.dataset.theme = t;
+  if (t === 'day' || t === 'night') document.documentElement.dataset.theme = t;
 } catch { /* storage unavailable */ }
 
 const app = mount(App, { target: document.getElementById('app')! });

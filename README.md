@@ -14,4 +14,5 @@ Bruno's collection of personal apps. Each app lives in its own folder and builds
 | `sprite-watch/` | Sprite Watch — red sprite and transient-luminous-event conditions forecast: storm potential, viewing quality, where to aim, storm map with time slider · Android only |
 | `stackdock/` | StackDock — floating dock of folder stacks that open as grids, plus Controls (monitor brightness, volume, display mode, battery) and Day / Night mode · Windows only |
 | `prop-blur/` | Prop-Blur Calc — shutter speed for the propeller or rotor blur you want, with aircraft presets, panning and ND helpers · Android + Windows |
+| `cruise-previs/` | Cruise Pre-Vis — 3D Mavic 4 Pro pre-visualisation and training sim of a cruise-ship arrival in Lisbon: shot plan, drone-cam/chase/map/orbit views, Mode 2 sticks from the motion, camera settings, telemetry · Android + Windows |
 | `pdf-viewer/` | PDF Viewer — book (left/right) and scroll reading, plus pen mode: pen, highlighter, eraser, colours, thickness, undo/redo, stylus-only, saved into the PDF · Android only |

@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { DEG, Model, type DroneState, type Phase, type ShipState, type ShotsData } from './flight';
-import { MAP_LAYER, World, enu } from './scene';
+import { LOCATOR_LAYER, MAP_LAYER, World, enu } from './scene';
 
 export type View = 'drone' | 'chase' | 'map' | 'orbit';
 export type Rect = { x: number; y: number; w: number; h: number };
@@ -46,6 +46,7 @@ export class Sim {
     this.world = new World(this.model, this.renderer);
     if (mobile) this.world.sun.shadow.mapSize.set(1024, 1024);
     this.mapCam.layers.enable(MAP_LAYER);
+    this.chaseCam.layers.enable(LOCATOR_LAYER); this.orbitCam.layers.enable(LOCATOR_LAYER);
     this.mapCam.up.set(0, 0, -1);
     for (const c of [this.droneCam, this.chaseCam, this.orbitCam]) c.rotation.order = 'YXZ';
     this.orbit = new OrbitControls(this.orbitCam, canvas);
@@ -73,7 +74,7 @@ export class Sim {
   resetOrbit() {
     const st = this.model.state(this.t);
     const tgt = this.orbitTarget === 'drone' ? enu(st.x, st.y, st.z) : (() => { const s = this.model.shipState(this.t); return enu(s.x, s.y, 25); })();
-    const dist = this.orbitTarget === 'drone' ? 40 : 600;
+    const dist = this.orbitTarget === 'drone' ? 6 : 600;
     this.orbit.target.copy(tgt);
     this.orbitCam.position.copy(tgt).add(new THREE.Vector3(-0.6, 0.35, 0.7).normalize().multiplyScalar(dist));
     this.prevTarget.copy(tgt); this.orbit.update();

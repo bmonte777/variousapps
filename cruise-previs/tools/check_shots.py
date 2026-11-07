@@ -10,7 +10,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import generate_shots as G   # reuse the exact interpolation and stick functions
 
-D = json.load(open(os.path.join(ROOT, "src", "data", "shots.json")))
+D = json.load(open(os.path.join(ROOT, "src", "data", "shots.json"), encoding="utf-8"))
 lim = D["aircraft"]["flight_mode_limits"]["N"]
 errors = []
 
@@ -38,7 +38,7 @@ for f in D["flights"]:
     if f["airborne_s"] > 30 * 60: err(f"{f['id']}: airborne {f['airborne_s']} s exceeds the 30-min planning limit")
 
 # the storyboard must quote the JSON, not drift from it
-md = open(os.path.join(ROOT, "docs", "storyboard.md")).read()
+md = open(os.path.join(ROOT, "docs", "storyboard.md"), encoding="utf-8").read()
 for f in D["flights"]:
     for p in f["phases"]:
         if f"### {p['id']} — {p['name']}" not in md: err(f"storyboard missing card {p['id']}")

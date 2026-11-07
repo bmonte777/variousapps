@@ -9,7 +9,7 @@ re-run both scripts, and the document and the simulation stay identical.
 import json, os, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-D = json.load(open(os.path.join(ROOT, "src", "data", "shots.json")))
+D = json.load(open(os.path.join(ROOT, "src", "data", "shots.json"), encoding="utf-8"))
 
 def mmss(s):
     s = int(round(s)); return f"{s // 60}:{s % 60:02d}"
@@ -186,7 +186,7 @@ def main():
              "flightB": flight_cards(D["flights"][1]), "method": method()}
     os.makedirs(os.path.join(ROOT, "docs"), exist_ok=True)
     full = f"# {D['meta']['title']}\n\n_Phase 2 storyboard — generated from src/data/shots.json v{D['meta']['version']}_\n\n" + "\n\n".join(parts.values()) + "\n"
-    open(os.path.join(ROOT, "docs", "storyboard.md"), "w").write(full)
+    open(os.path.join(ROOT, "docs", "storyboard.md"), "w", encoding="utf-8").write(full)
     for k, v in parts.items():
         pass
     print(len(full), "chars")
