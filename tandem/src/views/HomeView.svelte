@@ -51,7 +51,9 @@
     editing = null;
   }
 
-  function stateText(state: string) {
+  function stateText(state: string, serial = '') {
+    if (serial === '(no serial number)')
+      return 'Windows sees something on the USB port but can\'t read it, so this is a USB problem below Tandem. Plug the cable into a port on the back of the PC (directly on the motherboard, not the front panel, a hub or the monitor), and in Power Options turn off "USB selective suspend". If it stays like this, open Device Manager and look for "Unknown USB Device".';
     if (state === 'unauthorized') return 'Tap Allow on the device to let this PC connect. Tick "Always allow from this computer" so it won\'t ask again.';
     if (state === 'offline') return 'The device is connected but not answering. Unplug it and plug it back in.';
     if (state === 'no permissions') return 'Windows is blocking the USB connection. Try another USB port or cable.';
@@ -154,8 +156,8 @@
         <li class="device waiting">
           <div class="pending"><Icon name={d.state === 'unauthorized' ? 'phone' : 'alert'} size={26} /></div>
           <div class="body">
-            <h2>{d.model || 'New device'} <span class="state mono">{d.state}</span></h2>
-            <p>{stateText(d.state)}</p>
+            <h2>{d.model || (d.serial === '(no serial number)' ? 'Unreadable USB device' : 'New device')} <span class="state mono">{d.state}</span></h2>
+            <p>{stateText(d.state, d.serial)}</p>
           </div>
         </li>
       {/each}

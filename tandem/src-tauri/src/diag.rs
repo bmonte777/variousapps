@@ -154,6 +154,42 @@ pub fn report(app_version: &str, server_jar: Option<&PathBuf>) -> String {
         );
     }
 
+    if cfg!(windows) {
+        section(
+            "Windows USB problems (devices with errors, incl. Unknown USB Device)",
+            powershell(
+                r#"$p = Get-PnpDevice -PresentOnly -ErrorAction SilentlyContinue | Where-Object { $_.Status -ne 'OK' -or $_.FriendlyName -match 'Unknown USB|Descriptor|Enumeration' }; if (-not $p) { 'none' } else { $p | ForEach-Object { $code = (Get-PnpDeviceProperty -InstanceId $_.InstanceId -KeyName DEVPKEY_Device_ProblemCode -ErrorAction SilentlyContinue).Data; "$($_.Status) | problem $code | $($_.Class) | $($_.FriendlyName) | $($_.InstanceId)" } }"#,
+            ),
+        );
+        section(
+            "Phone / ADB devices Windows has seen before (with drivers)",
+            powershell(
+                r#"$d = Get-PnpDevice -ErrorAction SilentlyContinue | Where-Object { $_.InstanceId -match 'VID_(2717|18D1|04E8|22B8|0BB4|12D1|2A70|05C6|1949|0E8D|19D2|2B4C|2D95)' -or $_.FriendlyName -match 'ADB|Android' }; if (-not $d) { 'none' } else { $d | Sort-Object InstanceId | ForEach-Object { $prov = (Get-PnpDeviceProperty -InstanceId $_.InstanceId -KeyName DEVPKEY_Device_DriverProvider -ErrorAction SilentlyContinue).Data; $ver = (Get-PnpDeviceProperty -InstanceId $_.InstanceId -KeyName DEVPKEY_Device_DriverVersion -ErrorAction SilentlyContinue).Data; $inf = (Get-PnpDeviceProperty -InstanceId $_.InstanceId -KeyName DEVPKEY_Device_DriverInfPath -ErrorAction SilentlyContinue).Data; "$(if ($_.Present) {'connected'} else {'not connected'}) | $($_.Status) | $($_.Class) | $($_.FriendlyName) | driver $prov $ver $inf | $($_.InstanceId)" } }"#,
+            ),
+        );
+        section(
+            "Recent Windows USB events (last 3 hours)",
+            powershell(
+                r#"$e = Get-WinEvent -FilterHashtable @{ LogName = 'Microsoft-Windows-Kernel-PnP/Configuration'; StartTime = (Get-Date).AddHours(-3) } -ErrorAction SilentlyContinue | Where-Object { $_.Message -match 'USB\\VID_|ADB|Android|Unknown' } | Select-Object -First 40; if (-not $e) { 'none' } else { $e | ForEach-Object { "$($_.TimeCreated.ToString('HH:mm:ss')) | event $($_.Id) | $(($_.Message -split "`n")[0..2] -join ' ' -replace '\s+', ' ')" } }"#,
+            ),
+        );
+        let ss = run(
+            "powercfg.exe",
+            &["/query", "SCHEME_CURRENT", "2a737441-1930-4402-8d77-b2bebba308a3", "48e6b7a6-50f5-4782-a5d4-53bb8f07e226"],
+            Duration::from_secs(10),
+        );
+        let idx: Vec<String> = ss
+            .lines()
+            .filter(|l| l.contains("0x0000000"))
+            .map(|l| {
+                let v = l.trim().rsplit(' ').next().unwrap_or("");
+                let on = v.ends_with('1');
+                format!("{} → {}", l.trim().split(':').next().unwrap_or("").trim(), if on { "enabled" } else { "disabled" })
+            })
+            .collect();
+        section("USB selective suspend (power plan)", if idx.is_empty() { ss } else { idx.join("\n") });
+    }
+
     let raw = adb::host_query("host:devices-l").unwrap_or_else(|e| format!("(failed: {e})"));
     section("Devices adb reports", if raw.trim().is_empty() { "(none)".into() } else { raw.clone() });
 

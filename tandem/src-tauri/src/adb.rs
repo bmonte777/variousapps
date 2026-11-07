@@ -205,9 +205,15 @@ pub fn parse_devices(text: &str) -> Vec<DeviceRow> {
         if line.is_empty() || line.starts_with('*') || line.starts_with("List of devices") {
             continue;
         }
-        let mut parts = line.split_whitespace();
-        let Some(serial) = parts.next() else { continue };
-        let rest: Vec<&str> = parts.collect();
+        // A device whose USB descriptors couldn't be read is listed as "(no serial number)".
+        let (serial, tail) = match line.strip_prefix("(no serial number)") {
+            Some(t) => ("(no serial number)", t),
+            None => match line.split_once(char::is_whitespace) {
+                Some((s, t)) => (s, t),
+                None => (line, ""),
+            },
+        };
+        let rest: Vec<&str> = tail.split_whitespace().collect();
         // The state is every token until the first key:value pair ("no permissions" has a space).
         let mut state_words = Vec::new();
         let mut row = DeviceRow {
@@ -355,6 +361,9 @@ mod tests {
         assert_eq!(rows[2].model, "23043RP34G");
         assert!(!rows[2].usb);
         assert_eq!(rows[3].state, "no permissions");
+        let odd = parse_devices("(no serial number)\toffline transport_id:1\n");
+        assert_eq!(odd[0].serial, "(no serial number)");
+        assert_eq!(odd[0].state, "offline");
     }
 
     #[test]
