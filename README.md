@@ -16,3 +16,4 @@ Bruno's collection of personal apps. Each app lives in its own folder and builds
 | `prop-blur/` | Prop-Blur Calc — shutter speed for the propeller or rotor blur you want, with aircraft presets, panning and ND helpers · Android + Windows |
 | `cruise-previs/` | Cruise Pre-Vis — 3D Mavic 4 Pro pre-visualisation and training sim of a cruise-ship arrival in Lisbon: shot plan, drone-cam/chase/map/orbit views, Mode 2 sticks from the motion, camera settings, telemetry · Android + Windows |
 | `pdf-viewer/` | PDF Viewer — book (left/right) and scroll reading, plus pen mode: pen, highlighter, eraser, colours, thickness, undo/redo, stylus-only, saved into the PDF · Android only |
+| `framegrab/` | Framegrab — screenshots without device buttons: area, window or full screen from a floating button, tray or Quick Settings tile, then edit (arrows, text, blur, steps, crop) and export PNG/JPEG/WebP/PDF · Android + Windows |

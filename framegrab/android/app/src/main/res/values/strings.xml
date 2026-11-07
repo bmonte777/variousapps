@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Framegrab</string>
+    <string name="title_activity_main">Framegrab</string>
+    <string name="package_name">pt.brunomonte.framegrab</string>
+    <string name="custom_url_scheme">pt.brunomonte.framegrab</string>
+</resources>
