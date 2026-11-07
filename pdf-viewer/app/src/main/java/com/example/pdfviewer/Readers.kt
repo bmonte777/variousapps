@@ -95,7 +95,9 @@ fun BookReader(
                 Modifier.fillMaxSize().padding(8.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                val pageWidth = minOf(maxWidth, maxHeight * doc.aspectRatios[index])
+                val boxW = maxWidth
+                val boxH = maxHeight
+                val pageWidth = minOf(boxW, boxH * doc.aspectRatios[index])
                 val px = with(LocalDensity.current) { pageWidth.roundToPx() } * qualityFor(zoom)
                 PageImage(doc, index, px, Modifier.width(pageWidth), ink)
             }
@@ -171,10 +173,11 @@ fun ScrollReader(
                 }
             },
     ) {
-        val px = with(LocalDensity.current) { maxWidth.roundToPx() } * qualityFor(zoom)
+        val viewWidth = maxWidth
+        val px = with(LocalDensity.current) { viewWidth.roundToPx() } * qualityFor(zoom)
         Box(Modifier.fillMaxSize().horizontalScroll(hScroll, enabled = !fingerDraws)) {
             LazyColumn(
-                modifier = Modifier.width(maxWidth * zoom).fillMaxHeight(),
+                modifier = Modifier.width(viewWidth * zoom).fillMaxHeight(),
                 state = listState,
                 contentPadding = PaddingValues(vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
