@@ -160,6 +160,7 @@ export function normalizeSettings(raw: unknown): Settings {
     magnify: r.magnify !== false,
     magnification: num(r.magnification, DEFAULT_SETTINGS.magnification, 1, 2.2),
     autoHide: r.autoHide === true,
+    smartHide: r.smartHide === true,
     theme: pick(r.theme, ['auto', 'day', 'night'] as const, DEFAULT_SETTINGS.theme),
     startWithWindows: r.startWithWindows === true,
     showControls: r.showControls !== false,

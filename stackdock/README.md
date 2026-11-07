@@ -48,7 +48,10 @@ Press the sliders button at the end of the dock.
 Each part can be switched off in Settings → Controls. Radios and power modes are changed directly by StackDock, so you should not need Windows Settings for them.
 
 ### Dock settings
-Position (bottom, left, right, top), icon size, magnify on hover, auto-hide, show the Controls button, start with Windows.
+Position (bottom, left, right, top), icon size, magnify on hover, auto-hide, **hide behind other apps** (the dock disappears while another app is in front and comes back on the desktop, or when the pointer reaches it), show the Controls button, start with Windows.
+
+### Updating
+Run the new **StackDock-Setup.exe** over the existing install. Your stacks, settings and taskbar pins are kept: they are stored in your user profile folder (`%APPDATA%\pt.brunomonte.stackdock`), which the installer does not change.
 
 ## Build (for development)
 

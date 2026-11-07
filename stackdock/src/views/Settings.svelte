@@ -400,6 +400,10 @@
             <button class="switch" class:on={store.s.autoHide} aria-label="Hide automatically" onclick={() => { store.s.autoHide = !store.s.autoHide; store.save(); }}></button>
           </div>
           <div class="item-row">
+            <div><b>Hide behind other apps</b><span>Disappear while another app is in front. It comes back on the desktop, or when the pointer reaches it.</span></div>
+            <button class="switch" class:on={store.s.smartHide} aria-label="Hide behind other apps" onclick={() => { store.s.smartHide = !store.s.smartHide; store.save(); }}></button>
+          </div>
+          <div class="item-row">
             <div><b>Show the Controls button</b><span>Brightness, volume, display mode and more</span></div>
             <button class="switch" class:on={store.s.showControls} aria-label="Show the Controls button" onclick={() => { store.s.showControls = !store.s.showControls; store.save(); }}></button>
           </div>

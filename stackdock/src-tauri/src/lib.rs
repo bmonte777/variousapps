@@ -4,6 +4,7 @@
 //! live at the Windows edge: the always-on-top dock window and its popup, the tray icon,
 //! taskbar pins, shell icons, folder listing and the system controls.
 
+mod focus;
 mod fsx;
 mod icons;
 mod pins;
@@ -62,6 +63,8 @@ struct DockShown(AtomicBool);
 struct IconCache(Mutex<HashMap<String, String>>);
 /// Stack ID passed on the command line when StackDock was started by a taskbar pin.
 struct LaunchStack(Mutex<Option<String>>);
+/// Whether the dock hides while another app is in front.
+struct SmartHide(AtomicBool);
 
 fn es<E: std::fmt::Display>(e: E) -> String {
     e.to_string()
@@ -323,8 +326,51 @@ fn monitor_at(win: &WebviewWindow, x: f64, y: f64) -> Option<(i32, i32, i32, i32
 
 fn show_dock_if_wanted(app: &AppHandle, win: &WebviewWindow) {
     let wanted = app.state::<DockShown>().0.load(Ordering::Relaxed);
-    if wanted && !win.is_visible().unwrap_or(false) {
-        let _ = win.show();
+    if !wanted || win.is_visible().unwrap_or(false) {
+        return;
+    }
+    // Resizing the dock must not bring it back over an app while "hide behind apps" is on.
+    if app.state::<SmartHide>().0.load(Ordering::Relaxed) && focus::other_app_in_front() {
+        return;
+    }
+    let _ = win.show();
+}
+
+/// Turns "hide when another app is in front" on or off. The dock comes back at once when off.
+#[tauri::command]
+fn set_smart_hide(app: AppHandle, on: bool) {
+    app.state::<SmartHide>().0.store(on, Ordering::Relaxed);
+    if let Some(win) = app.get_webview_window(DOCK) {
+        show_dock_if_wanted(&app, &win);
+    }
+}
+
+/// One check, run a few times a second: hide the dock while another app is in front, and show
+/// it again when the desktop or taskbar is in front or the pointer is over the dock.
+fn smart_hide_tick(app: &AppHandle) {
+    if !app.state::<SmartHide>().0.load(Ordering::Relaxed)
+        || !app.state::<DockShown>().0.load(Ordering::Relaxed)
+    {
+        return;
+    }
+    let Some(dock) = app.get_webview_window(DOCK) else {
+        return;
+    };
+    // The dock's window keeps its place while hidden, so the pointer can still reveal it.
+    let hovering = match (focus::cursor(), dock.outer_position(), dock.outer_size()) {
+        (Some((cx, cy)), Ok(pos), Ok(size)) => {
+            let (cx, cy) = (cx as i64, cy as i64);
+            let (x, y) = (pos.x as i64, pos.y as i64);
+            cx >= x && cx < x + size.width as i64 && cy >= y && cy < y + size.height as i64
+        }
+        _ => false,
+    };
+    let want_visible = hovering || !focus::other_app_in_front();
+    let visible = dock.is_visible().unwrap_or(false);
+    if want_visible && !visible {
+        let _ = dock.show();
+    } else if !want_visible && visible {
+        let _ = dock.hide();
     }
 }
 
@@ -664,6 +710,7 @@ pub fn run() {
         .manage(DockShown(AtomicBool::new(true)))
         .manage(IconCache(Mutex::new(HashMap::new())))
         .manage(LaunchStack(Mutex::new(None)))
+        .manage(SmartHide(AtomicBool::new(false)))
         .on_window_event(|window, event| match (window.label(), event) {
             (SETTINGS, WindowEvent::CloseRequested { api, .. }) => {
                 api.prevent_close();
@@ -686,6 +733,7 @@ pub fn run() {
             _ => {}
         })
         .invoke_handler(tauri::generate_handler![
+            set_smart_hide,
             load_config,
             save_config,
             list_dir,
@@ -722,6 +770,11 @@ pub fn run() {
         .setup(|app| {
             let handle = app.handle().clone();
             build_tray(&handle)?;
+            let watcher = handle.clone();
+            std::thread::spawn(move || loop {
+                std::thread::sleep(Duration::from_millis(250));
+                smart_hide_tick(&watcher);
+            });
             // Started by a taskbar pin: open that stack, not Settings.
             let launch = stack_arg(&std::env::args().collect::<Vec<_>>());
             let from_pin = launch.is_some();

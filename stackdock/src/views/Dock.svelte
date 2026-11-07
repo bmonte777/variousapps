@@ -13,6 +13,11 @@
 
   useTheme();
 
+  // Tell the native side whether the dock should hide behind other apps.
+  $effect(() => {
+    if (store.ready && inTauri) void bridge.setSmartHide(store.s.smartHide);
+  });
+
   const SHADOW = 20;
   const MARGIN = 10;
   const STRIP = 6;

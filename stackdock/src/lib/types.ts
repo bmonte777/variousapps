@@ -54,6 +54,8 @@ export interface Settings {
   magnify: boolean;
   magnification: number;
   autoHide: boolean;
+  /** Hide the dock while another app is in front; show it on the desktop or when the pointer reaches it. */
+  smartHide: boolean;
   theme: Theme;
   startWithWindows: boolean;
   showControls: boolean;
@@ -131,6 +133,7 @@ export const DEFAULT_SETTINGS: Settings = {
   magnify: true,
   magnification: 1.6,
   autoHide: false,
+  smartHide: false,
   theme: 'night',
   startWithWindows: false,
   showControls: true,
