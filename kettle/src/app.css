@@ -643,10 +643,10 @@ html[data-deco='chalk'] .card.ink {
 }
 html[data-deco='lanes'] .card.ink,
 html[data-deco='lanes'] .lane {
-  background-image: repeating-linear-gradient(0deg, transparent 0 30px, rgba(255, 255, 255, 0.55) 30px 32px);
+  background-image: repeating-linear-gradient(0deg, transparent 0 34px, rgba(255, 255, 255, 0.16) 34px 36px);
 }
 html[data-deco='lanes'][data-mode='night'] .card.ink {
-  background-image: repeating-linear-gradient(0deg, transparent 0 30px, rgba(14, 31, 25, 0.35) 30px 32px);
+  background-image: repeating-linear-gradient(0deg, transparent 0 34px, rgba(14, 31, 25, 0.14) 34px 36px);
 }
 html[data-deco='lanes'] .card {
   border-left-width: 6px;
@@ -678,6 +678,11 @@ html[data-deco='grid'] .btn.primary {
 }
 html[data-deco='grid'] .li {
   border-bottom-color: var(--line);
+}
+
+/* monospace digits: pull the colon in so the clock reads as one number */
+html[data-theme='split'] .player .bignum {
+  letter-spacing: -0.09em;
 }
 
 @media (prefers-reduced-motion: reduce) {

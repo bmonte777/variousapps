@@ -17,6 +17,18 @@ Personal home-workout app built around my own equipment — resistance bands, du
 - **Sync** of equipment, custom exercises, templates, programmes, history, body log and plans through a secret Gist (same approach as Drone Logbook). **Reminders** for planned sessions and walks — on Android they fire with the app closed.
 - **Five themes**, each with Day and Night (Auto follows the system): Chalk, Tartan, Plates, Riso, Split Time. Fonts are bundled with fontsource. Tabs on the phone, a side panel on the tablet and Windows; touch targets 44 px and up, bigger in the player.
 
+## Screenshots
+
+All five themes in Day and Night, tablet and phone, are in [`docs/screenshots`](docs/screenshots).
+
+| Player · Chalk Night | Today · Tartan Day | Player · Split Time Night |
+|---|---|---|
+| ![](docs/screenshots/chalk-night-tablet-player.webp) | ![](docs/screenshots/tartan-day-tablet-today.webp) | ![](docs/screenshots/split-night-tablet-player.webp) |
+
+| Phone · Plates Day | Phone · Riso Night | Phone · Chalk Day |
+|---|---|---|
+| ![](docs/screenshots/plates-day-phone-today.webp) | ![](docs/screenshots/riso-night-phone-player.webp) | ![](docs/screenshots/chalk-day-phone-preview.webp) |
+
 ## ShiftClock roster
 
 Kettle reads the documented `shiftclock-roster.json` written by ShiftClock (see `shiftclock/README.md`). A sample used by the tests is in `tests/shiftclock-roster.sample.json`.
