@@ -1,0 +1,17 @@
+<script lang="ts">
+  import type { Snippet } from 'svelte';
+  import { ui } from '../lib/ui.svelte';
+  import Icon from './Icon.svelte';
+  import ModeToggle from './ModeToggle.svelte';
+  let { title, sub = '', back = false, actions }: { title: string; sub?: string; back?: boolean; actions?: Snippet } = $props();
+</script>
+
+<header class="col" style="gap:4px">
+  <div class="topbar">
+    {#if back}<button class="iconbtn" onclick={() => ui.back()} aria-label="Back"><Icon name="back" /></button>{/if}
+    <h1 class="display grow">{title}</h1>
+    {#if actions}{@render actions()}{/if}
+    <ModeToggle />
+  </div>
+  {#if sub}<div class="muted small">{sub}</div>{/if}
+</header>

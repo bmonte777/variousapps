@@ -1,0 +1,122 @@
+name: Kettle — Android + Windows
+
+on:
+  push:
+    branches: [main]
+    paths: ["kettle/**", ".github/workflows/kettle.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kettle-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  KETTLE_VERSION: 1.0.${{ github.run_number }}
+  RELEASE_TAG: kettle-latest
+
+defaults:
+  run:
+    shell: bash
+    working-directory: kettle
+
+jobs:
+  test:
+    name: Tests (sessions, progression, ShiftClock roster, themes)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm, cache-dependency-path: kettle/package-lock.json }
+      - name: Install
+        run: npm ci --no-audit --no-fund
+      - name: Engine tests
+        run: bash scripts/run.sh "Tests" npm test
+      - name: Type check
+        run: bash scripts/run.sh "Type check" npx svelte-check --tsconfig ./tsconfig.json --threshold error
+
+  release:
+    name: Prepare the download page
+    runs-on: ubuntu-latest
+    env: { GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - name: Make sure the kettle-latest release exists
+        working-directory: .
+        run: |
+          gh release view "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+          gh release create "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" --title "Kettle — latest build" --latest=false \
+            --notes "**Android** (phone and Xiaomi Pad 7): download **Kettle.apk** on the device and open it. **Windows 11**: download **Kettle-Setup.exe** (or Kettle.msi) and run it. Every new build replaces these files."
+
+  android:
+    name: Android APK
+    needs: [test, release]
+    runs-on: ubuntu-24.04
+    env: { GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm, cache-dependency-path: kettle/package-lock.json }
+      - name: Install
+        run: bash scripts/run.sh "npm ci" npm ci --no-audit --no-fund
+      - name: Build the app
+        run: bash scripts/run.sh "Web build" npm run build
+      - name: Copy into the Android project
+        run: bash scripts/run.sh "Capacitor sync" npx cap sync android
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 21 }
+      - name: Point Gradle at the Android SDK
+        run: |
+          echo "sdk.dir=${ANDROID_HOME:-$ANDROID_SDK_ROOT}" > android/local.properties
+          yes | "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+      - name: Signing key
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$KS" ] && [ -n "$KS_PASS" ]; then
+            echo "$KS" | tr -d ' \r\n' | base64 -d > android/app/release.jks
+            alias=$(keytool -list -keystore android/app/release.jks -storepass "$KS_PASS" 2>/dev/null | grep -i -E "PrivateKeyEntry" | head -1 | cut -d, -f1)
+            echo "ANDROID_KEY_ALIAS=${alias:-release}" >> "$GITHUB_ENV"
+            echo "Signing with alias ${alias:-release}"
+          else
+            echo "::warning title=No signing key::Add ANDROID_KEYSTORE_B64 and ANDROID_KEYSTORE_PASSWORD secrets so each APK installs over the last one."
+          fi
+      - name: Build APK
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          chmod +x android/gradlew
+          cd android
+          bash ../scripts/run.sh "Gradle" ./gradlew assembleRelease --no-daemon --console=plain
+      - name: Name and publish the APK
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk Kettle.apk
+          gh release upload "$RELEASE_TAG" Kettle.apk --clobber -R "$GITHUB_REPOSITORY"
+
+  windows:
+    name: Windows installer
+    needs: [test, release]
+    runs-on: windows-latest
+    env: { GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm, cache-dependency-path: kettle/package-lock.json }
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+        with: { workspaces: kettle/src-tauri }
+      - name: Install
+        run: bash scripts/run.sh "npm ci" npm ci --no-audit --no-fund
+      - name: Build the app
+        run: bash scripts/run.sh "Web build" npm run build
+      - name: Set version
+        run: node -e "const f='src-tauri/tauri.conf.json';const fs=require('fs');const j=JSON.parse(fs.readFileSync(f));j.version=process.env.KETTLE_VERSION;fs.writeFileSync(f,JSON.stringify(j,null,2))"
+      - name: Build Windows installer
+        run: bash scripts/run.sh "Tauri build" npx tauri build
+      - name: Name and publish the installers
+        run: |
+          cp src-tauri/target/release/bundle/nsis/*.exe Kettle-Setup.exe
+          cp src-tauri/target/release/bundle/msi/*.msi Kettle.msi
+          gh release upload "$RELEASE_TAG" Kettle-Setup.exe Kettle.msi --clobber -R "$GITHUB_REPOSITORY"
