@@ -1,0 +1,174 @@
+name: Cruise Pre-Vis — Android + Windows
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "cruise-previs/**"
+      - ".github/workflows/cruise-previs.yml"
+      - "!cruise-previs/docs/**"
+      - "!cruise-previs/screenshots/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cruise-previs-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CP_VERSION: 1.0.${{ github.run_number }}
+  RELEASE_TAG: cruise-previs-latest
+  CI: true
+
+defaults:
+  run:
+    shell: bash
+    working-directory: cruise-previs
+
+jobs:
+  test:
+    name: Plan checks, consistency, types and web build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+        with: { version: 11.28.5 }
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: cruise-previs/pnpm-lock.yaml
+      - name: Install
+        run: pnpm install --frozen-lockfile --node-linker=hoisted
+      - name: Shot plan checks (sticks, ceiling, 40 m hull clearance, storyboard = JSON)
+        run: python3 tools/check_shots.py
+      - name: Simulator reproduces the storyboard's stick inputs
+        run: pnpm test
+      - name: Type check
+        run: pnpm check
+      - name: Web build
+        run: pnpm build
+
+  release:
+    name: Prepare the download page
+    runs-on: ubuntu-latest
+    env: { GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - name: Make sure the cruise-previs-latest release exists
+        working-directory: .
+        run: |
+          gh release view "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+          gh release create "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" --title "Cruise Pre-Vis — latest build" --latest=false \
+            --notes "**Android**: download **CruisePrevis.apk** on the phone or tablet and open it. **Windows 11**: download **CruisePrevis-Setup.exe** (recommended) or **CruisePrevis.msi** and run it. Every new build replaces these files. The simulator is fully offline."
+
+  screenshots:
+    name: Reference screenshots
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+        with: { version: 11.28.5 }
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: cruise-previs/pnpm-lock.yaml
+      - name: Install
+        run: pnpm install --frozen-lockfile --node-linker=hoisted
+      - name: Build
+        run: pnpm build
+      - name: Capture views
+        run: pnpm shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cruise-previs-screens
+          path: cruise-previs/screenshots
+          if-no-files-found: warn
+
+  android:
+    name: Android APK
+    needs: [test, release]
+    runs-on: ubuntu-24.04
+    env: { GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+        with: { version: 11.28.5 }
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: cruise-previs/pnpm-lock.yaml
+      - name: Install
+        run: pnpm install --frozen-lockfile --node-linker=hoisted
+      - name: Build the app
+        run: pnpm build
+      - name: Copy into the Android project
+        run: pnpm exec cap sync android
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 21 }
+      - name: Point Gradle at the Android SDK
+        run: |
+          echo "sdk.dir=${ANDROID_HOME:-$ANDROID_SDK_ROOT}" > android/local.properties
+          yes | "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+      - name: Signing key
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$KS" ] && [ -n "$KS_PASS" ]; then
+            echo "$KS" | tr -d ' \r\n' | base64 -d > android/app/release.jks
+            alias=$(keytool -list -keystore android/app/release.jks -storepass "$KS_PASS" 2>/dev/null | grep -i -E "PrivateKeyEntry" | head -1 | cut -d, -f1)
+            echo "ANDROID_KEY_ALIAS=${alias:-release}" >> "$GITHUB_ENV"
+            echo "Signing with alias ${alias:-release}"
+          else
+            echo "::warning title=No signing key::Add ANDROID_KEYSTORE_B64 and ANDROID_KEYSTORE_PASSWORD secrets so each APK installs over the last one."
+          fi
+      - name: Build APK
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          chmod +x android/gradlew
+          cd android
+          ./gradlew assembleRelease --no-daemon --console=plain
+      - name: Name and publish the APK
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk CruisePrevis.apk
+          ls -lh CruisePrevis.apk
+          gh release upload "$RELEASE_TAG" CruisePrevis.apk --clobber -R "$GITHUB_REPOSITORY"
+
+  windows:
+    name: Windows installer
+    needs: [test, release]
+    runs-on: windows-latest
+    env: { GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+        with: { version: 11.28.5 }
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: cruise-previs/pnpm-lock.yaml
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+        with: { workspaces: cruise-previs/src-tauri }
+      - name: Install
+        run: pnpm install --frozen-lockfile --node-linker=hoisted
+      - name: Build the app
+        run: pnpm build
+      - name: Set version
+        run: node -e "const f='src-tauri/tauri.conf.json';const fs=require('fs');const j=JSON.parse(fs.readFileSync(f));j.version=process.env.CP_VERSION;fs.writeFileSync(f,JSON.stringify(j,null,2)+'\n')"
+      - name: Build Windows installer
+        run: pnpm tauri build
+      - name: Name and publish the installers
+        run: |
+          cp src-tauri/target/release/bundle/nsis/*.exe CruisePrevis-Setup.exe
+          cp src-tauri/target/release/bundle/msi/*.msi CruisePrevis.msi
+          ls -lh CruisePrevis-Setup.exe CruisePrevis.msi
+          gh release upload "$RELEASE_TAG" CruisePrevis-Setup.exe CruisePrevis.msi --clobber -R "$GITHUB_REPOSITORY"

@@ -1,0 +1,43 @@
+{
+  "name": "cruise-previs",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Cruise Pre-Vis — DJI Mavic 4 Pro cruise-ship filming pre-visualisation and training simulator",
+  "author": "Bruno Monte",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "check": "svelte-check --tsconfig ./tsconfig.json",
+    "test": "node --experimental-strip-types scripts/test-consistency.ts",
+    "shots": "node scripts/screenshots.mjs",
+    "tauri": "tauri"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.6.0",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/core": "^8.6.0",
+    "three": "^0.187.0",
+    "svelte": "^5.57.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.6.0",
+    "@sveltejs/vite-plugin-svelte": "^7.3.1",
+    "@tauri-apps/cli": "^2.12.4",
+    "@tsconfig/svelte": "^5.0.8",
+    "@types/node": "^24.0.0",
+    "@types/three": "^0.187.0",
+    "playwright-core": "^1.58.0",
+    "svelte-check": "^4.7.7",
+    "typescript": "^5.9.3",
+    "vite": "^8.3.5",
+    "rolldown": "^1.2.16",
+    "@rolldown/pluginutils": "^1.0.1",
+    "picomatch": "^4.0.3",
+    "postcss": "^8.5.32",
+    "lightningcss": "^1.33.0",
+    "esbuild": "^0.28.2",
+    "tinyglobby": "^0.2.17"
+  }
+}
