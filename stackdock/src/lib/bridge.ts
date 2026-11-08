@@ -121,7 +121,9 @@ export const bridge = {
   takePendingPopup: () => call<string | null>('take_pending_popup'),
 
   setSmartHide: (on: boolean) => call<void>('set_smart_hide', { on }),
-  dockLayout: (width: number, height: number, edge: Edge) => call<void>('dock_layout', { width, height, edge }),
+  dockLayout: (width: number, height: number, edge: Edge, along: number) =>
+    call<void>('dock_layout', { width, height, edge, along }),
+  snapDock: () => call<{ edge: Edge; along: number }>('snap_dock'),
   setDockVisible: (visible: boolean) => call<void>('set_dock_visible', { visible }),
   popupShow: (key: string, kind: PopupRequest['kind'], stackId: string | null, anchor: Anchor, edge: Edge) =>
     call<void>('popup_show', { key, kind, stackId, anchor, edge }),

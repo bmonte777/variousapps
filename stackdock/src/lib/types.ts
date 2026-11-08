@@ -56,6 +56,8 @@ export interface Settings {
   autoHide: boolean;
   /** Hide the dock while another app is in front; show it on the desktop or when the pointer reaches it. */
   smartHide: boolean;
+  /** Where the dock sits along its edge: 0 = start, 0.5 = middle, 1 = end. */
+  dockAlong: number;
   theme: Theme;
   startWithWindows: boolean;
   showControls: boolean;
@@ -134,6 +136,7 @@ export const DEFAULT_SETTINGS: Settings = {
   magnification: 1.6,
   autoHide: false,
   smartHide: false,
+  dockAlong: 0.5,
   theme: 'night',
   startWithWindows: false,
   showControls: true,

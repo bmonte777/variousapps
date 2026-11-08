@@ -50,6 +50,9 @@ Each part can be switched off in Settings → Controls. Radios and power modes a
 ### Dock settings
 Position (bottom, left, right, top), icon size, magnify on hover, auto-hide, **hide behind other apps** (the dock disappears while another app is in front and comes back on the desktop, or when the pointer reaches it), show the Controls button, start with Windows.
 
+### Moving the dock
+Press the empty background of the dock (not an icon) and drag it anywhere on the screen. When you let go, it snaps to the nearest screen edge and stays where you dropped it along that edge. Choosing a position in Settings → Dock puts it back in the middle of that edge.
+
 ### Updating
 Run the new **StackDock-Setup.exe** over the existing install. Your stacks, settings and taskbar pins are kept: they are stored in your user profile folder (`%APPDATA%\pt.brunomonte.stackdock`), which the installer does not change.
 

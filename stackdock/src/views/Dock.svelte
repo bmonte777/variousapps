@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { getCurrentWebview } from '@tauri-apps/api/webview';
+  import { getCurrentWindow } from '@tauri-apps/api/window';
   import { Menu, MenuItem, PredefinedMenuItem } from '@tauri-apps/api/menu';
   import { ask, message } from '@tauri-apps/plugin-dialog';
   import { bridge, EVENTS, inTauri, on } from '../lib/bridge.ts';
@@ -16,6 +17,54 @@
   // Tell the native side whether the dock should hide behind other apps.
   $effect(() => {
     if (store.ready && inTauri) void bridge.setSmartHide(store.s.smartHide);
+  });
+
+  // ------------------------------------------------------------ moving the dock
+  // Press the dock's background (not an icon) and drag: the window follows the pointer.
+  // When the movement stops, the dock snaps to the nearest screen edge and remembers the spot.
+  let moving = false;
+  let movedWhileDragging = false;
+  let moveTimer: ReturnType<typeof setTimeout> | undefined;
+
+  function startMove(e: PointerEvent) {
+    if (!inTauri || e.button !== 0 || e.target !== pillEl) return;
+    moving = true;
+    movedWhileDragging = false;
+    clearTimeout(moveTimer);
+    // A press without any movement is just a click: stop waiting for a drag.
+    moveTimer = setTimeout(() => {
+      if (!movedWhileDragging) moving = false;
+    }, 600);
+    void getCurrentWindow().startDragging().catch(() => (moving = false));
+  }
+
+  async function endMove() {
+    moving = false;
+    try {
+      const placed = await bridge.snapDock();
+      store.s.edge = placed.edge;
+      store.s.dockAlong = placed.along;
+      store.saveNow();
+    } catch (err) {
+      console.error('StackDock: could not place the dock', err);
+    }
+  }
+
+  onMount(() => {
+    if (!inTauri) return;
+    let unlisten: (() => void) | undefined;
+    void getCurrentWindow()
+      .onMoved(() => {
+        if (!moving) return;
+        movedWhileDragging = true;
+        clearTimeout(moveTimer);
+        moveTimer = setTimeout(() => void endMove(), 450);
+      })
+      .then((fn) => (unlisten = fn));
+    return () => {
+      unlisten?.();
+      clearTimeout(moveTimer);
+    };
   });
 
   const SHADOW = 20;
@@ -45,6 +94,7 @@
   // ------------------------------------------------------------- window size
   $effect(() => {
     if (!store.ready || !pillW || !pillH) return;
+    if (moving) return; // the window is being dragged: the drop position decides where it goes
     const along = horizontal ? pillW : pillH;
     const cross = horizontal ? pillH : pillW;
     const label = horizontal ? 34 : 190;
@@ -60,7 +110,7 @@
       a = along + 2 * SHADOW;
       c = cross + MARGIN + SHADOW;
     }
-    void bridge.dockLayout(Math.ceil(horizontal ? a : c), Math.ceil(horizontal ? c : a), edge);
+    void bridge.dockLayout(Math.ceil(horizontal ? a : c), Math.ceil(horizontal ? c : a), edge, store.s.dockAlong);
   });
 
   // -------------------------------------------------------- stack previews
@@ -343,6 +393,7 @@
     bind:clientWidth={pillW}
     bind:clientHeight={pillH}
     onpointermove={onMove}
+    onpointerdown={startMove}
   >
     {#each stacks as stack, i (stack.id)}
       <button

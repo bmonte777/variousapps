@@ -377,7 +377,7 @@
             <div><b>Position</b><span>Which screen edge the dock sits on</span></div>
             <div class="seg">
               {#each edges as e}
-                <button class:on={store.s.edge === e.id} onclick={() => { store.s.edge = e.id; store.save(); }}>{e.label}</button>
+                <button class:on={store.s.edge === e.id} onclick={() => { store.s.edge = e.id; store.s.dockAlong = 0.5; store.save(); }}>{e.label}</button>
               {/each}
             </div>
           </div>
