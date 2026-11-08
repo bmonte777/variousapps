@@ -374,13 +374,15 @@ fn smart_hide_tick(app: &AppHandle) {
     }
 }
 
-/// Where the dock sits: the screen edge it is against, and how far along that edge its centre
-/// is (0 = start, 1 = end).
+/// Where the dock sits. `edge` is the screen edge it is nearest to, which sets its direction.
+/// `pos_x` and `pos_y` say where it is in the free space of the screen: 0 = left or top,
+/// 1 = right or bottom. Keeping that fraction means the dock stays put when its size changes.
 #[derive(serde::Serialize)]
 #[serde(rename_all = "camelCase")]
 struct DockPlacement {
     edge: String,
-    along: f64,
+    pos_x: f64,
+    pos_y: f64,
 }
 
 /// The work area of the monitor the dock is on (physical pixels) and its scale factor.
@@ -395,58 +397,47 @@ fn dock_area(win: &WebviewWindow) -> Option<(i32, i32, i32, i32, f64)> {
     dock_monitor_area(win)
 }
 
-/// Sizes the dock (physical pixels) and puts it on an edge, at a fraction along that edge.
+/// Sizes the dock (physical pixels) and places it at a fraction of the free space on the screen.
 fn place_dock(
     win: &WebviewWindow,
     pw: i32,
     ph: i32,
     area: (i32, i32, i32, i32),
-    edge: &str,
-    along: f64,
+    pos_x: f64,
+    pos_y: f64,
 ) -> Result<(), String> {
     let (wx, wy, ww, wh) = area;
-    let t = along.clamp(0.0, 1.0);
-    let (x, y) = match edge {
-        "top" => (wx as f64 + t * ww as f64 - pw as f64 / 2.0, wy as f64),
-        "left" => (wx as f64, wy as f64 + t * wh as f64 - ph as f64 / 2.0),
-        "right" => (
-            (wx + ww - pw) as f64,
-            wy as f64 + t * wh as f64 - ph as f64 / 2.0,
-        ),
-        _ => (
-            wx as f64 + t * ww as f64 - pw as f64 / 2.0,
-            (wy + wh - ph) as f64,
-        ),
-    };
-    // Keep the whole dock on the screen.
-    let x = x.round().clamp(wx as f64, (wx + ww - pw).max(wx) as f64) as i32;
-    let y = y.round().clamp(wy as f64, (wy + wh - ph).max(wy) as f64) as i32;
+    let free_x = (ww - pw).max(0) as f64;
+    let free_y = (wh - ph).max(0) as f64;
+    let x = (wx as f64 + pos_x.clamp(0.0, 1.0) * free_x).round() as i32;
+    let y = (wy as f64 + pos_y.clamp(0.0, 1.0) * free_y).round() as i32;
     win.set_size(PhysicalSize::new(pw.max(1) as u32, ph.max(1) as u32))
         .map_err(es)?;
     win.set_position(PhysicalPosition::new(x, y)).map_err(es)
 }
 
-/// Sizes the dock window (logical pixels) and places it on its edge.
+/// Sizes the dock window (logical pixels) and places it where the user left it.
 #[tauri::command]
 fn dock_layout(
     app: AppHandle,
     width: f64,
     height: f64,
-    edge: String,
-    along: f64,
+    pos_x: f64,
+    pos_y: f64,
 ) -> Result<(), String> {
     let win = app.get_webview_window(DOCK).ok_or("dock window missing")?;
     let (wx, wy, ww, wh, scale) = dock_area(&win).ok_or("no monitor")?;
     let pw = (width * scale).round() as i32;
     let ph = (height * scale).round() as i32;
-    place_dock(&win, pw, ph, (wx, wy, ww, wh), &edge, along)?;
+    place_dock(&win, pw, ph, (wx, wy, ww, wh), pos_x, pos_y)?;
     show_dock_if_wanted(&app, &win);
     Ok(())
 }
 
-/// After the dock was dragged: snaps it to the nearest screen edge, where it stays.
+/// After the dock was dragged: leaves it where it was dropped and reports which edge it is
+/// nearest to and where it is in the free space of the screen.
 #[tauri::command]
-fn snap_dock(app: AppHandle) -> Result<DockPlacement, String> {
+fn dock_drop(app: AppHandle) -> Result<DockPlacement, String> {
     let win = app.get_webview_window(DOCK).ok_or("dock window missing")?;
     let pos = win.outer_position().map_err(es)?;
     let size = win.outer_size().map_err(es)?;
@@ -463,22 +454,22 @@ fn snap_dock(app: AppHandle) -> Result<DockPlacement, String> {
             edge = name;
         }
     }
-    let along = match edge {
-        "top" | "bottom" => (cx - wx as f64) / ww as f64,
-        _ => (cy - wy as f64) / wh as f64,
-    }
-    .clamp(0.0, 1.0);
-    place_dock(
-        &win,
-        size.width as i32,
-        size.height as i32,
-        (wx, wy, ww, wh),
-        edge,
-        along,
-    )?;
+    let free_x = (ww - size.width as i32).max(0) as f64;
+    let free_y = (wh - size.height as i32).max(0) as f64;
+    let pos_x = if free_x > 0.0 {
+        ((pos.x - wx) as f64 / free_x).clamp(0.0, 1.0)
+    } else {
+        0.5
+    };
+    let pos_y = if free_y > 0.0 {
+        ((pos.y - wy) as f64 / free_y).clamp(0.0, 1.0)
+    } else {
+        0.5
+    };
     Ok(DockPlacement {
         edge: edge.to_string(),
-        along,
+        pos_x,
+        pos_y,
     })
 }
 
@@ -845,7 +836,7 @@ pub fn run() {
             set_taskbar_autohide,
             set_power_plan,
             dock_layout,
-            snap_dock,
+            dock_drop,
             set_dock_visible,
             popup_show,
             open_stack_at_cursor,

@@ -68,16 +68,12 @@ mod imp {
     use base64::Engine;
     use std::fmt::Display;
     use std::path::{Path, PathBuf};
-    use windows::core::{w, Interface, HSTRING, PCWSTR};
-    use windows::Win32::Graphics::Gdi::InvalidateRect;
+    use windows::core::{Interface, HSTRING};
     use windows::Win32::System::Com::{
         CoCreateInstance, CoInitializeEx, CoUninitialize, IPersistFile, CLSCTX_INPROC_SERVER,
         COINIT_APARTMENTTHREADED,
     };
-    use windows::Win32::UI::Shell::{
-        IShellLinkW, SHChangeNotify, ShellLink, SHCNE_ASSOCCHANGED, SHCNF_FLUSH,
-    };
-    use windows::Win32::UI::WindowsAndMessaging::FindWindowW;
+    use windows::Win32::UI::Shell::{IShellLinkW, ShellLink};
 
     fn es<E: Display>(e: E) -> String {
         e.to_string()
@@ -141,14 +137,21 @@ mod imp {
         Ok(())
     }
 
-    /// Makes Explorer redraw the taskbar so a new or removed pin shows straight away.
-    fn refresh_taskbar() {
-        unsafe {
-            SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_FLUSH, None, None);
-            if let Ok(hwnd) = FindWindowW(w!("Shell_TrayWnd"), PCWSTR::null()) {
-                let _ = InvalidateRect(Some(hwnd), None, true);
-            }
-        }
+    /// Restarts Explorer so Windows 11 reads the taskbar pinned folder again. Refreshing the
+    /// shell alone does not add or remove pins there. Pins and other taskbar items are kept;
+    /// the taskbar flickers for a moment.
+    fn restart_explorer() {
+        use std::os::windows::process::CommandExt;
+        use std::process::Command;
+        const NO_WINDOW: u32 = 0x0800_0000;
+        let root = std::env::var("SystemRoot").unwrap_or_else(|_| r"C:\Windows".into());
+        let _ = Command::new(format!(r"{root}\System32\taskkill.exe"))
+            .args(["/F", "/IM", "explorer.exe"])
+            .creation_flags(NO_WINDOW)
+            .status();
+        std::thread::sleep(std::time::Duration::from_millis(600));
+        let _ = Command::new(format!(r"{root}\explorer.exe")).spawn();
+        std::thread::sleep(std::time::Duration::from_millis(1200));
     }
 
     /// Creates (or re-creates, when renamed) the taskbar pin for a stack and returns its path.
@@ -185,7 +188,7 @@ mod imp {
             &icon,
             &format!("StackDock - {name}"),
         )?;
-        refresh_taskbar();
+        restart_explorer();
         Ok(path.to_string_lossy().into_owned())
     }
 
@@ -199,7 +202,7 @@ mod imp {
         if p.exists() {
             std::fs::remove_file(p).map_err(es)?;
         }
-        refresh_taskbar();
+        restart_explorer();
         Ok(())
     }
 }

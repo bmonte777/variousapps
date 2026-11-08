@@ -56,8 +56,9 @@ export interface Settings {
   autoHide: boolean;
   /** Hide the dock while another app is in front; show it on the desktop or when the pointer reaches it. */
   smartHide: boolean;
-  /** Where the dock sits along its edge: 0 = start, 0.5 = middle, 1 = end. */
-  dockAlong: number;
+  /** Where the dock sits in the free space of the screen: 0 = left/top, 1 = right/bottom. */
+  dockX: number;
+  dockY: number;
   theme: Theme;
   startWithWindows: boolean;
   showControls: boolean;
@@ -102,6 +103,16 @@ export interface Anchor {
   h: number;
 }
 
+/** Where the dock goes when its edge is picked in Settings: the middle of that edge. */
+export function defaultPosition(edge: Edge): { posX: number; posY: number } {
+  switch (edge) {
+    case 'top': return { posX: 0.5, posY: 0 };
+    case 'left': return { posX: 0, posY: 0.5 };
+    case 'right': return { posX: 1, posY: 0.5 };
+    default: return { posX: 0.5, posY: 1 };
+  }
+}
+
 export const STACK_COLORS = [
   '#5b8cff',
   '#8b6bff',
@@ -136,7 +147,8 @@ export const DEFAULT_SETTINGS: Settings = {
   magnification: 1.6,
   autoHide: false,
   smartHide: false,
-  dockAlong: 0.5,
+  dockX: 0.5,
+  dockY: 1,
   theme: 'night',
   startWithWindows: false,
   showControls: true,

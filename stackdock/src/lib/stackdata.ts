@@ -161,7 +161,8 @@ export function normalizeSettings(raw: unknown): Settings {
     magnification: num(r.magnification, DEFAULT_SETTINGS.magnification, 1, 2.2),
     autoHide: r.autoHide === true,
     smartHide: r.smartHide === true,
-    dockAlong: typeof r.dockAlong === 'number' && isFinite(r.dockAlong) ? Math.min(1, Math.max(0, r.dockAlong)) : 0.5,
+    dockX: unit(r.dockX, 0.5),
+    dockY: unit(r.dockY, 1),
     theme: pick(r.theme, ['auto', 'day', 'night'] as const, DEFAULT_SETTINGS.theme),
     startWithWindows: r.startWithWindows === true,
     showControls: r.showControls !== false,
@@ -202,4 +203,9 @@ export function extHue(ext: string): number {
   let h = 0;
   for (const ch of ext) h = (h * 31 + ch.charCodeAt(0)) % 360;
   return h;
+}
+
+/** A number clamped to 0..1, or the fallback. */
+function unit(v: unknown, fallback: number): number {
+  return typeof v === 'number' && isFinite(v) ? Math.min(1, Math.max(0, v)) : fallback;
 }

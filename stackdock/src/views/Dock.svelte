@@ -39,14 +39,17 @@
   }
 
   async function endMove() {
-    moving = false;
     try {
-      const placed = await bridge.snapDock();
+      // The window stays where it was dropped; this only records where that is.
+      const placed = await bridge.dockDrop();
       store.s.edge = placed.edge;
-      store.s.dockAlong = placed.along;
+      store.s.dockX = placed.posX;
+      store.s.dockY = placed.posY;
       store.saveNow();
     } catch (err) {
-      console.error('StackDock: could not place the dock', err);
+      console.error('StackDock: could not keep the dock position', err);
+    } finally {
+      moving = false;
     }
   }
 
@@ -110,7 +113,7 @@
       a = along + 2 * SHADOW;
       c = cross + MARGIN + SHADOW;
     }
-    void bridge.dockLayout(Math.ceil(horizontal ? a : c), Math.ceil(horizontal ? c : a), edge, store.s.dockAlong);
+    void bridge.dockLayout(Math.ceil(horizontal ? a : c), Math.ceil(horizontal ? c : a), store.s.dockX, store.s.dockY);
   });
 
   // -------------------------------------------------------- stack previews

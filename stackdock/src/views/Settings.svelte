@@ -8,7 +8,7 @@
   import { store, useTheme } from '../lib/settings.svelte.ts';
   import { baseName, loadStack, makeStack, newId } from '../lib/stackdata.ts';
   import type { ControlsConfig, Edge, Entry, Source } from '../lib/types.ts';
-  import { STACK_COLORS } from '../lib/types.ts';
+  import { defaultPosition, STACK_COLORS } from '../lib/types.ts';
   import Glyph from '../ui/Glyph.svelte';
   import StackIcon from '../ui/StackIcon.svelte';
   import ThemeToggle from '../ui/ThemeToggle.svelte';
@@ -377,7 +377,7 @@
             <div><b>Position</b><span>Which screen edge the dock sits on</span></div>
             <div class="seg">
               {#each edges as e}
-                <button class:on={store.s.edge === e.id} onclick={() => { store.s.edge = e.id; store.s.dockAlong = 0.5; store.save(); }}>{e.label}</button>
+                <button class:on={store.s.edge === e.id} onclick={() => { const p = defaultPosition(e.id); store.s.edge = e.id; store.s.dockX = p.posX; store.s.dockY = p.posY; store.save(); }}>{e.label}</button>
               {/each}
             </div>
           </div>
