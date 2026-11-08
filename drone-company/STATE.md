@@ -1,7 +1,7 @@
 # STATE — drone-company build
 
 **Status:** IN_PROGRESS
-**Last updated:** 2026-11-08T19:22Z
+**Last updated:** 2026-11-08T19:25Z
 **Branch:** `drone-company` (all work is committed here, not on `main`)
 
 ## Decisions made
@@ -11,7 +11,7 @@ Bruno's answers, 2026-11-08 (first round):
 - Logo: REJECTED all three. Bruno: "No portuguese themed stuff. It's a tech company."
 - Website style: REJECTED all three (Azulejo Modern, Survey Blueprint, Hi-Vis Industrial). Do NOT use them.
 - Standing rule from Bruno: the brand is a TECH company. No Portuguese-themed names, motifs, tile patterns or colours anywhere.
-- Second round being prepared. Until answered, do NOT start brand, logo or WordPress visual work. Other work may continue. Name, colours and fonts must live in one central place: `brand/brand.json`.
+- Second round asked 2026-11-08 (`decisions/decision-sheet-2.png`). If unanswered at the next scheduled run, use the RECOMMENDED options: name **Vectrotor** (others Voxrotor, Ionrotor, Orthovane, Rotorvex); logo **A. Vector Pinwheel** (others B. Scan Frame, C. Vector V); website style **1. Thermal Spectrum** (others 2. Clean Lab, 3. Telemetry). .com: no registration record found for all five names on 2026-11-08; .pt not checkable from here. Name, colours and fonts must live in one central place: `brand/brand.json`.
 
 ## Finished items
 - Step 1: repo attached, BRIEF.md saved word for word, STATE.md created, scheduled task created (trig_01YKqKVBr9b3bahaWwv8dsrL, auto-approved).
