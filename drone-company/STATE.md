@@ -1,16 +1,17 @@
 # STATE — drone-company build
 
 **Status:** IN_PROGRESS
-**Last updated:** 2026-11-08T19:16Z
+**Last updated:** 2026-11-08T19:22Z
 **Branch:** `drone-company` (all work is committed here, not on `main`)
 
 ## Decisions made
-Decision round asked 2026-11-08 (see `decisions/decision-sheet.png`). Answers pending. If unanswered at the next scheduled run, use the RECOMMENDED options:
-- Company name: **Tessaero** (recommended). Others: Prumair, Alvaero, Claraltura, Lumaltura.
-- Logo direction: **A. Quadrant Tile** (recommended). Others: B. Plumb Drop, C. Contour Facade.
-- Website visual style: **1. Azulejo Modern** (recommended). Others: 2. Survey Blueprint, 3. Hi-Vis Industrial.
-- Website languages: **English and European Portuguese** (recommended).
-- Name, colours and fonts must live in one central place: `brand/brand.json` (to be created).
+Bruno's answers, 2026-11-08 (first round):
+- Website languages: **English and European Portuguese** (FINAL).
+- Company name: REJECTED all of Tessaero, Prumair, Alvaero, Claraltura, Lumaltura. Do NOT use any of them.
+- Logo: REJECTED all three. Bruno: "No portuguese themed stuff. It's a tech company."
+- Website style: REJECTED all three (Azulejo Modern, Survey Blueprint, Hi-Vis Industrial). Do NOT use them.
+- Standing rule from Bruno: the brand is a TECH company. No Portuguese-themed names, motifs, tile patterns or colours anywhere.
+- Second round being prepared. Until answered, do NOT start brand, logo or WordPress visual work. Other work may continue. Name, colours and fonts must live in one central place: `brand/brand.json`.
 
 ## Finished items
 - Step 1: repo attached, BRIEF.md saved word for word, STATE.md created, scheduled task created (trig_01YKqKVBr9b3bahaWwv8dsrL, auto-approved).
