@@ -1,6 +1,7 @@
-//! Taskbar pins for stacks. A pinned stack is a shortcut in the user's taskbar pinned folder
-//! (the same folder Windows uses when you pin an app). It points back at StackDock with the
-//! stack's ID, so clicking it opens that stack.
+//! Taskbar shortcuts for stacks. Each stack gets a shortcut file in StackDock's `shortcuts`
+//! folder. It points back at StackDock with the stack's ID, so opening it opens that stack.
+//! Windows 11 does not let an app pin a shortcut by itself, so the user drags the file onto the
+//! taskbar once (the app shows the file in Explorer to make that easy).
 
 use std::path::{Path, PathBuf};
 
@@ -41,6 +42,11 @@ pub fn wrap_ico(png: &[u8]) -> Vec<u8> {
     out
 }
 
+/// The folder that holds the stack shortcuts. `icons_dir` is StackDock's `icons` folder.
+pub fn shortcuts_folder(icons_dir: &Path) -> PathBuf {
+    icons_dir.parent().unwrap_or(icons_dir).join("shortcuts")
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -64,25 +70,16 @@ mod tests {
 
 #[cfg(windows)]
 mod imp {
-    use super::{sanitize, wrap_ico, ARG};
+    use super::{sanitize, shortcuts_folder, wrap_ico, ARG};
     use base64::Engine;
     use std::fmt::Display;
     use std::path::{Path, PathBuf};
-    use windows::core::{Interface, HSTRING, PCSTR, PCWSTR, PSTR};
-    use windows::Win32::Foundation::HWND;
-    use windows::Win32::System::Com::IBindCtx;
+    use windows::core::{Interface, HSTRING};
     use windows::Win32::System::Com::{
         CoCreateInstance, CoInitializeEx, CoUninitialize, IPersistFile, CLSCTX_INPROC_SERVER,
         COINIT_APARTMENTTHREADED,
     };
-    use windows::Win32::UI::Shell::Common::ITEMIDLIST;
-    use windows::Win32::UI::Shell::{
-        IContextMenu, IShellFolder, IShellLinkW, SHBindToParent, SHParseDisplayName, ShellLink,
-        CMF_NORMAL, CMINVOKECOMMANDINFO, GCS_VERBW,
-    };
-    use windows::Win32::UI::WindowsAndMessaging::{
-        CreatePopupMenu, DestroyMenu, GetMenuItemCount, GetMenuItemID, HMENU,
-    };
+    use windows::Win32::UI::Shell::{IShellLinkW, ShellLink};
 
     fn es<E: Display>(e: E) -> String {
         e.to_string()
@@ -102,11 +99,13 @@ mod imp {
         }
     }
 
-    /// Where Windows keeps taskbar pins.
-    fn pin_folder() -> Result<PathBuf, String> {
-        let appdata = std::env::var("APPDATA").map_err(es)?;
-        Ok(PathBuf::from(appdata)
-            .join(r"Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar"))
+    /// Where Windows keeps taskbar pins. Only used to tidy up files from earlier versions.
+    fn old_pin_folder() -> Option<PathBuf> {
+        let appdata = std::env::var("APPDATA").ok()?;
+        Some(
+            PathBuf::from(appdata)
+                .join(r"Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar"),
+        )
     }
 
     fn create_shortcut(
@@ -146,23 +145,6 @@ mod imp {
         Ok(())
     }
 
-    /// Restarts Explorer so Windows 11 reads the taskbar pinned folder again. Refreshing the
-    /// shell alone does not add or remove pins there. Pins and other taskbar items are kept;
-    /// the taskbar flickers for a moment.
-    fn restart_explorer() {
-        use std::os::windows::process::CommandExt;
-        use std::process::Command;
-        const NO_WINDOW: u32 = 0x0800_0000;
-        let root = std::env::var("SystemRoot").unwrap_or_else(|_| r"C:\Windows".into());
-        let _ = Command::new(format!(r"{root}\System32\taskkill.exe"))
-            .args(["/F", "/IM", "explorer.exe"])
-            .creation_flags(NO_WINDOW)
-            .status();
-        std::thread::sleep(std::time::Duration::from_millis(600));
-        let _ = Command::new(format!(r"{root}\explorer.exe")).spawn();
-        std::thread::sleep(std::time::Duration::from_millis(1200));
-    }
-
     /// Appends a line to pin.log in StackDock's data folder, so pinning can be followed.
     fn log(dir: &Path, msg: &str) {
         use std::io::Write;
@@ -179,85 +161,8 @@ mod imp {
         }
     }
 
-    /// Runs one command from the shortcut's right-click menu. Returns the menu's command names.
-    fn run_menu_command(
-        menu: &IContextMenu,
-        hmenu: HMENU,
-        want: &[&str],
-    ) -> Result<Vec<String>, String> {
-        let mut names = Vec::new();
-        let mut target: Option<u32> = None;
-        unsafe {
-            let count = GetMenuItemCount(Some(hmenu));
-            for pos in 0..count {
-                let id = GetMenuItemID(hmenu, pos);
-                // Separators and submenus have no command ID.
-                if id == 0 || id == u32::MAX {
-                    continue;
-                }
-                let offset = id - 1;
-                let mut buf = [0u16; 128];
-                let _ = menu.GetCommandString(
-                    offset as usize,
-                    GCS_VERBW,
-                    None,
-                    PSTR(buf.as_mut_ptr() as *mut u8),
-                    buf.len() as u32,
-                );
-                let len = buf.iter().position(|&c| c == 0).unwrap_or(buf.len());
-                let name = String::from_utf16_lossy(&buf[..len]);
-                if want.iter().any(|w| name.eq_ignore_ascii_case(w)) {
-                    target = Some(offset);
-                }
-                names.push(name);
-            }
-            let offset = target.ok_or("no 'Pin to taskbar' command in the shortcut's menu")?;
-            let info = CMINVOKECOMMANDINFO {
-                cbSize: std::mem::size_of::<CMINVOKECOMMANDINFO>() as u32,
-                lpVerb: PCSTR(offset as usize as *const u8),
-                nShow: 1,
-                ..Default::default()
-            };
-            menu.InvokeCommand(&info).map_err(es)?;
-        }
-        Ok(names)
-    }
-
-    /// Asks the shell for the shortcut's right-click menu and chooses "Pin to taskbar", the same
-    /// as doing it by hand. The menu's command names are written to the log.
-    fn pin_via_context_menu(path: &Path, log_dir: &Path) -> Result<(), String> {
-        let _com = Com::new();
-        let wide: Vec<u16> = path
-            .to_string_lossy()
-            .encode_utf16()
-            .chain(std::iter::once(0))
-            .collect();
-        unsafe {
-            let mut pidl: *mut ITEMIDLIST = std::ptr::null_mut();
-            SHParseDisplayName(PCWSTR(wide.as_ptr()), None::<&IBindCtx>, &mut pidl, 0, None)
-                .map_err(es)?;
-            let mut child: *mut ITEMIDLIST = std::ptr::null_mut();
-            let folder: IShellFolder =
-                SHBindToParent(pidl, Some(&mut child as *mut _)).map_err(es)?;
-            let apidl = [child as *const ITEMIDLIST];
-            let menu: IContextMenu = folder
-                .GetUIObjectOf(HWND::default(), &apidl, None)
-                .map_err(es)?;
-            let hmenu = CreatePopupMenu().map_err(es)?;
-            let result = (|| -> Result<(), String> {
-                menu.QueryContextMenu(hmenu, 0, 1, 0x7FFF, CMF_NORMAL)
-                    .ok()
-                    .map_err(es)?;
-                let names = run_menu_command(&menu, hmenu, &["taskbarpin", "pintotaskbar"])?;
-                log(log_dir, &format!("menu commands: {}", names.join(", ")));
-                Ok(())
-            })();
-            let _ = DestroyMenu(hmenu);
-            result
-        }
-    }
-
-    /// Creates (or re-creates, when renamed) the taskbar pin for a stack and returns its path.
+    /// Creates (or re-creates, when renamed) a stack's shortcut and returns its path. An older
+    /// shortcut for the same stack, in either folder, is removed.
     pub fn pin(
         icons_dir: &Path,
         stack_id: &str,
@@ -272,7 +177,7 @@ mod imp {
         let icon = icons_dir.join(format!("{stack_id}.ico"));
         std::fs::write(&icon, wrap_ico(&png)).map_err(es)?;
 
-        let folder = pin_folder()?;
+        let folder = shortcuts_folder(icons_dir);
         std::fs::create_dir_all(&folder).map_err(es)?;
         if let Some(old) = old_path {
             let _ = std::fs::remove_file(old);
@@ -285,14 +190,6 @@ mod imp {
 
         let log_dir = icons_dir.parent().unwrap_or(icons_dir);
         let exe = std::env::current_exe().map_err(es)?;
-        log(
-            log_dir,
-            &format!(
-                "pin '{name}' id={stack_id} exe={} folder={}",
-                exe.display(),
-                folder.display()
-            ),
-        );
         if let Err(e) = create_shortcut(
             &path,
             &exe,
@@ -300,40 +197,31 @@ mod imp {
             &icon,
             &format!("StackDock - {name}"),
         ) {
-            log(log_dir, &format!("shortcut FAILED: {e}"));
+            log(log_dir, &format!("shortcut FAILED for '{name}': {e}"));
             return Err(e);
         }
         log(
             log_dir,
-            &format!(
-                "shortcut written: {} exists={}",
-                path.display(),
-                path.exists()
-            ),
-        );
-        match pin_via_context_menu(&path, log_dir) {
-            Ok(()) => log(log_dir, "pinned through the shortcut's context menu"),
-            Err(e) => log(log_dir, &format!("context menu pin FAILED: {e}")),
-        }
-        restart_explorer();
-        log(
-            log_dir,
-            &format!("after explorer restart: exists={}", path.exists()),
+            &format!("shortcut for '{name}' written: {}", path.display()),
         );
         Ok(path.to_string_lossy().into_owned())
     }
 
-    /// Removes a pin. Only files inside the taskbar pinned folder can be removed.
-    pub fn unpin(path: &str) -> Result<(), String> {
-        let folder = pin_folder()?.to_string_lossy().to_lowercase();
-        if !path.to_lowercase().starts_with(&folder) {
-            return Err("That is not a taskbar pin.".into());
+    /// Removes a stack's shortcut. Only files in StackDock's shortcut folder, or the taskbar
+    /// folder used by earlier versions, can be removed.
+    pub fn unpin(icons_dir: &Path, path: &str) -> Result<(), String> {
+        let lower = path.to_lowercase();
+        let mut allowed = vec![shortcuts_folder(icons_dir).to_string_lossy().to_lowercase()];
+        if let Some(old) = old_pin_folder() {
+            allowed.push(old.to_string_lossy().to_lowercase());
+        }
+        if !allowed.iter().any(|f| lower.starts_with(f)) {
+            return Err("That is not a StackDock shortcut.".into());
         }
         let p = Path::new(path);
         if p.exists() {
             std::fs::remove_file(p).map_err(es)?;
         }
-        restart_explorer();
         Ok(())
     }
 }
@@ -343,10 +231,10 @@ pub use imp::{pin, unpin};
 
 #[cfg(not(windows))]
 pub fn pin(_: &Path, _: &str, _: &str, _: &str, _: Option<&str>) -> Result<String, String> {
-    Err("Taskbar pins are only available on Windows.".into())
+    Err("Taskbar shortcuts are only available on Windows.".into())
 }
 
 #[cfg(not(windows))]
-pub fn unpin(_: &str) -> Result<(), String> {
+pub fn unpin(_: &Path, _: &str) -> Result<(), String> {
     Ok(())
 }

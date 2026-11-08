@@ -261,8 +261,11 @@
         : []),
       { sep: true },
       st.pinnedPath
-        ? { text: 'Remove from taskbar', action: () => void unpinStack(st.id).catch(reportError) }
-        : { text: 'Pin to taskbar', action: () => void pinStack(st.id).catch(reportError) },
+        ? { text: 'Show taskbar shortcut', action: () => void bridge.revealPath(st.pinnedPath ?? '') }
+        : { text: 'Create taskbar shortcut', action: () => void pinStack(st.id).catch(reportError) },
+      st.pinnedPath
+        ? { text: 'Delete taskbar shortcut', action: () => void unpinStack(st.id).catch(reportError) }
+        : { sep: true },
       { text: 'Edit stack…', action: () => void bridge.openSettings(st.id) },
       {
         text: 'Remove stack',

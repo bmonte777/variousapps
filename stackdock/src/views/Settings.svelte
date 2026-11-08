@@ -338,9 +338,12 @@
             <section>
               <h3>Taskbar</h3>
               <div class="checks">
-                <label class="check"><button class="switch" class:on={!!selected.pinnedPath} aria-label="Pin to taskbar" disabled={pinBusy} onclick={togglePin}></button>Pin this stack to the taskbar</label>
+                <label class="check"><button class="switch" class:on={!!selected.pinnedPath} aria-label="Create taskbar shortcut" disabled={pinBusy} onclick={togglePin}></button>Create a taskbar shortcut for this stack</label>
               </div>
-              <p class="hint">Adds one taskbar icon that opens this stack. Single-app pins are not changed: remove any you no longer want yourself.</p>
+              <p class="hint">Windows 11 does not let StackDock put icons on the taskbar by itself. Click <b>Show shortcut</b>, then drag the file onto the taskbar once. It then opens this stack. Older pins are not changed: remove any you no longer want yourself.</p>
+              {#if selected.pinnedPath}
+                <button class="btn" onclick={() => selected?.pinnedPath && void bridge.revealPath(selected.pinnedPath)}>Show shortcut</button>
+              {/if}
               {#if pinError}<p class="hint" style="color:#ff7b7b">{pinError}</p>{/if}
 
               <h3>Order</h3>

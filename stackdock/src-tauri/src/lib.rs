@@ -207,8 +207,9 @@ async fn pin_stack(
 }
 
 #[tauri::command]
-async fn unpin_stack(path: String) -> Result<(), String> {
-    tauri::async_runtime::spawn_blocking(move || pins::unpin(&path))
+async fn unpin_stack(app: AppHandle, path: String) -> Result<(), String> {
+    let dir = icons_dir(&app)?;
+    tauri::async_runtime::spawn_blocking(move || pins::unpin(&dir, &path))
         .await
         .map_err(es)?
 }
