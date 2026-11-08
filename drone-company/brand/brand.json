@@ -1,0 +1,21 @@
+{
+  "_note": "Single source of truth for name, colours and fonts. Change here, then rebuild.",
+  "name": "Vectrotor",
+  "wordmark": "vectrotor",
+  "domain": "vectrotor.com",
+  "tagline_en": "Aerial data and cleaning for buildings and assets.",
+  "tagline_pt": "Dados aéreos e limpeza para edifícios e ativos.",
+  "colors": {
+    "graphite": "#0C0D10",
+    "graphite_2": "#16181D",
+    "line": "#272B33",
+    "ink": "#101216",
+    "paper": "#FAFAFB",
+    "mist": "#EEF0F4",
+    "muted": "#6B7380",
+    "thermal_low": "#5B2BFF",
+    "thermal_mid": "#FF2F7E",
+    "thermal_high": "#FF9A2E"
+  },
+  "fonts": { "display": "Geist", "body": "Geist", "mono": "Geist Mono" }
+}
