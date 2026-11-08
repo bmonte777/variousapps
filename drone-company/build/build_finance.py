@@ -65,7 +65,7 @@ I=[('AIRCRAFT',None,None),
 ('Working at height and first aid, per person',180,(2,3,5),'ESTIMATE'),
 ('COMPANY AND LAUNCH',None,None),
 ('Company set-up and accountant onboarding',500,(1,1,1),'ESTIMATE'),
-('Operational authorisation preparation and test flights',1500,(1,1,1),'ESTIMATE. Manual is in this package; time and test flights are not'),
+('Operations Manual finalisation and test flights',1500,(1,1,1),'ESTIMATE. Manual is in this package; time and test flights are not'),
 ('Insurance, first year',3400,(1,1,2),'ESTIMATE. Get quotes; needs chemical and third-party cover'),
 ('Domain, hosting, email, first year',220,(1,1,1),'ESTIMATE'),
 ('Vehicle graphics',900,(1,1,2),'ESTIMATE'),
@@ -120,7 +120,7 @@ for k,(c0,u,m,_) in enumerate(caps):
     x=a.cell(y+1,col,c0); x.font=grn; x.number_format=E0
     x=a.cell(y+2,col,u); x.font=grn if isinstance(u,str) else inp; x.number_format=E0
     x=a.cell(y+3,col,m); x.font=inp
-    x=a.cell(y+4,col,f"={a.cell(y+1,col).coordinate}*{[1.25,1.25,1.4][k]}"); x.font=blk; x.number_format=E0; x.fill=fy
+    x=a.cell(y+4,col,f"={a.cell(y+1,col).coordinate}*{[1.25,1.45,1.8][k]}"); x.font=blk; x.number_format=E0; x.fill=fy
     x=a.cell(y+5,col,48); x.font=inp
 CAPY=y
 a.cell(y+7,2,'Seasonality, month 1 to 12 (index, 1 = average)').font=bold
