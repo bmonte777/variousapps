@@ -63,3 +63,33 @@ Page: https://www.anac.pt/vPT/Generico/drones/categoria_especifica/autorizacao_o
 - T120 Duo: 16 kW tethered power, 120 m hose, FC30 only. https://www.foxtechuav.com/high-altitude-drone-cleaning-system-for-dji-flycart-30-aeroclean-t120-duo.html
 - EAUAV: C80/C80P facade drone, Solaris C60V solar drone, DJI M400 facade kit (PSDK), T100 solar kit; no public price or spec on the page; compliance documents vary. https://eauav.com/drone-cleaning-import-document-checklist-before-buying/
 - JIUSI D15R and Jinghong: sold through Alibaba and few EU dealers. Jinghong CL65 spec NOT found publicly. Objectif Drone Chronos spec NOT found publicly (EASA lists a "PR-94 Chronos" design page with no readable detail).
+
+## SORA 2.5 OSO table (17 OSOs). Source: UK CAA CAP 3017, based on JARUS SORA 2.5. https://www.caa.co.uk/publication/download/22549
+Confirm against the EASA AMC text (ED Decision 2025/018/R annex) before submission: the EASA annex could not be opened from this environment.
+OSO: I II III IV V VI
+01 operator competent: NR L M H H H
+02 manufacturer: NR NR L M H H
+03 maintainer: L L M M H H
+04 essential components design standard: NR NR NR L M H
+05 system safety and reliability: NR NR L M H H
+06 C3 link: NR L L M H H
+07 conformity check: L L M M H H
+08 procedures: L M H H H H
+09 crew trained and current: L L M M H H
+13 external services: L L M H H H
+16 multi-crew coordination: L L M M H H
+17 crew fit to operate: L L M M H H
+18 envelope protection: NR NR L M H H
+19 recovery from human error: NR NR L M M H
+20 HF evaluation: NR L L M M H
+23 environmental conditions: L L M M H H
+24 designed for adverse conditions: NR NR M H H H
+Buffer: 1-to-1 principle normally. Adjacent area: 3 min at Vmax, 5-35 km.
+Atypical air: within about 30 m of structures treated as improbable encounter (UK CAP; verify EU position).
+ARC below 500 ft (JARUS AEC, from memory, verify): controlled ARC-c; uncontrolled urban ARC-c; uncontrolled rural ARC-b; atypical/segregated ARC-a. TMPR: ARC-a none, b Low, c Medium, d High; VLOS acceptable.
+
+## Extra gear prices
+- D-RTK 3: EUR 1,608.67 ex VAT, EUR 1,946.49 inc 21% (aio.lv; page says prices valid until 22 Jul 2026, so treat as estimate). https://aio.lv/en/product--dji-cpen0000055101--11387773.md
+- BS100 battery station: EUR 1,095.36 net, listed sold out at megadron (PL). https://megadron.pl/en/products/charging-station-dji-bs100-tb100-for-matrice-400-32092.html
+- Karcher HD 7/20 G Classic: 200 bar, 700 L/h, petrol, MUST be fed by mains pressure, not tank. EUR 1,263.14 inc VAT at AgriEuro. https://www.karcher.com/ie/en/professional/products/hd-7-20-g-classic-p11870110 https://www.agrieuro.co.uk/karcher-pro-hd-720-classic-petrol-pressure-washer-loncin-g210fa-engine-petrol-p-33429.html
+- No current EUR price found for: RO/DI unit, generator, IBC, hypochlorite, van, insurance. These must be labelled ESTIMATE.
