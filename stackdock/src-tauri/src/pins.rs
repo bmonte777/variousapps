@@ -68,7 +68,7 @@ mod imp {
     use base64::Engine;
     use std::fmt::Display;
     use std::path::{Path, PathBuf};
-    use windows::core::{Interface, HSTRING};
+    use windows::core::{Interface, HSTRING, PCWSTR};
     use windows::Win32::System::Com::{
         CoCreateInstance, CoInitializeEx, CoUninitialize, IPersistFile, CLSCTX_INPROC_SERVER,
         COINIT_APARTMENTTHREADED,
