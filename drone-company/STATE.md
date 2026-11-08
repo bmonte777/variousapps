@@ -1,7 +1,7 @@
 # STATE — drone-company build
 
 **Status:** IN_PROGRESS
-**Last updated:** 2026-11-08T19:43Z
+**Last updated:** 2026-11-08T19:48Z
 **Branch:** `drone-company` (all work is committed here, not on `main`)
 
 ## Decisions made (FINAL, 2026-11-08, from Bruno)
@@ -19,7 +19,7 @@
 - Deliverable 5: `deliverables/tools/Vectrotor_Quote_Calculator.xlsx` and `Vectrotor_Startup_and_Financial_Model.xlsx` built by `build/build_quote.py` and `build/build_finance.py` (recalc'd, zero errors).
 
 ## Exact next step
-Deliverable 1 draft built (content/guide, build/prepare_guide.py, build/build_docs.js). Next: write Deliverable 2 (Operations Manual) in `content/manual/`, build with build_docs.js, then Deliverable 3 (brand pack, logo already in deliverables/brand), Deliverable 4 (WordPress), final checks.
+Deliverables 1 (guide), 2 (manual in content/manual), 5 (Excel) are built and need page-by-page review in final checks. Next: Deliverable 3 (brand guide, business card, invoice, vehicle designs; zip the logo pack), then Deliverable 4 (WordPress theme), then final checks.
 
 ## Known limitation
 .com availability checked by registry lookup: no record found for tessaero, prumair, alvaero, claraltura, lumaltura (2026-11-08). .pt availability could NOT be checked automatically: the .pt registry lookup refused the automated request, and the follow-up lookup page was refused. Do not work around this; Bruno must check .pt himself.
