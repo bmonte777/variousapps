@@ -1,7 +1,7 @@
 # STATE — drone-company build
 
 **Status:** IN_PROGRESS
-**Last updated:** 2026-11-08T19:33Z
+**Last updated:** 2026-11-08T19:34Z
 **Branch:** `drone-company` (all work is committed here, not on `main`)
 
 ## Decisions made (FINAL, 2026-11-08, from Bruno)
@@ -15,10 +15,11 @@
 
 ## Finished items
 - Step 1: repo attached, BRIEF.md saved word for word, STATE.md created, scheduled task created (trig_01YKqKVBr9b3bahaWwv8dsrL, auto-approved).
-- Step 2: first research round saved in `research/01-gear-and-regulation.md`; decision sheet made.
+- Step 2: research saved in `research/`; decisions final.
+- Deliverable 5: `deliverables/tools/Vectrotor_Quote_Calculator.xlsx` and `Vectrotor_Startup_and_Financial_Model.xlsx` built by `build/build_quote.py` and `build/build_finance.py` (recalc'd, zero errors).
 
 ## Exact next step
-Finish research listed at the end of `research/01-gear-and-regulation.md` (training, software, chemicals, pricing benchmarks, remaining washing systems, SORA 2.5 tables), saving to `research/`; create `brand/brand.json`; then build deliverables in order: 5 (Excel), 1 (Guide), 2 (Manual), 3 (Brand), 4 (WordPress).
+Write Deliverable 1 (Company Guide) in `content/guide/` as Markdown chapters, then build PDF and Word with `build/build_docs.py`. Then Deliverable 2, 3, 4, final checks.
 
 ## Known limitation
 .com availability checked by registry lookup: no record found for tessaero, prumair, alvaero, claraltura, lumaltura (2026-11-08). .pt availability could NOT be checked automatically: the .pt registry lookup refused the automated request, and the follow-up lookup page was refused. Do not work around this; Bruno must check .pt himself.
