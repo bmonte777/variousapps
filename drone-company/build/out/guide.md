@@ -295,7 +295,7 @@ Almost every figure in this field is a manufacturer claim. The August 2026 "head
 
 | System | Price (source) | Includes | Design | Height | Pressure and flow | Flight | Wind | Chemistry | EU supply |
 |---|---|---|---|---|---|---|---|---|---|
-| **ABZ C10** | €16,900 Full Set; €11,400 Set; €9,900 custom (abzdrone.com, VAT unstated) | Full: C10, 3 batteries, charger, RS3 base. Set: C10, Kärcher pump, head, 30 m hose | Hose-fed, 17.3 kg | 60 m (30 m standard on one listing) | 225 bar, 11.6 L/min (maker) | 12.5 min loaded | 10 m/s | Foam injector; compatibility unpublished | Hungarian maker, EU dealers |
+| **ABZ C10** | €16,900 Full Set; €11,400 Set; €9,900 custom (abzdrone.com, VAT unstated) | Full: C10, 3 batteries, charger, RS3 base. Set: C10, Kärcher pump, head, 30 m hose | Hose-fed, 17.3 kg, MTOW 24.9 kg, 2.29 m across | 60 m (30 m standard on one listing) | Datasheet with Kärcher HD 7/17 M Plus: 170 bar working, 255 bar max, 11.6 L/min | 18 min max; 12.5 min loaded | 10 m/s | Foam injector; compatibility unpublished | Hungarian maker, EU dealers |
 | **ABZ C30** | About €27,700 + ground unit (US metadata, estimate) | Drone, lance, nozzle; ground unit extra | Hose-fed, 43 kg, hot water | 120 m | 500 bar, 15 or 30 L/min | Not published | Not published | Unpublished | Maker in Hungary |
 | CopterClean M400R | €18,890 ex VAT | M400, 2 TB100, 50 m hose, low and high-pressure nozzles, training | Hose-fed on Matrice 400 | Not stated | 1 to 20 bar low, 60 to 200 bar high | Not stated with load | 12 m/s | Foam set €614 | German seller |
 | DroneBase M400 system | From €30,866 inc VAT | M400 and cleaning kit | Hose-fed | 80 m | 220 bar, 660 L/h | Not stated | Not stated | Not stated | Italian DJI dealer |
@@ -312,7 +312,7 @@ Almost every figure in this field is a manufacturer claim. The August 2026 "head
 
 ### Recommendation
 
-**First system: ABZ C10 Full Set, with the matching pump and wash head.** It is the only complete, purpose-built system with a European maker, European dealers, and a light airframe (17.3 kg) that suits a three-person crew. Its weakness is flight time: 12.5 minutes loaded means battery rotation governs output, which is why the Starter budget includes six batteries.
+**First system: ABZ C10 Full Set, with the matching pump and wash head.** It is the only complete, purpose-built system with a European maker, European dealers, and a light airframe (17.3 kg) that suits a three-person crew. Its weakness is flight time: 12.5 minutes loaded means battery rotation governs output, which is why the Starter budget includes six batteries. ABZ's datasheet also pairs it with an electric Kärcher HD 7/17 M Plus, which needs 400 V three-phase power: on most sites the petrol pump is the practical choice.
 
 **Upgrade path:** second C10 for capacity (Year 2, Expected), then C30 for buildings above 60 m and for hot-water industrial work (Year 3, Ambitious).
 
@@ -412,7 +412,7 @@ Start weak, test first, and let dwell time do the work. Dilutions below come fro
 
 | Surface and soil | Product type and European example | Dilution and dwell | Rinse | Coverage; cost per m² | Compatibility and risk |
 |---|---|---|---|---|---|
-| Render and paint: algae | Quaternary ammonium biocide: Lithofin ALGEX; Roxil 100; Weber CL150; SCALP ANTI-M | ALGEX 1:10, keep dry at least 4 h. Roxil ready to use, 1 to 24 h. CL150 undiluted, 48 h | Rain, or low pressure next day | ALGEX up to 150 m² by sprayer (per concentrate use); Roxil about 5 m²/L; €0.15 to €0.45 | Safe on most render. Do not apply below 5 °C or above 25 °C surface. Corrosive as concentrate |
+| Render and paint: algae | Quaternary ammonium biocide: Lithofin ALGEX; Roxil 100; Weber CL150; SCALP ANTI-M | ALGEX 1:10, keep dry at least 4 h. Roxil ready to use, 1 to 24 h. CL150 undiluted, 48 h | Rain, or low pressure next day | ALGEX up to 150 m² by sprayer, per Lithofin; Roxil about 5 m²/L; €0.15 to €0.45 | Safe on most render. ALGEX: apply at 10 to 25 °C, not on warm surfaces. Corrosive as concentrate |
 | Render: heavy organic staining, fast result | Dilute sodium hypochlorite with surfactant | 1 to 1.5%; 5 to 10 min; never let dry | Low-pressure, thorough | About 3 to 4 m²/L applied; €0.20 to €0.40 | Bleaches paint and pigments. Test patch essential. Damages plants and metals |
 | ETICS | Biocide as above, or hypochlorite at 0.5 to 1% only | Biocide per label; hypochlorite 5 min | Low pressure only. Never a fan jet at close range | €0.25 to €0.40 | The finish coat is thin and insulation is soft. Impact damage and water ingress at cracks. Inspect first |
 | Limestone | Neutral stone cleaner: SCALP PIERRE AQUA 89; biocide for growth | Per supplier; biocide 24 to 48 h | Low-pressure water mist | €0.35 to €0.60 | **Never use acid.** Hypochlorite can leave salts in porous stone. Historic stone: conservator first |
@@ -786,7 +786,7 @@ Washing always takes three: pilot, observer, and hose and site person. NEO Urban
 | Mean wind at working height | Stop above 8 m/s | Stop above 10 m/s |
 | Gusts | Stop above 10 m/s | Stop above 12 m/s |
 | Rain | Stop in rain for chemistry; pure-water rinse may continue in light drizzle | Stop for thermal; light rain visual only |
-| Temperature | Biocide 5 to 25 °C surface; do not apply on hot sun-facing walls | Battery pre-warm under 5 °C |
+| Temperature | Biocide 10 to 25 °C surface; do not apply on hot sun-facing walls | Battery pre-warm under 5 °C |
 | Thermal survey conditions | n/a | Solar: stable irradiance; roofs: dry and after sunset |
 
 These are set below the published aircraft limits on purpose, because buildings create turbulence.

@@ -66,8 +66,15 @@ add_shortcode( 'vt_posts', function () {
 	$h = '<div class="grid g3">';
 	while ( $q->have_posts() ) {
 		$q->the_post();
-		$h .= '<article class="card"><p class="mono">' . esc_html( get_the_date() ) . '</p><h3><a href="' . esc_url( get_permalink() ) . '">' . esc_html( get_the_title() ) . '</a></h3><p>' . esc_html( get_the_excerpt() ) . '</p></article>';
+		$h .= '<article class="card"><p class="mono">' . esc_html( vt_date() ) . '</p><h3><a href="' . esc_url( get_permalink() ) . '">' . esc_html( get_the_title() ) . '</a></h3><p>' . esc_html( get_the_excerpt() ) . '</p></article>';
 	}
 	wp_reset_postdata();
 	return $h . '</div>';
 } );
+
+function vt_date() {
+	$t = get_post_timestamp();
+	if ( 'pt' !== vt_lang() ) { return wp_date( 'j F Y', $t ); }
+	$m = array( 'janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro' );
+	return wp_date( 'j', $t ) . ' de ' . $m[ (int) wp_date( 'n', $t ) - 1 ] . ' de ' . wp_date( 'Y', $t );
+}

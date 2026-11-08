@@ -4,7 +4,7 @@ const fs=require('fs'),path=require('path'),{execFileSync}=require('child_proces
 const {marked}=require('marked'); const {chromium}=require('playwright'); const D=require('docx');
 const ROOT=path.resolve(__dirname,'..'); const B=JSON.parse(fs.readFileSync(ROOT+'/brand/brand.json')); const C=B.colors;
 const [,,input,base,title,subtitle]=process.argv; const md=fs.readFileSync(input,'utf8'); const toks=marked.lexer(md);
-const OUTDIR=ROOT+'/deliverables/'+(base.includes('Manual')?'manual':'guide'); fs.mkdirSync(OUTDIR,{recursive:true});
+const OUTDIR=ROOT+'/deliverables/'+(base.includes('WordPress')?'wordpress':base.includes('Manual')?'manual':'guide'); fs.mkdirSync(OUTDIR,{recursive:true});
 const stamp='November 2026';
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const WIDE=t=>t.header.length>=7;

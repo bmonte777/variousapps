@@ -46,7 +46,7 @@ Washing always takes three: pilot, observer, and hose and site person. NEO Urban
 | Mean wind at working height | Stop above 8 m/s | Stop above 10 m/s |
 | Gusts | Stop above 10 m/s | Stop above 12 m/s |
 | Rain | Stop in rain for chemistry; pure-water rinse may continue in light drizzle | Stop for thermal; light rain visual only |
-| Temperature | Biocide 5 to 25 °C surface; do not apply on hot sun-facing walls | Battery pre-warm under 5 °C |
+| Temperature | Biocide 10 to 25 °C surface; do not apply on hot sun-facing walls | Battery pre-warm under 5 °C |
 | Thermal survey conditions | n/a | Solar: stable irradiance; roofs: dry and after sunset |
 
 These are set below the published aircraft limits on purpose, because buildings create turbulence.
