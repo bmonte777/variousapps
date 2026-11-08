@@ -68,13 +68,20 @@ mod imp {
     use base64::Engine;
     use std::fmt::Display;
     use std::path::{Path, PathBuf};
-    use windows::core::{Interface, HSTRING, PCWSTR};
+    use windows::core::{Interface, HSTRING, PCSTR, PCWSTR, PSTR};
+    use windows::Win32::Foundation::HWND;
+    use windows::Win32::System::Com::IBindCtx;
     use windows::Win32::System::Com::{
         CoCreateInstance, CoInitializeEx, CoUninitialize, IPersistFile, CLSCTX_INPROC_SERVER,
         COINIT_APARTMENTTHREADED,
     };
+    use windows::Win32::UI::Shell::Common::ITEMIDLIST;
     use windows::Win32::UI::Shell::{
-        IShellLinkW, ShellExecuteExW, ShellLink, SEE_MASK_NOASYNC, SHELLEXECUTEINFOW,
+        IContextMenu, IShellFolder, IShellLinkW, SHBindToParent, SHParseDisplayName, ShellLink,
+        CMF_NORMAL, CMINVOKECOMMANDINFO, GCS_VERBW,
+    };
+    use windows::Win32::UI::WindowsAndMessaging::{
+        CreatePopupMenu, DestroyMenu, GetMenuItemCount, GetMenuItemID, HMENU,
     };
 
     fn es<E: Display>(e: E) -> String {
@@ -172,23 +179,82 @@ mod imp {
         }
     }
 
-    fn wide(s: &str) -> Vec<u16> {
-        s.encode_utf16().chain(std::iter::once(0)).collect()
+    /// Runs one command from the shortcut's right-click menu. Returns the menu's command names.
+    fn run_menu_command(
+        menu: &IContextMenu,
+        hmenu: HMENU,
+        want: &[&str],
+    ) -> Result<Vec<String>, String> {
+        let mut names = Vec::new();
+        let mut target: Option<u32> = None;
+        unsafe {
+            let count = GetMenuItemCount(Some(hmenu));
+            for pos in 0..count {
+                let id = GetMenuItemID(hmenu, pos);
+                // Separators and submenus have no command ID.
+                if id == 0 || id == u32::MAX {
+                    continue;
+                }
+                let offset = id - 1;
+                let mut buf = [0u16; 128];
+                let _ = menu.GetCommandString(
+                    offset as usize,
+                    GCS_VERBW,
+                    None,
+                    PSTR(buf.as_mut_ptr() as *mut u8),
+                    buf.len() as u32,
+                );
+                let len = buf.iter().position(|&c| c == 0).unwrap_or(buf.len());
+                let name = String::from_utf16_lossy(&buf[..len]);
+                if want.iter().any(|w| name.eq_ignore_ascii_case(w)) {
+                    target = Some(offset);
+                }
+                names.push(name);
+            }
+            let offset = target.ok_or("no 'Pin to taskbar' command in the shortcut's menu")?;
+            let info = CMINVOKECOMMANDINFO {
+                cbSize: std::mem::size_of::<CMINVOKECOMMANDINFO>() as u32,
+                lpVerb: PCSTR(offset as usize as *const u8),
+                nShow: 1,
+                ..Default::default()
+            };
+            menu.InvokeCommand(&info).map_err(es)?;
+        }
+        Ok(names)
     }
 
-    /// Runs a shell verb on a file, such as "taskbarpin" (Pin to taskbar).
-    fn invoke_verb(path: &Path, verb: &str) -> Result<(), String> {
-        let file = wide(&path.to_string_lossy());
-        let verb = wide(verb);
-        let mut info = SHELLEXECUTEINFOW {
-            cbSize: std::mem::size_of::<SHELLEXECUTEINFOW>() as u32,
-            fMask: SEE_MASK_NOASYNC,
-            lpVerb: PCWSTR(verb.as_ptr()),
-            lpFile: PCWSTR(file.as_ptr()),
-            nShow: 1,
-            ..Default::default()
-        };
-        unsafe { ShellExecuteExW(&mut info) }.map_err(es)
+    /// Asks the shell for the shortcut's right-click menu and chooses "Pin to taskbar", the same
+    /// as doing it by hand. The menu's command names are written to the log.
+    fn pin_via_context_menu(path: &Path, log_dir: &Path) -> Result<(), String> {
+        let _com = Com::new();
+        let wide: Vec<u16> = path
+            .to_string_lossy()
+            .encode_utf16()
+            .chain(std::iter::once(0))
+            .collect();
+        unsafe {
+            let mut pidl: *mut ITEMIDLIST = std::ptr::null_mut();
+            SHParseDisplayName(PCWSTR(wide.as_ptr()), None::<&IBindCtx>, &mut pidl, 0, None)
+                .map_err(es)?;
+            let mut child: *mut ITEMIDLIST = std::ptr::null_mut();
+            let folder: IShellFolder =
+                SHBindToParent(pidl, Some(&mut child as *mut _)).map_err(es)?;
+            let apidl = [child as *const ITEMIDLIST];
+            let menu: IContextMenu = folder
+                .GetUIObjectOf(HWND::default(), &apidl, None)
+                .map_err(es)?;
+            let hmenu = CreatePopupMenu().map_err(es)?;
+            let result = (|| -> Result<(), String> {
+                menu.QueryContextMenu(hmenu, 0, 1, 0x7FFF, CMF_NORMAL)
+                    .ok()
+                    .map_err(es)?;
+                let names = run_menu_command(&menu, hmenu, &["taskbarpin", "pintotaskbar"])?;
+                log(log_dir, &format!("menu commands: {}", names.join(", ")));
+                Ok(())
+            })();
+            let _ = DestroyMenu(hmenu);
+            result
+        }
     }
 
     /// Creates (or re-creates, when renamed) the taskbar pin for a stack and returns its path.
@@ -245,16 +311,9 @@ mod imp {
                 path.exists()
             ),
         );
-        // The same action as right-click > Pin to taskbar. The first verb that works is used.
-        for verb in ["taskbarpin", "pintotaskbar"] {
-            let r = invoke_verb(&path, verb);
-            log(
-                log_dir,
-                &format!("verb {verb}: {r:?}, exists={}", path.exists()),
-            );
-            if r.is_ok() {
-                break;
-            }
+        match pin_via_context_menu(&path, log_dir) {
+            Ok(()) => log(log_dir, "pinned through the shortcut's context menu"),
+            Err(e) => log(log_dir, &format!("context menu pin FAILED: {e}")),
         }
         restart_explorer();
         log(
