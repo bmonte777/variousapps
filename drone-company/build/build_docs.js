@@ -28,7 +28,7 @@ th{background:${C.graphite};color:#fff;text-align:left;padding:1.6mm 2mm;font-we
 `;
 const fillHl=s=>s.replace(/\[FILL:[^\]]*\]/g,m=>`<span class="fill">${m}</span>`);
 function html(tokenList,pages){let body='',h1s=[];let id=0;
- const lead=new Set();tokenList.forEach((t,i)=>{if(t.type==='table'&&WIDE(t)){let j=i-1,n=0;while(j>=0&&n<3&&(tokenList[j].type==='space'||tokenList[j].type==='paragraph'||(tokenList[j].type==='heading'&&tokenList[j].depth>=2))){if(tokenList[j].type!=='space'){lead.add(tokenList[j]);n++}j--}}});
+ const lead=new Set();tokenList.forEach((t,i)=>{if(t.type==='table'&&WIDE(t)){let j=i-1,n=0;while(j>=0&&n<6&&(tokenList[j].type==='space'||tokenList[j].type==='paragraph'||(tokenList[j].type==='heading'&&tokenList[j].depth>=2))){if(tokenList[j].type!=='space'){lead.add(tokenList[j]);n++}j--}}});
  let leadBuf='';const add=(h,t)=>{if(lead.has(t))leadBuf+=h;else body+=h};
  for(const t of tokenList){
   if(t.type==='heading'){if(t.depth===1){const a='c'+(++id);h1s.push({a,text:t.text});body+=`<h1 id="${a}">${esc(t.text)}</h1>`}else add(`<h${t.depth}>${fillHl(marked.parseInline(t.text))}</h${t.depth}>`,t)}
@@ -76,7 +76,7 @@ function buildDocx(){const P=11906-2*1134,Lw=16838-2*907;const secs=[];let cur=[
   else if(t.type==='heading')cur.push(new D.Paragraph({heading:h[t.depth-1],children:runs(t.text,{})}));
   else if(t.type==='paragraph')cur.push(new D.Paragraph({spacing:{after:110,line:276},children:runs(t.text,{size:20})}));
   else if(t.type==='list'){for(const it of t.items){const txt=it.tokens.filter(x=>x.type==='text').map(x=>x.text).join(' ');cur.push(new D.Paragraph({numbering:{reference:t.ordered?'num':'bul',level:0,instance:t.ordered?(bm*100+Math.round(t.start||1)):0},spacing:{after:50},children:runs(txt,{size:20})}))}}
-  else if(t.type==='table'){if(WIDE(t)){const lead=cur.splice(cur.length-Math.min(leadN,3),Math.min(leadN,3));flush(false);cur.push(...lead);cur.push(dtable(t,Lw,14));flush(true)}else{cur.push(dtable(t,P,16));cur.push(new D.Paragraph({spacing:{after:120},children:[]}))}}
+  else if(t.type==='table'){if(WIDE(t)){const lead=cur.splice(cur.length-Math.min(leadN,6),Math.min(leadN,6));flush(false);cur.push(...lead);cur.push(dtable(t,Lw,14));flush(true)}else{cur.push(dtable(t,P,16));cur.push(new D.Paragraph({spacing:{after:120},children:[]}))}}
   else if(t.type==='blockquote'){cur.push(new D.Paragraph({indent:{left:300},spacing:{after:110},children:runs(t.text,{size:20,italics:true})}))}
   leadN=isLead?leadN+1:0}
  flush(false);
