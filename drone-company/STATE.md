@@ -1,7 +1,7 @@
 # STATE — drone-company build
 
 **Status:** IN_PROGRESS
-**Last updated:** 2026-11-08T19:28Z
+**Last updated:** 2026-11-08T19:33Z
 **Branch:** `drone-company` (all work is committed here, not on `main`)
 
 ## Decisions made (FINAL, 2026-11-08, from Bruno)
