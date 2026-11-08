@@ -1,0 +1,1 @@
+<?php get_header(); ?><section class="hero"><div class="wrap"><p class="eyebrow">404</p><h1><?php echo esc_html( vt_t( '404t' ) ); ?></h1><p class="lead"><?php echo esc_html( vt_t( '404p' ) ); ?></p><div class="cta"><a class="btn grad" href="<?php echo esc_url( vt_home_url() ); ?>"><?php echo esc_html( vt_t( '404b' ) ); ?></a></div></div></section><?php get_footer();
