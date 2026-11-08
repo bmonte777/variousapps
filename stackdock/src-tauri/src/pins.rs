@@ -73,7 +73,9 @@ mod imp {
         CoCreateInstance, CoInitializeEx, CoUninitialize, IPersistFile, CLSCTX_INPROC_SERVER,
         COINIT_APARTMENTTHREADED,
     };
-    use windows::Win32::UI::Shell::{IShellLinkW, ShellLink};
+    use windows::Win32::UI::Shell::{
+        IShellLinkW, ShellExecuteExW, ShellLink, SEE_MASK_NOASYNC, SHELLEXECUTEINFOW,
+    };
 
     fn es<E: Display>(e: E) -> String {
         e.to_string()
@@ -154,6 +156,41 @@ mod imp {
         std::thread::sleep(std::time::Duration::from_millis(1200));
     }
 
+    /// Appends a line to pin.log in StackDock's data folder, so pinning can be followed.
+    fn log(dir: &Path, msg: &str) {
+        use std::io::Write;
+        if let Ok(mut f) = std::fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(dir.join("pin.log"))
+        {
+            let secs = std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map(|d| d.as_secs())
+                .unwrap_or(0);
+            let _ = writeln!(f, "[{secs}] {msg}");
+        }
+    }
+
+    fn wide(s: &str) -> Vec<u16> {
+        s.encode_utf16().chain(std::iter::once(0)).collect()
+    }
+
+    /// Runs a shell verb on a file, such as "taskbarpin" (Pin to taskbar).
+    fn invoke_verb(path: &Path, verb: &str) -> Result<(), String> {
+        let file = wide(&path.to_string_lossy());
+        let verb = wide(verb);
+        let mut info = SHELLEXECUTEINFOW {
+            cbSize: std::mem::size_of::<SHELLEXECUTEINFOW>() as u32,
+            fMask: SEE_MASK_NOASYNC,
+            lpVerb: PCWSTR(verb.as_ptr()),
+            lpFile: PCWSTR(file.as_ptr()),
+            nShow: 1,
+            ..Default::default()
+        };
+        unsafe { ShellExecuteExW(&mut info) }.map_err(es)
+    }
+
     /// Creates (or re-creates, when renamed) the taskbar pin for a stack and returns its path.
     pub fn pin(
         icons_dir: &Path,
@@ -180,15 +217,50 @@ mod imp {
             path = folder.join(format!("{base} ({stack_id}).lnk"));
         }
 
+        let log_dir = icons_dir.parent().unwrap_or(icons_dir);
         let exe = std::env::current_exe().map_err(es)?;
-        create_shortcut(
+        log(
+            log_dir,
+            &format!(
+                "pin '{name}' id={stack_id} exe={} folder={}",
+                exe.display(),
+                folder.display()
+            ),
+        );
+        if let Err(e) = create_shortcut(
             &path,
             &exe,
             &format!("{ARG} {stack_id}"),
             &icon,
             &format!("StackDock - {name}"),
-        )?;
+        ) {
+            log(log_dir, &format!("shortcut FAILED: {e}"));
+            return Err(e);
+        }
+        log(
+            log_dir,
+            &format!(
+                "shortcut written: {} exists={}",
+                path.display(),
+                path.exists()
+            ),
+        );
+        // The same action as right-click > Pin to taskbar. The first verb that works is used.
+        for verb in ["taskbarpin", "pintotaskbar"] {
+            let r = invoke_verb(&path, verb);
+            log(
+                log_dir,
+                &format!("verb {verb}: {r:?}, exists={}", path.exists()),
+            );
+            if r.is_ok() {
+                break;
+            }
+        }
         restart_explorer();
+        log(
+            log_dir,
+            &format!("after explorer restart: exists={}", path.exists()),
+        );
         Ok(path.to_string_lossy().into_owned())
     }
 
