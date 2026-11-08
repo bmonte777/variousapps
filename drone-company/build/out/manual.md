@@ -17,6 +17,13 @@ Every remaining [FILL: item] is highlighted yellow. Search the document for "[FI
 # Document control
 
 | | |
+| | |
+| | |
+| | |
+| | |
+| | |
+| | |
+| | |
 |---|---|
 | **Document** | Operations Manual, Specific Category |
 | **Operator** | Vectrotor, [FILL: full registered company name and form] |
@@ -85,6 +92,7 @@ This manual sets out how Vectrotor plans, conducts and controls UAS operations i
 | SM | Safety Manager |
 | TMPR | Tactical Mitigation Performance Requirement |
 | VO | Visual Observer |
+
 # Part A: General
 
 ## 1.1 Opening statement
@@ -201,6 +209,7 @@ No alcohol within 8 hours, and a limit of 0.2 g/L or lower where a stricter nati
 | Minimum rest between duties | 11 hours |
 | Days off | At least 1 in 7 |
 | After night work (employment rotation) | Crew declares any night shift in the previous 24 hours; no flying within 11 hours of its end |
+
 # Part B: Procedures
 
 The RPIC may delay or cancel any flight. The RPIC is responsible for safe conduct from pre-flight to post-flight.
@@ -390,6 +399,7 @@ As in section 2.8, with these additions: IMU warm-up and LiDAR calibration fligh
 - **GDPR procedures.** Faces and private windows are not imaged where avoidable. Cameras face the task. Images showing identifiable persons are masked before delivery. A legitimate interest assessment is kept for each recurring service. People may request information via [FILL: data protection contact email].
 - **Client data.** Data is stored on encrypted drives and in access-controlled cloud storage. Access is limited to named staff. Data is deleted per contract, by default 12 months after delivery. DJI cloud sync is switched off unless the client agrees.
 - **Security of equipment.** UAS and data cards are locked away when not in use.
+
 # Part C: Flight areas and concept of operations
 
 The Operational Volume is the Flight Geography plus the Contingency Volume. The Ground Risk Buffer surrounds it. Whole-OV-plus-GRB is the CGA for operations that claim a CGA.
@@ -461,6 +471,13 @@ Copy this section for each location or area type agreed with ANAC.
 ### Flight area: [FILL: name of flight area]
 
 | | |
+| | |
+| | |
+| | |
+| | |
+| | |
+| | |
+| | |
 |---|---|
 | **Description and KML file** | [FILL: location, boundaries, KML filename] |
 | **Airspace class and zones** | [FILL: class, CTR or UAS zone details] |
@@ -470,6 +487,7 @@ Copy this section for each location or area type agreed with ANAC.
 | **CGA arrangements** | [FILL: barriers, marshals, municipal permission reference] |
 | **ANSP coordination** | [FILL: NAV Portugal arrangement if in controlled airspace] |
 | **Local ERP information** | [FILL: nearest hospital, fire station, police, ATC contact] |
+
 # Part D: Training
 
 All staff are trained under this part. The Training Lead keeps records (Annex C).
@@ -555,6 +573,7 @@ Before each operation the RPIC completes the ERP checklist (Annex C), including 
 ## 5.6 After an emergency
 
 Preserve data, write down statements before leaving the site, notify authorities within the time limits in Part B, and hold a safety review. Operations do not resume until the AM agrees.
+
 # Part T: Technical
 
 ## 6.1 DJI Matrice 5T
@@ -656,6 +675,7 @@ Updates are installed only after the Maintenance Lead has read the release notes
 | Generator | As maker's schedule | As maker's schedule |
 
 Technical logbooks and work orders use the forms in Annex C.
+
 # Annex A: SORA 2.5 assessment per service line
 
 This assessment follows the ten-step SORA 2.5 process adopted through ED Decision 2025/018/R. Keep it under version control and sign it as a separate controlled document when submitting.
@@ -744,6 +764,7 @@ Adjacent area size is taken from Part C. Containment robustness is set per fligh
 | GNSS multipath at facade | RTK with radar distance control; manual fallback |
 | Wind accelerated between buildings | Anemometer at height; company limits below manufacturer limits |
 | Glare or low-contrast obstacle | VO position at side, spotter on far side |
+
 # Annex B: OSO compliance matrix
 
 Prepared for SAIL II, which is the result in Annex A. Scenario S2 without the M2 claim would be SAIL III, requiring the stricter robustness in the third column. Sign this matrix when submitting. Compare it against the current EASA text first.
@@ -771,6 +792,7 @@ Prepared for SAIL II, which is the result in Annex A. Scenario S2 without the M2
 NR = not required, L = low, M = medium, H = high. Source for robustness per SAIL: JARUS SORA 2.5, as reproduced in UK CAA CAP 3017.
 
 **Signed:** [FILL: Accountable Manager name, signature, date]
+
 # Annex C: Forms and checklists
 
 Print or use as tablet forms. Tick each item.
@@ -825,6 +847,13 @@ Print or use as tablet forms. Tick each item.
 ## C.4 Site assessment form
 
 | | |
+| | |
+| | |
+| | |
+| | |
+| | |
+| | |
+| | |
 |---|---|
 | Job and client | |
 | Address, GPS | |
@@ -850,6 +879,10 @@ Print or use as tablet forms. Tick each item.
 | | | | | | | | |
 | | | | | | | | |
 | | | | | | | | |
+| | | | | | | | |
+| | | | | | | | |
+| | | | | | | | |
+| | | | | | | | |
 
 Scores of 15 or above stop the operation until reduced. Scores of 8 to 14 need SM acceptance.
 
@@ -870,11 +903,22 @@ Scores of 15 or above stop the operation until reduced. Scores of 8 to 14 need S
 | | | | | | | | | | |
 | | | | | | | | | | |
 | | | | | | | | | | |
+| | | | | | | | | | |
+| | | | | | | | | | |
+| | | | | | | | | | |
+| | | | | | | | | | |
+| | | | | | | | | | |
 
 ## C.8 Pilot logbook
 
 | Date | Type | Hours | Function (RPIC, VO, etc) | Task | Night | Hose-fed | Signature |
 |---|---|---|---|---|---|---|---|
+| | | | | | | | |
+| | | | | | | | |
+| | | | | | | | |
+| | | | | | | | |
+| | | | | | | | |
+| | | | | | | | |
 | | | | | | | | |
 | | | | | | | | |
 
@@ -884,9 +928,22 @@ Scores of 15 or above stop the operation until reduced. Scores of 8 to 14 need S
 |---|---|---|---|---|---|---|---|
 | | | | | | | | |
 | | | | | | | | |
+| | | | | | | | |
+| | | | | | | | |
+| | | | | | | | |
+| | | | | | | | |
+| | | | | | | | |
+| | | | | | | | |
 
 ## C.10 Maintenance work order
 
+| | |
+| | |
+| | |
+| | |
+| | |
+| | |
+| | |
 | | |
 |---|---|
 | Work order number, date | |
@@ -900,6 +957,13 @@ Scores of 15 or above stop the operation until reduced. Scores of 8 to 14 need S
 
 ## C.11 Occurrence report form
 
+| | |
+| | |
+| | |
+| | |
+| | |
+| | |
+| | |
 | | |
 |---|---|
 | Date, time, location | |
@@ -920,11 +984,23 @@ Scores of 15 or above stop the operation until reduced. Scores of 8 to 14 need S
 |---|---|---|---|---|---|
 | | | | | | |
 | | | | | | |
+| | | | | | |
+| | | | | | |
+| | | | | | |
+| | | | | | |
+| | | | | | |
+| | | | | | |
 
 ## C.13 Authorised personnel list
 
 | Name | Authorised as | UAS types | Valid until | Approved by |
 |---|---|---|---|---|
+| | | | | |
+| | | | | |
+| | | | | |
+| | | | | |
+| | | | | |
+| | | | | |
 | | | | | |
 | | | | | |
 
@@ -934,3 +1010,10 @@ Scores of 15 or above stop the operation until reduced. Scores of 8 to 14 need S
 |---|---|---|---|---|---|---|
 | | | | | | | |
 | | | | | | | |
+| | | | | | | |
+| | | | | | | |
+| | | | | | | |
+| | | | | | | |
+| | | | | | | |
+| | | | | | | |
+

@@ -1,7 +1,7 @@
 # STATE — drone-company build
 
-**Status:** IN_PROGRESS
-**Last updated:** 2026-11-08T20:01Z
+**Status:** COMPLETE
+**Last updated:** 2026-11-08T20:04Z
 **Branch:** `drone-company` (all work is committed here, not on `main`)
 
 ## Decisions made (FINAL, 2026-11-08, from Bruno)
@@ -15,11 +15,12 @@
 
 ## Finished items
 - Step 1: repo attached, BRIEF.md saved word for word, STATE.md created, scheduled task created (trig_01YKqKVBr9b3bahaWwv8dsrL, auto-approved).
+- Final checks 2026-11-08: Excel formulas recalculated and input-tested; theme installed by zip upload in WordPress 7.2 beta on SQLite; demo imported with WordPress Importer code; 70 URLs crawled, 280 Day/Night desktop/phone layout checks passed; forms, language switching, schema tested. PDFs reviewed as contact sheets plus readable samples.
 - Step 2: research saved in `research/`; decisions final.
 - Deliverable 5: `deliverables/tools/Vectrotor_Quote_Calculator.xlsx` and `Vectrotor_Startup_and_Financial_Model.xlsx` built by `build/build_quote.py` and `build/build_finance.py` (recalc'd, zero errors).
 
 ## Exact next step
-WordPress theme built and passed automated test (70 pages, Day/Night, desktop/phone). Next: zip theme and demo content in deliverables/wordpress, write installation guide, visual review of site, apply fixes, final checks of Guide/Manual/Excel, then mark COMPLETE and delete scheduled task trig_01YKqKVBr9b3bahaWwv8dsrL.
+None. Build complete. Remaining actions are Bruno's: the [FILL] items, .pt check and ANAC air-risk question.
 
 ## Known limitation
 .com availability checked by registry lookup: no record found for tessaero, prumair, alvaero, claraltura, lumaltura (2026-11-08). .pt availability could NOT be checked automatically: the .pt registry lookup refused the automated request, and the follow-up lookup page was refused. Do not work around this; Bruno must check .pt himself.

@@ -20,10 +20,10 @@ const css=`${font('Geist','geist-latin-wght-normal.woff2','100 900')}${font('Gei
 .toc{break-after:page}.toc h2{font-size:24pt;font-weight:600;letter-spacing:-.02em;margin:0 0 8mm}.toc a{display:flex;justify-content:space-between;color:${C.ink};text-decoration:none;padding:2.2mm 0;border-bottom:.3pt solid #d9dce2;font-size:10.5pt}.toc a span:last-child{font:9pt GeistMono;color:${C.muted}}
 h1{font-size:25pt;line-height:1.1;letter-spacing:-.025em;font-weight:600;margin:0 0 7mm;break-before:page;padding-top:3mm;border-top:1.2mm solid transparent;border-image:linear-gradient(90deg,${C.thermal_low},${C.thermal_mid} 60%,${C.thermal_high}) 1}
 h2{font-size:14.5pt;font-weight:600;letter-spacing:-.015em;margin:7mm 0 2.5mm;break-after:avoid}h3{font-size:11.5pt;font-weight:600;margin:5mm 0 2mm;break-after:avoid}h4{font-size:10pt;font-weight:600;margin:4mm 0 1mm;break-after:avoid}
-p{margin:0 0 2.6mm}ul,ol{margin:0 0 3mm;padding-left:5mm}li{margin-bottom:1mm}a{color:${C.thermal_low}}strong{font-weight:600}code{font:9pt GeistMono}
+p{margin:0 0 2.6mm}ul,ol{margin:0 0 3mm;padding-left:5mm}li{margin-bottom:1mm}a{color:${C.thermal_low}}strong{font-weight:600}code{font:9pt GeistMono}td:empty{height:8mm}pre{font:9pt GeistMono;background:#eef0f4;padding:3mm;border-radius:1.5mm;white-space:pre-wrap}
 table{width:100%;border-collapse:collapse;margin:2mm 0 5mm;font-size:8.3pt;line-height:1.35}thead{display:table-header-group}tr{break-inside:avoid}
 th{background:${C.graphite};color:#fff;text-align:left;padding:1.6mm 2mm;font-weight:600}td{padding:1.5mm 2mm;border-bottom:.3pt solid #d9dce2;vertical-align:top}
-.kv td:first-child{width:20%;font-weight:600;color:${C.muted}}.kv{font-size:9pt}.widewrap{page:wide}.widewrap table{font-size:7.4pt}.widewrap td,.widewrap th{padding:1.1mm 1.4mm}
+.kv td:first-child{width:32%;font-weight:600;color:${C.muted}}.kv{font-size:9pt}.widewrap{page:wide}.widewrap table{font-size:7.4pt}.widewrap td,.widewrap th{padding:1.1mm 1.4mm}
 .check{display:inline-block;width:3mm;height:3mm;border:.4pt solid ${C.ink};margin-right:1.5mm}.fill{background:#FFF3B0;padding:0 .8mm}
 `;
 const fillHl=s=>s.replace(/\[FILL:[^\]]*\]/g,m=>`<span class="fill">${m}</span>`);
@@ -63,7 +63,7 @@ function dtable(t,totalW,fontSz){const kv=t.header.every(h=>!h.text.trim());cons
  const b={style:D.BorderStyle.SINGLE,size:2,color:'D9DCE2'};const borders={top:b,bottom:b,left:b,right:b};const mar={top:50,bottom:50,left:70,right:70};
  const mk=(txt,w,o={})=>new D.TableCell({width:{size:w,type:D.WidthType.DXA},borders,margins:mar,shading:o.fill?{type:D.ShadingType.CLEAR,fill:o.fill,color:'auto'}:undefined,children:[new D.Paragraph({spacing:{before:0,after:0},children:runs(txt||'',{size:fontSz,color:o.color,bold:o.bold})})]});
  const tr=[];if(!kv)tr.push(new D.TableRow({tableHeader:true,children:t.header.map((h,i)=>mk(h.text,W[i],{fill:C.graphite.slice(1),color:'FFFFFF',bold:true}))}));
- for(const r of t.rows)tr.push(new D.TableRow({cantSplit:true,children:r.map((c,i)=>mk(c.text,W[i],kv&&i===0?{bold:true,color:'6B7380'}:{}))}));
+ for(const r of t.rows)tr.push(new D.TableRow({cantSplit:true,height:r.some(c=>!c.text.trim())?{value:440,rule:D.HeightRule.ATLEAST}:undefined,children:r.map((c,i)=>mk(c.text,W[i],kv&&i===0?{bold:true,color:'6B7380'}:{}))}));
  return new D.Table({width:{size:totalW,type:D.WidthType.DXA},columnWidths:W,rows:tr})}
 function buildDocx(){const P=11906-2*1134,Lw=16838-2*907;const secs=[];let cur=[];const hdrs=[];
  const page=(land)=>({size:land?{width:11906,height:16838,orientation:D.PageOrientation.LANDSCAPE}:{width:11906,height:16838},margin:land?{top:907,bottom:907,left:907,right:907}:{top:1134,bottom:1134,left:1134,right:1134}});
@@ -77,6 +77,7 @@ function buildDocx(){const P=11906-2*1134,Lw=16838-2*907;const secs=[];let cur=[
   else if(t.type==='paragraph')cur.push(new D.Paragraph({spacing:{after:110,line:276},children:runs(t.text,{size:20})}));
   else if(t.type==='list'){for(const it of t.items){const txt=it.tokens.filter(x=>x.type==='text').map(x=>x.text).join(' ');cur.push(new D.Paragraph({numbering:{reference:t.ordered?'num':'bul',level:0,instance:t.ordered?(bm*100+Math.round(t.start||1)):0},spacing:{after:50},children:runs(txt,{size:20})}))}}
   else if(t.type==='table'){if(WIDE(t)){const lead=cur.splice(cur.length-Math.min(leadN,6),Math.min(leadN,6));flush(false);cur.push(...lead);cur.push(dtable(t,Lw,14));flush(true)}else{cur.push(dtable(t,P,16));cur.push(new D.Paragraph({spacing:{after:120},children:[]}))}}
+  else if(t.type==='code'){cur.push(new D.Paragraph({spacing:{after:120},shading:{type:D.ShadingType.CLEAR,fill:'EEF0F4',color:'auto'},children:[new D.TextRun({text:t.text,font:'Courier New',size:18})]}))}
   else if(t.type==='blockquote'){cur.push(new D.Paragraph({indent:{left:300},spacing:{after:110},children:runs(t.text,{size:20,italics:true})}))}
   leadN=isLead?leadN+1:0}
  flush(false);
