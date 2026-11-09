@@ -37,9 +37,9 @@
   const srcH = $derived(crop ? crop.h : height);
   const range = $derived(keptRange(doc, duration));
   const clip = $derived(Math.max(0, range[1] - range[0]));
-  const changed = $derived(!!crop || doc.mute || (duration > 0 && isTrimmed(doc, duration)) || effMax > 0);
   /** The chosen size, or Original when the video is already smaller than it. */
   const effMax = $derived(settings.videoMaxShort > 0 && Math.min(srcW, srcH) > settings.videoMaxShort ? settings.videoMaxShort : 0);
+  const changed = $derived(!!crop || doc.mute || (duration > 0 && isTrimmed(doc, duration)) || effMax > 0);
   const gifW = $derived(Math.min(settings.gifWidth, srcW || settings.gifWidth));
   const gifH = $derived(srcW ? Math.round((srcH * gifW) / srcW) : 0);
 

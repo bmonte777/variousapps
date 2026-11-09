@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import Icon from './Icon.svelte';
   import VideoExportSheet from './VideoExportSheet.svelte';
   import { readDoc, writeDoc, frameToCapture, type CaptureEntry } from '../lib/native';
@@ -23,9 +23,10 @@
   let video = $state<HTMLVideoElement>();
   let ready = $state(false);
   let failed = $state('');
-  let vw = $state(entry.width || 0);
-  let vh = $state(entry.height || 0);
-  let duration = $state(entry.duration || 0);
+  // The editor is rebuilt for each video, so the starting values are read once.
+  let vw = $state(untrack(() => entry.width || 0));
+  let vh = $state(untrack(() => entry.height || 0));
+  let duration = $state(untrack(() => entry.duration || 0));
   let cur = $state(0);
   let playing = $state(false);
   let cropMode = $state(false);
