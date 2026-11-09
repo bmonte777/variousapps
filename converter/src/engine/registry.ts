@@ -1,6 +1,7 @@
 import { Decimal } from './decimal';
 import { evalExpr } from './expr';
 import type { Category, Unit } from './types';
+import { PREFIXABLE, PREFIXES, prefixed } from './prefixes';
 import { CATEGORY_DEFS, GROUP_ORDER } from './data';
 
 function build(): Category[] {
@@ -35,7 +36,13 @@ export function getCategory(id: string): Category | undefined {
   return byId.get(id);
 }
 export function getUnit(uid: string): Unit | undefined {
-  return unitByUid.get(uid);
+  const direct = unitByUid.get(uid);
+  if (direct) return direct;
+  // "category.unit~k" is a unit with an SI prefix that the tables do not list
+  const [baseUid, sym] = uid.split('~');
+  const base = sym ? unitByUid.get(baseUid) : undefined;
+  const p = base ? PREFIXES.find((x) => x.symbol === sym) : undefined;
+  return base && p && PREFIXABLE.has(base.uid) ? prefixed(base, p) : undefined;
 }
 
 export interface Group { name: string; categories: Category[] }
@@ -61,7 +68,6 @@ function add(m: Map<string, Unit[]>, key: string, u: Unit) {
 CATEGORIES.forEach((c) =>
   c.units.forEach((u) => {
     add(exact, u.symbol.trim(), u);
-    add(exact, u.id, u);
     add(loose, norm(u.symbol), u);
     add(loose, norm(u.name), u);
     (u.aliases ?? []).forEach((a) => {
@@ -84,6 +90,8 @@ export function findUnit(text: string, hintCategory?: string, hintDim?: readonly
   push(loose.get(n));
   if (n.endsWith('es')) push(loose.get(n.slice(0, -2)));
   if (n.endsWith('s')) push(loose.get(n.slice(0, -1)));
+  const fromPrefix = tries.length ? null : findPrefixed(raw);
+  if (fromPrefix) return { unit: fromPrefix, others: [] };
   for (const list of tries) {
     let pick = list;
     if (hintCategory) {
@@ -95,6 +103,23 @@ export function findUnit(text: string, hintCategory?: string, hintDim?: readonly
       if (same.length) pick = same;
     }
     return { unit: pick[0], others: pick.slice(1) };
+  }
+  return null;
+}
+
+function findPrefixed(raw: string): Unit | null {
+  const low = norm(raw);
+  for (const p of PREFIXES) {
+    for (const uid of PREFIXABLE) {
+      const base = unitByUid.get(uid);
+      if (!base) continue;
+      const symbols = [base.symbol, ...(base.aliases ?? []).filter((a) => a.length <= 3)];
+      const bySymbol = (raw.startsWith(p.symbol) || (p.symbol === 'µ' && raw.startsWith('u'))) &&
+        symbols.includes(raw.slice(p.symbol === 'µ' && raw.startsWith('u') ? 1 : p.symbol.length));
+      const names = [norm(base.name), ...(base.aliases ?? []).map(norm)].filter((a) => a.length > 3);
+      const byName = low.startsWith(p.name) && names.some((n) => n === low.slice(p.name.length) || n + 's' === low.slice(p.name.length));
+      if (bySymbol || byName) return prefixed(base, p);
+    }
   }
   return null;
 }

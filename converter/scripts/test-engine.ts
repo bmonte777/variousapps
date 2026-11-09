@@ -122,7 +122,7 @@ eq(String(p('1,234.5', 'point')), '1234.5', 'parse point');
 eq(String(p('abc')), 'undefined', 'parse junk');
 
 // ---- sentences ----
-function q(t: string) { const r = parseQuery(t, 'point'); if (!r.ok) throw new Error(`${t}: ${r.error}`); return r.parsed; }
+function q(t: string) { const r = parseQuery(t, 'point'); if (!r.ok) throw new Error(`${t}: ${r.error}`); if (!r.parsed) throw new Error(`${t}: compound`); return r.parsed; }
 {
   const a = q('26.2 mi to km');
   eq(a.from.uid, 'length.mi', 'sentence from'); eq(a.to?.uid ?? '', 'length.km', 'sentence to');
@@ -141,6 +141,37 @@ function q(t: string) { const r = parseQuery(t, 'point'); if (!r.ok) throw new E
 for (const bad of ['5 ft to kg', 'hello', '5 zorks to cm']) {
   const r = parseQuery(bad, 'point');
   if (r.ok) fail(`"${bad}" should not parse`); else ok();
+}
+
+// ---- more reference values ----
+const refs2: [string, string, string, string][] = [
+  ['1', 'force.lbf', 'force.n', '4.4482216152605'], ['1', 'force.kgf', 'force.n', '9.80665'], ['1', 'torque.lbfft', 'torque.nm', '1.3558179483314'],
+  ['1', 'density.gcm3', 'density.kgm3', '1000'], ['1', 'density.lbft3', 'density.kgm3', '16.01846337396'], ['1', 'frequency.rpm', 'frequency.hz', '0.0166666666666667'],
+  ['1', 'acceleration.g', 'acceleration.ms2', '9.80665'], ['1', 'flowvol.galmin', 'flowvol.lmin', '3.785411784'], ['1', 'flowvol.ft3min', 'flowvol.ls', '0.47194745'],
+  ['1', 'dynvisc.cp', 'dynvisc.pas', '0.001'], ['1', 'kinvisc.cst', 'kinvisc.m2s', '1e-6'], ['1', 'thermcond.btu', 'thermcond.wmk', '1.7307346'],
+  ['1', 'specheat.btulb', 'specheat.jkgk', '4186.8'], ['10', 'tempdiff.dc', 'tempdiff.df', '18'], ['5', 'pace.minkm', 'pace.minmi', '8.04672'],
+  ['1', 'current.a', 'current.ma', '1000'], ['1', 'voltage.kv', 'voltage.v', '1000'], ['1', 'resistance.kohm', 'resistance.ohm', '1000'],
+  ['1', 'capacitance.uf', 'capacitance.nf', '1000'], ['1', 'charge.ah', 'charge.c', '3600'], ['1', 'charge.mah', 'charge.c', '3.6'],
+  ['1', 'fluxdensity.t', 'fluxdensity.g', '10000'], ['1000', 'hfield.oe', 'hfield.am', '79577.4715459477'],
+  ['1', 'illuminance.fc', 'illuminance.lx', '10.7639104167097'], ['1', 'luminance.fl', 'luminance.nit', '3.4262590996353'], ['1', 'activity.ci', 'activity.bq', '3.7e10'],
+  ['1', 'absdose.gy', 'absdose.rad', '100'], ['1', 'eqdose.sv', 'eqdose.rem', '100'], ['1', 'exposure.r', 'exposure.ckg', '2.58e-4'],
+  ['1', 'molarity.moll', 'molarity.mmoll', '1000'], ['100', 'massconc.mgdl', 'massconc.gl', '1'], ['1', 'massfrac.pct', 'massfrac.ppm', '10000'],
+  ['1', 'datarate.mbs', 'datarate.mbit', '8'], ['100', 'datarate.mbit', 'datarate.mbs', '12.5'],
+  ['1', 'hlength.covado', 'hlength.cm', '66'], ['1', 'hlength.shaku', 'hlength.cm', '30.3030303'], ['1', 'hmass.arroba', 'hmass.kg', '14.688'],
+  ['1', 'hmass.tola', 'hmass.g', '11.6638038'], ['1', 'harea.tsubo', 'harea.m2', '3.30578512'], ['1', 'hvolume.almude', 'hvolume.l', '16.8'],
+  ['1', 'hvolume.sho', 'hvolume.l', '1.8039'], ['1', 'hvolume.koku', 'hvolume.l', '180.39'], ['1', 'hvolume.canada', 'hvolume.l', '1.4'],
+];
+for (const [v, a, b, e] of refs2) near(c(v, a, b), e, '1e-5', `${v} ${a} -> ${b}`);
+
+// ---- prefixes and compound units ----
+{
+  const r = parseQuery('3 GN to kN', 'point'); if (!r.ok || !r.parsed) fail('GN to kN'); else near(convert(r.parsed.value, r.parsed.from, r.parsed.to!), '3000000', '1e-9', 'GN to kN');
+  const m = parseQuery('2 microlitres to mL', 'point'); if (!m.ok || !m.parsed) fail('microlitres'); else near(convert(m.parsed.value, m.parsed.from, m.parsed.to!), '0.002', '1e-9', 'microlitres');
+  const k = parseQuery('9.81 kg*m/s^2 to N', 'point'); if (!k.ok || !k.compound) fail('kg*m/s^2'); else near(k.compound.result!, '9.81', '1e-9', 'kg*m/s^2');
+  const w = parseQuery('1 kW*h to MJ', 'point'); if (!w.ok || !w.compound) fail('kW*h'); else near(w.compound.result!, '3.6', '1e-9', 'kW*h');
+  const a = parseQuery('1 N*m to lbf*ft', 'point'); if (!a.ok || !a.compound) fail('N*m'); else near(a.compound.result!, '0.7375621493', '1e-8', 'N*m to lbf*ft');
+  const d = parseQuery('100 km/h to m/s', 'point'); if (!d.ok) fail('km/h'); else ok();
+  const bad = parseQuery('1 kg*m to N', 'point'); if (bad.ok) fail('dimension mismatch should fail'); else ok();
 }
 
 console.log(`${passed} checks passed, ${failed} failed, ${CATEGORIES.length} categories, ${CATEGORIES.reduce((n, x) => n + x.units.length, 0)} units`);

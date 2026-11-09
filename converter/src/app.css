@@ -1,33 +1,101 @@
-/* Slide Rule (working default until the UI direction is chosen):
-   a quiet instrument look, one red cursor, numbers set large. */
+/* Five looks, each with Day and Night. The look is chosen in Settings (data-style on <html>);
+   Day/Night follows the device unless the person picks one (data-theme). */
 :root {
-  --bg: #EEF1F2; --panel: #FFFFFF; --panel2: #E6EBED; --ink: #12202A; --muted: #55646E;
-  --line: #C3CCD2; --accent: #C8341B; --accent-ink: #FFFFFF; --focus: #2F5BEA;
   --display: "Bricolage Grotesque Variable", "Segoe UI", system-ui, sans-serif;
   --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  --serif: "IBM Plex Serif", Georgia, serif;
+  --r: 6px;
   color-scheme: light;
 }
+:root[data-style="sliderule"] { --bg:#EEF1F2;--panel:#FFFFFF;--panel2:#E6EBED;--ink:#12202A;--muted:#55646E;--line:#C3CCD2;--accent:#C8341B;--accent-ink:#FFFFFF;--focus:#2F5BEA; }
+:root[data-style="calibration"] { --bg:#F6F3EA;--panel:#FFFDF6;--panel2:#EFEAD8;--ink:#1D2433;--muted:#5B6070;--line:#B9B5A3;--accent:#1F4FA3;--accent-ink:#FFFFFF;--focus:#1F4FA3; }
+:root[data-style="tiles"] { --bg:#F4F1FB;--panel:#FFFFFF;--panel2:#E9E4F7;--ink:#1B1530;--muted:#625C78;--line:#D9D2EE;--accent:#5B3DF5;--accent-ink:#FFFFFF;--focus:#5B3DF5; }
+:root[data-style="prompt"] { --bg:#F3F5EE;--panel:#FBFCF7;--panel2:#E7EBDD;--ink:#17220F;--muted:#566349;--line:#B8C2A8;--accent:#B3470A;--accent-ink:#FFFFFF;--focus:#1B6FD0; }
+:root[data-style="dial"] { --bg:#F1EFEA;--panel:#FFFFFF;--panel2:#E8E5DD;--ink:#211C14;--muted:#6B6354;--line:#D3CDBF;--accent:#0F7A66;--accent-ink:#FFFFFF;--focus:#0F7A66; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0F161B; --panel: #16222A; --panel2: #1C2A34; --ink: #E3ECF1; --muted: #8DA0AB;
-    --line: #33434D; --accent: #FF7A59; --accent-ink: #0F161B; --focus: #8FA8FF; color-scheme: dark;
-  }
+  :root[data-style="sliderule"]:not([data-theme="light"]) { --bg:#0F161B;--panel:#16222A;--panel2:#1C2A34;--ink:#E3ECF1;--muted:#8DA0AB;--line:#33434D;--accent:#FF7A59;--accent-ink:#0F161B;--focus:#8FA8FF; color-scheme: dark; }
+  :root[data-style="calibration"]:not([data-theme="light"]) { --bg:#10151F;--panel:#171E2B;--panel2:#1E2736;--ink:#E6E9F2;--muted:#97A0B8;--line:#3A4560;--accent:#F2B84B;--accent-ink:#10151F;--focus:#F2B84B; color-scheme: dark; }
+  :root[data-style="tiles"]:not([data-theme="light"]) { --bg:#14102A;--panel:#1D1838;--panel2:#272047;--ink:#EFEBFF;--muted:#A59FC4;--line:#3B3363;--accent:#A892FF;--accent-ink:#14102A;--focus:#A892FF; color-scheme: dark; }
+  :root[data-style="prompt"]:not([data-theme="light"]) { --bg:#0B0F0A;--panel:#111810;--panel2:#182215;--ink:#C9F2B5;--muted:#7FA06F;--line:#2C3D26;--accent:#FFB347;--accent-ink:#0B0F0A;--focus:#7DD3FC; color-scheme: dark; }
+  :root[data-style="dial"]:not([data-theme="light"]) { --bg:#10110F;--panel:#191B18;--panel2:#222520;--ink:#EDEBE3;--muted:#9B9887;--line:#383B34;--accent:#3DD6B0;--accent-ink:#10110F;--focus:#3DD6B0; color-scheme: dark; }
 }
-:root[data-theme="dark"] {
-  --bg: #0F161B; --panel: #16222A; --panel2: #1C2A34; --ink: #E3ECF1; --muted: #8DA0AB;
-  --line: #33434D; --accent: #FF7A59; --accent-ink: #0F161B; --focus: #8FA8FF; color-scheme: dark;
-}
+:root[data-style="sliderule"][data-theme="dark"] { --bg:#0F161B;--panel:#16222A;--panel2:#1C2A34;--ink:#E3ECF1;--muted:#8DA0AB;--line:#33434D;--accent:#FF7A59;--accent-ink:#0F161B;--focus:#8FA8FF; color-scheme: dark; }
+:root[data-style="calibration"][data-theme="dark"] { --bg:#10151F;--panel:#171E2B;--panel2:#1E2736;--ink:#E6E9F2;--muted:#97A0B8;--line:#3A4560;--accent:#F2B84B;--accent-ink:#10151F;--focus:#F2B84B; color-scheme: dark; }
+:root[data-style="tiles"][data-theme="dark"] { --bg:#14102A;--panel:#1D1838;--panel2:#272047;--ink:#EFEBFF;--muted:#A59FC4;--line:#3B3363;--accent:#A892FF;--accent-ink:#14102A;--focus:#A892FF; color-scheme: dark; }
+:root[data-style="prompt"][data-theme="dark"] { --bg:#0B0F0A;--panel:#111810;--panel2:#182215;--ink:#C9F2B5;--muted:#7FA06F;--line:#2C3D26;--accent:#FFB347;--accent-ink:#0B0F0A;--focus:#7DD3FC; color-scheme: dark; }
+:root[data-style="dial"][data-theme="dark"] { --bg:#10110F;--panel:#191B18;--panel2:#222520;--ink:#EDEBE3;--muted:#9B9887;--line:#383B34;--accent:#3DD6B0;--accent-ink:#10110F;--focus:#3DD6B0; color-scheme: dark; }
+
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
-body {
-  background: var(--bg); color: var(--ink); font: 400 16px/1.5 var(--body);
-  -webkit-text-size-adjust: 100%; overflow-x: hidden;
-}
+body { background: var(--bg); color: var(--ink); font: 400 16px/1.5 var(--body); -webkit-text-size-adjust: 100%; overflow-x: hidden; }
 #app { min-height: 100%; }
-button, input, select { font: inherit; color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .mono { font-family: var(--mono); }
 ::selection { background: var(--accent); color: var(--accent-ink); }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* ---------- Calibration Sheet: graph paper, serif, square corners, ruled tables ---------- */
+:root[data-style="calibration"] { --r: 0px; --display: var(--serif); --body: var(--serif); }
+:root[data-style="calibration"] body {
+  background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 24px 24px; background-position: -1px -1px; background-blend-mode: multiply;
+}
+:root[data-style="calibration"] .shell { background: color-mix(in srgb, var(--bg) 88%, transparent); }
+:root[data-style="calibration"] h1 { text-transform: uppercase; letter-spacing: .14em; font-size: 1rem !important; border: 2px solid var(--ink); padding: .5rem .7rem; }
+:root[data-style="calibration"] .side-card, :root[data-style="calibration"] .io .side { border: 1px solid var(--ink); box-shadow: 4px 4px 0 var(--line); }
+:root[data-style="calibration"] .all li { border-bottom: 1px dotted var(--ink); }
+:root[data-style="calibration"] .big { font-weight: 600; }
+:root[data-style="calibration"] .rule { display: none; }
+:root[data-style="calibration"] .all { grid-template-columns: repeat(auto-fill, minmax(21rem, 1fr)); }
+
+/* ---------- Tile Atlas: soft rounded tiles, touch-sized targets ---------- */
+:root[data-style="tiles"] { --r: 18px; }
+:root[data-style="tiles"] .io .side, :root[data-style="tiles"] .fields { border: 0; box-shadow: 0 2px 0 var(--line), 0 14px 28px -18px rgb(40 20 120 / .35); }
+:root[data-style="tiles"] .rail ul { display: grid; grid-template-columns: 1fr 1fr; gap: .35rem; }
+:root[data-style="tiles"] .rail ul button { border: 0; border-radius: 12px; padding: .7rem .6rem; min-height: 3rem; background: var(--tint, var(--panel)); font-weight: 500; line-height: 1.2; }
+:root[data-style="tiles"] .rail li:nth-child(5n+1) button { --tint: color-mix(in srgb, #7C5CFF 18%, var(--panel)); }
+:root[data-style="tiles"] .rail li:nth-child(5n+2) button { --tint: color-mix(in srgb, #00B894 20%, var(--panel)); }
+:root[data-style="tiles"] .rail li:nth-child(5n+3) button { --tint: color-mix(in srgb, #FF8A3D 22%, var(--panel)); }
+:root[data-style="tiles"] .rail li:nth-child(5n+4) button { --tint: color-mix(in srgb, #2D9CDB 22%, var(--panel)); }
+:root[data-style="tiles"] .rail li:nth-child(5n) button { --tint: color-mix(in srgb, #FF5E8A 20%, var(--panel)); }
+:root[data-style="tiles"] .rail ul button.on { outline: 2px solid var(--accent); border-left: 0; }
+:root[data-style="tiles"] .body { grid-template-columns: 19rem minmax(0, 1fr) !important; }
+:root[data-style="tiles"] .rule { display: none; }
+:root[data-style="tiles"] .swap { background: var(--accent); color: var(--accent-ink); border: 0; }
+:root[data-style="tiles"] select, :root[data-style="tiles"] input { min-height: 2.9rem; }
+
+/* ---------- Prompt Line: terminal, all mono, no ornament ---------- */
+:root[data-style="prompt"] { --r: 0px; --display: var(--mono); --body: var(--mono); }
+:root[data-style="prompt"] body { font-size: 15px; }
+:root[data-style="prompt"] h1::before { content: "$ "; color: var(--accent); }
+:root[data-style="prompt"] h1 { font-weight: 500 !important; }
+:root[data-style="prompt"] .io .side, :root[data-style="prompt"] .fields, :root[data-style="prompt"] .pop { border-style: dashed; }
+:root[data-style="prompt"] .big { font-weight: 500; letter-spacing: 0; }
+:root[data-style="prompt"] .big::before { content: "= "; color: var(--accent); }
+:root[data-style="prompt"] .rule { display: none; }
+:root[data-style="prompt"] #typego, :root[data-style="prompt"] .tg input { border-color: var(--accent); }
+:root[data-style="prompt"] .swap { border-radius: 0; }
+:root[data-style="prompt"] .top { position: sticky; }
+:root[data-style="prompt"] .body { grid-template-columns: 12.5rem minmax(0, 1fr) !important; }
+
+/* ---------- Dial: centred, one round readout ---------- */
+:root[data-style="dial"] .body { grid-template-columns: 14rem minmax(0, 1fr); }
+:root[data-style="dial"] .conv .io { grid-template-columns: 1fr; justify-items: center; max-width: 34rem; margin: 0 auto; width: 100%; }
+:root[data-style="dial"] .conv .io .side { width: 100%; }
+:root[data-style="dial"] .conv .swap { transform: rotate(90deg); }
+:root[data-style="dial"] .conv .io .side:last-child { order: 3; border: 0; background: transparent; align-items: center; }
+:root[data-style="dial"] .conv .io .side:last-child > label, :root[data-style="dial"] .conv .io .side:last-child > select { max-width: 24rem; }
+:root[data-style="dial"] .res {
+  width: min(18rem, 78vw); aspect-ratio: 1; border-radius: 50%; margin: .8rem auto; padding: 1.5rem;
+  border: 10px solid var(--panel2); border-top-color: var(--accent); border-right-color: var(--accent);
+  flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: .1rem;
+  background: var(--panel); box-shadow: inset 0 0 0 1px var(--line);
+}
+:root[data-style="dial"] .res .big { font-size: clamp(1.4rem, 5vw, 2.1rem); }
+:root[data-style="dial"] .rule { display: none; }
+:root[data-style="dial"] .head { justify-content: center; }
+:root[data-style="dial"] .math { text-align: center; }
+@media (max-width: 860px) { :root[data-style="tiles"] .body, :root[data-style="prompt"] .body { grid-template-columns: 1fr !important; } }

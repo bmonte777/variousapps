@@ -3,6 +3,8 @@ import { convert, ConversionError } from './convert';
 import { parseNumber } from './format';
 import { findUnit } from './registry';
 import type { Unit } from './types';
+import { parseCompound, type Compound } from './compound';
+import { sameDim } from './types';
 
 export interface Parsed {
   /** Total value, expressed in the first unit written. */
@@ -14,8 +16,18 @@ export interface Parsed {
   mixed: boolean;
 }
 
+/** A sentence made of unit expressions, such as "9.81 kg*m/s^2 to N". */
+export interface ParsedCompound {
+  value: Decimal;
+  from: Compound;
+  to?: Compound;
+  /** value converted into `to`, present when both sides are known and compatible. */
+  result?: Decimal;
+}
+
 export type ParseResult =
-  | { ok: true; parsed: Parsed }
+  | { ok: true; parsed: Parsed; compound?: undefined }
+  | { ok: true; compound: ParsedCompound; parsed?: undefined }
   | { ok: false; error: string };
 
 const SPLIT = /\s+(?:to|into|as|->|=>|=|→)\s+/i;
@@ -60,7 +72,22 @@ export function parseQuery(text: string, decimal: 'comma' | 'point' = 'comma', h
   if (!pairs.length) return { ok: false, error: '' };
 
   const first = findUnit(pairs[0].unitText, hintCategory);
-  if (!first) return { ok: false, error: `Unknown unit "${pairs[0].unitText}".` };
+  if (!first) {
+    // not a single unit: try a unit expression such as kg*m/s^2
+    const fromC = pairs.length === 1 ? parseCompound(pairs[0].unitText) : null;
+    if (!fromC) return { ok: false, error: `Unknown unit "${pairs[0].unitText}".` };
+    if ('error' in fromC) return { ok: false, error: fromC.error };
+    let toC: Compound | undefined;
+    if (parts[1]) {
+      const t = parseCompound(parts[1], fromC.dim);
+      if (!t) return { ok: false, error: `Unknown unit "${parts[1].trim()}".` };
+      if ('error' in t) return { ok: false, error: t.error };
+      if (!sameDim(fromC.dim, t.dim)) return { ok: false, error: `"${pairs[0].unitText}" and "${parts[1].trim()}" measure different things.` };
+      toC = t;
+    }
+    const v = pairs[0].n;
+    return { ok: true, compound: { value: v, from: fromC, to: toC, result: toC ? v.mul(fromC.f).div(toC.f) : undefined } };
+  }
   let total = pairs[0].n;
   for (let i = 1; i < pairs.length; i++) {
     const m = findUnit(pairs[i].unitText, first.unit.category, first.unit.dim);
@@ -75,7 +102,15 @@ export function parseQuery(text: string, decimal: 'comma' | 'point' = 'comma', h
   let to: Unit | undefined;
   if (parts[1]) {
     const m = findUnit(parts[1], first.unit.category, first.unit.dim);
-    if (!m) return { ok: false, error: `Unknown unit "${parts[1].trim()}".` };
+    if (!m) {
+      const t = first.unit.o.isZero() && !first.unit.inverse ? parseCompound(parts[1], first.unit.dim) : null;
+      if (t && !('error' in t)) {
+        if (!sameDim(first.unit.dim, t.dim)) return { ok: false, error: `${first.unit.name} cannot be converted to "${parts[1].trim()}".` };
+        const fromC: Compound = { f: first.unit.f, dim: first.unit.dim, text: pairs[0].unitText };
+        return { ok: true, compound: { value: total, from: fromC, to: t, result: total.mul(fromC.f).div(t.f) } };
+      }
+      return { ok: false, error: t && 'error' in t ? t.error : `Unknown unit "${parts[1].trim()}".` };
+    }
     if (m.unit.dim.some((x, i) => x !== first.unit.dim[i])) {
       return { ok: false, error: `${first.unit.name} cannot be converted to ${m.unit.name}.` };
     }
