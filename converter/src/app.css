@@ -1,0 +1,33 @@
+/* Slide Rule (working default until the UI direction is chosen):
+   a quiet instrument look, one red cursor, numbers set large. */
+:root {
+  --bg: #EEF1F2; --panel: #FFFFFF; --panel2: #E6EBED; --ink: #12202A; --muted: #55646E;
+  --line: #C3CCD2; --accent: #C8341B; --accent-ink: #FFFFFF; --focus: #2F5BEA;
+  --display: "Bricolage Grotesque Variable", "Segoe UI", system-ui, sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0F161B; --panel: #16222A; --panel2: #1C2A34; --ink: #E3ECF1; --muted: #8DA0AB;
+    --line: #33434D; --accent: #FF7A59; --accent-ink: #0F161B; --focus: #8FA8FF; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0F161B; --panel: #16222A; --panel2: #1C2A34; --ink: #E3ECF1; --muted: #8DA0AB;
+  --line: #33434D; --accent: #FF7A59; --accent-ink: #0F161B; --focus: #8FA8FF; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--bg); color: var(--ink); font: 400 16px/1.5 var(--body);
+  -webkit-text-size-adjust: 100%; overflow-x: hidden;
+}
+#app { min-height: 100%; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.mono { font-family: var(--mono); }
+::selection { background: var(--accent); color: var(--accent-ink); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
