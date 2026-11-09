@@ -324,6 +324,11 @@ final class ScreenRecorder {
         long done = 0;
         MediaCodec.BufferInfo info = new MediaCodec.BufferInfo();
         try {
+            // A first stretch of silence gets the AAC encoder to describe its format straight away,
+            // so the file can start even if nothing is playing yet.
+            startUs = nowUs();
+            feed(new short[frames * 2], frames, bytes, startUs, info);
+            done += frames;
             while (!stopping) {
                 int n;
                 int micN = 0;
