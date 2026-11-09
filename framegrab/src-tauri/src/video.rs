@@ -620,7 +620,8 @@ pub fn begin(app: AppHandle, region: Region, opts: RecOptions, main_was_visible:
     let encoder = pick_encoder(&app);
     {
         let st = app.state::<VideoState>();
-        if let Some(r) = st.rec.lock().unwrap().as_mut() {
+        let mut g = st.rec.lock().unwrap();
+        if let Some(r) = g.as_mut() {
             r.encoder = encoder;
         }
     }
@@ -647,7 +648,8 @@ pub fn begin(app: AppHandle, region: Region, opts: RecOptions, main_was_visible:
     }
     {
         let st = app.state::<VideoState>();
-        if let Some(r) = st.rec.lock().unwrap().as_mut() {
+        let mut g = st.rec.lock().unwrap();
+        if let Some(r) = g.as_mut() {
             r.count = 0;
         }
     }
@@ -661,7 +663,8 @@ pub fn begin(app: AppHandle, region: Region, opts: RecOptions, main_was_visible:
         let stop = Arc::new(AtomicBool::new(false));
         spawn_click_watch(app.clone(), region, stop.clone());
         let st = app.state::<VideoState>();
-        if let Some(r) = st.rec.lock().unwrap().as_mut() {
+        let mut g = st.rec.lock().unwrap();
+        if let Some(r) = g.as_mut() {
             r.clicks_stop = Some(stop);
         }
     }
@@ -854,7 +857,8 @@ pub async fn rec_pause(app: AppHandle) -> Result<(), String> {
     if let Some(run) = run {
         let seg = tauri::async_runtime::spawn_blocking(move || stop_running(run)).await.map_err(|e| e.to_string())?;
         let st = app.state::<VideoState>();
-        if let Some(r) = st.rec.lock().unwrap().as_mut() {
+        let mut g = st.rec.lock().unwrap();
+        if let Some(r) = g.as_mut() {
             r.segments.push(seg);
         }
     }
@@ -914,7 +918,8 @@ pub fn stop(app: &AppHandle) {
     if let Some(run) = run {
         let seg = stop_running(run);
         let st = app.state::<VideoState>();
-        if let Some(r) = st.rec.lock().unwrap().as_mut() {
+        let mut g = st.rec.lock().unwrap();
+        if let Some(r) = g.as_mut() {
             r.segments.push(seg);
         }
     }

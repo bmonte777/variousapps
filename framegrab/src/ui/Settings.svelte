@@ -142,9 +142,68 @@
       <input type="range" min="0.35" max="1" step="0.05" bind:value={settings.bubbleOpacity} onchange={() => { saveSettings(); onBubbleChange(); }} />
     </label>
     {#if platform === 'android'}
-      <p class="note">Drag the button to move it; it settles against the nearest edge. Long-press it to open Framegrab.</p>
+      <p class="note">Tap to take a screenshot. Long-press for Record screen, Record an area and Open Framegrab. While recording, a tap stops it. Drag the button to move it; it settles against the nearest edge.</p>
     {:else}
-      <p class="note">Drag the button to move it. Right-click it for full screen, all screens and delays.</p>
+      <p class="note">Drag the button to move it. Right-click it for full screen, all screens, recording and delays. While recording, a click stops it.</p>
+    {/if}
+  </section>
+
+  <section>
+    <h2>Recording video</h2>
+    <div class="line">
+      <span>
+        Sound
+        <small>{settings.recSound === 'none' ? 'Videos are silent.' : settings.recSound === 'system' ? 'What the device plays is recorded.' : 'What the device plays and what the microphone hears.'}{platform === 'android' && settings.recSound !== 'none' ? ' Some apps keep their sound out of recordings.' : ''}</small>
+      </span>
+      <div class="seg" role="radiogroup" aria-label="Sound">
+        {#each [['none', 'No sound'], ['system', 'Device sound'], ['both', 'Device and mic']] as [id, label]}
+          <button role="radio" aria-checked={settings.recSound === id} class:on={settings.recSound === id} onclick={() => { set('recSound', id as 'none'); onBubbleChange(); }}>{label}</button>
+        {/each}
+      </div>
+    </div>
+    <div class="line">
+      <span>
+        Video size
+        <small>The largest the shorter side gets. Smaller files and lighter work for the {platform === 'android' ? 'phone' : 'PC'}.</small>
+      </span>
+      <div class="seg" role="radiogroup" aria-label="Video size">
+        {#each [[0, 'Screen size'], [1080, '1080p'], [720, '720p']] as [v, label]}
+          <button role="radio" aria-checked={settings.recMaxShort === v} class:on={settings.recMaxShort === v} onclick={() => { set('recMaxShort', v as number); onBubbleChange(); }}>{label}</button>
+        {/each}
+      </div>
+    </div>
+    <div class="line">
+      <span>Frames per second <small>60 is smoother for games and scrolling; 30 makes smaller files.</small></span>
+      <div class="seg" role="radiogroup" aria-label="Frames per second">
+        {#each [30, 60] as f}
+          <button role="radio" aria-checked={settings.recFps === f} class:on={settings.recFps === f} onclick={() => { set('recFps', f as 30 | 60); onBubbleChange(); }}>{f} fps</button>
+        {/each}
+      </div>
+    </div>
+    <label class="line check">
+      <span>Count down 3, 2, 1 before recording</span>
+      <input type="checkbox" checked={settings.recCountdown} onchange={(e) => { set('recCountdown', (e.currentTarget as HTMLInputElement).checked); onBubbleChange(); }} />
+    </label>
+    {#if platform === 'windows'}
+      <label class="line check">
+        <span>Show the mouse pointer</span>
+        <input type="checkbox" checked={settings.recCursor} onchange={(e) => set('recCursor', (e.currentTarget as HTMLInputElement).checked)} />
+      </label>
+      <label class="line check">
+        <span>
+          Highlight mouse clicks
+          <small>A ring appears in the video wherever you click.</small>
+        </span>
+        <input type="checkbox" checked={settings.recClicks} onchange={(e) => set('recClicks', (e.currentTarget as HTMLInputElement).checked)} />
+      </label>
+    {:else}
+      <label class="line check">
+        <span>
+          Hide the floating button while recording
+          <small>Android records anything on screen, the button too. Stop from the notification or the Record tile instead.</small>
+        </span>
+        <input type="checkbox" checked={settings.recHideBubble} onchange={(e) => { set('recHideBubble', (e.currentTarget as HTMLInputElement).checked); onBubbleChange(); }} />
+      </label>
     {/if}
   </section>
 
@@ -212,7 +271,7 @@
 
   <section>
     <h2>About</h2>
-    <p class="note">Framegrab {__APP_VERSION__}. Screenshots stay inside the app until you save, copy or share them, and edits never change the original capture.</p>
+    <p class="note">Framegrab {__APP_VERSION__}. Screenshots and recordings stay inside the app until you save, copy or share them, and edits never change the original capture.</p>
     {#if platform === 'windows' && libDir}
       <div class="btns">
         <button class="ghost small" onclick={() => reveal(libDir)}><Icon name="folder" size={16} />Open the library folder</button>

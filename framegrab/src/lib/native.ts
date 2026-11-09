@@ -7,6 +7,7 @@ import { makeSamples } from './samples';
 
 export interface CaptureEntry {
   id: string;
+  kind: 'image' | 'video';
   path: string;
   thumb: string;
   hasEdits: boolean;
@@ -14,7 +15,9 @@ export interface CaptureEntry {
   width: number;
   height: number;
   bytes: number;
-  /** URL for <img> */
+  /** Seconds (videos only). */
+  duration: number;
+  /** URL for <img> / <video> */
   src: string;
   thumbSrc: string;
 }
@@ -26,18 +29,39 @@ export interface Rect {
   h: number;
 }
 
+export interface RecStatus {
+  phase: 'idle' | 'countdown' | 'starting' | 'recording' | 'paused' | 'finishing';
+  count: number;
+  /** Recorded time before the current stretch. */
+  elapsedMs: number;
+  /** Wall-clock start of the current stretch (ms since 1970), 0 when not recording. */
+  segmentStart: number;
+  sound: boolean;
+}
+
+export const IDLE: RecStatus = { phase: 'idle', count: 0, elapsedMs: 0, segmentStart: 0, sound: false };
+
+export interface Pending {
+  id?: string;
+  pick?: boolean;
+  action?: string;
+  purpose?: 'pick' | 'record' | 'edit';
+}
+
 export interface AndroidStatus {
   running: boolean;
   overlay: boolean;
   notifications: boolean;
   xiaomi: boolean;
+  mic: boolean;
   sdk: number;
-  pending?: { id?: string; pick?: boolean; action?: string };
+  rec?: RecStatus;
+  pending?: Pending;
 }
 
 interface FramegrabPlugin {
   status(): Promise<AndroidStatus>;
-  takePending(): Promise<{ id?: string; pick?: boolean; action?: string }>;
+  takePending(): Promise<Pending>;
   openOverlaySettings(): Promise<void>;
   openAppSettings(): Promise<void>;
   openXiaomiPermissions(): Promise<void>;
@@ -60,7 +84,26 @@ interface FramegrabPlugin {
   saveOriginal(o: { id: string; name: string }): Promise<{ location: string }>;
   share(o: { data: string; name: string; mime: string }): Promise<void>;
   copyImage(o: { data: string }): Promise<void>;
-  addListener(event: 'captured' | 'open' | 'session', cb: (d: any) => void): Promise<PluginListenerHandle>;
+  requestMic(): Promise<void>;
+  startRecording(o: { crop?: Rect; discardId?: string; leave?: boolean }): Promise<void>;
+  areaForRecording(): Promise<void>;
+  pauseRecording(): Promise<void>;
+  resumeRecording(): Promise<void>;
+  stopRecording(): Promise<void>;
+  exportVideo(o: {
+    id: string;
+    start?: number;
+    end?: number;
+    crop?: Rect;
+    mute: boolean;
+    maxShort: number;
+    width: number;
+    height: number;
+    name: string;
+    action: 'save' | 'share';
+  }): Promise<{ location?: string }>;
+  importImage(o: { data: string }): Promise<{ id: string }>;
+  addListener(event: 'captured' | 'open' | 'session' | 'recState' | 'videoProgress', cb: (d: any) => void): Promise<PluginListenerHandle>;
 }
 
 export const Framegrab = registerPlugin<FramegrabPlugin>('Framegrab');
@@ -100,15 +143,17 @@ async function previewStore() {
     preview = {
       entries: samples.map((s, i) => ({
         id: s.id,
+        kind: s.kind,
+        duration: s.duration,
         path: s.url,
-        thumb: s.url,
+        thumb: s.thumb,
         hasEdits: false,
         mtime: Date.now() - i * 3_600_000,
         width: s.width,
         height: s.height,
         bytes: s.bytes,
         src: s.url,
-        thumbSrc: s.url,
+        thumbSrc: s.thumb,
       })),
       docs: new Map(),
     };
@@ -123,7 +168,14 @@ export async function listCaptures(): Promise<CaptureEntry[]> {
   else if (isTauri) raw = await tauriInvoke('list_captures');
   else return [...(await previewStore()).entries];
   return Promise.all(
-    raw.map(async (e) => ({ ...e, src: await fileUrl(e.path, e.mtime), thumbSrc: await fileUrl(e.thumb || e.path, e.mtime) })),
+    raw.map(async (e) => ({
+      ...e,
+      kind: e.kind === 'video' ? 'video' : 'image',
+      duration: e.duration || 0,
+      src: await fileUrl(e.path, e.mtime),
+      // a video without a thumbnail shows its own first frame
+      thumbSrc: e.thumb ? await fileUrl(e.thumb, e.mtime) : e.kind === 'video' ? '' : await fileUrl(e.path, e.mtime),
+    })),
   );
 }
 
@@ -291,3 +343,174 @@ function downloadBlob(b: Blob, name: string) {
 }
 
 export { tauriInvoke };
+
+// ---------------------------------------------------------------- recording
+import type { Settings } from './settings.svelte';
+import type { VideoDoc, VRect } from './video/vdoc';
+import { cleanCrop, keptRange, isTrimmed } from './video/vdoc';
+
+export function recOptions(st: Settings, instant: boolean) {
+  return {
+    fps: st.recFps,
+    maxShort: st.recMaxShort,
+    cursor: st.recCursor,
+    systemAudio: st.recSound !== 'none',
+    mic: st.recSound === 'both',
+    clicks: st.recClicks,
+    countdown: st.recCountdown ? 3 : 0,
+    instant,
+  };
+}
+
+/** Windows: pick an area / window ('region') or take the screen under the pointer ('full'). */
+export async function recordWindows(mode: 'region' | 'full', st: Settings) {
+  if (!isTauri) return;
+  await tauriInvoke('capture_start', { mode, delay: 0, instant: st.afterCapture === 'save', record: recOptions(st, st.afterCapture === 'save') });
+}
+
+export async function recStatus(): Promise<RecStatus> {
+  if (isTauri) return tauriInvoke<RecStatus>('rec_status');
+  if (isAndroid) return (await Framegrab.status()).rec ?? IDLE;
+  return IDLE;
+}
+
+export async function recPause() {
+  if (isTauri) return tauriInvoke('rec_pause');
+  if (isAndroid) return Framegrab.pauseRecording();
+}
+
+export async function recResume() {
+  if (isTauri) return tauriInvoke('rec_resume');
+  if (isAndroid) return Framegrab.resumeRecording();
+}
+
+export async function recStop() {
+  if (isTauri) return tauriInvoke('rec_stop');
+  if (isAndroid) return Framegrab.stopRecording();
+}
+
+/** Recorded time so far, in ms. */
+export function recElapsed(s: RecStatus, now = Date.now()): number {
+  return s.elapsedMs + (s.phase === 'recording' && s.segmentStart ? Math.max(0, now - s.segmentStart) : 0);
+}
+
+// ---------------------------------------------------------------- video export
+export interface VideoExportOptions {
+  format: 'mp4' | 'gif';
+  maxShort: number;
+  gifWidth: number;
+  gifFps: number;
+  name: string;
+  /** Windows: 'save' (export folder), 'saveas' (exact path), 'copy' (file on the clipboard). Android: 'save' or 'share'. */
+  action: 'save' | 'saveas' | 'copy' | 'share';
+  path?: string;
+  dir?: string;
+}
+
+/** Exports a recording with its edits; returns where it went. */
+export async function exportVideo(entry: CaptureEntry, doc: VideoDoc, o: VideoExportOptions, onProgress?: (f: number) => void): Promise<SaveResult> {
+  const [a, b] = keptRange(doc, entry.duration || 0);
+  const trimmed = entry.duration > 0 && isTrimmed(doc, entry.duration);
+  const crop = cleanCrop(doc.crop, entry.width, entry.height);
+  if (isTauri) {
+    const { getCurrentWebviewWindow } = await import('@tauri-apps/api/webviewWindow');
+    const un = await getCurrentWebviewWindow().listen<{ id: string; fraction: number }>('video-progress', (e) => {
+      if (e.payload.id === entry.id) onProgress?.(e.payload.fraction);
+    });
+    try {
+      const path = await tauriInvoke<string>('video_export', {
+        id: entry.id,
+        opts: {
+          start: trimmed ? a : null,
+          end: trimmed ? b : null,
+          crop,
+          mute: doc.mute,
+          format: o.format,
+          maxShort: o.maxShort,
+          gifWidth: o.gifWidth,
+          gifFps: o.gifFps,
+          dir: o.dir || null,
+          path: o.path || null,
+          name: o.name,
+          clipboard: o.action === 'copy',
+        },
+      });
+      return { location: path, path };
+    } finally {
+      un();
+    }
+  }
+  if (isAndroid) {
+    if (o.format === 'gif') {
+      const { makeGif } = await import('./video/gif');
+      const blob = await makeGif({ src: entry.src, start: a, end: b || entry.duration, crop, width: o.gifWidth, fps: o.gifFps, onProgress });
+      if (o.action === 'share') {
+        await shareImage(blob, o.name);
+        return { location: 'shared' };
+      }
+      return saveExport(blob, o.name);
+    }
+    const sub = await Framegrab.addListener('videoProgress', (d: { id: string; fraction: number }) => {
+      if (d.id === entry.id) onProgress?.(d.fraction);
+    });
+    try {
+      const r = await Framegrab.exportVideo({
+        id: entry.id,
+        start: trimmed ? a : undefined,
+        end: trimmed ? b : undefined,
+        crop: crop ?? undefined,
+        mute: doc.mute,
+        maxShort: o.maxShort,
+        width: entry.width,
+        height: entry.height,
+        name: o.name,
+        action: o.action === 'share' ? 'share' : 'save',
+      });
+      return { location: r.location || (o.action === 'share' ? 'shared' : 'Movies/Framegrab') };
+    } finally {
+      sub.remove();
+    }
+  }
+  // Browser preview: GIFs can be made in the page, videos are downloaded as they are.
+  if (o.format === 'gif') {
+    const { makeGif } = await import('./video/gif');
+    const blob = await makeGif({ src: entry.src, start: a, end: b || entry.duration, crop, width: o.gifWidth, fps: o.gifFps, onProgress });
+    downloadBlob(blob, o.name);
+  } else {
+    const blob = await (await fetch(entry.src)).blob();
+    downloadBlob(blob, o.name.replace(/\.mp4$/, blob.type.includes('webm') ? '.webm' : '.mp4'));
+  }
+  return { location: 'Downloads' };
+}
+
+/** Windows: ask where to save the exported video. Returns null when cancelled. */
+export async function askVideoPath(name: string, ext: 'mp4' | 'gif'): Promise<string | null> {
+  if (!isTauri) return null;
+  const { save } = await import('@tauri-apps/plugin-dialog');
+  const path = await save({ defaultPath: name, filters: [{ name: ext === 'gif' ? 'GIF animation' : 'MP4 video', extensions: [ext] }] });
+  return path || null;
+}
+
+/** Saves the frame at `time` as a new screenshot (crop applied); returns its id. */
+export async function frameToCapture(entry: CaptureEntry, time: number, crop: VRect | null, video?: HTMLVideoElement): Promise<string> {
+  const c = cleanCrop(crop, entry.width, entry.height);
+  if (isTauri) return tauriInvoke<string>('video_frame', { id: entry.id, time, crop: c });
+  if (!video) throw new Error('The video is not ready');
+  const { frameToPng } = await import('./video/gif');
+  const png = await frameToPng(video, c);
+  if (isAndroid) return (await Framegrab.importImage({ data: await blobToBase64(png) })).id;
+  // preview: add it to the in-memory library
+  const p = await previewStore();
+  const url = URL.createObjectURL(png);
+  const id = `frame-${Date.now()}`;
+  const w = c ? c.w : video.videoWidth;
+  const h = c ? c.h : video.videoHeight;
+  p.entries.unshift({ id, kind: 'image', duration: 0, path: url, thumb: url, hasEdits: false, mtime: Date.now(), width: w, height: h, bytes: png.size, src: url, thumbSrc: url });
+  return id;
+}
+
+export async function defaultVideoDir(): Promise<string> {
+  if (isTauri) return tauriInvoke<string>('default_video_dir');
+  if (isAndroid) return 'Movies/Framegrab';
+  return 'Downloads';
+}

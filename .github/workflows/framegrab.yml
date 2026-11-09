@@ -32,7 +32,7 @@ jobs:
         with: { node-version: 22, cache: npm, cache-dependency-path: framegrab/package-lock.json }
       - name: Install
         run: npm ci --no-audit --no-fund
-      - name: Editor geometry and export tests
+      - name: Editor geometry, export and video tests
         run: node scripts/test-core.mjs
       - name: Type check
         run: npx svelte-check --tsconfig ./tsconfig.json --threshold error

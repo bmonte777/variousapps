@@ -1,23 +1,37 @@
 <script lang="ts">
   import Icon from './Icon.svelte';
   import { ui, toast, errText, refreshLibrary } from '../lib/ui.svelte';
-  import { removeCaptures, saveExport, type CaptureEntry } from '../lib/native';
+  import { removeCaptures, saveExport, exportVideo, readDoc, type CaptureEntry } from '../lib/native';
   import { encodeEntry, formatInfo } from '../lib/editor/export';
   import { settings, fileName, idDate } from '../lib/settings.svelte';
+  import { formatTime, parseVideoDoc } from '../lib/video/vdoc';
 
   let { onOpen }: { onOpen: (id: string) => void } = $props();
 
   let selecting = $state(false);
   let picked = $state<Set<string>>(new Set());
   let busy = $state(false);
+  let filter = $state<'all' | 'image' | 'video'>('all');
+
+  const counts = $derived({
+    image: ui.entries.filter((e) => e.kind !== 'video').length,
+    video: ui.entries.filter((e) => e.kind === 'video').length,
+  });
+  const shown = $derived(filter === 'all' ? ui.entries : ui.entries.filter((e) => (filter === 'video' ? e.kind === 'video' : e.kind !== 'video')));
+  const noun = (n: number, kind: 'image' | 'video' | 'mixed') =>
+    kind === 'image' ? (n === 1 ? 'screenshot' : 'screenshots') : kind === 'video' ? (n === 1 ? 'video' : 'videos') : n === 1 ? 'item' : 'items';
+  function kindOf(ids: string[]): 'image' | 'video' | 'mixed' {
+    const kinds = new Set(ids.map((id) => (ui.entries.find((x) => x.id === id)?.kind === 'video' ? 'video' : 'image')));
+    return kinds.size === 1 ? ([...kinds][0] as 'image' | 'video') : 'mixed';
+  }
 
   const groups = $derived.by(() => {
     const out: { label: string; items: { e: CaptureEntry; n: number }[] }[] = [];
-    const total = ui.entries.length;
+    const total = shown.length;
     const today = new Date();
     const yest = new Date(Date.now() - 86400000);
     const same = (a: Date, b: Date) => a.toDateString() === b.toDateString();
-    ui.entries.forEach((e, i) => {
+    shown.forEach((e, i) => {
       const d = idDate(e.id);
       const label = same(d, today)
         ? 'Today'
@@ -76,13 +90,15 @@
   async function del() {
     const ids = [...picked];
     if (!ids.length) return;
-    if (!confirm(ids.length === 1 ? 'Delete this screenshot from Framegrab?' : `Delete ${ids.length} screenshots from Framegrab?`)) return;
+    const k = kindOf(ids);
+    if (!confirm(ids.length === 1 ? `Delete this ${noun(1, k)} from Framegrab?` : `Delete ${ids.length} ${noun(ids.length, k)} from Framegrab?`)) return;
     busy = true;
     try {
       await removeCaptures(ids);
       cancelSelect();
       await refreshLibrary();
-      toast(ids.length === 1 ? 'Screenshot deleted' : `${ids.length} screenshots deleted`);
+      const label = noun(ids.length, k);
+      toast(ids.length === 1 ? `${label[0].toUpperCase()}${label.slice(1)} deleted` : `${ids.length} ${label} deleted`);
     } catch (e) {
       toast(`Could not delete: ${errText(e)}`, 'error');
     } finally {
@@ -99,11 +115,17 @@
       for (const id of ids) {
         const e = ui.entries.find((x) => x.id === id);
         if (!e) continue;
-        const blob = await encodeEntry(e, settings.exportFormat, settings.quality, settings.scale);
-        await saveExport(blob, fileName(settings.nameTemplate, info.ext, idDate(id)), settings.exportDir);
+        if (e.kind === 'video') {
+          // videos keep their edits and go out as MP4 at their own size
+          const doc = parseVideoDoc(await readDoc(id));
+          await exportVideo(e, doc, { format: 'mp4', maxShort: 0, gifWidth: 720, gifFps: 15, name: fileName(settings.nameTemplate, 'mp4', idDate(id)), action: 'save', dir: settings.exportDir || undefined });
+        } else {
+          const blob = await encodeEntry(e, settings.exportFormat, settings.quality, settings.scale);
+          await saveExport(blob, fileName(settings.nameTemplate, info.ext, idDate(id)), settings.exportDir);
+        }
         done++;
       }
-      toast(done === 1 ? 'Saved 1 screenshot' : `Saved ${done} screenshots`);
+      toast(`Saved ${done} ${noun(done, kindOf(ids))}`);
       cancelSelect();
     } catch (e) {
       toast(`Saved ${done}, then failed: ${errText(e)}`, 'error');
@@ -113,14 +135,21 @@
   }
 </script>
 
-<section class="lib" aria-label="Screenshots">
+<section class="lib" aria-label="Library">
   <div class="head">
-    <h2>Screenshots</h2>
+    <h2>{counts.video ? 'Library' : 'Screenshots'}</h2>
     {#if ui.entries.length}<span class="count">{ui.entries.length}</span>{/if}
+    {#if counts.video && counts.image}
+      <div class="filter" role="radiogroup" aria-label="Show">
+        {#each [['all', 'All'], ['image', 'Screenshots'], ['video', 'Videos']] as [id, label]}
+          <button role="radio" aria-checked={filter === id} class:on={filter === id} onclick={() => (filter = id as 'all' | 'image' | 'video')}>{label}</button>
+        {/each}
+      </div>
+    {/if}
     <div class="grow"></div>
     {#if selecting}
       <span class="sel">{picked.size} selected</span>
-      <button class="ghost small" onclick={exportPicked} disabled={busy || !picked.size}><Icon name="save" size={16} />Save {formatInfo(settings.exportFormat).label}</button>
+      <button class="ghost small" onclick={exportPicked} disabled={busy || !picked.size}><Icon name="save" size={16} />Save{kindOf([...picked]) === 'video' ? '' : ` ${formatInfo(settings.exportFormat).label}`}</button>
       <button class="ghost small danger" onclick={del} disabled={busy || !picked.size}><Icon name="trash" size={16} />Delete</button>
       <button class="ghost small" onclick={cancelSelect}>Done</button>
     {:else if ui.entries.length}
@@ -129,11 +158,11 @@
   </div>
 
   {#if ui.loading}
-    <p class="empty">Reading your screenshots…</p>
+    <p class="empty">Reading your library…</p>
   {:else if !ui.entries.length}
     <div class="empty-box">
       <Icon name="image" size={34} stroke={1.4} />
-      <p>No screenshots yet. Every capture lands here first, so you can mark it up and export it.</p>
+      <p>Nothing here yet. Every screenshot and recording lands here first, so you can edit it and export it.</p>
     </div>
   {:else}
     {#each groups as g (g.label)}
@@ -153,10 +182,20 @@
                 selecting = true;
                 toggle(e.id);
               }}
-              aria-label={`Screenshot from ${time(e.id)}, ${e.width} by ${e.height}${e.hasEdits ? ', edited' : ''}`}
+              aria-label={`${e.kind === 'video' ? `Video, ${formatTime(e.duration)}` : 'Screenshot'} from ${time(e.id)}, ${e.width} by ${e.height}${e.hasEdits ? ', edited' : ''}`}
             >
               <span class="no" aria-hidden="true">{n}</span>
-              <span class="pic"><img src={e.thumbSrc} alt="" loading="lazy" decoding="async" /></span>
+              <span class="pic">
+                {#if e.thumbSrc}
+                  <img src={e.thumbSrc} alt="" loading="lazy" decoding="async" />
+                {:else if e.kind === 'video'}
+                  <!-- svelte-ignore a11y_media_has_caption -->
+                  <video src={e.src} preload="metadata" muted playsinline></video>
+                {/if}
+                {#if e.kind === 'video'}
+                  <span class="play" aria-hidden="true"><Icon name="play" size={14} stroke={2.2} />{formatTime(e.duration)}</span>
+                {/if}
+              </span>
               <span class="cap">
                 <span>{time(e.id)}</span>
                 <span class="dim">{e.width} × {e.height}</span>
@@ -253,11 +292,53 @@
     background: var(--surface-2);
     overflow: hidden;
   }
-  .pic img {
+  .pic {
+    position: relative;
+  }
+  .pic img,
+  .pic video {
     max-width: 100%;
     max-height: 100%;
     object-fit: contain;
     display: block;
+  }
+  .play {
+    position: absolute;
+    left: 8px;
+    bottom: 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px 3px 6px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.66);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+  }
+  .filter {
+    display: inline-flex;
+    gap: 2px;
+    padding: 3px;
+    margin-left: 6px;
+    border-radius: calc(var(--radius) + 3px);
+    background: var(--surface-2);
+  }
+  .filter button {
+    min-height: 30px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--muted);
+    font: 600 13px var(--font);
+    cursor: pointer;
+  }
+  .filter button.on {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
   }
   .cap {
     display: flex;

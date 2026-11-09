@@ -1,8 +1,9 @@
-// Tests for Framegrab's editor geometry and the PDF writer (pure code, no browser needed).
+// Tests for Framegrab's editor geometry, the PDF writer and the video edit logic (pure code, no browser needed).
 //   node scripts/test-core.mjs
 import assert from 'node:assert/strict';
 import { emptyDoc, rotateDoc, flipDoc, orientedSize, viewRect, clampRect, distToSegment, parseDoc, isEmpty } from '../src/lib/editor/doc.ts';
 import { jpegToPdf } from '../src/lib/editor/pdf.ts';
+import { cleanCrop, keptRange, isTrimmed, parseVideoDoc, scaledSize, formatTime, isEmptyVideoDoc } from '../src/lib/video/vdoc.ts';
 
 let passed = 0;
 const t = (name, fn) => {
@@ -106,6 +107,43 @@ t('PDF wrapper has a valid structure and cross-reference table', () => {
     const off = Number(row.slice(0, 10));
     assert.equal(text.slice(off, off + `${i + 1} 0 obj`.length), `${i + 1} 0 obj`);
   });
+});
+
+t('video trim range is clamped and a full-length trim counts as none', () => {
+  const d = { ...parseVideoDoc(null), trim: [-2, 99] };
+  assert.deepEqual(keptRange(d, 30), [0, 30]);
+  assert.equal(isTrimmed(d, 30), false);
+  assert.equal(isTrimmed({ ...d, trim: [1.5, 30] }, 30), true);
+  assert.deepEqual(keptRange({ ...d, trim: [20, 10] }, 30), [20, 20]);
+});
+
+t('video crop is even, inside the picture, and dropped when it covers everything', () => {
+  assert.equal(cleanCrop({ x: 0, y: 0, w: 1920, h: 1080 }, 1920, 1080), null);
+  assert.deepEqual(cleanCrop({ x: 10.4, y: 20.6, w: 301, h: 199 }, 1920, 1080), { x: 10, y: 21, w: 300, h: 198 });
+  assert.deepEqual(cleanCrop({ x: 1900, y: 1070, w: 500, h: 500 }, 1920, 1080), { x: 1900, y: 1070, w: 20, h: 10 });
+});
+
+t('video export sizes keep the shape and stay even', () => {
+  assert.deepEqual(scaledSize(2560, 1440, 1080), [1920, 1080]);
+  assert.deepEqual(scaledSize(1080, 2400, 720), [720, 1600]);
+  assert.deepEqual(scaledSize(1280, 720, 1080), [1280, 720]);
+  assert.deepEqual(scaledSize(1001, 563, 0), [1000, 562]);
+});
+
+t('video documents parse safely', () => {
+  assert.ok(isEmptyVideoDoc(parseVideoDoc('nonsense')));
+  const d = parseVideoDoc(JSON.stringify({ v: 1, kind: 'video', trim: [1, 4], crop: { x: 1, y: 2, w: 30, h: 40 }, mute: 1 }));
+  assert.deepEqual(d.trim, [1, 4]);
+  assert.deepEqual(d.crop, { x: 1, y: 2, w: 30, h: 40 });
+  assert.equal(d.mute, true);
+  assert.equal(parseVideoDoc(JSON.stringify({ v: 1, trim: ['a', 2] })).trim, null);
+});
+
+t('times read as minutes and seconds', () => {
+  assert.equal(formatTime(0), '0:00');
+  assert.equal(formatTime(83.4), '1:23');
+  assert.equal(formatTime(83.46, true), '1:23.5');
+  assert.equal(formatTime(3725), '1:02:05');
 });
 
 console.log(`${passed} passed`);

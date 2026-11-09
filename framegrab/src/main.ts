@@ -8,6 +8,9 @@ import { mount } from 'svelte';
 import App from './App.svelte';
 import Bubble from './ui/Bubble.svelte';
 import Overlay from './ui/Overlay.svelte';
+import RecBar from './ui/rec/RecBar.svelte';
+import RecFrame from './ui/rec/RecFrame.svelte';
+import RecClicks from './ui/rec/RecClicks.svelte';
 import { windowLabel } from './lib/platform';
 import { reloadSettings, settings } from './lib/settings.svelte';
 import { refreshTheme } from './lib/ui.svelte';
@@ -35,8 +38,11 @@ const label = windowLabel();
 const target = document.getElementById('app')!;
 let app;
 if (label === 'bubble') {
-  document.documentElement.classList.add('bubble-window');
+  document.documentElement.classList.add('bubble-window', 'clear-window');
   app = mount(Bubble, { target });
+} else if (label === 'recbar' || label === 'recframe' || label === 'recclicks') {
+  document.documentElement.classList.add('clear-window');
+  app = mount(label === 'recbar' ? RecBar : label === 'recframe' ? RecFrame : RecClicks, { target });
 } else if (label.startsWith('overlay')) {
   document.documentElement.classList.add('overlay-window');
   app = mount(Overlay, { target, props: { index: Number(label.slice(7)) || 0 } });

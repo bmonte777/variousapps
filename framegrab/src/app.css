@@ -43,8 +43,8 @@ html.overlay-window body {
   overflow: hidden;
 }
 
-html.bubble-window,
-html.bubble-window body {
+html.clear-window,
+html.clear-window body {
   background: transparent !important;
   overflow: hidden;
 }

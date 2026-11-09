@@ -5,6 +5,8 @@ import type { ThemeId } from './themes';
 
 export type ExportFormat = 'png' | 'jpg' | 'webp' | 'pdf';
 export type CaptureModeSetting = 'region' | 'full' | 'all';
+export type SoundSetting = 'none' | 'system' | 'both';
+export type VideoFormat = 'mp4' | 'gif';
 
 export interface Settings {
   theme: ThemeId;
@@ -28,6 +30,20 @@ export interface Settings {
   scale: number;
   exportDir: string;
   nameTemplate: string;
+  /** Home screen: taking screenshots or recording video. */
+  homeMode: 'shot' | 'video';
+  recFps: 30 | 60;
+  /** Largest short side while recording; 0 keeps the screen size. */
+  recMaxShort: number;
+  recSound: SoundSetting;
+  recCountdown: boolean;
+  recCursor: boolean;
+  recClicks: boolean;
+  recHideBubble: boolean;
+  videoFormat: VideoFormat;
+  videoMaxShort: number;
+  gifWidth: number;
+  gifFps: number;
   // editor memory
   color: string;
   width: number;
@@ -56,6 +72,18 @@ export const DEFAULTS: Settings = {
   scale: 1,
   exportDir: '',
   nameTemplate: 'Framegrab {date} at {time}',
+  homeMode: 'shot',
+  recFps: 30,
+  recMaxShort: 1080,
+  recSound: 'none',
+  recCountdown: true,
+  recCursor: true,
+  recClicks: false,
+  recHideBubble: false,
+  videoFormat: 'mp4',
+  videoMaxShort: 0,
+  gifWidth: 720,
+  gifFps: 15,
   color: '#E5322D',
   width: 0,
   textSize: 0,

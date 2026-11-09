@@ -4,10 +4,11 @@
   import CapturePanel from './ui/CapturePanel.svelte';
   import Library from './ui/Library.svelte';
   import Editor from './ui/Editor.svelte';
+  import VideoEditor from './ui/VideoEditor.svelte';
   import Settings from './ui/Settings.svelte';
   import RegionPicker from './ui/RegionPicker.svelte';
-  import { ui, go, toast, errText, refreshLibrary, entryById, isNight, toggleDayNight, refreshTheme } from './lib/ui.svelte';
-  import { settings, saveSettings, fileName, idDate } from './lib/settings.svelte';
+  import { ui, go, toast, errText, refreshLibrary, entryById, isNight, toggleDayNight, refreshTheme, openEntry } from './lib/ui.svelte';
+  import { settings, saveSettings, fileName, idDate, type SoundSetting } from './lib/settings.svelte';
   import { isAndroid, isTauri, isPreview, platform } from './lib/platform';
   import { themeById } from './lib/themes';
   import {
@@ -20,8 +21,18 @@
     saveExport,
     saveOriginal,
     tauriInvoke,
+    recordWindows,
+    recPause,
+    recResume,
+    recStop,
+    recStatus,
+    exportVideo,
+    IDLE,
     type AndroidStatus,
+    type Pending,
+    type RecStatus,
   } from './lib/native';
+  import { emptyVideoDoc } from './lib/video/vdoc';
   import { encodeEntry, formatInfo } from './lib/editor/export';
 
   let status = $state<AndroidStatus | null>(null);
@@ -43,9 +54,53 @@
     }
   }
 
-  async function onCaptured(id: string, instant: boolean) {
+  // ---------------------------------------------------------------- recording
+  async function record(mode: 'region' | 'window' | 'full') {
+    try {
+      if (isAndroid) {
+        if (!ui.sessionOn) return startSession();
+        await pushAndroidPrefs();
+        if (mode === 'full') await Framegrab.startRecording({ leave: true });
+        else await Framegrab.areaForRecording();
+      } else if (isTauri) {
+        await recordWindows(mode === 'full' ? 'full' : 'region', $state.snapshot(settings));
+      } else {
+        toast('In the browser preview there is nothing to record: open the sample video below instead.');
+      }
+    } catch (e) {
+      toast(errText(e), 'error');
+    }
+  }
+
+  function setRec(s: RecStatus) {
+    ui.rec = { ...IDLE, ...s, phase: s.phase === 'starting' ? 'recording' : s.phase };
+  }
+
+  async function soundChanged(s: SoundSetting) {
+    if (!isAndroid) return;
+    if (s !== 'none' && status && !status.mic) {
+      await Framegrab.requestMic();
+      setTimeout(refreshStatus, 1500);
+    }
+    pushAndroidPrefs();
+  }
+
+  async function onCaptured(id: string, instant: boolean, kind = 'image') {
     await refreshLibrary();
-    if (isAndroid) return; // Android opens the picker through the "open" event
+    if (isAndroid) return; // Android opens the picker / editor through the "open" event
+    if (kind === 'video') {
+      if (!instant) return go({ name: 'video', id });
+      const e = entryById(id);
+      if (!e) return;
+      try {
+        const name = fileName(settings.nameTemplate, 'mp4', idDate(id));
+        const r = await exportVideo(e, emptyVideoDoc(), { format: 'mp4', maxShort: 0, gifWidth: 720, gifFps: 15, name, action: 'save', dir: settings.exportDir || undefined });
+        toast(`Saved ${name}`, 'ok', r.path ? { label: 'Show in folder', run: () => reveal(r.path!) } : undefined);
+      } catch (err) {
+        toast(`Could not save the video: ${errText(err)}`, 'error');
+      }
+      return;
+    }
     if (instant) {
       const e = entryById(id);
       try {
@@ -73,6 +128,7 @@
     try {
       status = await Framegrab.status();
       ui.sessionOn = status.running;
+      setRec(status.rec ?? IDLE);
       if (status.pending && (status.pending.id || status.pending.action)) handleOpen(status.pending);
     } catch {
       /* plugin missing in preview */
@@ -101,7 +157,16 @@
     setTimeout(refreshStatus, 400);
   }
 
-  async function fix(what: 'overlay' | 'notifications' | 'xiaomi') {
+  async function fix(what: 'overlay' | 'notifications' | 'xiaomi' | 'mic') {
+    if (what === 'mic') {
+      await Framegrab.requestMic();
+      setTimeout(async () => {
+        await refreshStatus();
+        if (status && !status.mic) Framegrab.openAppSettings();
+        else pushAndroidPrefs();
+      }, 1500);
+      return;
+    }
     if (what === 'overlay') await Framegrab.openOverlaySettings();
     else if (what === 'xiaomi') await Framegrab.openXiaomiPermissions();
     else {
@@ -114,13 +179,15 @@
   }
 
   const handled = new Set<string>();
-  async function handleOpen(p: { id?: string; pick?: boolean; action?: string }) {
+  async function handleOpen(p: Pending) {
     if (p.action === 'start' && !ui.sessionOn) startSession();
     if (p.id && !handled.has(p.id)) {
       handled.add(p.id);
       await refreshLibrary();
       if (!entryById(p.id)) return;
-      go(p.pick ? { name: 'pick', id: p.id } : { name: 'editor', id: p.id });
+      if (p.purpose === 'record') go({ name: 'pick', id: p.id, record: true });
+      else if (p.pick) go({ name: 'pick', id: p.id });
+      else openEntry(p.id);
     }
   }
 
@@ -136,6 +203,11 @@
       bubbleBg: n.surface,
       bubbleFg: n.text,
       bubbleAccent: n.accent,
+      recFps: settings.recFps,
+      recMaxShort: settings.recMaxShort,
+      recSound: settings.recSound,
+      recCountdown: settings.recCountdown ? 3 : 0,
+      recHideBubble: settings.recHideBubble,
     });
   }
 
@@ -172,6 +244,10 @@
         return capture(settings.trayClick, 0);
       case 'bubble-click':
         return capture(settings.bubbleClick, settings.bubbleDelay);
+      case 'rec-region':
+        return record('region');
+      case 'rec-full':
+        return record('full');
       case 'bubble':
         settings.showBubble = !settings.showBubble;
         saveSettings();
@@ -189,6 +265,18 @@
   async function pickDone(r: { x: number; y: number; w: number; h: number }) {
     const e = pickEntry;
     if (!e) return go({ name: 'home' });
+    if (ui.view.name === 'pick' && ui.view.record) {
+      // The frozen screen was only for choosing; record that area now.
+      const full = r.x === 0 && r.y === 0 && r.w >= e.width && r.h >= e.height;
+      go({ name: 'home' });
+      try {
+        await Framegrab.startRecording({ crop: full ? undefined : r, discardId: e.id, leave: true });
+      } catch (err) {
+        toast(errText(err), 'error');
+      }
+      refreshLibrary();
+      return;
+    }
     try {
       if (!(r.x === 0 && r.y === 0 && r.w >= e.width && r.h >= e.height)) {
         await cropCaptureFile(e.id, r);
@@ -223,10 +311,13 @@
         const w = getCurrentWebviewWindow();
         const un = await Promise.all([
           w.listen<string>('action', (e) => onAction(e.payload)),
-          w.listen<{ id: string; instant: boolean }>('captured', (e) => onCaptured(e.payload.id, e.payload.instant)),
-          w.listen<string>('capture-error', (e) => toast(`Capture failed: ${e.payload}`, 'error')),
+          w.listen<{ id: string; instant: boolean; kind?: string }>('captured', (e) => onCaptured(e.payload.id, e.payload.instant, e.payload.kind)),
+          w.listen<string>('capture-error', (e) => toast(`${e.payload}`, 'error')),
         ]);
         cleanups.push(...un);
+        const { listen } = await import('@tauri-apps/api/event');
+        cleanups.push(await listen<RecStatus>('rec-state', (e) => setRec(e.payload)));
+        recStatus().then(setRec).catch(() => {});
         tauriInvoke('set_close_to_tray', { on: settings.closeToTray }).catch(() => {});
         syncBubble();
       })();
@@ -238,7 +329,8 @@
       (async () => {
         const { App } = await import('@capacitor/app');
         const subs = await Promise.all([
-          Framegrab.addListener('captured', (d: { id: string; instant: boolean }) => onCaptured(d.id, d.instant)),
+          Framegrab.addListener('captured', (d: { id: string; instant: boolean; kind?: string }) => onCaptured(d.id, d.instant, d.kind)),
+          Framegrab.addListener('recState', (d: RecStatus) => setRec(d)),
           Framegrab.addListener('open', (d) => handleOpen(d)),
           Framegrab.addListener('session', (d: { running: boolean }) => {
             ui.sessionOn = d.running;
@@ -262,6 +354,11 @@
       const v = new URLSearchParams(location.search).get('view');
       if (v === 'settings') go({ name: 'settings' });
       if (v === 'pick') refreshLibrary().then(() => ui.entries[0] && go({ name: 'pick', id: ui.entries[0].id }));
+      if (v === 'video') refreshLibrary().then(() => {
+        const vid = ui.entries.find((x) => x.kind === 'video');
+        if (vid) go({ name: 'video', id: vid.id });
+      });
+      if (v === 'rec') ui.rec = { phase: 'recording', count: 0, elapsedMs: 83000, segmentStart: Date.now(), sound: true };
     }
     return () => cleanups.forEach((f) => f());
   });
@@ -275,6 +372,15 @@
     {/key}
   {:else}
     <div class="center">That screenshot is no longer in the library. <button class="ghost" onclick={() => go({ name: 'home' })}>Back</button></div>
+  {/if}
+{:else if ui.view.name === 'video'}
+  {@const entry = entryById(ui.view.id)}
+  {#if entry}
+    {#key entry.id}
+      <VideoEditor {entry} onClose={() => go({ name: 'home' })} />
+    {/key}
+  {:else}
+    <div class="center">That video is no longer in the library. <button class="ghost" onclick={() => go({ name: 'home' })}>Back</button></div>
   {/if}
 {:else if ui.view.name === 'pick' && pickEntry}
   <RegionPicker src={pickEntry.src} imgW={pickEntry.width} imgH={pickEntry.height} confirm={settings.pickerConfirm} loupe={false} onDone={pickDone} onCancel={pickCancel} />
@@ -291,8 +397,20 @@
       </button>
       <button class="icon-btn" onclick={() => go({ name: 'settings' })} aria-label="Settings" title="Settings"><Icon name="settings" /></button>
     </header>
-    <CapturePanel {status} onCapture={capture} onStart={startSession} onStop={stopSession} onFix={fix} onBubble={() => syncBubble()} />
-    <Library onOpen={(id) => go({ name: 'editor', id })} />
+    <CapturePanel
+      {status}
+      onCapture={capture}
+      onRecord={record}
+      onStart={startSession}
+      onStop={stopSession}
+      onFix={fix}
+      onBubble={() => syncBubble()}
+      onRecPause={() => recPause()}
+      onRecResume={() => recResume()}
+      onRecStop={() => recStop()}
+      onSound={soundChanged}
+    />
+    <Library onOpen={openEntry} />
   </main>
 {/if}
 

@@ -1,10 +1,15 @@
 // Shared app state: which screen is open, the library, toasts and the Day/Night mode.
 
-import { listCaptures, type CaptureEntry } from './native';
+import { listCaptures, IDLE, type CaptureEntry, type RecStatus } from './native';
 import { settings, saveSettings } from './settings.svelte';
 import { applyTheme } from './themes';
 
-export type View = { name: 'home' } | { name: 'editor'; id: string } | { name: 'pick'; id: string } | { name: 'settings' };
+export type View =
+  | { name: 'home' }
+  | { name: 'editor'; id: string }
+  | { name: 'video'; id: string }
+  | { name: 'pick'; id: string; record?: boolean }
+  | { name: 'settings' };
 
 export const ui = $state({
   view: { name: 'home' } as View,
@@ -14,7 +19,15 @@ export const ui = $state({
   systemNight: typeof matchMedia !== 'undefined' ? matchMedia('(prefers-color-scheme: dark)').matches : false,
   /** Android: is the capture session (MediaProjection) on? */
   sessionOn: false,
+  /** Where a recording stands (both platforms). */
+  rec: { ...IDLE } as RecStatus,
 });
+
+/** Opens a library item in the right editor. */
+export function openEntry(id: string) {
+  const e = ui.entries.find((x) => x.id === id);
+  ui.view = e?.kind === 'video' ? { name: 'video', id } : { name: 'editor', id };
+}
 
 if (typeof matchMedia !== 'undefined') {
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {

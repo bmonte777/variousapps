@@ -1352,7 +1352,7 @@
   /* Phones: tools along the bottom, properties above them */
   @media (max-width: 760px) {
     .editor {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       grid-template-rows: auto 1fr auto auto;
       grid-template-areas:
         'top'
