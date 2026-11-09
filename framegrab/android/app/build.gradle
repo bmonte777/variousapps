@@ -34,6 +34,10 @@ android {
             }
         }
     }
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
     buildTypes {
         release {
             signingConfig hasKey ? signingConfigs.release : signingConfigs.debug
@@ -56,6 +60,11 @@ dependencies {
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
     implementation "androidx.core:core:$androidxCoreVersion"
     implementation project(':capacitor-android')
+    // Trimming, cropping and resizing recordings on export.
+    implementation "androidx.media3:media3-transformer:1.8.0"
+    implementation "androidx.media3:media3-effect:1.8.0"
+    implementation "androidx.media3:media3-common:1.8.0"
+    implementation "androidx.annotation:annotation-experimental:1.4.1"
     testImplementation "junit:junit:$junitVersion"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"

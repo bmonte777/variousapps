@@ -3,4 +3,7 @@
     <!-- Images handed to other apps (share sheet, clipboard) -->
     <cache-path name="share" path="share/" />
     <cache-path name="clip" path="clip/" />
+    <!-- Videos: exported copies and untouched recordings shared as they are -->
+    <cache-path name="export" path="export/" />
+    <files-path name="captures" path="captures/" />
 </paths>

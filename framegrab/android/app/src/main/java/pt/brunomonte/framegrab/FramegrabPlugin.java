@@ -36,6 +36,8 @@ import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.ActivityCallback;
 import com.getcapacitor.annotation.CapacitorPlugin;
 
+import org.json.JSONObject;
+
 import java.io.File;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -48,6 +50,7 @@ public class FramegrabPlugin extends Plugin {
     private static volatile String pendingId;
     private static volatile boolean pendingPick;
     private static volatile String pendingAction;
+    private static volatile String pendingPurpose;
 
     private final ExecutorService io = Executors.newSingleThreadExecutor();
 
@@ -73,6 +76,7 @@ public class FramegrabPlugin extends Plugin {
         if (id != null) {
             pendingId = id;
             pendingPick = i.getBooleanExtra("pick", false);
+            pendingPurpose = i.getStringExtra("purpose");
             i.removeExtra("captureId");
         }
         String action = i.getStringExtra("action");
@@ -87,21 +91,32 @@ public class FramegrabPlugin extends Plugin {
         if (pendingId != null) {
             o.put("id", pendingId);
             o.put("pick", pendingPick);
+            if (pendingPurpose != null) o.put("purpose", pendingPurpose);
         }
         if (pendingAction != null) o.put("action", pendingAction);
         pendingId = null;
         pendingAction = null;
         pendingPick = false;
+        pendingPurpose = null;
         return o;
     }
 
-    static void captured(String id, boolean instant) {
+    static void captured(String id, boolean instant, String kind) {
         FramegrabPlugin p = instance;
         if (p == null) return;
         JSObject o = new JSObject();
         o.put("id", id);
         o.put("instant", instant);
+        o.put("kind", kind);
         p.notifyListeners("captured", o);
+    }
+
+    static void recState(JSONObject state) {
+        FramegrabPlugin p = instance;
+        if (p == null) return;
+        try {
+            p.notifyListeners("recState", JSObject.fromJSONObject(state));
+        } catch (Exception ignored) {}
     }
 
     static void sessionChanged(boolean running) {
@@ -122,6 +137,11 @@ public class FramegrabPlugin extends Plugin {
         o.put("notifications", NotificationManagerCompat.from(c).areNotificationsEnabled());
         o.put("xiaomi", Build.MANUFACTURER != null && Build.MANUFACTURER.toLowerCase().matches(".*(xiaomi|redmi|poco).*"));
         o.put("sdk", Build.VERSION.SDK_INT);
+        o.put("mic", ContextCompat.checkSelfPermission(c, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED);
+        CaptureService svc = CaptureService.running;
+        if (svc != null) {
+            try { o.put("rec", JSObject.fromJSONObject(svc.recStatus().json)); } catch (Exception ignored) {}
+        }
         o.put("pending", takePendingObject());
         call.resolve(o);
     }
@@ -192,10 +212,185 @@ public class FramegrabPlugin extends Plugin {
         if (call.hasOption("bubbleBg")) e.putInt("bubbleBg", CaptureService.parseColor(call.getString("bubbleBg"), 0xFF15171C));
         if (call.hasOption("bubbleFg")) e.putInt("bubbleFg", CaptureService.parseColor(call.getString("bubbleFg"), 0xFFF0ECE2));
         if (call.hasOption("bubbleAccent")) e.putInt("bubbleAccent", CaptureService.parseColor(call.getString("bubbleAccent"), 0xFFFFB020));
+        if (call.hasOption("recFps")) e.putInt("recFps", call.getInt("recFps", 30));
+        if (call.hasOption("recMaxShort")) e.putInt("recMaxShort", call.getInt("recMaxShort", 1080));
+        if (call.hasOption("recSound")) e.putString("recSound", call.getString("recSound", "none"));
+        if (call.hasOption("recCountdown")) e.putInt("recCountdown", call.getInt("recCountdown", 3));
+        if (call.hasOption("recHideBubble")) e.putBoolean("recHideBubble", Boolean.TRUE.equals(call.getBoolean("recHideBubble", false)));
         e.apply();
         CaptureService svc = CaptureService.running;
-        if (svc != null) svc.reloadPrefs();
+        if (svc != null) {
+            svc.reloadPrefs();
+            // Framegrab is open now, so the session may take on the microphone if it was just allowed.
+            svc.refreshForeground();
+        }
         call.resolve();
+    }
+
+    // ---------------------------------------------------------------- recording
+    @PluginMethod
+    public void requestMic(PluginCall call) {
+        if (ContextCompat.checkSelfPermission(getContext(), Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions(getActivity(), new String[] { Manifest.permission.RECORD_AUDIO }, 4244);
+        }
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void startRecording(PluginCall call) {
+        CaptureService svc = CaptureService.running;
+        if (svc == null || !CaptureService.isRunning()) {
+            call.reject("Capture is not switched on", "not-running");
+            return;
+        }
+        String discard = call.getString("discardId");
+        if (discard != null) {
+            try { CaptureStore.delete(getContext(), discard); } catch (Exception ignored) {}
+        }
+        int[] crop = null;
+        JSObject c = call.getObject("crop");
+        if (c != null && c.has("w")) {
+            crop = new int[] { c.optInt("x"), c.optInt("y"), c.optInt("w"), c.optInt("h") };
+        }
+        svc.startRecording(crop);
+        Activity a = getActivity();
+        if (a != null && Boolean.TRUE.equals(call.getBoolean("leave", true))) a.moveTaskToBack(true);
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void areaForRecording(PluginCall call) {
+        CaptureService svc = CaptureService.running;
+        if (svc == null || !CaptureService.isRunning()) {
+            call.reject("Capture is not switched on", "not-running");
+            return;
+        }
+        Activity a = getActivity();
+        if (a != null) a.moveTaskToBack(true);
+        // Give Android a moment to show the app underneath before freezing the screen.
+        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(svc::requestAreaForRecording, 700);
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void pauseRecording(PluginCall call) {
+        CaptureService svc = CaptureService.running;
+        if (svc != null) svc.pauseRecording();
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void resumeRecording(PluginCall call) {
+        CaptureService svc = CaptureService.running;
+        if (svc != null) svc.resumeRecording();
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void stopRecording(PluginCall call) {
+        CaptureService svc = CaptureService.running;
+        if (svc != null) svc.stopRecording();
+        call.resolve();
+    }
+
+    /** Trim / crop / resize / mute a recording, then save it to Movies/Framegrab or share it. */
+    @PluginMethod
+    public void exportVideo(PluginCall call) {
+        String id = call.getString("id");
+        String name = call.getString("name", CaptureStore.defaultVideoName());
+        String action = call.getString("action", "save");
+        File src;
+        try { src = CaptureStore.mp4(getContext(), id); } catch (Exception e) { call.reject(e.getMessage()); return; }
+        if (!src.exists()) { call.reject("That video is no longer in the library"); return; }
+        VideoExporter.Options o = new VideoExporter.Options();
+        Double start = call.getDouble("start");
+        Double end = call.getDouble("end");
+        if (start != null && start > 0.01) o.startMs = Math.round(start * 1000);
+        if (end != null && end > 0) o.endMs = Math.round(end * 1000);
+        JSObject c = call.getObject("crop");
+        if (c != null && c.has("w")) o.crop = new int[] { c.optInt("x"), c.optInt("y"), c.optInt("w"), c.optInt("h") };
+        o.mute = Boolean.TRUE.equals(call.getBoolean("mute", false));
+        o.maxShort = call.getInt("maxShort", 0);
+        int vw = call.getInt("width", 0), vh = call.getInt("height", 0);
+        boolean untouched = o.startMs < 0 && o.endMs < 0 && o.crop == null && !o.mute && o.maxShort == 0;
+        if (untouched) {
+            deliverVideo(call, src, name, action);
+            return;
+        }
+        File dir = new File(getContext().getCacheDir(), "export");
+        //noinspection ResultOfMethodCallIgnored
+        dir.mkdirs();
+        File[] old = dir.listFiles();
+        if (old != null) for (File f : old) //noinspection ResultOfMethodCallIgnored
+            f.delete();
+        File out = new File(dir, name.replaceAll("[\\\\/:*?\"<>|]", "-"));
+        VideoExporter.run(getContext(), src, vw, vh, o, out, new VideoExporter.Callback() {
+            @Override
+            public void progress(double fraction) {
+                JSObject p = new JSObject();
+                p.put("id", id);
+                p.put("fraction", fraction);
+                notifyListeners("videoProgress", p);
+            }
+
+            @Override
+            public void done(File file, String error) {
+                if (error != null) { call.reject(error); return; }
+                deliverVideo(call, file, name, action);
+            }
+        });
+    }
+
+    private void deliverVideo(PluginCall call, File file, String name, String action) {
+        if ("share".equals(action)) {
+            getActivity().runOnUiThread(() -> {
+                try {
+                    Uri uri = FileProvider.getUriForFile(getContext(), getContext().getPackageName() + ".fileprovider", file);
+                    Intent send = new Intent(Intent.ACTION_SEND);
+                    send.setType("video/mp4");
+                    send.putExtra(Intent.EXTRA_STREAM, uri);
+                    send.setClipData(ClipData.newRawUri(name, uri));
+                    send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    Intent chooser = Intent.createChooser(send, "Share video");
+                    chooser.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    getActivity().startActivity(chooser);
+                    call.resolve();
+                } catch (Exception e) {
+                    call.reject("Nothing can share this: " + e.getMessage());
+                }
+            });
+            return;
+        }
+        io.execute(() -> {
+            try {
+                String where = CaptureStore.saveVideo(getContext(), file, name);
+                JSObject o = new JSObject();
+                o.put("location", where);
+                call.resolve(o);
+            } catch (Exception e) {
+                call.reject("Could not save: " + e.getMessage());
+            }
+        });
+    }
+
+    /** Adds a PNG (e.g. a frame taken from a video) to the library; returns its id. */
+    @PluginMethod
+    public void importImage(PluginCall call) {
+        String data = call.getString("data");
+        io.execute(() -> {
+            try {
+                byte[] bytes = decode(data);
+                Bitmap b = BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
+                if (b == null) throw new Exception("Bad image");
+                String id = CaptureStore.save(getContext(), b);
+                b.recycle();
+                JSObject o = new JSObject();
+                o.put("id", id);
+                call.resolve(o);
+            } catch (Exception e) {
+                call.reject(e.getMessage());
+            }
+        });
     }
 
     @PluginMethod

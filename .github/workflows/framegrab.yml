@@ -47,7 +47,7 @@ jobs:
         run: |
           gh release view "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
           gh release create "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" --title "Framegrab — latest build" --latest=false \
-            --notes "Screenshots without device buttons. **Android** (phone and Xiaomi Pad 7): download **Framegrab.apk** on the device and open it. **Windows 11**: download **Framegrab-Setup.exe** (or Framegrab.msi) and run it. Every new build replaces these files."
+            --notes "Screenshots and screen recordings without device buttons. **Android** (phone and Xiaomi Pad 7): download **Framegrab.apk** on the device and open it. **Windows 11**: download **Framegrab-Setup.exe** (or Framegrab.msi) and run it. Every new build replaces these files."
 
   android:
     name: Android APK
@@ -111,6 +111,16 @@ jobs:
         run: bash scripts/run.sh "npm ci" npm ci --no-audit --no-fund
       - name: Build the app
         run: bash scripts/run.sh "Web build" npm run build
+      - name: Get FFmpeg (screen recording and video export)
+        run: |
+          mkdir -p src-tauri/binaries ffmpeg-dl
+          gh release download 9.0.2 -R GyanD/codexffmpeg -p "*-essentials_build.zip" -O ffmpeg.zip \
+            || gh release download -R GyanD/codexffmpeg -p "*-essentials_build.zip" -O ffmpeg.zip
+          7z x ffmpeg.zip -offmpeg-dl -y > /dev/null
+          cp ffmpeg-dl/*/bin/ffmpeg.exe src-tauri/binaries/ffmpeg.exe
+          ./src-tauri/binaries/ffmpeg.exe -hide_banner -version | head -1
+          ./src-tauri/binaries/ffmpeg.exe -hide_banner -filters 2>/dev/null | grep -E " (ddagrab|palettegen|paletteuse) " || { echo "::error::FFmpeg build lacks ddagrab/palettegen"; exit 1; }
+          ./src-tauri/binaries/ffmpeg.exe -hide_banner -encoders 2>/dev/null | grep -E " (libx264|h264_mf|h264_nvenc|h264_amf|h264_qsv|aac) " || true
       - name: Set version
         run: node -e "const f='src-tauri/tauri.conf.json';const fs=require('fs');const j=JSON.parse(fs.readFileSync(f));j.version=process.env.FRAMEGRAB_VERSION;fs.writeFileSync(f,JSON.stringify(j,null,2))"
       - name: Build Windows installer

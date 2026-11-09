@@ -1,8 +1,13 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Framegrab windows: main, floating button and the capture overlays",
-  "windows": ["main", "bubble", "overlay*"],
+  "description": "Framegrab windows: main, floating button, capture overlays and the recording bar, frame and click highlights",
+  "windows": [
+    "main",
+    "bubble",
+    "overlay*",
+    "rec*"
+  ],
   "permissions": [
     "core:default",
     "core:webview:default",

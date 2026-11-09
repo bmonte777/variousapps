@@ -12,6 +12,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.ServiceInfo;
+import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
@@ -21,6 +22,8 @@ import android.graphics.PixelFormat;
 import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.media.MediaMetadataRetriever;
 import android.hardware.display.DisplayManager;
 import android.hardware.display.VirtualDisplay;
 import android.media.Image;
@@ -41,13 +44,21 @@ import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewConfiguration;
+import android.view.ViewGroup;
 import android.view.WindowManager;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.ServiceCompat;
+import androidx.core.content.ContextCompat;
 
+import org.json.JSONObject;
+
+import java.io.File;
 import java.nio.ByteBuffer;
+import java.util.Locale;
 
 /**
  * Holds the screen-capture session (MediaProjection) while the user works in other apps, the
@@ -60,6 +71,11 @@ public class CaptureService extends Service {
     static final String ACTION_CAPTURE = "pt.brunomonte.framegrab.CAPTURE";
     static final String ACTION_STOP = "pt.brunomonte.framegrab.STOP";
     static final String ACTION_PREFS = "pt.brunomonte.framegrab.PREFS";
+    static final String ACTION_REC_PAUSE = "pt.brunomonte.framegrab.REC_PAUSE";
+    static final String ACTION_REC_RESUME = "pt.brunomonte.framegrab.REC_RESUME";
+    static final String ACTION_REC_STOP = "pt.brunomonte.framegrab.REC_STOP";
+    static final String EXTRA_RECORD = "record";
+    static final int REC_IDLE = 0, REC_COUNTDOWN = 1, REC_RECORDING = 2, REC_PAUSED = 3, REC_FINISHING = 4;
     static final String EXTRA_CODE = "resultCode";
     static final String EXTRA_DATA = "resultData";
     static final String EXTRA_DELAY = "delayMs";
@@ -86,8 +102,28 @@ public class CaptureService extends Service {
     private BubbleView bubble;
     private WindowManager.LayoutParams bubbleLp;
     private boolean capturing;
+    private boolean pickForRecord;
     private long hiddenAt;
     private String lastId;
+
+    // recording
+    private ScreenRecorder recorder;
+    private int recPhase = REC_IDLE;
+    private int recCount;
+    private boolean recCancel;
+    private long recAccumMs, recSegStart;
+    private int[] recCrop;
+    private int recW, recH, recScreenW, recScreenH;
+    private String recId;
+    private boolean recSound;
+    private View menuView;
+    private final Runnable menuTimeout = this::hideMenu;
+    private final Runnable recTick = new Runnable() {
+        @Override public void run() {
+            if (bubble != null) bubble.setRec(recPhase == REC_RECORDING ? 1 : recPhase == REC_PAUSED ? 2 : 0, recElapsedText());
+            if (recPhase == REC_RECORDING || recPhase == REC_PAUSED) main.postDelayed(this, 500);
+        }
+    };
 
     private final ComponentCallbacks configWatcher = new ComponentCallbacks() {
         @Override public void onConfigurationChanged(Configuration c) {
@@ -156,6 +192,12 @@ public class CaptureService extends Service {
             requestCapture(intent.getLongExtra(EXTRA_DELAY, 0));
         } else if (ACTION_PREFS.equals(action)) {
             if (projection != null) applyPrefs();
+        } else if (ACTION_REC_PAUSE.equals(action)) {
+            pauseRecording();
+        } else if (ACTION_REC_RESUME.equals(action)) {
+            resumeRecording();
+        } else if (ACTION_REC_STOP.equals(action)) {
+            stopRecording();
         } else if (ACTION_STOP.equals(action)) {
             stopEverything();
         } else if (projection == null) {
@@ -180,6 +222,11 @@ public class CaptureService extends Service {
 
     private void teardown() {
         if (running == this) running = null;
+        if (recorder != null && (recPhase == REC_RECORDING || recPhase == REC_PAUSED)) {
+            recPhase = REC_FINISHING;
+            recorder.stop();
+        }
+        hideMenu();
         removeBubble();
         try { unregisterComponentCallbacks(configWatcher); } catch (Exception ignored) {}
         synchronized (frameLock) {
@@ -199,6 +246,7 @@ public class CaptureService extends Service {
     private void refreshTile() {
         try {
             TileService.requestListeningState(this, new ComponentName(this, CaptureTileService.class));
+            TileService.requestListeningState(this, new ComponentName(this, RecordTileService.class));
         } catch (Exception ignored) {}
     }
 
@@ -210,8 +258,8 @@ public class CaptureService extends Service {
         s.setDescription("Shown while Framegrab is ready to capture, with Capture buttons");
         s.setShowBadge(false);
         nm.createNotificationChannel(s);
-        NotificationChannel d = new NotificationChannel(CH_DONE, "Screenshot taken", NotificationManager.IMPORTANCE_HIGH);
-        d.setDescription("Tap to edit a screenshot when Framegrab cannot open by itself");
+        NotificationChannel d = new NotificationChannel(CH_DONE, "Screenshot or video ready", NotificationManager.IMPORTANCE_HIGH);
+        d.setDescription("Tap to edit a capture when Framegrab cannot open by itself");
         nm.createNotificationChannel(d);
     }
 
@@ -222,6 +270,18 @@ public class CaptureService extends Service {
         return PendingIntent.getActivity(this, req, t, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
     }
 
+    private PendingIntent recordTrampoline(int req) {
+        Intent t = new Intent(this, TrampolineActivity.class)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION | Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS)
+                .putExtra(EXTRA_RECORD, true);
+        return PendingIntent.getActivity(this, req, t, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+    }
+
+    private PendingIntent serviceAction(int req, String action) {
+        Intent i = new Intent(this, CaptureService.class).setAction(action);
+        return PendingIntent.getService(this, req, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+    }
+
     private PendingIntent openApp(int req, String captureId) {
         Intent i = new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         if (captureId != null) i.putExtra("captureId", captureId).putExtra("pick", false);
@@ -229,6 +289,7 @@ public class CaptureService extends Service {
     }
 
     private Notification buildNotification(String text) {
+        if (recPhase == REC_RECORDING || recPhase == REC_PAUSED || recPhase == REC_FINISHING) return buildRecNotification();
         Intent stop = new Intent(this, CaptureService.class).setAction(ACTION_STOP);
         PendingIntent stopPi = PendingIntent.getService(this, 3, stop, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         return new NotificationCompat.Builder(this, CH_SESSION)
@@ -242,18 +303,59 @@ public class CaptureService extends Service {
                 .setCategory(NotificationCompat.CATEGORY_SERVICE)
                 .setContentIntent(openApp(4, lastId))
                 .addAction(0, "Capture", trampoline(1, 650))
-                .addAction(0, "In 5 s", trampoline(2, 5000))
+                .addAction(0, "Record", recordTrampoline(2))
                 .addAction(0, "Stop", stopPi)
                 .build();
+    }
+
+    private Notification buildRecNotification() {
+        boolean paused = recPhase == REC_PAUSED;
+        boolean finishing = recPhase == REC_FINISHING;
+        NotificationCompat.Builder b = new NotificationCompat.Builder(this, CH_SESSION)
+                .setSmallIcon(R.drawable.ic_stat_framegrab)
+                .setContentTitle(finishing ? "Saving the video" : paused ? "Recording paused" : "Recording the screen")
+                .setOngoing(true)
+                .setOnlyAlertOnce(true)
+                .setPriority(NotificationCompat.PRIORITY_LOW)
+                .setCategory(NotificationCompat.CATEGORY_SERVICE)
+                .setContentIntent(openApp(4, null));
+        if (recPhase == REC_RECORDING) {
+            b.setUsesChronometer(true).setShowWhen(true).setWhen(recSegStart - recAccumMs).setContentText("Tap Stop when you are done");
+        } else if (paused) {
+            b.setShowWhen(false).setContentText("Paused at " + recElapsedText());
+        } else {
+            b.setShowWhen(false).setContentText("Putting the video together");
+        }
+        if (!finishing) {
+            b.addAction(0, paused ? "Resume" : "Pause", serviceAction(paused ? 6 : 5, paused ? ACTION_REC_RESUME : ACTION_REC_PAUSE));
+            b.addAction(0, "Stop", serviceAction(7, ACTION_REC_STOP));
+        }
+        return b.build();
+    }
+
+    private boolean hasMicPermission() {
+        return ContextCompat.checkSelfPermission(this, android.Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED;
     }
 
     private void startForegroundCompat() {
         Notification n = buildNotification("Tap Capture here, the floating button or the Quick Settings tile");
         int type = Build.VERSION.SDK_INT >= 29 ? ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION : 0;
-        ServiceCompat.startForeground(this, NOTIF_SESSION, n, type);
+        // With the microphone allowed, sound can be recorded while Framegrab is in the background.
+        if (Build.VERSION.SDK_INT >= 30 && hasMicPermission()) type |= ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE;
+        try {
+            ServiceCompat.startForeground(this, NOTIF_SESSION, n, type);
+        } catch (Exception e) {
+            ServiceCompat.startForeground(this, NOTIF_SESSION, n, Build.VERSION.SDK_INT >= 29 ? ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION : 0);
+        }
+    }
+
+    /** Called while Framegrab is open, e.g. right after the microphone was allowed. */
+    void refreshForeground() {
+        main.post(() -> { if (projection != null) startForegroundCompat(); });
     }
 
     private void updateNotification(String text) {
+        if (text == null) text = "Tap Capture here, the floating button or the Quick Settings tile";
         NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
         try { nm.notify(NOTIF_SESSION, buildNotification(text)); } catch (Exception ignored) {}
     }
@@ -303,7 +405,7 @@ public class CaptureService extends Service {
     }
 
     private void resizeIfNeeded() {
-        if (projection == null || display == null) return;
+        if (projection == null || display == null || recPhase != REC_IDLE) return;
         int[] s = screenSize();
         if (s[0] == width && s[1] == height) return;
         bg.post(() -> {
@@ -345,6 +447,10 @@ public class CaptureService extends Service {
     // ------------------------------------------------------------------ capture
     void requestCapture(long delayMs) {
         main.post(() -> {
+            if (recPhase != REC_IDLE) {
+                Toast.makeText(this, "Stop the recording first", Toast.LENGTH_SHORT).show();
+                return;
+            }
             if (capturing || projection == null) return;
             capturing = true;
             long secs = delayMs >= 1500 ? (delayMs + 999) / 1000 : 0;
@@ -408,6 +514,14 @@ public class CaptureService extends Service {
             return;
         }
         lastId = id;
+        if (pickForRecord) {
+            // A frozen screen to choose the recording area on; it is deleted once the area is chosen.
+            pickForRecord = false;
+            updateNotification("Tap Capture here, the floating button or the Quick Settings tile");
+            if (bmp != null) bmp.recycle();
+            openEditor(id, "record");
+            return;
+        }
         String after = prefs(this).getString("afterCapture", "edit");
         if ("save".equals(after)) {
             String where;
@@ -419,20 +533,22 @@ public class CaptureService extends Service {
                 Toast.makeText(this, "Saved in Framegrab (gallery copy failed)", Toast.LENGTH_LONG).show();
             }
             updateNotification("Last screenshot saved - tap to open it");
-            FramegrabPlugin.captured(id, true);
+            FramegrabPlugin.captured(id, true, "image");
         } else {
             updateNotification("Last screenshot ready - tap to open it");
-            FramegrabPlugin.captured(id, false);
-            openEditor(id);
+            FramegrabPlugin.captured(id, false, "image");
+            openEditor(id, "pick");
         }
         if (bmp != null) bmp.recycle();
     }
 
-    private void openEditor(String id) {
+    /** purpose: "pick" (choose the area, then edit), "record" (choose an area to record) or "edit". */
+    private void openEditor(String id, String purpose) {
         Intent i = new Intent(this, MainActivity.class)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP)
                 .putExtra("captureId", id)
-                .putExtra("pick", true);
+                .putExtra("pick", !"edit".equals(purpose))
+                .putExtra("purpose", purpose);
         boolean canOpen = Build.VERSION.SDK_INT < 29 || Settings.canDrawOverlays(this);
         try {
             if (canOpen) startActivity(i);
@@ -445,8 +561,8 @@ public class CaptureService extends Service {
             PendingIntent pi = PendingIntent.getActivity(this, 9, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
             Notification n = new NotificationCompat.Builder(this, CH_DONE)
                     .setSmallIcon(R.drawable.ic_stat_framegrab)
-                    .setContentTitle("Screenshot taken")
-                    .setContentText("Tap to choose the area and edit")
+                    .setContentTitle("record".equals(purpose) ? "Choose the area to record" : "edit".equals(purpose) ? "Video ready" : "Screenshot taken")
+                    .setContentText("record".equals(purpose) ? "Tap to choose the area" : "edit".equals(purpose) ? "Tap to trim, crop and export it" : "Tap to choose the area and edit")
                     .setAutoCancel(true)
                     .setPriority(NotificationCompat.PRIORITY_HIGH)
                     .setContentIntent(pi)
@@ -454,6 +570,391 @@ public class CaptureService extends Service {
             try {
                 ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).notify(NOTIF_DONE, n);
             } catch (Exception ignored) {}
+        }
+    }
+
+
+    // ------------------------------------------------------------------ recording
+    int recPhase() { return recPhase; }
+
+    JSObjectLike recStatus() {
+        JSObjectLike o = new JSObjectLike();
+        o.put("phase", recPhase == REC_COUNTDOWN ? "countdown" : recPhase == REC_RECORDING ? "recording" : recPhase == REC_PAUSED ? "paused" : recPhase == REC_FINISHING ? "finishing" : "idle");
+        o.put("count", recCount);
+        o.put("elapsedMs", recAccumMs);
+        o.put("segmentStart", recPhase == REC_RECORDING ? recSegStart : 0);
+        o.put("sound", recSound);
+        return o;
+    }
+
+    private void recChanged() {
+        FramegrabPlugin.recState(recStatus().json);
+        refreshTile();
+    }
+
+    private long recElapsedMs() {
+        return recAccumMs + (recPhase == REC_RECORDING ? System.currentTimeMillis() - recSegStart : 0);
+    }
+
+    private String recElapsedText() {
+        long t = recElapsedMs() / 1000;
+        return t >= 3600 ? String.format(Locale.US, "%d:%02d:%02d", t / 3600, (t / 60) % 60, t % 60) : String.format(Locale.US, "%d:%02d", t / 60, t % 60);
+    }
+
+    /** Takes a frozen screenshot and opens Framegrab to choose the area to record. */
+    void requestAreaForRecording() {
+        main.post(() -> {
+            if (recPhase != REC_IDLE || capturing || projection == null) return;
+            pickForRecord = true;
+            requestCapture(450);
+        });
+    }
+
+    /** crop: area in screen pixels, or null for the whole screen. */
+    void startRecording(int[] crop) {
+        main.post(() -> {
+            if (projection == null || recPhase != REC_IDLE || capturing) return;
+            hideMenu();
+            recCrop = crop;
+            recCancel = false;
+            recPhase = REC_COUNTDOWN;
+            int cd = Math.max(0, Math.min(10, prefs(this).getInt("recCountdown", 3)));
+            recCountdown(cd);
+        });
+    }
+
+    private void recCountdown(int n) {
+        if (recCancel) {
+            recPhase = REC_IDLE;
+            recCount = 0;
+            if (bubble != null) bubble.setCount(0);
+            updateNotification("Tap Capture here, the floating button or the Quick Settings tile");
+            recChanged();
+            return;
+        }
+        if (n <= 0) {
+            recCount = 0;
+            if (bubble != null) bubble.setCount(0);
+            beginRecording();
+            return;
+        }
+        recCount = n;
+        if (bubble != null) bubble.setCount(n);
+        updateNotification("Recording starts in " + n + " s");
+        recChanged();
+        main.postDelayed(() -> recCountdown(n - 1), 1000);
+    }
+
+    private void beginRecording() {
+        SharedPreferences p = prefs(this);
+        int fps = p.getInt("recFps", 30) >= 50 ? 60 : 30;
+        int maxShort = p.getInt("recMaxShort", 1080);
+        String sound = p.getString("recSound", "none");
+        boolean mic = hasMicPermission();
+        boolean wantSys = mic && !"none".equals(sound);
+        boolean wantMic = mic && "both".equals(sound);
+        int sw = width, sh = height;
+        int tw = sw, th = sh;
+        int shortSide = Math.min(sw, sh);
+        if (maxShort > 0 && shortSide > maxShort) {
+            double k = (double) maxShort / shortSide;
+            tw = (int) Math.round(sw * k);
+            th = (int) Math.round(sh * k);
+        }
+        int[] size = ScreenRecorder.supportedSize(tw, th, fps);
+        recW = size[0];
+        recH = size[1];
+        recScreenW = sw;
+        recScreenH = sh;
+        recId = CaptureStore.newId(this);
+        File part = new File(CaptureStore.dir(this), recId + ".mp4.part");
+        recorder = new ScreenRecorder(part, recW, recH, fps, projection, wantSys, wantMic, this::onRecorderFinished);
+        try {
+            recorder.prepare();
+        } catch (Exception e) {
+            recorder = null;
+            recPhase = REC_IDLE;
+            Toast.makeText(this, "Recording could not start: " + e.getMessage(), Toast.LENGTH_LONG).show();
+            updateNotification("Tap Capture here, the floating button or the Quick Settings tile");
+            recChanged();
+            return;
+        }
+        recSound = recorder.hasAudio();
+        if (bubble != null && p.getBoolean("recHideBubble", false)) bubble.setVisibility(View.GONE);
+        try {
+            display.setSurface(recorder.surface());
+            display.resize(recW, recH, dpi);
+            recorder.start();
+        } catch (Exception e) {
+            restoreDisplay();
+            recorder = null;
+            recPhase = REC_IDLE;
+            if (bubble != null) bubble.setVisibility(View.VISIBLE);
+            Toast.makeText(this, "Recording could not start: " + e.getMessage(), Toast.LENGTH_LONG).show();
+            recChanged();
+            return;
+        }
+        recPhase = REC_RECORDING;
+        recAccumMs = 0;
+        recSegStart = System.currentTimeMillis();
+        updateNotification(null);
+        main.removeCallbacks(recTick);
+        main.post(recTick);
+        recChanged();
+    }
+
+    void pauseRecording() {
+        main.post(() -> {
+            if (recPhase != REC_RECORDING || recorder == null) return;
+            recorder.pause();
+            recAccumMs += System.currentTimeMillis() - recSegStart;
+            recPhase = REC_PAUSED;
+            updateNotification(null);
+            recTick.run();
+            recChanged();
+        });
+    }
+
+    void resumeRecording() {
+        main.post(() -> {
+            if (recPhase != REC_PAUSED || recorder == null) return;
+            recorder.resume();
+            recSegStart = System.currentTimeMillis();
+            recPhase = REC_RECORDING;
+            updateNotification(null);
+            main.removeCallbacks(recTick);
+            main.post(recTick);
+            recChanged();
+        });
+    }
+
+    /** Stops the recording, or cancels it during the countdown. */
+    void stopRecording() {
+        main.post(() -> {
+            if (recPhase == REC_COUNTDOWN) {
+                recCancel = true;
+                return;
+            }
+            if ((recPhase != REC_RECORDING && recPhase != REC_PAUSED) || recorder == null) return;
+            if (recPhase == REC_RECORDING) recAccumMs += System.currentTimeMillis() - recSegStart;
+            recPhase = REC_FINISHING;
+            main.removeCallbacks(recTick);
+            if (bubble != null) {
+                bubble.setRec(0, "");
+                bubble.setVisibility(View.VISIBLE);
+            }
+            updateNotification(null);
+            recChanged();
+            recorder.stop();
+        });
+    }
+
+    private void restoreDisplay() {
+        if (display == null || reader == null) return;
+        try {
+            display.resize(width, height, dpi);
+            display.setSurface(reader.getSurface());
+        } catch (Exception ignored) {}
+    }
+
+    private void onRecorderFinished(File part, String error) {
+        main.post(() -> {
+            restoreDisplay();
+            recorder = null;
+            main.postDelayed(this::resizeIfNeeded, 300);
+            if (error != null) {
+                //noinspection ResultOfMethodCallIgnored
+                part.delete();
+                recPhase = REC_IDLE;
+                updateNotification("Tap Capture here, the floating button or the Quick Settings tile");
+                Toast.makeText(this, error, Toast.LENGTH_LONG).show();
+                recChanged();
+                return;
+            }
+            final String id = recId;
+            final int[] crop = recCrop;
+            final int rw = recW, rh = recH, sw = recScreenW, sh = recScreenH;
+            bg.post(() -> {
+                String err = null;
+                try {
+                    File mp4 = CaptureStore.mp4(this, id);
+                    if (!part.renameTo(mp4)) throw new Exception("Could not file the video");
+                    describeVideo(mp4, id, crop, rw, rh, sw, sh);
+                } catch (Exception e) {
+                    err = e.getMessage();
+                }
+                final String ferr = err;
+                main.post(() -> afterRecording(id, ferr));
+            });
+        });
+    }
+
+    /** Writes the length/size file, the thumbnail and (for an area) the starting crop. */
+    private void describeVideo(File mp4, String id, int[] crop, int rw, int rh, int sw, int sh) throws Exception {
+        MediaMetadataRetriever r = new MediaMetadataRetriever();
+        try {
+            r.setDataSource(mp4.getAbsolutePath());
+            long durMs = parseLong(r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION));
+            int vw = (int) parseLong(r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH));
+            int vh = (int) parseLong(r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT));
+            if (vw <= 0) vw = rw;
+            if (vh <= 0) vh = rh;
+            JSONObject meta = new JSONObject();
+            meta.put("duration", durMs / 1000.0);
+            meta.put("width", vw);
+            meta.put("height", vh);
+            CaptureStore.writeBytes(CaptureStore.vmeta(this, id), meta.toString().getBytes("UTF-8"));
+            int[] c = null;
+            if (crop != null && sw > 0 && sh > 0) {
+                // The screen is fitted into the recording (same shape, maybe thin bars).
+                double k = Math.min((double) vw / sw, (double) vh / sh);
+                double ox = (vw - sw * k) / 2, oy = (vh - sh * k) / 2;
+                int cx = (int) Math.max(0, Math.round(crop[0] * k + ox));
+                int cy = (int) Math.max(0, Math.round(crop[1] * k + oy));
+                int cw = (int) Math.min(vw - cx, Math.round(crop[2] * k));
+                int ch = (int) Math.min(vh - cy, Math.round(crop[3] * k));
+                if (cw > 8 && ch > 8 && (cw < vw || ch < vh)) {
+                    c = new int[] { cx, cy, cw, ch };
+                    JSONObject doc = new JSONObject();
+                    doc.put("v", 1);
+                    doc.put("kind", "video");
+                    doc.put("trim", JSONObject.NULL);
+                    JSONObject cr = new JSONObject();
+                    cr.put("x", cx);
+                    cr.put("y", cy);
+                    cr.put("w", cw);
+                    cr.put("h", ch);
+                    doc.put("crop", cr);
+                    doc.put("mute", false);
+                    CaptureStore.writeBytes(CaptureStore.doc(this, id), doc.toString().getBytes("UTF-8"));
+                }
+            }
+            Bitmap frame = r.getFrameAtTime(Math.min(600, durMs / 2) * 1000L, MediaMetadataRetriever.OPTION_CLOSEST_SYNC);
+            if (frame != null) {
+                Bitmap t = frame;
+                if (c != null && c[0] + c[2] <= frame.getWidth() && c[1] + c[3] <= frame.getHeight()) t = Bitmap.createBitmap(frame, c[0], c[1], c[2], c[3]);
+                CaptureStore.writeThumb(t, CaptureStore.thumb(this, id));
+                if (t != frame) t.recycle();
+                frame.recycle();
+            }
+        } finally {
+            try { r.release(); } catch (Exception ignored) {}
+        }
+    }
+
+    private static long parseLong(String v) {
+        try { return v == null ? 0 : Long.parseLong(v.trim()); } catch (Exception e) { return 0; }
+    }
+
+    private void afterRecording(String id, String err) {
+        recPhase = REC_IDLE;
+        recChanged();
+        if (err != null) {
+            updateNotification("Tap Capture here, the floating button or the Quick Settings tile");
+            Toast.makeText(this, "The video could not be saved: " + err, Toast.LENGTH_LONG).show();
+            return;
+        }
+        lastId = id;
+        if ("save".equals(prefs(this).getString("afterCapture", "edit"))) {
+            try {
+                String where = CaptureStore.saveVideo(this, CaptureStore.mp4(this, id), CaptureStore.defaultVideoName());
+                Toast.makeText(this, "Video saved to " + where.substring(0, where.lastIndexOf('/')), Toast.LENGTH_SHORT).show();
+            } catch (Exception e) {
+                Toast.makeText(this, "Video kept in Framegrab (gallery copy failed)", Toast.LENGTH_LONG).show();
+            }
+            updateNotification("Last video saved - tap to open it");
+            FramegrabPlugin.captured(id, true, "video");
+        } else {
+            updateNotification("Last video ready - tap to open it");
+            FramegrabPlugin.captured(id, false, "video");
+            openEditor(id, "edit");
+        }
+    }
+
+    // ------------------------------------------------------------------ floating button menu
+    private void showMenu() {
+        hideMenu();
+        if (bubble == null) return;
+        SharedPreferences p = prefs(this);
+        int bg = p.getInt("bubbleBg", 0xFF15171C), fg = p.getInt("bubbleFg", 0xFFF0ECE2), accent = p.getInt("bubbleAccent", 0xFFFFB020);
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        GradientDrawable shape = new GradientDrawable();
+        shape.setColor(bg);
+        shape.setCornerRadius(dp(14));
+        shape.setStroke(dp(1), (fg & 0x00FFFFFF) | 0x33000000);
+        box.setBackground(shape);
+        box.setPadding(dp(4), dp(4), dp(4), dp(4));
+        boolean recording = recPhase == REC_RECORDING || recPhase == REC_PAUSED;
+        if (recording) {
+            addMenuItem(box, recPhase == REC_PAUSED ? "Resume recording" : "Pause recording", fg, recPhase == REC_PAUSED ? this::resumeRecording : this::pauseRecording);
+            addMenuItem(box, "Stop recording", accent, this::stopRecording);
+        } else {
+            addMenuItem(box, "Record screen", fg, () -> startRecording(null));
+            addMenuItem(box, "Record an area", fg, this::requestAreaForRecording);
+            addMenuItem(box, "Take a screenshot", fg, () -> requestCapture(p.getInt("bubbleDelay", 0) * 1000L));
+        }
+        addMenuItem(box, "Open Framegrab", fg, () -> {
+            try {
+                startActivity(new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP));
+            } catch (Exception ignored) {}
+        });
+        int type = Build.VERSION.SDK_INT >= 26 ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY : WindowManager.LayoutParams.TYPE_PHONE;
+        WindowManager.LayoutParams lp = new WindowManager.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, type,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH, PixelFormat.TRANSLUCENT);
+        lp.gravity = Gravity.TOP | Gravity.START;
+        box.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
+        int mw = box.getMeasuredWidth(), mh = box.getMeasuredHeight();
+        int[] sc = screenSize();
+        boolean right = bubbleLp.x + bubbleLp.width / 2 > sc[0] / 2;
+        lp.x = right ? bubbleLp.x - mw - dp(8) : bubbleLp.x + bubbleLp.width + dp(8);
+        lp.x = Math.max(dp(4), Math.min(sc[0] - mw - dp(4), lp.x));
+        lp.y = Math.max(dp(24), Math.min(sc[1] - mh - dp(24), bubbleLp.y + bubbleLp.height / 2 - mh / 2));
+        box.setOnTouchListener((v, e) -> {
+            if (e.getActionMasked() == MotionEvent.ACTION_OUTSIDE) {
+                hideMenu();
+                return true;
+            }
+            return false;
+        });
+        try {
+            wm.addView(box, lp);
+            menuView = box;
+            main.postDelayed(menuTimeout, 8000);
+        } catch (Exception ignored) {}
+    }
+
+    private void addMenuItem(LinearLayout box, String label, int color, Runnable action) {
+        TextView tv = new TextView(this);
+        tv.setText(label);
+        tv.setTextColor(color);
+        tv.setTextSize(15);
+        tv.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
+        tv.setPadding(dp(16), dp(12), dp(20), dp(12));
+        GradientDrawable press = new GradientDrawable();
+        press.setCornerRadius(dp(10));
+        press.setColor(0x00000000);
+        tv.setBackground(press);
+        tv.setOnClickListener(v -> {
+            hideMenu();
+            action.run();
+        });
+        box.addView(tv);
+    }
+
+    private void hideMenu() {
+        main.removeCallbacks(menuTimeout);
+        if (menuView != null) {
+            try { wm.removeView(menuView); } catch (Exception ignored) {}
+            menuView = null;
+        }
+    }
+
+    /** A tiny JSON holder so the service does not depend on Capacitor types. */
+    static final class JSObjectLike {
+        final JSONObject json = new JSONObject();
+        void put(String k, Object v) {
+            try { json.put(k, v); } catch (Exception ignored) {}
         }
     }
 
@@ -513,9 +1014,7 @@ public class CaptureService extends Service {
             final Runnable longPress = () -> {
                 longFired = true;
                 bubble.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS);
-                try {
-                    startActivity(new Intent(CaptureService.this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP));
-                } catch (Exception ignored) {}
+                showMenu();
             };
 
             @Override
@@ -530,7 +1029,7 @@ public class CaptureService extends Service {
                         return true;
                     case MotionEvent.ACTION_MOVE:
                         float dx = e.getRawX() - downX, dy = e.getRawY() - downY;
-                        if (!moved && Math.hypot(dx, dy) > slop) { moved = true; main.removeCallbacks(longPress); }
+                        if (!moved && Math.hypot(dx, dy) > slop) { moved = true; main.removeCallbacks(longPress); hideMenu(); }
                         if (moved) {
                             bubbleLp.x = Math.round(startX + dx);
                             bubbleLp.y = Math.round(startY + dy);
@@ -542,8 +1041,12 @@ public class CaptureService extends Service {
                         bubble.setPressed(false);
                         if (moved) snapToEdge();
                         else if (!longFired) {
-                            int d = prefs(CaptureService.this).getInt("bubbleDelay", 0);
-                            requestCapture(d * 1000L);
+                            if (menuView != null) hideMenu();
+                            else if (recPhase == REC_RECORDING || recPhase == REC_PAUSED || recPhase == REC_COUNTDOWN) stopRecording();
+                            else if (recPhase == REC_IDLE) {
+                                int d = prefs(CaptureService.this).getInt("bubbleDelay", 0);
+                                requestCapture(d * 1000L);
+                            }
                         }
                         return true;
                     case MotionEvent.ACTION_CANCEL:
@@ -590,6 +1093,9 @@ public class CaptureService extends Service {
         private final Paint acc = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint text = new Paint(Paint.ANTI_ALIAS_FLAG);
         private int count;
+        private int rec; // 0 none, 1 recording, 2 paused
+        private String recText = "";
+        private final Paint white = new Paint(Paint.ANTI_ALIAS_FLAG);
 
         BubbleView(Context c) {
             super(c);
@@ -616,11 +1122,38 @@ public class CaptureService extends Service {
             invalidate();
         }
 
+        void setRec(int mode, String text) {
+            rec = mode;
+            recText = text == null ? "" : text;
+            setContentDescription(mode == 0 ? "Take a screenshot" : "Stop recording, " + recText);
+            invalidate();
+        }
+
         @Override
         protected void onDraw(Canvas c) {
             float s = Math.min(getWidth(), getHeight());
             float r = s / 2f;
             fill.setShadowLayer(s * 0.06f, 0, s * 0.02f, 0x55000000);
+            if (rec != 0) {
+                Paint rf = new Paint(Paint.ANTI_ALIAS_FLAG);
+                rf.setColor(rec == 1 ? 0xFFE5322D : 0xFFB7791F);
+                rf.setShadowLayer(s * 0.06f, 0, s * 0.02f, 0x55000000);
+                c.drawCircle(r, r, r * 0.9f, rf);
+                white.setColor(0xFFFFFFFF);
+                float q = s * 0.11f, cy = r - s * 0.09f;
+                if (rec == 1) {
+                    c.drawRoundRect(new RectF(r - q, cy - q, r + q, cy + q), q * 0.3f, q * 0.3f, white);
+                } else {
+                    float bw = q * 0.6f;
+                    c.drawRect(r - q, cy - q, r - q + bw, cy + q, white);
+                    c.drawRect(r + q - bw, cy - q, r + q, cy + q, white);
+                }
+                white.setTextAlign(Paint.Align.CENTER);
+                white.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
+                white.setTextSize(s * (recText.length() > 5 ? 0.15f : 0.19f));
+                c.drawText(recText, r, r + s * 0.27f, white);
+                return;
+            }
             c.drawCircle(r, r, r * 0.9f, fill);
             if (isPressed()) {
                 Paint pr = new Paint(Paint.ANTI_ALIAS_FLAG);

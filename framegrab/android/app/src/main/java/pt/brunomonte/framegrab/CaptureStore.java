@@ -49,6 +49,8 @@ final class CaptureStore {
     static File png(Context ctx, String id) { return new File(dir(ctx), safeId(id) + ".png"); }
     static File thumb(Context ctx, String id) { return new File(dir(ctx), safeId(id) + ".thumb.jpg"); }
     static File doc(Context ctx, String id) { return new File(dir(ctx), safeId(id) + ".json"); }
+    static File mp4(Context ctx, String id) { return new File(dir(ctx), safeId(id) + ".mp4"); }
+    static File vmeta(Context ctx, String id) { return new File(dir(ctx), safeId(id) + ".vmeta.json"); }
 
     static synchronized String newId(Context ctx) {
         SimpleDateFormat f = new SimpleDateFormat("yyyyMMdd-HHmmss-SSS", Locale.US);
@@ -92,26 +94,46 @@ final class CaptureStore {
     static JSONArray list(Context ctx) throws Exception {
         File d = dir(ctx);
         File[] files = d.listFiles();
-        List<File> pngs = new ArrayList<>();
-        if (files != null) for (File f : files) if (f.getName().endsWith(".png")) pngs.add(f);
-        Collections.sort(pngs, (a, b) -> b.getName().compareTo(a.getName()));
+        List<File> items = new ArrayList<>();
+        if (files != null) for (File f : files) {
+            String n = f.getName();
+            if (n.endsWith(".png") || n.endsWith(".mp4")) items.add(f);
+        }
+        Collections.sort(items, (a, b) -> b.getName().compareTo(a.getName()));
         JSONArray out = new JSONArray();
-        for (File f : pngs) {
-            String id = f.getName().substring(0, f.getName().length() - 4);
-            BitmapFactory.Options o = new BitmapFactory.Options();
-            o.inJustDecodeBounds = true;
-            BitmapFactory.decodeFile(f.getAbsolutePath(), o);
+        for (File f : items) {
+            String n = f.getName();
+            boolean video = n.endsWith(".mp4");
+            String id = n.substring(0, n.length() - 4);
+            int w = 0, h = 0;
+            double duration = 0;
+            if (video) {
+                try {
+                    JSONObject m = new JSONObject(new String(readAll(new File(d, id + ".vmeta.json")), "UTF-8"));
+                    w = m.optInt("width");
+                    h = m.optInt("height");
+                    duration = m.optDouble("duration", 0);
+                } catch (Exception ignored) {}
+            } else {
+                BitmapFactory.Options o = new BitmapFactory.Options();
+                o.inJustDecodeBounds = true;
+                BitmapFactory.decodeFile(f.getAbsolutePath(), o);
+                w = o.outWidth;
+                h = o.outHeight;
+            }
             File t = new File(d, id + ".thumb.jpg");
             File j = new File(d, id + ".json");
             JSONObject e = new JSONObject();
             e.put("id", id);
+            e.put("kind", video ? "video" : "image");
             e.put("path", f.getAbsolutePath());
             e.put("thumb", t.exists() ? t.getAbsolutePath() : "");
             e.put("hasEdits", j.exists());
             e.put("mtime", Math.max(f.lastModified(), Math.max(j.lastModified(), t.lastModified())));
-            e.put("width", o.outWidth);
-            e.put("height", o.outHeight);
+            e.put("width", w);
+            e.put("height", h);
             e.put("bytes", f.length());
+            e.put("duration", duration);
             out.put(e);
         }
         return out;
@@ -124,6 +146,59 @@ final class CaptureStore {
         thumb(ctx, id).delete();
         //noinspection ResultOfMethodCallIgnored
         doc(ctx, id).delete();
+        //noinspection ResultOfMethodCallIgnored
+        mp4(ctx, id).delete();
+        //noinspection ResultOfMethodCallIgnored
+        vmeta(ctx, id).delete();
+    }
+
+    /** Copies a video file into Movies/Framegrab (streamed, so large files are fine). */
+    static String saveVideo(Context ctx, File src, String name) throws IOException {
+        if (Build.VERSION.SDK_INT >= 29) {
+            ContentResolver cr = ctx.getContentResolver();
+            ContentValues v = new ContentValues();
+            v.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
+            v.put(MediaStore.MediaColumns.MIME_TYPE, "video/mp4");
+            v.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_MOVIES + "/Framegrab");
+            v.put(MediaStore.MediaColumns.IS_PENDING, 1);
+            Uri uri = cr.insert(MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY), v);
+            if (uri == null) throw new IOException("The gallery refused the video");
+            try (OutputStream os = cr.openOutputStream(uri); InputStream in = new FileInputStream(src)) {
+                if (os == null) throw new IOException("Could not open the gallery file");
+                copy(in, os);
+            } catch (IOException e) {
+                cr.delete(uri, null, null);
+                throw e;
+            }
+            v.clear();
+            v.put(MediaStore.MediaColumns.IS_PENDING, 0);
+            cr.update(uri, v, null, null);
+            return Environment.DIRECTORY_MOVIES + "/Framegrab/" + name;
+        }
+        File d = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MOVIES), "Framegrab");
+        //noinspection ResultOfMethodCallIgnored
+        d.mkdirs();
+        File f = new File(d, name);
+        int n = 2;
+        while (f.exists()) {
+            int dot = name.lastIndexOf('.');
+            f = new File(d, (dot > 0 ? name.substring(0, dot) : name) + " (" + (n++) + ")" + (dot > 0 ? name.substring(dot) : ""));
+        }
+        try (InputStream in = new FileInputStream(src); OutputStream os = new FileOutputStream(f)) {
+            copy(in, os);
+        }
+        MediaScannerConnection.scanFile(ctx, new String[] { f.getAbsolutePath() }, new String[] { "video/mp4" }, null);
+        return Environment.DIRECTORY_MOVIES + "/Framegrab/" + f.getName();
+    }
+
+    static void copy(InputStream in, OutputStream os) throws IOException {
+        byte[] buf = new byte[1 << 16];
+        int n;
+        while ((n = in.read(buf)) > 0) os.write(buf, 0, n);
+    }
+
+    static String defaultVideoName() {
+        return "Framegrab " + new SimpleDateFormat("yyyy-MM-dd 'at' HH.mm.ss", Locale.US).format(new Date()) + ".mp4";
     }
 
     static byte[] readAll(File f) throws IOException {

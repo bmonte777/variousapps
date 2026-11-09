@@ -26,6 +26,16 @@ xcap = "0.9"
 image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
 # Clipboard with images.
 arboard = { version = "3", default-features = false, features = ["image-data"] }
+# Sound written next to each recording segment.
+hound = "3.5"
+
+[target.'cfg(windows)'.dependencies]
+# Device sound (WASAPI loopback) and the microphone.
+cpal = "0.15"
+# Copying an exported video file to the clipboard.
+clipboard-win = "5.4"
+# Matching screens to Desktop Duplication outputs, and watching mouse clicks while recording.
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_Graphics_Dxgi", "Win32_Graphics_Dxgi_Common", "Win32_Graphics_Gdi", "Win32_UI_WindowsAndMessaging", "Win32_UI_Input_KeyboardAndMouse"] }
 
 [profile.release]
 codegen-units = 1

@@ -8,6 +8,8 @@
 //! Everything the tray, the floating button and the native menus trigger is forwarded to the
 //! main window as an "action" event, so the capture settings live in one place (the web UI).
 
+mod video;
+
 use base64::Engine;
 use image::codecs::jpeg::JpegEncoder;
 use image::codecs::png::{CompressionType, FilterType, PngEncoder};
@@ -56,6 +58,8 @@ struct Session {
     instant: bool,
     main_was_visible: bool,
     bubble_was_visible: bool,
+    /// Set when the area is picked for a recording rather than a screenshot.
+    record: Option<video::RecOptions>,
 }
 
 #[derive(Default)]
@@ -68,6 +72,7 @@ struct AppState {
 struct Captured {
     id: String,
     instant: bool,
+    kind: String,
 }
 
 #[derive(Serialize, Clone)]
@@ -86,6 +91,7 @@ struct OverlayInfo {
 #[serde(rename_all = "camelCase")]
 struct CaptureEntry {
     id: String,
+    kind: String,
     path: String,
     thumb: String,
     has_edits: bool,
@@ -93,6 +99,7 @@ struct CaptureEntry {
     width: u32,
     height: u32,
     bytes: u64,
+    duration: f64,
 }
 
 // ------------------------------------------------------------------ paths
@@ -251,7 +258,7 @@ fn finish(app: &AppHandle, img: RgbaImage, instant: bool, main_was_visible: bool
     BUSY.store(false, Ordering::SeqCst);
     match res {
         Ok(id) => {
-            let _ = app.emit_to("main", "captured", Captured { id, instant });
+            let _ = app.emit_to("main", "captured", Captured { id, instant, kind: "image".into() });
         }
         Err(e) => {
             let _ = app.emit_to("main", "capture-error", e);
@@ -363,12 +370,12 @@ fn open_overlays(app: &AppHandle, count: usize, shots_pos: Vec<(i32, i32)>) -> R
 // ------------------------------------------------------------------ capture commands
 /// mode: "region" (pick an area or a window), "full" (the screen under the pointer), "all" (every screen).
 #[tauri::command]
-fn capture_start(app: AppHandle, mode: String, delay: Option<u32>, instant: Option<bool>) -> Result<(), String> {
+fn capture_start(app: AppHandle, mode: String, delay: Option<u32>, instant: Option<bool>, record: Option<video::RecOptions>) -> Result<(), String> {
     if BUSY.swap(true, Ordering::SeqCst) {
-        return Err("A capture is already in progress".into());
+        return Err(if video::is_recording(&app) { "Stop the recording first".into() } else { "A capture is already in progress".into() });
     }
     let instant = instant.unwrap_or(false);
-    let delay = delay.unwrap_or(0).min(60);
+    let delay = if record.is_some() { 0 } else { delay.unwrap_or(0).min(60) };
     std::thread::spawn(move || {
         let main = app.get_webview_window("main");
         let bubble = app.get_webview_window("bubble");
@@ -377,6 +384,16 @@ fn capture_start(app: AppHandle, mode: String, delay: Option<u32>, instant: Opti
 
         if let Some(m) = &main {
             let _ = m.hide();
+        }
+
+        // Recording a whole screen needs no picking: start straight away on the screen under the pointer.
+        if let (Some(opts), true) = (record.clone(), mode != "region") {
+            std::thread::sleep(Duration::from_millis(200));
+            match screen_under_pointer(&app) {
+                Some(region) => video::begin(app.clone(), region, opts, main_was_visible, bubble_was_visible),
+                None => fail(&app, "No screen found to record".into(), main_was_visible, bubble_was_visible),
+            }
+            return;
         }
         // Countdown is shown on the floating button (if it is on screen).
         for n in (1..=delay).rev() {
@@ -426,7 +443,7 @@ fn capture_start(app: AppHandle, mode: String, delay: Option<u32>, instant: Opti
                 let count = shots.len();
                 {
                     let st = app.state::<AppState>();
-                    *st.session.lock().unwrap() = Some(Session { shots, windows, instant, main_was_visible, bubble_was_visible });
+                    *st.session.lock().unwrap() = Some(Session { shots, windows, instant, main_was_visible, bubble_was_visible, record });
                 }
                 if let Err(e) = open_overlays(&app, count, pos) {
                     let st = app.state::<AppState>();
@@ -484,11 +501,32 @@ fn capture_finish(app: AppHandle, index: usize, x: u32, y: u32, w: u32, h: u32) 
     let y = y.min(shot.h.saturating_sub(1));
     let w = w.max(1).min(shot.w - x);
     let h = h.max(1).min(shot.h - y);
-    let img = image::imageops::crop_imm(&shot.img, x, y, w, h).to_image();
     let (instant, mv, bv) = (sess.instant, sess.main_was_visible, sess.bubble_was_visible);
     hide_overlays(&app);
+    if let Some(opts) = sess.record.clone() {
+        let region = video::Region { mon_x: shot.x, mon_y: shot.y, mon_w: shot.w, mon_h: shot.h, scale: shot.scale as f64, x, y, w, h };
+        std::thread::spawn(move || video::begin(app, region, opts, mv, bv));
+        return Ok(());
+    }
+    let img = image::imageops::crop_imm(&shot.img, x, y, w, h).to_image();
     std::thread::spawn(move || finish(&app, img, instant, mv, bv));
     Ok(())
+}
+
+/// The whole monitor under the mouse pointer, as a recording area.
+fn screen_under_pointer(app: &AppHandle) -> Option<video::Region> {
+    let monitors = xcap::Monitor::all().ok()?;
+    let cur = app.cursor_position().ok();
+    let pick = monitors
+        .iter()
+        .find(|m| {
+            let (Ok(x), Ok(y), Ok(w), Ok(h)) = (m.x(), m.y(), m.width(), m.height()) else { return false };
+            cur.map(|c| (c.x as i32) >= x && (c.y as i32) >= y && (c.x as i32) < x + w as i32 && (c.y as i32) < y + h as i32).unwrap_or(false)
+        })
+        .or_else(|| monitors.iter().find(|m| m.is_primary().unwrap_or(false)))
+        .or_else(|| monitors.first())?;
+    let (x, y, w, h) = (pick.x().ok()?, pick.y().ok()?, pick.width().ok()?, pick.height().ok()?);
+    Some(video::Region { mon_x: x, mon_y: y, mon_w: w, mon_h: h, scale: pick.scale_factor().unwrap_or(1.0) as f64, x: 0, y: 0, w, h })
 }
 
 #[tauri::command]
@@ -516,15 +554,25 @@ fn list_captures(app: AppHandle) -> Result<Vec<CaptureEntry>, String> {
     for e in fs::read_dir(&dir).map_err(|e| e.to_string())?.flatten() {
         let p = e.path();
         let name = p.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
-        if !name.ends_with(".png") {
+        let (id, kind) = if let Some(id) = name.strip_suffix(".png") {
+            (id.to_string(), "image")
+        } else if let Some(id) = name.strip_suffix(".mp4") {
+            (id.to_string(), "video")
+        } else {
             continue;
-        }
-        let id = name.trim_end_matches(".png").to_string();
-        let (width, height) = image::image_dimensions(&p).unwrap_or((0, 0));
+        };
+        let (width, height, duration) = if kind == "image" {
+            let (w, h) = image::image_dimensions(&p).unwrap_or((0, 0));
+            (w, h, 0.0)
+        } else {
+            let m = video::read_meta(&dir, &id);
+            (m.width, m.height, m.duration)
+        };
         let thumb = dir.join(format!("{id}.thumb.jpg"));
         let json = dir.join(format!("{id}.json"));
         out.push(CaptureEntry {
             path: p.to_string_lossy().to_string(),
+            kind: kind.into(),
             thumb: if thumb.exists() { thumb.to_string_lossy().to_string() } else { String::new() },
             has_edits: json.exists(),
             mtime: mtime(&p).max(mtime(&json)).max(mtime(&thumb)),
@@ -532,6 +580,7 @@ fn list_captures(app: AppHandle) -> Result<Vec<CaptureEntry>, String> {
             id,
             width,
             height,
+            duration,
         });
     }
     out.sort_by(|a, b| b.id.cmp(&a.id));
@@ -543,7 +592,7 @@ fn delete_captures(app: AppHandle, ids: Vec<String>) -> Result<(), String> {
     let dir = captures_dir(&app)?;
     for id in ids {
         let id = safe_id(&id)?;
-        for suffix in [".png", ".thumb.jpg", ".json"] {
+        for suffix in [".png", ".mp4", ".vmeta.json", ".thumb.jpg", ".json"] {
             let _ = fs::remove_file(dir.join(format!("{id}{suffix}")));
         }
     }
@@ -736,15 +785,19 @@ fn capture_menu(app: &AppHandle, with_open: bool) -> tauri::Result<Menu<tauri::W
     let d3 = MenuItem::with_id(app, "delay3", "Area in 3 seconds", true, None::<&str>)?;
     let d5 = MenuItem::with_id(app, "delay5", "Area in 5 seconds", true, None::<&str>)?;
     let d10 = MenuItem::with_id(app, "delay10", "Area in 10 seconds", true, None::<&str>)?;
+    let rec_area = MenuItem::with_id(app, "rec-region", "Record area or window", true, None::<&str>)?;
+    let rec_full = MenuItem::with_id(app, "rec-full", "Record this screen", true, None::<&str>)?;
+    let rec_stop = MenuItem::with_id(app, "rec-stop", "Stop recording", true, None::<&str>)?;
     let sep1 = PredefinedMenuItem::separator(app)?;
     let sep2 = PredefinedMenuItem::separator(app)?;
+    let sep3 = PredefinedMenuItem::separator(app)?;
     let bubble = MenuItem::with_id(app, "bubble", if with_open { "Show / hide floating button" } else { "Hide floating button" }, true, None::<&str>)?;
     let open = MenuItem::with_id(app, "open", "Open Framegrab", true, None::<&str>)?;
     if with_open {
         let quit = MenuItem::with_id(app, "quit", "Quit Framegrab", true, None::<&str>)?;
-        Menu::with_items(app, &[&region, &full, &all, &sep1, &d3, &d5, &d10, &sep2, &bubble, &open, &quit])
+        Menu::with_items(app, &[&region, &full, &all, &sep1, &rec_area, &rec_full, &rec_stop, &sep2, &d3, &d5, &d10, &sep3, &bubble, &open, &quit])
     } else {
-        Menu::with_items(app, &[&region, &full, &all, &sep1, &d3, &d5, &d10, &sep2, &open, &bubble])
+        Menu::with_items(app, &[&region, &full, &all, &sep1, &rec_area, &rec_full, &rec_stop, &sep2, &d3, &d5, &d10, &sep3, &open, &bubble])
     }
 }
 
@@ -764,6 +817,10 @@ fn handle_menu(app: &AppHandle, id: &str) {
             app.exit(0);
         }
         "open" => show_main(app),
+        "rec-stop" => {
+            let app = app.clone();
+            std::thread::spawn(move || video::stop(&app));
+        }
         other => {
             let _ = app.emit_to("main", "action", other.to_string());
         }
@@ -788,6 +845,7 @@ pub fn run() {
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| show_main(app)))
         .plugin(tauri_plugin_dialog::init())
         .manage(AppState::default())
+        .manage(video::VideoState::default())
         .on_menu_event(|app, event| handle_menu(app, event.id().as_ref()))
         .setup(|app| {
             let handle = app.handle().clone();
@@ -799,7 +857,12 @@ pub fn run() {
                 .on_menu_event(|app, event| handle_menu(app, event.id().as_ref()))
                 .on_tray_icon_event(|tray, event| {
                     if let TrayIconEvent::Click { button: MouseButton::Left, button_state: MouseButtonState::Up, .. } = event {
-                        let _ = tray.app_handle().emit_to("main", "action", "tray");
+                        let app = tray.app_handle().clone();
+                        if video::is_recording(&app) {
+                            std::thread::spawn(move || video::stop(&app));
+                        } else {
+                            let _ = app.emit_to("main", "action", "tray");
+                        }
                     }
                 });
             if let Some(icon) = app.default_window_icon() {
@@ -814,7 +877,7 @@ pub fn run() {
                 if label == "main" && CLOSE_TO_TRAY.load(Ordering::SeqCst) && !QUITTING.load(Ordering::SeqCst) {
                     api.prevent_close();
                     let _ = window.hide();
-                } else if label.starts_with("overlay") || label == "bubble" {
+                } else if label.starts_with("overlay") || label.starts_with("rec") || label == "bubble" {
                     api.prevent_close();
                     let _ = window.hide();
                 }
@@ -843,7 +906,14 @@ pub fn run() {
             bubble_set,
             bubble_menu,
             set_close_to_tray,
-            quit_app
+            quit_app,
+            video::rec_status,
+            video::rec_pause,
+            video::rec_resume,
+            video::rec_stop,
+            video::video_export,
+            video::video_frame,
+            video::default_video_dir
         ])
         .run(tauri::generate_context!())
         .expect("error while running Framegrab");

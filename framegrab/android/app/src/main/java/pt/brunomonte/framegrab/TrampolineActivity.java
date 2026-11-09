@@ -14,10 +14,13 @@ public class TrampolineActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         long delay = getIntent().getLongExtra(CaptureService.EXTRA_DELAY, 650);
+        boolean record = getIntent().getBooleanExtra(CaptureService.EXTRA_RECORD, false);
         CaptureService svc = CaptureService.running;
         if (svc != null && CaptureService.isRunning()) {
             // Same process: talk to the running service directly (no second foreground start).
-            svc.requestCapture(delay);
+            if (!record) svc.requestCapture(delay);
+            else if (svc.recPhase() == CaptureService.REC_IDLE) svc.startRecording(null);
+            else svc.stopRecording();
         } else {
             startActivity(new Intent(this, MainActivity.class)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP)
