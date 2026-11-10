@@ -1,0 +1,25 @@
+{
+ "z": 13,
+ "x0": 3885,
+ "y0": 3137,
+ "width": 1280,
+ "height": 1280,
+ "encoding": "uint16 = (metres + 500) * 10",
+ "bbox": {
+  "s": 38.63,
+  "w": -9.27,
+  "n": 38.76,
+  "e": -9.07
+ },
+ "buildings_bbox": {
+  "s": 38.664,
+  "w": -9.23,
+  "n": 38.738,
+  "e": -9.09
+ },
+ "fetched_utc": "2026-11-10T06:34:23Z",
+ "sources": [
+  "OpenStreetMap contributors (ODbL) via Overpass API",
+  "Mapzen Terrain Tiles on AWS (terrarium): SRTM / EU-DEM and others"
+ ]
+}
