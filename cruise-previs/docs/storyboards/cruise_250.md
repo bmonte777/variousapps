@@ -1,0 +1,1331 @@
+# Ship arrival — Lisbon — DJI Mavic 4 Pro pre-visualisation
+
+_Mid-size cruise ship — 250 × 32 m · storyboard generated from src/data/ships/cruise_250.json v3.0.0_
+
+## Summary
+
+Two flights from the Cacilhas pier cover one early-morning arrival. **Flight A** (07:21:45–07:41:51, 20:06 in the air) films the ship under way, from the 25 de Abril Bridge to Terreiro do Paço. **Flight B** (07:53:24–08:19:23, 25:59 in the air) films the berthing and the ship alongside Jardim do Tabaco. Sunrise is 07:14:24, so both flights shoot in low, warm light from the east-south-east.
+
+| Flight | Battery | Shots | Lenses | Farthest from home | Closest to the hull |
+| --- | --- | --- | --- | --- | --- |
+| A | 1 | 8 | medium, tele, wide | 2.0 km | 51 m |
+| B | 2 | 5 | tele, wide | 3.9 km | 44 m |
+
+**Why the plan looks like this.**
+
+- **The south side of the ship is the lit side.** The ship runs east-north-east up the river with the sun rising in the east-south-east, so its starboard side and bow are front-lit. Every tracking shot on the moving ship sits on that side.
+- **The moving ship gets its own battery.** Flight A follows it for 14 minutes of coverage between the bridge and Terreiro do Paço. Flight B arrives as the tugs start pushing, so no battery is spent waiting.
+- **No flight over the decks, ever.** Rules are set aside as you asked: the plan uses heights up to 120 m and goes wherever the shots are best. One safety choice stays in, and you can overrule it. The aircraft keeps at least 40 m of horizontal clearance from the hull and never crosses over the ship. A failure then drops it into the water, not onto passengers. The steepest view (B3) is taken from 53 m outboard of the rail at a −46° gimbal angle, rather than a true top-down.
+- **One filter for the whole morning.** The ND8/PL stays on for both flights. At this sun height it leaves the cameras at ISO 100–200, f/2.8 and 1/120 s, the 180° shutter for 60 fps.
+
+**Recording budget (derived):** about 13 minutes of 4K/60 video across both flights, roughly 118 GB at the 1200 Mbps ALL-I maximum, inside the 512 GB model's ~460 GB of usable storage.
+
+**Stand-ins until a real ship is chosen:** a 250 m × 32 m ship with a 55 m air draft, arriving at 10 kn and slowing to a stop off the berth. To plan a specific ship, change its size and AIS track in the generator and re-run it; the storyboard and the simulation update together.
+
+## Mission timeline
+
+Times are local (WET) on a representative morning, 2026-11-07. Ship times follow the assumed arrival profile.
+
+| Phase | Name | Start | Duration | Ship | Lens |
+| --- | --- | --- | --- | --- | --- |
+| A0 | Preflight: Pre-flight checks | 07:14:45 | 7:00 | Under way, nearing the bridge approach (9.9 kn) | — |
+| A1 | Takeoff: Take-off and hover check | 07:21:45 | 0:40 | Under way, past the bridge approach (10.0 kn) | — |
+| A2 | Transit: Transit west to the tele position | 07:22:25 | 2:56 | Under way, nearing the 25 de Abril Bridge (10.0 kn) | — |
+| A3 | **Shot**: Tele hold — ship under the 25 de Abril Bridge | 07:25:21 | 1:30 | Under way, nearing the 25 de Abril Bridge (9.7 kn) | tele |
+| A4 | Reposition: Slide into the head-on slot | 07:26:51 | 0:45 | Under way, past the 25 de Abril Bridge (9.6 kn) | — |
+| A5 | **Shot**: Head-on pull-back | 07:27:36 | 0:50 | Under way, past the 25 de Abril Bridge (9.6 kn) | wide |
+| A6 | Reposition: Swing out to the 3/4-bow slot | 07:28:26 | 0:30 | Under way, past the 25 de Abril Bridge (9.6 kn) | — |
+| A7 | **Shot**: 3/4-bow tracking, starboard (sun side) | 07:28:56 | 1:00 | Under way, nearing Santos (9.6 kn) | medium |
+| A8 | Reposition: Drop to the low broadside slot | 07:29:56 | 0:40 | Under way, nearing Santos (9.4 kn) | — |
+| A9 | **Shot**: Low broadside slide | 07:30:36 | 1:00 | Under way, nearing Santos (9.2 kn) | wide |
+| A10 | **Shot**: Rising crane reveal | 07:31:36 | 0:45 | Under way, nearing Santos (8.9 kn) | wide |
+| A11 | Reposition: Run ahead for the bow crossing | 07:32:21 | 0:40 | Under way, past Santos (8.7 kn) | — |
+| A12 | **Shot**: Bow crossing (Spotlight on the bow) | 07:33:01 | 0:40 | Under way, past Santos (8.6 kn) | wide |
+| A13 | Reposition: Climb and drop back behind the stern | 07:33:41 | 1:25 | Under way, nearing Cacilhas (8.2 kn) | — |
+| A14 | **Shot**: High stern follow — wake into the city | 07:35:06 | 0:50 | Under way, nearing Cacilhas (7.7 kn) | wide |
+| A15 | Reposition: Move to the stills hover | 07:35:56 | 2:10 | Under way, past Cacilhas (7.1 kn) | — |
+| A16 | **Stills**: Stills — ship passing Terreiro do Paço | 07:38:06 | 1:00 | Under way, past Cacilhas (6.8 kn) | wide |
+| A17 | Return: Return to Cacilhas | 07:39:06 | 2:20 | Under way, nearing Terreiro do Paço (6.3 kn) | — |
+| A18 | Landing: Landing | 07:41:26 | 0:25 | Under way, nearing Terreiro do Paço (5.8 kn) | — |
+| B0 | Preflight: Battery swap and pre-flight | 07:41:51 | 11:33 | Slowing to a stop off the berth (2.7 kn) | — |
+| B1 | Takeoff: Take-off and hover check | 07:53:24 | 0:40 | Slowing to a stop off the berth (2.6 kn) | — |
+| B2 | Transit: Transit to the berth | 07:54:04 | 6:10 | Slowing to a stop off the berth (1.1 kn) | — |
+| B3 | **Shot**: Near-vertical — tugs push the ship alongside | 08:00:14 | 1:30 | Tugs pushing it sideways onto the quay (0.1 kn) | wide |
+| B4 | Reposition: Drop to the arc start off the bow | 08:01:44 | 0:40 | Tugs pushing it sideways onto the quay (0.4 kn) | — |
+| B5 | **Shot**: River-side arc, bow to stern | 08:02:24 | 2:20 | Tugs pushing it sideways onto the quay (0.7 kn) | wide |
+| B6 | Reposition: Run out to the tele position | 08:04:44 | 1:50 | Tugs pushing it sideways onto the quay (0.6 kn) | — |
+| B7 | **Shot**: Tele compression — ship stacked on Alfama and the castle | 08:06:34 | 1:30 | Tugs pushing it sideways onto the quay (0.1 kn) | tele |
+| B8 | Reposition: Close in beside the berthed ship | 08:08:04 | 2:10 | Alongside at Jardim do Tabaco (0.0 kn) | — |
+| B9 | **Shot**: Pull-back reveal to São Jorge castle | 08:10:14 | 1:15 | Alongside at Jardim do Tabaco (0.0 kn) | wide |
+| B10 | **Stills**: Stills — berthed ship, Alfama and castle | 08:11:29 | 0:50 | Alongside at Jardim do Tabaco (0.0 kn) | wide |
+| B11 | Return: Return to Cacilhas | 08:12:19 | 6:39 | Alongside at Jardim do Tabaco (0.0 kn) | — |
+| B12 | Landing: Landing | 08:18:58 | 0:25 | Alongside at Jardim do Tabaco (0.0 kn) | — |
+
+Key ship moments: under the bridge at 07:26:36, stopped off the berth at 08:00:04, alongside at 08:08:24.
+
+## Flight A — Arrival of the moving ship
+
+Battery 1, filter ND8/PL, airborne 20:06. Every number below is read from the ship's plan file.
+
+### A0 — Pre-flight checks
+
+**07:14:45–07:21:45 (7:00).** Set the aircraft, cameras and safety settings once, before the ship appears.
+
+**Checklist**
+
+- [ ] Fit ND8/PL with the props off and the aircraft powered down; set the polariser for the sun in the ESE (about 90° from the sun gives the strongest glare cut)
+- [ ] Calibrate the compass on the pier away from steel bollards and cars if DJI Fly asks
+- [ ] Set RTH altitude 120 m (above the ship's 55 m air draft), Advanced RTH = Preset, Signal-lost action = Hover
+- [ ] Obstacle avoidance = Brake; expect it to be blind over water and near the white hull
+- [ ] Check the ship's AIS position and ETA at the bridge; brief the spotter on the ferry timetable
+- [ ] Fresh battery ≥ 95 %; 512 GB internal storage formatted; RC Pro 2 charged
+
+**Do not launch if**
+
+- Rain, fog or visibility under 2 km
+- Wind at the pier above 8 m/s
+- Ship ETA uncertain or ship delayed beyond the battery window
+
+### A1 — Take-off and hover check
+
+**07:21:45–07:22:25 (0:40).** Lift off, climb vertically to 10 m (at least 7 m is needed for precision landing), confirm a stable hover and the Home Point.
+
+| Item | Value |
+| --- | --- |
+| Ship | Under way, past the bridge approach; 10.0 kn, heading 79° (E) |
+| Drone position | World (0, 0) → (0, 0) m east/north of the take-off point; 0 m from home |
+| Altitude above water | 2–30 m |
+| Ground speed | 0.0 m/s |
+| Heading (camera direction) | 60° (ENE) → 285° (WNW) |
+| Gimbal pitch | 0° |
+| Distance to ship / closest to hull | 3704–3906 m / 3578 m |
+| Flight mode | N (Normal) |
+| Lens | Wide — Hasselblad 28 mm eq., 4/3 CMOS |
+| Capture | standby (not recording) |
+| Shutter / ISO / aperture | 1/120 s (180°) / ISO 200 / f/2.8 |
+| ND filter | ND8/PL |
+| White balance | 5600 K, fixed, identical on all three cameras |
+| Colour profile | D-Log M, 10-bit 4:2:2, H.264 ALL-I (Creator Combo) |
+| Focus and exposure | Not recording. |
+
+**Sticks (Mode 2)** — mean deflection over each part of the phase; left = throttle and yaw, right = pitch and roll.
+
+| Time | Left stick | Right stick |
+| --- | --- | --- |
+| +0:00 to +0:13 | up (climb) 10% | centred |
+| +0:13 to +0:27 | left (yaw left) 0.6% (≈0.4°/s) | centred |
+| +0:27 to +0:40 | up (climb) 24%, left (yaw left) 16% (≈9.6°/s) | centred |
+
+**Safety**
+
+- Climb at least 7 m vertically before moving sideways (needed for precision landing)
+- Wait for the Home Point voice prompt
+
+**Abort if**
+
+- Hover drift or any warning in the first 10 s: land and check
+- Any item on the standard abort list (end of the document)
+
+### A2 — Transit west to the tele position
+
+**07:22:25–07:25:21 (2:56).** Fly west along the south side of the channel to the tele position ahead of and starboard of the incoming ship.
+
+| Item | Value |
+| --- | --- |
+| Ship | Under way, nearing the 25 de Abril Bridge; 10.0 kn, heading 77° (ENE) |
+| Drone position | World (0, 0) → (-1802, 402) m east/north of the take-off point; 0–1847 m from home |
+| Altitude above water | 30–42 m |
+| Ground speed | 0.0–13.5 m/s |
+| Heading (camera direction) | 285° (WNW) → 266° (W) |
+| Gimbal pitch | −5° to 0° |
+| Distance to ship / closest to hull | 1020–3704 m / 894 m |
+| Flight mode | N (Normal) |
+| Lens | Wide — Hasselblad 28 mm eq., 4/3 CMOS |
+| Capture | standby (not recording) |
+| Shutter / ISO / aperture | 1/120 s (180°) / ISO 200 / f/2.8 |
+| ND filter | ND8/PL |
+| White balance | 5600 K, fixed, identical on all three cameras |
+| Colour profile | D-Log M, 10-bit 4:2:2, H.264 ALL-I (Creator Combo) |
+| Focus and exposure | Not recording; set the tele camera: manual focus at infinity, check with focus peaking. |
+
+**Sticks (Mode 2)** — mean deflection over each part of the phase; left = throttle and yaw, right = pitch and roll.
+
+| Time | Left stick | Right stick |
+| --- | --- | --- |
+| +0:00 to +0:58 | centred | forward 63%, right (slide right) 7% |
+| +0:58 to +1:57 | centred | forward 82%, right (slide right) 11% |
+| +1:57 to +2:56 | centred | forward 63%, right (slide right) 9% |
+
+**Safety**
+
+- Stay south of the ship's track; ferries cross the river here
+- Keep 30–50 m height to stay clear of masts and the ferry traffic
+
+**Abort if**
+
+- Ship's position or speed differs from plan: hold at a safe point and re-time
+- Any item on the standard abort list (end of the document)
+
+### A3 — Tele hold — ship under the 25 de Abril Bridge
+
+**07:25:21–07:26:51 (1:30).** Compressed opener: bow emerging from under the bridge with Cristo Rei behind; hover, yaw only.
+
+| Item | Value |
+| --- | --- |
+| Ship | Under way, nearing the 25 de Abril Bridge; 9.7 kn, heading 74° (ENE) |
+| Drone position | Start 1004 m ahead of the ship's centre, 171 m to starboard → end 550 m ahead of the ship's centre, 186 m to starboard. World (-1802, 402) → (-1802, 402) m east/north of the take-off point |
+| Altitude above water | 42 m |
+| Ground speed | 0.0 m/s |
+| Heading (camera direction) | 266° (W) → 277° (W) |
+| Gimbal pitch | −3° to −1° |
+| Distance to ship / closest to hull | 581–1018 m / 458 m |
+| Flight mode | N (Normal) |
+| Lens | Tele — 168 mm eq., 1/1.5-in CMOS |
+| Capture | 4K UHD 3840×2160 @ 60 fps |
+| Shutter / ISO / aperture | 1/120 s (180°) / ISO 200 / f/2.8 |
+| ND filter | ND8/PL |
+| White balance | 5600 K, fixed, identical on all three cameras |
+| Colour profile | D-Log M, 10-bit 4:2:2, H.264 ALL-I (Creator Combo) |
+| Focus and exposure | Manual focus at infinity (peaking). Expose for the white bow: highlights just below clipping. |
+
+**Sticks (Mode 2)** — mean deflection over each part of the phase; left = throttle and yaw, right = pitch and roll.
+
+| Time | Left stick | Right stick |
+| --- | --- | --- |
+| +0:00 to +0:30 | centred | centred |
+| +0:30 to +1:00 | centred | centred |
+| +1:00 to +1:30 | centred | centred |
+
+**Safety**
+
+- You are ahead of the ship's track and offset 184 m to starboard: do not drift toward the track
+- The bridge deck (about 70 m up) is about 625 m away: no conflict at 42 m
+
+**Abort if**
+
+- Ship closer than 500 m before the shot ends: start A4 early
+- Any item on the standard abort list (end of the document)
+
+### A4 — Slide into the head-on slot
+
+**07:26:51–07:27:36 (0:45).** Move from the tele position into the head-on slot, 125 m ahead of the bow and 34 m to starboard.
+
+| Item | Value |
+| --- | --- |
+| Ship | Under way, past the 25 de Abril Bridge; 9.6 kn, heading 74° (ENE) |
+| Drone position | Start 550 m ahead of the ship's centre, 186 m to starboard → end 250 m ahead of the ship's centre, 33 m to starboard. World (-1802, 402) → (-1922, 537) m east/north of the take-off point |
+| Altitude above water | 21–42 m |
+| Ground speed | 0.0–6.5 m/s |
+| Heading (camera direction) | 277° (W) → 267° (W) |
+| Gimbal pitch | −3° to 0° |
+| Distance to ship / closest to hull | 252–581 m / 126 m |
+| Flight mode | N (Normal) |
+| Lens | Wide — Hasselblad 28 mm eq., 4/3 CMOS |
+| Capture | standby (not recording) |
+| Shutter / ISO / aperture | 1/120 s (180°) / ISO 200 / f/2.8 |
+| ND filter | ND8/PL |
+| White balance | 5600 K, fixed, identical on all three cameras |
+| Colour profile | D-Log M, 10-bit 4:2:2, H.264 ALL-I (Creator Combo) |
+| Focus and exposure | Switch to the wide camera; start recording before A5. |
+
+**Sticks (Mode 2)** — mean deflection over each part of the phase; left = throttle and yaw, right = pitch and roll.
+
+| Time | Left stick | Right stick |
+| --- | --- | --- |
+| +0:00 to +0:15 | down (descend) 4% | forward 10%, right (slide right) 8% |
+| +0:15 to +0:30 | down (descend) 11%, left (yaw left) 0.5% (≈0.3°/s) | forward 30%, right (slide right) 26% |
+| +0:30 to +0:45 | down (descend) 8% | forward 14%, right (slide right) 23% |
+
+**Safety**
+
+- Never cross the ship's track in front of the bow during this move
+
+**Abort if**
+
+- Ship turns toward you: climb and move further to starboard
+- Any item on the standard abort list (end of the document)
+
+### A5 — Head-on pull-back
+
+**07:27:36–07:28:26 (0:50).** Bow-on power shot: the ship bears down on camera while the drone flies backwards at ship speed, 125 m ahead of the bow.
+
+| Item | Value |
+| --- | --- |
+| Ship | Under way, past the 25 de Abril Bridge; 9.6 kn, heading 73° (ENE) |
+| Drone position | Start 250 m ahead of the ship's centre, 33 m to starboard → end 242 m ahead of the ship's centre, 34 m to starboard. World (-1922, 537) → (-1700, 628) m east/north of the take-off point |
+| Altitude above water | 18–21 m |
+| Ground speed | 2.5–6.7 m/s |
+| Heading (camera direction) | 267° (W) → 267° (W) |
+| Gimbal pitch | 0° to 1° |
+| Distance to ship / closest to hull | 231–252 m / 105 m |
+| Flight mode | N (Normal) |
+| Lens | Wide — Hasselblad 28 mm eq., 4/3 CMOS |
+| Capture | 4K UHD 3840×2160 @ 60 fps |
+| Shutter / ISO / aperture | 1/120 s (180°) / ISO 200 / f/2.8 |
+| ND filter | ND8/PL |
+| White balance | 5600 K, fixed, identical on all three cameras |
+| Colour profile | D-Log M, 10-bit 4:2:2, H.264 ALL-I (Creator Combo) |
+| Focus and exposure | Continuous AF on the bow; exposure locked; hull highlights at the top of the histogram. |
+
+**Sticks (Mode 2)** — mean deflection over each part of the phase; left = throttle and yaw, right = pitch and roll.
+
+| Time | Left stick | Right stick |
+| --- | --- | --- |
+| +0:00 to +0:17 | centred | back (fly backwards) 27%, right (slide right) 10% |
+| +0:17 to +0:33 | centred | back (fly backwards) 32%, right (slide right) 11% |
+| +0:33 to +0:50 | centred | back (fly backwards) 31%, right (slide right) 9% |
+
+**Safety**
+
+- You are flying backwards with blind sensors: the spotter calls ferries and buoys behind the aircraft
+- Escape route: right stick to the left (roll left) and climb. Facing west, the aircraft's left is south, away from the ship's track
+
+**Abort if**
+
+- Gap to the bow below 100 m
+- Any vessel behind the aircraft within 150 m
+- Any item on the standard abort list (end of the document)
+
+### A6 — Swing out to the 3/4-bow slot
+
+**07:28:26–07:28:56 (0:30).** Swing out to the 3/4-bow slot on the starboard side.
+
+| Item | Value |
+| --- | --- |
+| Ship | Under way, past the 25 de Abril Bridge; 9.6 kn, heading 72° (ENE) |
+| Drone position | Start 242 m ahead of the ship's centre, 34 m to starboard → end 287 m ahead of the ship's centre, 201 m to starboard. World (-1700, 628) → (-1470, 545) m east/north of the take-off point |
+| Altitude above water | 18–33 m |
+| Ground speed | 5.8–9.9 m/s |
+| Heading (camera direction) | 267° (W) → 298° (WNW) |
+| Gimbal pitch | 0–1° |
+| Distance to ship / closest to hull | 244–350 m / 118 m |
+| Flight mode | N (Normal) |
+| Lens | Medium tele — 70 mm eq., 1/1.3-in CMOS |
+| Capture | standby (not recording) |
+| Shutter / ISO / aperture | 1/120 s (180°) / ISO 200 / f/2.8 |
+| ND filter | ND8/PL |
+| White balance | 5600 K, fixed, identical on all three cameras |
+| Colour profile | D-Log M, 10-bit 4:2:2, H.264 ALL-I (Creator Combo) |
+| Focus and exposure | Switch to the 70 mm; AF on the bridge wings. |
+
+**Sticks (Mode 2)** — mean deflection over each part of the phase; left = throttle and yaw, right = pitch and roll.
+
+| Time | Left stick | Right stick |
+| --- | --- | --- |
+| +0:00 to +0:10 | up (climb) 7%, right (yaw right) 1.5% (≈0.9°/s) | back (fly backwards) 49%, left (slide left) 13% |
+| +0:10 to +0:20 | up (climb) 11%, right (yaw right) 2.2% (≈1.3°/s) | back (fly backwards) 62%, left (slide left) 14% |
+| +0:20 to +0:30 | up (climb) 7%, right (yaw right) 1.5% (≈0.9°/s) | back (fly backwards) 48%, right (slide right) 7% |
+
+**Safety**
+
+- Stay ahead of the bow while moving outboard
+
+**Abort if**
+
+- Battery below 65 %: skip A7 and go to A9
+- Any item on the standard abort list (end of the document)
+
+### A7 — 3/4-bow tracking, starboard (sun side)
+
+**07:28:56–07:29:56 (1:00).** The brochure angle: front-lit starboard side and bow from 35° off the bow, framed on the bridge wings, matched speed, slight drift aft.
+
+| Item | Value |
+| --- | --- |
+| Ship | Under way, nearing Santos; 9.6 kn, heading 72° (ENE) |
+| Drone position | Start 287 m ahead of the ship's centre, 201 m to starboard → end 245 m ahead of the ship's centre, 209 m to starboard. World (-1470, 545) → (-1239, 655) m east/north of the take-off point |
+| Altitude above water | 33–35 m |
+| Ground speed | 3.3–5.8 m/s |
+| Heading (camera direction) | 298° (WNW) → 305° (NW) |
+| Gimbal pitch | 0° |
+| Distance to ship / closest to hull | 322–358 m / 228 m |
+| Flight mode | N (Normal) |
+| Lens | Medium tele — 70 mm eq., 1/1.3-in CMOS |
+| Capture | 4K UHD 3840×2160 @ 60 fps |
+| Shutter / ISO / aperture | 1/120 s (180°) / ISO 200 / f/2.8 |
+| ND filter | ND8/PL |
+| White balance | 5600 K, fixed, identical on all three cameras |
+| Colour profile | D-Log M, 10-bit 4:2:2, H.264 ALL-I (Creator Combo) |
+| Focus and exposure | Continuous AF on the bridge wings; Cruise Control locked once the speed matches. |
+
+**Sticks (Mode 2)** — mean deflection over each part of the phase; left = throttle and yaw, right = pitch and roll.
+
+| Time | Left stick | Right stick |
+| --- | --- | --- |
+| +0:00 to +0:20 | centred | back (fly backwards) 18%, right (slide right) 23% |
+| +0:20 to +0:40 | centred | back (fly backwards) 16%, right (slide right) 25% |
+| +0:40 to +1:00 | centred | back (fly backwards) 12%, right (slide right) 24% |
+
+**Safety**
+
+- Keep at least 250 m from the ship's centre; you are on the sun side, so check the screen for glare
+
+**Abort if**
+
+- Ship changes course toward you
+- Any item on the standard abort list (end of the document)
+
+### A8 — Drop to the low broadside slot
+
+**07:29:56–07:30:36 (0:40).** Descend to 10 m and move in to 52 m off the hull for the low broadside.
+
+| Item | Value |
+| --- | --- |
+| Ship | Under way, nearing Santos; 9.4 kn, heading 71° (ENE) |
+| Drone position | Start 245 m ahead of the ship's centre, 209 m to starboard → end 58 m ahead of the ship's centre, 68 m to starboard. World (-1239, 655) → (-1285, 811) m east/north of the take-off point |
+| Altitude above water | 10–33 m |
+| Ground speed | 2.5–6.8 m/s |
+| Heading (camera direction) | 305° (NW) → 300° (WNW) |
+| Gimbal pitch | 0–10° |
+| Distance to ship / closest to hull | 90–322 m / 52 m |
+| Flight mode | N (Normal) |
+| Lens | Wide — Hasselblad 28 mm eq., 4/3 CMOS |
+| Capture | standby (not recording) |
+| Shutter / ISO / aperture | 1/120 s (180°) / ISO 200 / f/2.8 |
+| ND filter | ND8/PL |
+| White balance | 5600 K, fixed, identical on all three cameras |
+| Colour profile | D-Log M, 10-bit 4:2:2, H.264 ALL-I (Creator Combo) |
+| Focus and exposure | Switch to the wide camera. |
+
+**Sticks (Mode 2)** — mean deflection over each part of the phase; left = throttle and yaw, right = pitch and roll.
+
+| Time | Left stick | Right stick |
+| --- | --- | --- |
+| +0:00 to +0:13 | down (descend) 10%, left (yaw left) 0.7% (≈0.4°/s) | forward 24%, right (slide right) 20% |
+| +0:13 to +0:27 | down (descend) 13%, left (yaw left) 0.9% (≈0.5°/s) | forward 33%, right (slide right) 22% |
+| +0:27 to +0:40 | down (descend) 5%, right (yaw right) 1.0% (≈0.6°/s) | right (slide right) 17% |
+
+**Safety**
+
+- Descend over open water only; check for buoys and small craft before going below 20 m
+
+**Abort if**
+
+- Any small craft within 50 m of the low slot
+- Any item on the standard abort list (end of the document)
+
+### A9 — Low broadside slide
+
+**07:30:36–07:31:36 (1:00).** Scale shot 10 m above the water, 52 m off the hull: the drone runs slightly slower than the ship so the hull slides past from bow to stern.
+
+| Item | Value |
+| --- | --- |
+| Ship | Under way, nearing Santos; 9.2 kn, heading 71° (ENE) |
+| Drone position | Start 58 m ahead of the ship's centre, 68 m to starboard → end 58 m behind the ship's centre, 68 m to starboard. World (-1285, 811) → (-1133, 882) m east/north of the take-off point |
+| Altitude above water | 10 m |
+| Ground speed | 2.6–3.3 m/s |
+| Heading (camera direction) | 300° (WNW) → 21° (NNE) |
+| Gimbal pitch | 10–13° |
+| Distance to ship / closest to hull | 68–90 m / 51 m |
+| Flight mode | N (Normal) |
+| Lens | Wide — Hasselblad 28 mm eq., 4/3 CMOS |
+| Capture | 4K UHD 3840×2160 @ 60 fps |
+| Shutter / ISO / aperture | 1/120 s (180°) / ISO 200 / f/2.8 |
+| ND filter | ND8/PL |
+| White balance | 5600 K, fixed, identical on all three cameras |
+| Colour profile | D-Log M, 10-bit 4:2:2, H.264 ALL-I (Creator Combo) |
+| Focus and exposure | Continuous AF on the hull; watch the zebras on the white hull. |
+
+**Sticks (Mode 2)** — mean deflection over each part of the phase; left = throttle and yaw, right = pitch and roll.
+
+| Time | Left stick | Right stick |
+| --- | --- | --- |
+| +0:00 to +0:20 | right (yaw right) 2.2% (≈1.3°/s) | back (fly backwards) 6%, right (slide right) 18% |
+| +0:20 to +0:40 | right (yaw right) 2.3% (≈1.4°/s) | right (slide right) 18% |
+| +0:40 to +1:00 | right (yaw right) 2.2% (≈1.3°/s) | forward 10%, right (slide right) 15% |
+
+**Safety**
+
+- 10 m is low over moving water: no automatic height-hold from the vision system, so keep a hand on the throttle
+- Stay outside the bow wave and away from the side: hull clearance is planned at ≥ 40 m
+
+**Abort if**
+
+- Height below 8 m
+- Clearance to the hull below 40 m
+- Any item on the standard abort list (end of the document)
+
+### A10 — Rising crane reveal
+
+**07:31:36–07:32:21 (0:45).** Climb out of the broadside to reveal Lisbon's waterfront over the ship's decks.
+
+| Item | Value |
+| --- | --- |
+| Ship | Under way, nearing Santos; 8.9 kn, heading 71° (ENE) |
+| Drone position | Start 58 m behind the ship's centre, 68 m to starboard → end 17 m behind the ship's centre, 125 m to starboard. World (-1133, 882) → (-881, 911) m east/north of the take-off point |
+| Altitude above water | 9–80 m |
+| Ground speed | 3.3–8.9 m/s |
+| Heading (camera direction) | 21° (NNE) → 350° (N) |
+| Gimbal pitch | −14° to 10° |
+| Distance to ship / closest to hull | 89–127 m / 52 m |
+| Flight mode | N (Normal) |
+| Lens | Wide — Hasselblad 28 mm eq., 4/3 CMOS |
+| Capture | 4K UHD 3840×2160 @ 60 fps |
+| Shutter / ISO / aperture | 1/120 s (180°) / ISO 200 / f/2.8 |
+| ND filter | ND8/PL |
+| White balance | 5600 K, fixed, identical on all three cameras |
+| Colour profile | D-Log M, 10-bit 4:2:2, H.264 ALL-I (Creator Combo) |
+| Focus and exposure | Exposure locked; the background brightens as the city appears, so allow it to rise. |
+
+**Sticks (Mode 2)** — mean deflection over each part of the phase; left = throttle and yaw, right = pitch and roll.
+
+| Time | Left stick | Right stick |
+| --- | --- | --- |
+| +0:00 to +0:15 | up (climb) 17%, left (yaw left) 1.1% (≈0.7°/s) | forward 17%, right (slide right) 31% |
+| +0:15 to +0:30 | up (climb) 35%, left (yaw left) 1.3% (≈0.8°/s) | forward 5%, right (slide right) 37% |
+| +0:30 to +0:45 | up (climb) 25%, left (yaw left) 1.0% (≈0.6°/s) | right (slide right) 40% |
+
+**Safety**
+
+- Turbulence possible as you climb past the ship's upper works (46–55 m): keep 125 m off the centreline
+
+**Abort if**
+
+- Aircraft drifts toward the ship in turbulence
+- Any item on the standard abort list (end of the document)
+
+### A11 — Run ahead for the bow crossing
+
+**07:32:21–07:33:01 (0:40).** Run ahead of the ship for the crossing.
+
+| Item | Value |
+| --- | --- |
+| Ship | Under way, past Santos; 8.7 kn, heading 71° (ENE) |
+| Drone position | Start 17 m behind the ship's centre, 125 m to starboard → end 225 m ahead of the ship's centre, 109 m to starboard. World (-881, 911) → (-487, 1060) m east/north of the take-off point |
+| Altitude above water | 21–79 m |
+| Ground speed | 8.7–11.7 m/s |
+| Heading (camera direction) | 350° (N) → 295° (WNW) |
+| Gimbal pitch | −12° to 0° |
+| Distance to ship / closest to hull | 126–250 m / 109 m |
+| Flight mode | N (Normal) |
+| Lens | Wide — Hasselblad 28 mm eq., 4/3 CMOS |
+| Capture | standby (not recording) |
+| Shutter / ISO / aperture | 1/120 s (180°) / ISO 200 / f/2.8 |
+| ND filter | ND8/PL |
+| White balance | 5600 K, fixed, identical on all three cameras |
+| Colour profile | D-Log M, 10-bit 4:2:2, H.264 ALL-I (Creator Combo) |
+| Focus and exposure | Wide camera; Spotlight ready on the bow. |
+
+**Sticks (Mode 2)** — mean deflection over each part of the phase; left = throttle and yaw, right = pitch and roll.
+
+| Time | Left stick | Right stick |
+| --- | --- | --- |
+| +0:00 to +0:13 | down (descend) 18%, left (yaw left) 2.1% (≈1.2°/s) | right (slide right) 67% |
+| +0:13 to +0:27 | down (descend) 31%, left (yaw left) 2.3% (≈1.4°/s) | back (fly backwards) 21%, right (slide right) 73% |
+| +0:27 to +0:40 | down (descend) 23%, left (yaw left) 2.6% (≈1.5°/s) | back (fly backwards) 33%, right (slide right) 58% |
+
+**Safety**
+
+- Stay starboard of the track until the crossing starts
+
+**Abort if**
+
+- Battery below 50 %: skip A12–A14 and go to A15
+- Any item on the standard abort list (end of the document)
+
+### A12 — Bow crossing (Spotlight on the bow)
+
+**07:33:01–07:33:41 (0:40).** Cross the ship's path 100 m ahead of the bow, starboard to port, camera locked on the bow (FocusTrack Spotlight).
+
+| Item | Value |
+| --- | --- |
+| Ship | Under way, past Santos; 8.6 kn, heading 71° (ENE) |
+| Drone position | Start 225 m ahead of the ship's centre, 109 m to starboard → end 225 m ahead of the ship's centre, 109 m to port. World (-487, 1060) → (-386, 1309) m east/north of the take-off point |
+| Altitude above water | 17–21 m |
+| Ground speed | 4.2–8.7 m/s |
+| Heading (camera direction) | 295° (WNW) → 208° (SSW) |
+| Gimbal pitch | 0° to 0° |
+| Distance to ship / closest to hull | 225–256 m / 100 m |
+| Flight mode | N (Normal) |
+| Lens | Wide — Hasselblad 28 mm eq., 4/3 CMOS |
+| Capture | 4K UHD 3840×2160 @ 60 fps |
+| Shutter / ISO / aperture | 1/120 s (180°) / ISO 200 / f/2.8 |
+| ND filter | ND8/PL |
+| White balance | 5600 K, fixed, identical on all three cameras |
+| Colour profile | D-Log M, 10-bit 4:2:2, H.264 ALL-I (Creator Combo) |
+| Focus and exposure | FocusTrack Spotlight on the bow; AF on the bow. |
+
+**Sticks (Mode 2)** — mean deflection over each part of the phase; left = throttle and yaw, right = pitch and roll.
+
+| Time | Left stick | Right stick |
+| --- | --- | --- |
+| +0:00 to +0:13 | left (yaw left) 3.5% (≈2.1°/s) | back (fly backwards) 12%, right (slide right) 46% |
+| +0:13 to +0:27 | left (yaw left) 3.9% (≈2.3°/s) | back (fly backwards) 28%, right (slide right) 36% |
+| +0:27 to +0:40 | left (yaw left) 3.5% (≈2.1°/s) | back (fly backwards) 40%, right (slide right) 14% |
+
+**Safety**
+
+- Cross 100 m ahead of the bow, never closer
+- Look left and right along the river for ferries before crossing
+
+**Abort if**
+
+- Gap to the bow below 85 m at the start of the cross
+- Any item on the standard abort list (end of the document)
+
+### A13 — Climb and drop back behind the stern
+
+**07:33:41–07:35:06 (1:25).** Climb and drop back behind the stern on the port side.
+
+| Item | Value |
+| --- | --- |
+| Ship | Under way, nearing Cacilhas; 8.2 kn, heading 72° (ENE) |
+| Drone position | Start 225 m ahead of the ship's centre, 109 m to port → end 350 m behind the ship's centre, 50 m to port. World (-386, 1309) → (-566, 1162) m east/north of the take-off point |
+| Altitude above water | 21–83 m |
+| Ground speed | 2.3–8.5 m/s |
+| Heading (camera direction) | 208° (SSW) → 79° (E) |
+| Gimbal pitch | −12° to 0° |
+| Distance to ship / closest to hull | 218–354 m / 136 m |
+| Flight mode | N (Normal) |
+| Lens | Wide — Hasselblad 28 mm eq., 4/3 CMOS |
+| Capture | standby (not recording) |
+| Shutter / ISO / aperture | 1/120 s (180°) / ISO 200 / f/2.8 |
+| ND filter | ND8/PL |
+| White balance | 5600 K, fixed, identical on all three cameras |
+| Colour profile | D-Log M, 10-bit 4:2:2, H.264 ALL-I (Creator Combo) |
+| Focus and exposure | Exposure check: the camera now looks east-north-east, about 37° left of the low sun; flare and glitter on the wake are expected. |
+
+**Sticks (Mode 2)** — mean deflection over each part of the phase; left = throttle and yaw, right = pitch and roll.
+
+| Time | Left stick | Right stick |
+| --- | --- | --- |
+| +0:00 to +0:28 | up (climb) 17%, left (yaw left) 1.0% (≈0.6°/s) | back (fly backwards) 16%, right (slide right) 11% |
+| +0:28 to +0:57 | up (climb) 15%, left (yaw left) 3.6% (≈2.2°/s) | right (slide right) 31% |
+| +0:57 to +1:25 | up (climb) 4%, left (yaw left) 2.9% (≈1.7°/s) | right (slide right) 44% |
+
+**Safety**
+
+- Stay out of the area just downwind of the funnel (exhaust plume)
+
+**Abort if**
+
+- Smell or haze of exhaust on the video: move upwind
+- Any item on the standard abort list (end of the document)
+
+### A14 — High stern follow — wake into the city
+
+**07:35:06–07:35:56 (0:50).** Contre-jour from behind and above: the sunlit wake leads the eye along the ship toward Terreiro do Paço and Alfama.
+
+| Item | Value |
+| --- | --- |
+| Ship | Under way, nearing Cacilhas; 7.7 kn, heading 74° (ENE) |
+| Drone position | Start 350 m behind the ship's centre, 50 m to port → end 333 m behind the ship's centre, 17 m to port. World (-566, 1162) → (-349, 1185) m east/north of the take-off point |
+| Altitude above water | 83–92 m |
+| Ground speed | 3.0–6.2 m/s |
+| Heading (camera direction) | 79° (E) → 76° (ENE) |
+| Gimbal pitch | −8° to −7° |
+| Distance to ship / closest to hull | 334–367 m / 208 m |
+| Flight mode | N (Normal) |
+| Lens | Wide — Hasselblad 28 mm eq., 4/3 CMOS |
+| Capture | 4K UHD 3840×2160 @ 60 fps |
+| Shutter / ISO / aperture | 1/120 s (180°) / ISO 200 / f/2.8 |
+| ND filter | ND8/PL |
+| White balance | 5600 K, fixed, identical on all three cameras |
+| Colour profile | D-Log M, 10-bit 4:2:2, H.264 ALL-I (Creator Combo) |
+| Focus and exposure | Exposure locked; AF on the ship's centre. |
+
+**Sticks (Mode 2)** — mean deflection over each part of the phase; left = throttle and yaw, right = pitch and roll.
+
+| Time | Left stick | Right stick |
+| --- | --- | --- |
+| +0:00 to +0:17 | centred | forward 27%, right (slide right) 6% |
+| +0:17 to +0:33 | centred | forward 30% |
+| +0:33 to +0:50 | centred | forward 29%, right (slide right) 5% |
+
+**Safety**
+
+- Ferries cross the wake: keep 83 m height
+
+**Abort if**
+
+- Battery below 40 %: go straight to A17
+- Any item on the standard abort list (end of the document)
+
+### A15 — Move to the stills hover
+
+**07:35:56–07:38:06 (2:10).** Move to the stills hover over the river south-east of the ship.
+
+| Item | Value |
+| --- | --- |
+| Ship | Under way, past Cacilhas; 7.1 kn, heading 74° (ENE) |
+| Drone position | Start 333 m behind the ship's centre, 17 m to port → end 59 m ahead of the ship's centre, 401 m to starboard. World (-349, 1185) → (609, 1031) m east/north of the take-off point |
+| Altitude above water | 92–100 m |
+| Ground speed | 0.0–12.3 m/s |
+| Heading (camera direction) | 76° (ENE) → 335° (NNW) |
+| Gimbal pitch | −12° to −8° |
+| Distance to ship / closest to hull | 309–409 m / 185 m |
+| Flight mode | N (Normal) |
+| Lens | Wide — Hasselblad 28 mm eq., 4/3 CMOS |
+| Capture | standby (not recording) |
+| Shutter / ISO / aperture | 1/120 s (180°) / ISO 200 / f/2.8 |
+| ND filter | ND8/PL |
+| White balance | 5600 K, fixed, identical on all three cameras |
+| Colour profile | D-Log M, 10-bit 4:2:2, H.264 ALL-I (Creator Combo) |
+| Focus and exposure | Switch to Photo, 100 MP DNG, AEB 5 × 0.7 EV. |
+
+**Sticks (Mode 2)** — mean deflection over each part of the phase; left = throttle and yaw, right = pitch and roll.
+
+| Time | Left stick | Right stick |
+| --- | --- | --- |
+| +0:00 to +0:43 | left (yaw left) 1.4% (≈0.8°/s) | forward 26%, right (slide right) 38% |
+| +0:43 to +1:27 | left (yaw left) 1.5% (≈0.9°/s) | forward 13%, right (slide right) 57% |
+| +1:27 to +2:10 | left (yaw left) 1.0% (≈0.6°/s) | back (fly backwards) 7%, right (slide right) 46% |
+
+**Safety**
+
+- Settle for 5 s before the first frame
+
+**Abort if**
+
+- Any item on the standard abort list (end of the document)
+
+### A16 — Stills — ship passing Terreiro do Paço
+
+**07:38:06–07:39:06 (1:00).** 100 MP DNG from a steady hover: the ship against Baixa and the castle; AEB 5 frames at 0.7 EV.
+
+| Item | Value |
+| --- | --- |
+| Ship | Under way, past Cacilhas; 6.8 kn, heading 73° (ENE) |
+| Drone position | Start 59 m ahead of the ship's centre, 401 m to starboard → end 157 m behind the ship's centre, 398 m to starboard. World (609, 1031) → (609, 1031) m east/north of the take-off point |
+| Altitude above water | 100 m |
+| Ground speed | 0.0 m/s |
+| Heading (camera direction) | 335° (NNW) → 4° (N) |
+| Gimbal pitch | −10° to −10° |
+| Distance to ship / closest to hull | 401–428 m / 383 m |
+| Flight mode | N (Normal) |
+| Lens | Wide — Hasselblad 28 mm eq., 4/3 CMOS |
+| Capture | 100 MP DNG (12288×8192), AEB 5 × 0.7 EV |
+| Shutter / ISO / aperture | 1/120 s (180°) / ISO 200 / f/2.8 |
+| ND filter | ND8/PL |
+| White balance | 5600 K, fixed, identical on all three cameras |
+| Colour profile | DNG (RAW) |
+| Focus and exposure | AF on the ship; manual exposure; AEB brackets the hull and the city. |
+
+**Sticks (Mode 2)** — mean deflection over each part of the phase; left = throttle and yaw, right = pitch and roll.
+
+| Time | Left stick | Right stick |
+| --- | --- | --- |
+| +0:00 to +0:20 | right (yaw right) 0.5% (≈0.3°/s) | centred |
+| +0:20 to +0:40 | right (yaw right) 1.4% (≈0.8°/s) | centred |
+| +0:40 to +1:00 | right (yaw right) 0.5% (≈0.3°/s) | centred |
+
+**Safety**
+
+- Hover only; the ship moves through the frame
+
+**Abort if**
+
+- Hover unstable (wind): use 25 MP bursts instead
+- Any item on the standard abort list (end of the document)
+
+### A17 — Return to Cacilhas
+
+**07:39:06–07:41:26 (2:20).** Return at height and descend over the pier.
+
+| Item | Value |
+| --- | --- |
+| Ship | Under way, nearing Terreiro do Paço; 6.3 kn, heading 71° (ENE) |
+| Drone position | World (609, 1031) → (0, 0) m east/north of the take-off point; 0–1197 m from home |
+| Altitude above water | 15–100 m |
+| Ground speed | 0.0–12.8 m/s |
+| Heading (camera direction) | 4° (N) → 200° (SSW) |
+| Gimbal pitch | −90° to −10° |
+| Distance to ship / closest to hull | 428–1926 m / 384 m |
+| Flight mode | N (Normal) |
+| Lens | Wide — Hasselblad 28 mm eq., 4/3 CMOS |
+| Capture | standby (not recording) |
+| Shutter / ISO / aperture | 1/120 s (180°) / ISO 200 / f/2.8 |
+| ND filter | ND8/PL |
+| White balance | 5600 K, fixed, identical on all three cameras |
+| Colour profile | D-Log M, 10-bit 4:2:2, H.264 ALL-I (Creator Combo) |
+| Focus and exposure | Not recording. |
+
+**Sticks (Mode 2)** — mean deflection over each part of the phase; left = throttle and yaw, right = pitch and roll.
+
+| Time | Left stick | Right stick |
+| --- | --- | --- |
+| +0:00 to +0:47 | down (descend) 8%, left (yaw left) 5.8% (≈3.5°/s) | forward 53%, right (slide right) 5% |
+| +0:47 to +1:33 | down (descend) 10% | forward 78%, right (slide right) 15% |
+| +1:33 to +2:20 | down (descend) 12% | forward 28%, right (slide right) 5% |
+
+**Safety**
+
+- Return at 40–120 m; descend only over the landing spot
+- Check that the landing spot is clear of people
+
+**Abort if**
+
+- Low-battery RTH prompt: accept it
+- Any item on the standard abort list (end of the document)
+
+### A18 — Landing
+
+**07:41:26–07:41:51 (0:25).** Land on the take-off spot.
+
+| Item | Value |
+| --- | --- |
+| Ship | Under way, nearing Terreiro do Paço; 5.8 kn, heading 69° (ENE) |
+| Drone position | World (0, 0) → (0, 0) m east/north of the take-off point; 0 m from home |
+| Altitude above water | 2–15 m |
+| Ground speed | 0.0 m/s |
+| Heading (camera direction) | 200° (SSW) → 200° (SSW) |
+| Gimbal pitch | −90° |
+| Distance to ship / closest to hull | 1926–1987 m / 1816 m |
+| Flight mode | N (Normal) |
+| Lens | Wide — Hasselblad 28 mm eq., 4/3 CMOS |
+| Capture | standby (not recording) |
+| Shutter / ISO / aperture | 1/120 s (180°) / ISO 200 / f/2.8 |
+| ND filter | ND8/PL |
+| White balance | 5600 K, fixed, identical on all three cameras |
+| Colour profile | D-Log M, 10-bit 4:2:2, H.264 ALL-I (Creator Combo) |
+| Focus and exposure | Not recording. |
+
+**Sticks (Mode 2)** — mean deflection over each part of the phase; left = throttle and yaw, right = pitch and roll.
+
+| Time | Left stick | Right stick |
+| --- | --- | --- |
+| +0:00 to +0:08 | down (descend) 5% | centred |
+| +0:08 to +0:17 | down (descend) 15% | centred |
+| +0:17 to +0:25 | down (descend) 5% | centred |
+
+**Safety**
+
+- Hand-land only if the landing spot is unusable
+
+**Abort if**
+
+- Landing spot blocked: hold at 15 m and choose an alternate
+- Any item on the standard abort list (end of the document)
+
+## Flight B — Berthing and the ship alongside
+
+Battery 2, filter ND8/PL, airborne 25:59. Every number below is read from the ship's plan file.
+
+### B0 — Battery swap and pre-flight
+
+**07:41:51–07:53:24 (11:33).** Swap battery, check footage and settings, keep ND8/PL fitted.
+
+**Checklist**
+
+- [ ] Check props for nicks; reseat the battery until it clicks
+- [ ] Re-confirm the ship's berthing time
+
+**Do not launch if**
+
+- Battery below 95 %
+- Footage from Flight A shows a fault
+
+### B1 — Take-off and hover check
+
+**07:53:24–07:54:04 (0:40).** Lift off and climb to 60 m.
+
+| Item | Value |
+| --- | --- |
+| Ship | Slowing to a stop off the berth; 2.6 kn, heading 43° (NE) |
+| Drone position | World (0, 0) → (0, 0) m east/north of the take-off point; 0 m from home |
+| Altitude above water | 2–60 m |
+| Ground speed | 0.0 m/s |
+| Heading (camera direction) | 40° (NE) → 40° (NE) |
+| Gimbal pitch | 0° |
+| Distance to ship / closest to hull | 3237–3290 m / 3112 m |
+| Flight mode | N (Normal) |
+| Lens | Wide — Hasselblad 28 mm eq., 4/3 CMOS |
+| Capture | standby (not recording) |
+| Shutter / ISO / aperture | 1/120 s (180°) / ISO 100 / f/2.8 |
+| ND filter | ND8/PL |
+| White balance | 5600 K, fixed, identical on all three cameras |
+| Colour profile | D-Log M, 10-bit 4:2:2, H.264 ALL-I (Creator Combo) |
+| Focus and exposure | Not recording. |
+
+**Sticks (Mode 2)** — mean deflection over each part of the phase; left = throttle and yaw, right = pitch and roll.
+
+| Time | Left stick | Right stick |
+| --- | --- | --- |
+| +0:00 to +0:13 | up (climb) 10% | centred |
+| +0:13 to +0:27 | centred | centred |
+| +0:27 to +0:40 | up (climb) 59% | centred |
+
+**Safety**
+
+- Same as A1
+
+**Abort if**
+
+- Any warning in the first 10 s
+- Any item on the standard abort list (end of the document)
+
+### B2 — Transit to the berth
+
+**07:54:04–08:00:14 (6:10).** Transit north-east across the river to the berth.
+
+| Item | Value |
+| --- | --- |
+| Ship | Slowing to a stop off the berth; 1.1 kn, heading 40° (NE) |
+| Drone position | World (0, 0) → (2405, 2544) m east/north of the take-off point; 0–3501 m from home |
+| Altitude above water | 60–100 m |
+| Ground speed | 0.0–13.9 m/s |
+| Heading (camera direction) | 40° (NE) → 310° (NW) |
+| Gimbal pitch | −46° to 0° |
+| Distance to ship / closest to hull | 71–3295 m / 55 m |
+| Flight mode | N (Normal) |
+| Lens | Wide — Hasselblad 28 mm eq., 4/3 CMOS |
+| Capture | standby (not recording) |
+| Shutter / ISO / aperture | 1/120 s (180°) / ISO 100 / f/2.8 |
+| ND filter | ND8/PL |
+| White balance | 5600 K, fixed, identical on all three cameras |
+| Colour profile | D-Log M, 10-bit 4:2:2, H.264 ALL-I (Creator Combo) |
+| Focus and exposure | Not recording; wide camera ready. |
+
+**Sticks (Mode 2)** — mean deflection over each part of the phase; left = throttle and yaw, right = pitch and roll.
+
+| Time | Left stick | Right stick |
+| --- | --- | --- |
+| +0:00 to +2:03 | centred | forward 66%, right (slide right) 6% |
+| +2:03 to +4:06 | centred | forward 82%, right (slide right) 7% |
+| +4:06 to +6:10 | left (yaw left) 1.2% (≈0.7°/s) | forward 43%, right (slide right) 5% |
+
+**Safety**
+
+- Cross the ferry route at 60 m or higher
+- Watch for cranes and masts near the quay
+
+**Abort if**
+
+- Battery below 85 % on arrival: shorten the plan (skip B6–B7)
+- Any item on the standard abort list (end of the document)
+
+### B3 — Near-vertical — tugs push the ship alongside
+
+**08:00:14–08:01:44 (1:30).** High, steep view from outboard of the starboard rail: tugs, the closing gap and the quay. Drone stays over water, never over the decks.
+
+| Item | Value |
+| --- | --- |
+| Ship | Tugs pushing it sideways onto the quay; 0.1 kn, heading 40° (NE) |
+| Drone position | Start 0 m ahead of the ship's centre, 71 m to starboard → end 0 m ahead of the ship's centre, 71 m to starboard. World (2405, 2544) → (2401, 2548) m east/north of the take-off point |
+| Altitude above water | 100 m |
+| Ground speed | 0.0 m/s |
+| Heading (camera direction) | 310° (NW) → 310° (NW) |
+| Gimbal pitch | −46° |
+| Distance to ship / closest to hull | 69–71 m / 53 m |
+| Flight mode | N (Normal) |
+| Lens | Wide — Hasselblad 28 mm eq., 4/3 CMOS |
+| Capture | 4K UHD 3840×2160 @ 60 fps |
+| Shutter / ISO / aperture | 1/120 s (180°) / ISO 100 / f/2.8 |
+| ND filter | ND8/PL |
+| White balance | 5600 K, fixed, identical on all three cameras |
+| Colour profile | D-Log M, 10-bit 4:2:2, H.264 ALL-I (Creator Combo) |
+| Focus and exposure | Exposure locked; AF on the deck edge; record video, add 100 MP stills at the end. |
+
+**Sticks (Mode 2)** — mean deflection over each part of the phase; left = throttle and yaw, right = pitch and roll.
+
+| Time | Left stick | Right stick |
+| --- | --- | --- |
+| +0:00 to +0:30 | centred | centred |
+| +0:30 to +1:00 | centred | centred |
+| +1:00 to +1:30 | centred | centred |
+
+**Safety**
+
+- Hold 71 m outboard of the ship's centreline (about 55 m from the rail): the aircraft is over water, not over the decks
+- Tugs manoeuvre fast: stay at 100 m, above their masts
+
+**Abort if**
+
+- Drift toward the ship above 5 m in gusts
+- Any item on the standard abort list (end of the document)
+
+### B4 — Drop to the arc start off the bow
+
+**08:01:44–08:02:24 (0:40).** Descend to 46 m and move to the arc start off the bow.
+
+| Item | Value |
+| --- | --- |
+| Ship | Tugs pushing it sideways onto the quay; 0.4 kn, heading 40° (NE) |
+| Drone position | Start 0 m ahead of the ship's centre, 71 m to starboard → end 180 m ahead of the ship's centre, 66 m to starboard. World (2401, 2548) → (2505, 2695) m east/north of the take-off point |
+| Altitude above water | 46–100 m |
+| Ground speed | 0.0–7.7 m/s |
+| Heading (camera direction) | 310° (NW) → 240° (WSW) |
+| Gimbal pitch | −46° to −6° |
+| Distance to ship / closest to hull | 71–192 m / 44 m |
+| Flight mode | N (Normal) |
+| Lens | Wide — Hasselblad 28 mm eq., 4/3 CMOS |
+| Capture | standby (not recording) |
+| Shutter / ISO / aperture | 1/120 s (180°) / ISO 100 / f/2.8 |
+| ND filter | ND8/PL |
+| White balance | 5600 K, fixed, identical on all three cameras |
+| Colour profile | D-Log M, 10-bit 4:2:2, H.264 ALL-I (Creator Combo) |
+| Focus and exposure | Wide camera. |
+
+**Sticks (Mode 2)** — mean deflection over each part of the phase; left = throttle and yaw, right = pitch and roll.
+
+| Time | Left stick | Right stick |
+| --- | --- | --- |
+| +0:00 to +0:13 | down (descend) 11%, left (yaw left) 1.5% (≈0.9°/s) | right (slide right) 15% |
+| +0:13 to +0:27 | down (descend) 34%, left (yaw left) 4.7% (≈2.8°/s) | back (fly backwards) 19%, right (slide right) 43% |
+| +0:27 to +0:40 | down (descend) 22%, left (yaw left) 2.5% (≈1.5°/s) | back (fly backwards) 23%, right (slide right) 12% |
+
+**Safety**
+
+- Stay over water
+
+**Abort if**
+
+- Any item on the standard abort list (end of the document)
+
+### B5 — River-side arc, bow to stern
+
+**08:02:24–08:04:44 (2:20).** 140° arc about 190 m from the ship's centre on the river side, camera on the ship's centre; background turns from Alfama to the Baixa.
+
+| Item | Value |
+| --- | --- |
+| Ship | Tugs pushing it sideways onto the quay; 0.7 kn, heading 40° (NE) |
+| Drone position | Start 180 m ahead of the ship's centre, 66 m to starboard → end 180 m behind the ship's centre, 66 m to starboard. World (2505, 2695) → (2239, 2448) m east/north of the take-off point |
+| Altitude above water | 42–46 m |
+| Ground speed | 0.5–7.5 m/s |
+| Heading (camera direction) | 240° (WSW) → 20° (NNE) |
+| Gimbal pitch | −6° to −3° |
+| Distance to ship / closest to hull | 189–200 m / 74 m |
+| Flight mode | N (Normal) |
+| Lens | Wide — Hasselblad 28 mm eq., 4/3 CMOS |
+| Capture | 4K UHD 3840×2160 @ 60 fps |
+| Shutter / ISO / aperture | 1/120 s (180°) / ISO 100 / f/2.8 |
+| ND filter | ND8/PL |
+| White balance | 5600 K, fixed, identical on all three cameras |
+| Colour profile | D-Log M, 10-bit 4:2:2, H.264 ALL-I (Creator Combo) |
+| Focus and exposure | AF on the ship's centre; exposure locked (the sun side changes along the arc). |
+
+**Sticks (Mode 2)** — mean deflection over each part of the phase; left = throttle and yaw, right = pitch and roll.
+
+| Time | Left stick | Right stick |
+| --- | --- | --- |
+| +0:00 to +0:47 | right (yaw right) 1.7% (≈1.0°/s) | left (slide left) 21% |
+| +0:47 to +1:33 | right (yaw right) 1.7% (≈1.0°/s) | left (slide left) 23% |
+| +1:33 to +2:20 | right (yaw right) 1.7% (≈1.0°/s) | left (slide left) 24% |
+
+**Safety**
+
+- Hold the radius: use roll and yaw together (the classic orbit input)
+- Arc stays on the river side only
+
+**Abort if**
+
+- Distance to the ship's centre below 165 m
+- Battery below 55 %: skip B6–B7
+- Any item on the standard abort list (end of the document)
+
+### B6 — Run out to the tele position
+
+**08:04:44–08:06:34 (1:50).** Run out over the river to the tele position.
+
+| Item | Value |
+| --- | --- |
+| Ship | Tugs pushing it sideways onto the quay; 0.6 kn, heading 40° (NE) |
+| Drone position | Start 180 m behind the ship's centre, 66 m to starboard → end 315 m ahead of the ship's centre, 673 m to starboard. World (2239, 2448) → (2999, 2462) m east/north of the take-off point |
+| Altitude above water | 33–46 m |
+| Ground speed | 0.0–11.0 m/s |
+| Heading (camera direction) | 20° (NNE) → 284° (WNW) |
+| Gimbal pitch | −6° to −1° |
+| Distance to ship / closest to hull | 181–743 m / 74 m |
+| Flight mode | N (Normal) |
+| Lens | Tele — 168 mm eq., 1/1.5-in CMOS |
+| Capture | standby (not recording) |
+| Shutter / ISO / aperture | 1/120 s (180°) / ISO 100 / f/2.8 |
+| ND filter | ND8/PL |
+| White balance | 5600 K, fixed, identical on all three cameras |
+| Colour profile | D-Log M, 10-bit 4:2:2, H.264 ALL-I (Creator Combo) |
+| Focus and exposure | Switch to the tele camera, manual focus at infinity. |
+
+**Sticks (Mode 2)** — mean deflection over each part of the phase; left = throttle and yaw, right = pitch and roll.
+
+| Time | Left stick | Right stick |
+| --- | --- | --- |
+| +0:00 to +0:37 | left (yaw left) 1.5% (≈0.9°/s) | forward 4%, right (slide right) 50% |
+| +0:37 to +1:13 | left (yaw left) 2.1% (≈1.3°/s) | back (fly backwards) 39%, right (slide right) 52% |
+| +1:13 to +1:50 | left (yaw left) 0.6% (≈0.4°/s) | back (fly backwards) 18%, right (slide right) 8% |
+
+**Safety**
+
+- Ferry route crossing: keep 40 m or higher
+
+**Abort if**
+
+- Any item on the standard abort list (end of the document)
+
+### B7 — Tele compression — ship stacked on Alfama and the castle
+
+**08:06:34–08:08:04 (1:30).** 168 mm from 750 m: the ship's superstructure layered against Alfama with São Jorge castle above; video then 50 MP stills.
+
+| Item | Value |
+| --- | --- |
+| Ship | Tugs pushing it sideways onto the quay; 0.1 kn, heading 40° (NE) |
+| Drone position | Start 315 m ahead of the ship's centre, 673 m to starboard → end 315 m ahead of the ship's centre, 681 m to starboard. World (2999, 2462) → (2999, 2462) m east/north of the take-off point |
+| Altitude above water | 33 m |
+| Ground speed | 0.0 m/s |
+| Heading (camera direction) | 284° (WNW) → 285° (WNW) |
+| Gimbal pitch | −1° |
+| Distance to ship / closest to hull | 743–750 m / 684 m |
+| Flight mode | N (Normal) |
+| Lens | Tele — 168 mm eq., 1/1.5-in CMOS |
+| Capture | 4K UHD 3840×2160 @ 60 fps |
+| Shutter / ISO / aperture | 1/120 s (180°) / ISO 100 / f/2.8 |
+| ND filter | ND8/PL |
+| White balance | 5600 K, fixed, identical on all three cameras |
+| Colour profile | D-Log M, 10-bit 4:2:2, H.264 ALL-I (Creator Combo) |
+| Focus and exposure | Manual focus with peaking; 4K/60 video, then 50 MP stills from the same hover. |
+
+**Sticks (Mode 2)** — mean deflection over each part of the phase; left = throttle and yaw, right = pitch and roll.
+
+| Time | Left stick | Right stick |
+| --- | --- | --- |
+| +0:00 to +0:30 | centred | centred |
+| +0:30 to +1:00 | centred | centred |
+| +1:00 to +1:30 | centred | centred |
+
+**Safety**
+
+- Hover only
+
+**Abort if**
+
+- Haze or shimmer makes the tele soft: shorten
+- Any item on the standard abort list (end of the document)
+
+### B8 — Close in beside the berthed ship
+
+**08:08:04–08:10:14 (2:10).** Return to a low slot beside the hull for the reveal.
+
+| Item | Value |
+| --- | --- |
+| Ship | Alongside at Jardim do Tabaco; 0.0 kn, heading 40° (NE) |
+| Drone position | Start 315 m ahead of the ship's centre, 681 m to starboard → end 8 m ahead of the ship's centre, 68 m to starboard. World (2999, 2462) → (2331, 2616) m east/north of the take-off point |
+| Altitude above water | 17–33 m |
+| Ground speed | 0.0–9.9 m/s |
+| Heading (camera direction) | 285° (WNW) → 286° (WNW) |
+| Gimbal pitch | −1° to 4° |
+| Distance to ship / closest to hull | 69–750 m / 52 m |
+| Flight mode | N (Normal) |
+| Lens | Wide — Hasselblad 28 mm eq., 4/3 CMOS |
+| Capture | standby (not recording) |
+| Shutter / ISO / aperture | 1/120 s (180°) / ISO 100 / f/2.8 |
+| ND filter | ND8/PL |
+| White balance | 5600 K, fixed, identical on all three cameras |
+| Colour profile | D-Log M, 10-bit 4:2:2, H.264 ALL-I (Creator Combo) |
+| Focus and exposure | Wide camera. |
+
+**Sticks (Mode 2)** — mean deflection over each part of the phase; left = throttle and yaw, right = pitch and roll.
+
+| Time | Left stick | Right stick |
+| --- | --- | --- |
+| +0:00 to +0:43 | centred | forward 22% |
+| +0:43 to +1:27 | down (descend) 4% | forward 61% |
+| +1:27 to +2:10 | centred | forward 22% |
+
+**Safety**
+
+- Final approach to 52 m off the hull at walking pace
+
+**Abort if**
+
+- Clearance below 40 m
+- Any item on the standard abort list (end of the document)
+
+### B9 — Pull-back reveal to São Jorge castle
+
+**08:10:14–08:11:29 (1:15).** Start low beside the hull, pull back and climb away from the castle bearing: the ship, then Alfama, then the castle fill the frame.
+
+| Item | Value |
+| --- | --- |
+| Ship | Alongside at Jardim do Tabaco; 0.0 kn, heading 40° (NE) |
+| Drone position | Start 8 m ahead of the ship's centre, 68 m to starboard → end 161 m ahead of the ship's centre, 348 m to starboard. World (2331, 2616) → (2644, 2556) m east/north of the take-off point |
+| Altitude above water | 17–92 m |
+| Ground speed | 0.0–7.0 m/s |
+| Heading (camera direction) | 286° (WNW) → 285° (WNW) |
+| Gimbal pitch | −10° to 4° |
+| Distance to ship / closest to hull | 69–383 m / 52 m |
+| Flight mode | N (Normal) |
+| Lens | Wide — Hasselblad 28 mm eq., 4/3 CMOS |
+| Capture | 4K UHD 3840×2160 @ 60 fps |
+| Shutter / ISO / aperture | 1/120 s (180°) / ISO 100 / f/2.8 |
+| ND filter | ND8/PL |
+| White balance | 5600 K, fixed, identical on all three cameras |
+| Colour profile | D-Log M, 10-bit 4:2:2, H.264 ALL-I (Creator Combo) |
+| Focus and exposure | AF on the hull, then on the castle as it appears (or MF at infinity after 10 s); exposure locked. |
+
+**Sticks (Mode 2)** — mean deflection over each part of the phase; left = throttle and yaw, right = pitch and roll.
+
+| Time | Left stick | Right stick |
+| --- | --- | --- |
+| +0:00 to +0:25 | up (climb) 18% | back (fly backwards) 22% |
+| +0:25 to +0:50 | up (climb) 21% | back (fly backwards) 34% |
+| +0:50 to +1:15 | up (climb) 11% | back (fly backwards) 28% |
+
+**Safety**
+
+- Flying backwards and climbing: the spotter watches behind
+- Pull-back stays over water
+
+**Abort if**
+
+- Any obstacle call from the spotter
+- Any item on the standard abort list (end of the document)
+
+### B10 — Stills — berthed ship, Alfama and castle
+
+**08:11:29–08:12:19 (0:50).** 100 MP DNG AEB 5 at 0.7 EV from the reveal's end point; then 48 MP on the 70 mm.
+
+| Item | Value |
+| --- | --- |
+| Ship | Alongside at Jardim do Tabaco; 0.0 kn, heading 40° (NE) |
+| Drone position | Start 161 m ahead of the ship's centre, 348 m to starboard → end 161 m ahead of the ship's centre, 348 m to starboard. World (2644, 2556) → (2644, 2556) m east/north of the take-off point |
+| Altitude above water | 92 m |
+| Ground speed | 0.0 m/s |
+| Heading (camera direction) | 285° (WNW) → 285° (WNW) |
+| Gimbal pitch | −10° |
+| Distance to ship / closest to hull | 383 m / 334 m |
+| Flight mode | N (Normal) |
+| Lens | Wide — Hasselblad 28 mm eq., 4/3 CMOS |
+| Capture | 100 MP DNG (12288×8192), AEB 5 × 0.7 EV |
+| Shutter / ISO / aperture | 1/120 s (180°) / ISO 100 / f/4.0 |
+| ND filter | ND8/PL |
+| White balance | 5600 K, fixed, identical on all three cameras |
+| Colour profile | DNG (RAW) |
+| Focus and exposure | Photo mode, 100 MP DNG AEB 5 × 0.7 EV; then 70 mm 48 MP singles. |
+
+**Sticks (Mode 2)** — mean deflection over each part of the phase; left = throttle and yaw, right = pitch and roll.
+
+| Time | Left stick | Right stick |
+| --- | --- | --- |
+| +0:00 to +0:17 | centred | centred |
+| +0:17 to +0:33 | centred | centred |
+| +0:33 to +0:50 | centred | centred |
+
+**Safety**
+
+- Hover only
+
+**Abort if**
+
+- Battery below 35 %: stop and return
+- Any item on the standard abort list (end of the document)
+
+### B11 — Return to Cacilhas
+
+**08:12:19–08:18:58 (6:39).** Return at 120 m across the river to Cacilhas.
+
+| Item | Value |
+| --- | --- |
+| Ship | Alongside at Jardim do Tabaco; 0.0 kn, heading 40° (NE) |
+| Drone position | World (2644, 2556) → (0, 0) m east/north of the take-off point; 0–3677 m from home |
+| Altitude above water | 15–120 m |
+| Ground speed | 0.0–14.0 m/s |
+| Heading (camera direction) | 285° (WNW) → 220° (SW) |
+| Gimbal pitch | −90° to 0° |
+| Distance to ship / closest to hull | 329–3494 m / 299 m |
+| Flight mode | N (Normal) |
+| Lens | Wide — Hasselblad 28 mm eq., 4/3 CMOS |
+| Capture | standby (not recording) |
+| Shutter / ISO / aperture | 1/120 s (180°) / ISO 100 / f/4.0 |
+| ND filter | ND8/PL |
+| White balance | 5600 K, fixed, identical on all three cameras |
+| Colour profile | D-Log M, 10-bit 4:2:2, H.264 ALL-I (Creator Combo) |
+| Focus and exposure | Not recording. |
+
+**Sticks (Mode 2)** — mean deflection over each part of the phase; left = throttle and yaw, right = pitch and roll.
+
+| Time | Left stick | Right stick |
+| --- | --- | --- |
+| +0:00 to +2:13 | left (yaw left) 0.8% (≈0.5°/s) | forward 52%, right (slide right) 3% |
+| +2:13 to +4:26 | down (descend) 5% | forward 83%, right (slide right) 9% |
+| +4:26 to +6:38 | down (descend) 6% | forward 48%, right (slide right) 5% |
+
+**Safety**
+
+- Longest leg of the mission (about 3.7 km): watch the headwind estimate in DJI Fly
+
+**Abort if**
+
+- Battery projection below 20 % at landing: land at an alternate on the north bank only if it is safe and clear
+- Any item on the standard abort list (end of the document)
+
+### B12 — Landing
+
+**08:18:58–08:19:23 (0:25).** Land on the take-off spot.
+
+| Item | Value |
+| --- | --- |
+| Ship | Alongside at Jardim do Tabaco; 0.0 kn, heading 40° (NE) |
+| Drone position | World (0, 0) → (0, 0) m east/north of the take-off point; 0 m from home |
+| Altitude above water | 2–15 m |
+| Ground speed | 0.0 m/s |
+| Heading (camera direction) | 220° (SW) → 220° (SW) |
+| Gimbal pitch | −90° |
+| Distance to ship / closest to hull | 3494 m / 3369 m |
+| Flight mode | N (Normal) |
+| Lens | Wide — Hasselblad 28 mm eq., 4/3 CMOS |
+| Capture | standby (not recording) |
+| Shutter / ISO / aperture | 1/120 s (180°) / ISO 100 / f/4.0 |
+| ND filter | ND8/PL |
+| White balance | 5600 K, fixed, identical on all three cameras |
+| Colour profile | D-Log M, 10-bit 4:2:2, H.264 ALL-I (Creator Combo) |
+| Focus and exposure | Not recording. |
+
+**Sticks (Mode 2)** — mean deflection over each part of the phase; left = throttle and yaw, right = pitch and roll.
+
+| Time | Left stick | Right stick |
+| --- | --- | --- |
+| +0:00 to +0:08 | down (descend) 5% | centred |
+| +0:08 to +0:17 | down (descend) 15% | centred |
+| +0:17 to +0:25 | down (descend) 5% | centred |
+
+**Safety**
+
+- Same as A18
+
+**Abort if**
+
+- Same as A18
+- Any item on the standard abort list (end of the document)
+
+## How the numbers are produced
+
+**One source.** `tools/generate_shots.py` defines the ship's track and every drone keyframe, and writes `src/data/ships/<ship>.json`. `tools/build_storyboard.py` writes this storyboard from that file, and the Phase 3 simulation loads the same file. Edit the plan in one place only. `tools/check_shots.py` re-checks the file: stick range, 120 m ceiling, 40 m hull clearance, phase continuity, and that every card in this document matches the JSON.
+
+**Paths.** Keyframes are joined by a quintic Hermite curve through time, so position, speed and acceleration are all continuous. Each interior key's velocity is (next − previous) / (time between them) and its acceleration is the second divided difference of its neighbours; the curve stops dead, with zero acceleration, at keys marked `stop`. Position, heading and gimbal all use this rule, and so does the ship. Shots that follow the ship were designed as offsets from the 300 m ship (metres ahead and to starboard), scaled with ship length for the other presets, and converted to world positions at generation time.
+
+**Sticks.** The stick positions come from the motion, never the other way round. Throttle = vertical speed ÷ 6 m/s. Yaw = turn rate ÷ 60°/s. Pitch = forward speed ÷ 15 m/s. Roll = sideways speed ÷ 15 m/s. Forward and sideways are measured along the aircraft's own heading, which is also the camera's direction because the gimbal has no pan. The response is assumed linear; DJI Fly's EXP curves would soften small inputs. The generator rejects any phase that needs more than 100% stick.
+
+**Small yaw inputs.** Cinematic turns are slow: the orbit in B5 needs about 1°/s, which is under 2% stick at a 60°/s maximum. Lowering the yaw speed for filming in DJI Fly's control settings spreads those turns over more stick travel. If you do, scale the yaw percentages in the cards by the same factor.
+
+**Exposure.** Scene brightness is estimated from the computed sun height, using a photographic rule of thumb (not a measurement). It is then set against the base exposure of ISO 100, f/2.8 and 1/120 s, less the ND8/PL's 3 stops. The difference goes into ISO (or the Hasselblad's aperture) so the shutter stays at 1/120 s. Confirm on the histogram on the day.
+
+**Standard abort list** (applies to every airborne phase in addition to the phase's own list):
+
+- Sustained wind at height above 8 m/s, or gusts the aircraft cannot hold (wind warning in DJI Fly)
+- Battery below the planned return reserve for this phase (see phase card)
+- Video link weaker than 2 bars or any loss-of-signal warning
+- Compass or IMU warning, or ATTI mode
+- Any aircraft, helicopter or bird flock converging
+
+**Abort action:** Flight Pause (brake and hover), climb away from the ship, return at 120 m, land at Cacilhas.
+
+**Assumptions carried in the plan file**
+
+- Representative date 2026-11-07, T0 07:20 WET; sunrise 07:14:24 (computed, NOAA algorithm)
+- Mid-size cruise ship — 250 × 32 m: generic proportions for its class, a stand-in and not a specific vessel (unverified)
+- Ship track and arrival speed profile 10 kn → 0 are assumed (unverified); real tracks come from AIS
+- Normal-mode max horizontal speed 15 m/s and max yaw rate 60°/s are assumptions (unverified)
+- Linear stick response (DJI Fly EXP curves ignored)
+- Scene EV by sun elevation is a photographic rule of thumb (unverified); confirm exposure on the histogram
+- ND8/PL rating assumed to include the polariser's light loss (unverified)
+- No regulatory constraints applied, at the operator's instruction; physical safety margins kept (≥ 40 m hull clearance, no flight over the decks)
+
+**The plan file at a glance**
+
+| Block | What it holds |
+| --- | --- |
+| meta | Conventions (axes, units, time base, interpolation rule) and assumptions |
+| aircraft | Mode 2 mapping, speed limits and their sources, attitude model, lenses, RTH settings |
+| environment | Sun elevation and azimuth every 5 minutes, sunrise, assumed wind |
+| geo | Landmarks, schematic river banks, bridge position and deck height |
+| ship | Dimensions, keyframes (time, x, y, heading), key times |
+| flights | Keyframes per flight, and phases with camera settings, stick summaries, safety and abort lists |
+| validation | Clearance rule and any issues found (currently none) |

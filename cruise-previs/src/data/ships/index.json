@@ -1,0 +1,54 @@
+{
+ "default": "cruise_300",
+ "ships": [
+  {
+   "id": "cruise_180",
+   "name": "Small cruise ship \u2014 180 \u00d7 25 m",
+   "type": "cruise",
+   "length_m": 180.0,
+   "beam_m": 25.0
+  },
+  {
+   "id": "cruise_250",
+   "name": "Mid-size cruise ship \u2014 250 \u00d7 32 m",
+   "type": "cruise",
+   "length_m": 250.0,
+   "beam_m": 32.0
+  },
+  {
+   "id": "cruise_300",
+   "name": "Large cruise ship \u2014 300 \u00d7 38 m",
+   "type": "cruise",
+   "length_m": 300.0,
+   "beam_m": 38.0
+  },
+  {
+   "id": "cruise_345",
+   "name": "Mega cruise ship \u2014 345 \u00d7 41 m",
+   "type": "cruise",
+   "length_m": 345.0,
+   "beam_m": 41.0
+  },
+  {
+   "id": "lng_moss_290",
+   "name": "LNG carrier, spherical tanks (Moss) \u2014 290 \u00d7 49 m",
+   "type": "lng_moss",
+   "length_m": 290.0,
+   "beam_m": 49.0
+  },
+  {
+   "id": "lng_membrane_295",
+   "name": "LNG carrier, membrane \u2014 295 \u00d7 46 m",
+   "type": "lng_membrane",
+   "length_m": 295.0,
+   "beam_m": 46.0
+  },
+  {
+   "id": "lng_qmax_345",
+   "name": "LNG carrier, Q-Max membrane \u2014 345 \u00d7 54 m",
+   "type": "lng_membrane",
+   "length_m": 345.0,
+   "beam_m": 54.0
+  }
+ ]
+}

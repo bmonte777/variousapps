@@ -1,5 +1,5 @@
 // Flight engine — an exact port of the interpolation and stick maths in tools/generate_shots.py.
-// Every number the simulator shows comes from src/data/shots.json through these functions, so the
+// Every number the simulator shows comes from src/data/ships/<ship>.json through these functions, so the
 // simulation and the storyboard cannot disagree. scripts/test-consistency.ts checks this port
 // against the stick means the Python generator wrote into the JSON.
 
@@ -49,11 +49,12 @@ export interface ShotsData {
   };
   geo: {
     landmarks: Record<string, { lat: number; lon: number; x: number; y: number }>;
-    north_bank: { x: number; y: number }[]; south_bank: { x: number; y: number }[];
     bridge: { deck_height_m: number; note: string; south: { x: number; y: number }; north: { x: number; y: number } };
     note: string;
   };
   ship: {
+    id: string; type: 'cruise' | 'lng_moss' | 'lng_membrane'; hero_x_m: number; hero_z_m: number; hero_name: string;
+    tank_top_m?: number; tanks?: number; tank_fwd_m?: number; tank_aft_m?: number;
     name: string; length_m: number; beam_m: number; draft_m: number; hull_deck_m: number;
     superstructure_top_m: number; funnel_top_m: number; superstructure_fwd_m: number; superstructure_aft_m: number;
     funnel_x_m: number; bridge_x_m: number; note: string; keyframes: ShipKey[];
@@ -83,34 +84,52 @@ export function tangents(keys: Keyed[], field: string): number[] {
   return m;
 }
 
-/** Value, first and second derivative of the cubic Hermite at time t. */
-export function hermite(keys: Keyed[], field: string, t: number, tans: number[]): [number, number, number] {
+/** Acceleration at each key: second divided difference; zero at ends and at stop keys. */
+export function accels(keys: Keyed[], field: string): number[] {
+  const n = keys.length;
+  const a: number[] = [];
+  for (let i = 0; i < n; i++) {
+    if (i === 0 || i === n - 1 || keys[i].stop) { a.push(0); continue; }
+    const h0 = keys[i].t - keys[i - 1].t, h1 = keys[i + 1].t - keys[i].t;
+    const d0 = ((keys[i][field] as number) - (keys[i - 1][field] as number)) / h0;
+    const d1 = ((keys[i + 1][field] as number) - (keys[i][field] as number)) / h1;
+    a.push(2 * (d1 - d0) / (h0 + h1));
+  }
+  return a;
+}
+
+/** Value, first and second derivative of the quintic Hermite (C2) at time t. */
+export function hermite(keys: Keyed[], field: string, t: number, tans: number[], accs: number[]): [number, number, number] {
   const n = keys.length;
   if (t <= keys[0].t) return [keys[0][field] as number, 0, 0];
   if (t >= keys[n - 1].t) return [keys[n - 1][field] as number, 0, 0];
-  // binary search for the segment
   let lo = 0, hi = n - 1;
   while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (keys[mid].t <= t) lo = mid; else hi = mid; }
   const a = keys[lo], b = keys[lo + 1];
   const h = b.t - a.t;
   const s = (t - a.t) / h;
   const p0 = a[field] as number, p1 = b[field] as number;
-  const m0 = tans[lo] * h, m1 = tans[lo + 1] * h;
-  const s2 = s * s, s3 = s2 * s;
-  const val = (2 * s3 - 3 * s2 + 1) * p0 + (s3 - 2 * s2 + s) * m0 + (-2 * s3 + 3 * s2) * p1 + (s3 - s2) * m1;
-  const der = ((6 * s2 - 6 * s) * p0 + (3 * s2 - 4 * s + 1) * m0 + (-6 * s2 + 6 * s) * p1 + (3 * s2 - 2 * s) * m1) / h;
-  const acc = ((12 * s - 6) * p0 + (6 * s - 4) * m0 + (-12 * s + 6) * p1 + (6 * s - 2) * m1) / (h * h);
+  const v0 = tans[lo] * h, v1 = tans[lo + 1] * h;
+  const a0 = accs[lo] * h * h, a1 = accs[lo + 1] * h * h;
+  const s2 = s * s, s3 = s2 * s, s4 = s3 * s, s5 = s4 * s;
+  const val = (1 - 10 * s3 + 15 * s4 - 6 * s5) * p0 + (s - 6 * s3 + 8 * s4 - 3 * s5) * v0 + (0.5 * s2 - 1.5 * s3 + 1.5 * s4 - 0.5 * s5) * a0
+    + (10 * s3 - 15 * s4 + 6 * s5) * p1 + (-4 * s3 + 7 * s4 - 3 * s5) * v1 + (0.5 * s3 - s4 + 0.5 * s5) * a1;
+  const der = ((-30 * s2 + 60 * s3 - 30 * s4) * p0 + (1 - 18 * s2 + 32 * s3 - 15 * s4) * v0 + (s - 4.5 * s2 + 6 * s3 - 2.5 * s4) * a0
+    + (30 * s2 - 60 * s3 + 30 * s4) * p1 + (-12 * s2 + 28 * s3 - 15 * s4) * v1 + (1.5 * s2 - 4 * s3 + 2.5 * s4) * a1) / h;
+  const acc = ((-60 * s + 180 * s2 - 120 * s3) * p0 + (-36 * s + 96 * s2 - 60 * s3) * v0 + (1 - 9 * s + 18 * s2 - 10 * s3) * a0
+    + (60 * s - 180 * s2 + 120 * s3) * p1 + (-24 * s + 84 * s2 - 60 * s3) * v1 + (3 * s - 12 * s2 + 10 * s3) * a1) / (h * h);
   return [val, der, acc];
 }
 
 export class Track<K extends Keyed> {
   keys: K[];
   tans: Record<string, number[]> = {};
+  accs: Record<string, number[]> = {};
   constructor(keys: K[], fields: string[]) {
     this.keys = keys;
-    for (const f of fields) this.tans[f] = tangents(keys, f);
+    for (const f of fields) { this.tans[f] = tangents(keys, f); this.accs[f] = accels(keys, f); }
   }
-  at(t: number, f: string): [number, number, number] { return hermite(this.keys, f, t, this.tans[f]); }
+  at(t: number, f: string): [number, number, number] { return hermite(this.keys, f, t, this.tans[f], this.accs[f]); }
   get t0() { return this.keys[0].t; }
   get t1() { return this.keys[this.keys.length - 1].t; }
 }
@@ -212,15 +231,10 @@ export class Model {
 
   /**
    * Attitude: tilt toward the acceleration (a = g·tan θ) plus the tilt needed against drag
-   * (linear, drag_tilt_at_vmax at v_h_max — assumed), capped at the spec max tilt. The Hermite
-   * path is C1, so acceleration steps at keys; a centred 0.8 s window smooths it deterministically,
-   * which keeps scrubbing and playback identical.
+   * (linear, drag_tilt_at_vmax at v_h_max — assumed), capped at the spec max tilt. The path is a
+   * quintic (C2) curve, so the acceleration is continuous and is used directly, with no smoothing.
    */
-  attitude(t: number, tr: Track<FlightKey & Keyed>, yawDeg: number, vx: number, vy: number): [number, number] {
-    const w = 0.4;
-    const [, vxa] = tr.at(t - w, 'x'), [, vya] = tr.at(t - w, 'y');
-    const [, vxb] = tr.at(t + w, 'x'), [, vyb] = tr.at(t + w, 'y');
-    const ax = (vxb - vxa) / (2 * w), ay = (vyb - vya) / (2 * w);
+  attitude(yawDeg: number, vx: number, vy: number, ax: number, ay: number): [number, number] {
     const yr = yawDeg * DEG;
     const a_f = ax * Math.sin(yr) + ay * Math.cos(yr);
     const a_r = ax * Math.cos(yr) - ay * Math.sin(yr);
@@ -238,7 +252,7 @@ export class Model {
   state(t: number): DroneState {
     const { flight, track } = this.trackFor(t);
     const k = this.kin(t, track);
-    const [tiltFwd, tiltRight] = this.attitude(t, track, k.yawAng, k.vx, k.vy);
+    const [tiltFwd, tiltRight] = this.attitude(k.yawAng, k.vx, k.vy, k.ax, k.ay);
     const s = this.shipState(t);
     const [relFwd, relRight] = this.worldToShip(t, k.x, k.y, s);
     const home = this.data.geo.landmarks.takeoff_cacilhas;

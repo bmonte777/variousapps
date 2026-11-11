@@ -17,3 +17,5 @@ android/app/release.jks
 android/app/keystore.properties
 *.jks
 *.keystore
+__pycache__/
+screenshots/exports/

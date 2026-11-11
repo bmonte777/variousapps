@@ -1,0 +1,5873 @@
+{
+ "meta": {
+  "title": "Ship arrival \u2014 Lisbon \u2014 DJI Mavic 4 Pro pre-visualisation",
+  "version": "3.0.0",
+  "generated": "2026-11-11",
+  "phase": "Phase 2 \u2014 storyboard and shot list",
+  "generator": "tools/generate_shots.py",
+  "scenario": "Generic early-morning arrival. Ship-relative shot positions are designed on the 300 m ship and scaled with ship length for the other presets (SHIPS in the generator).",
+  "conventions": {
+   "frame": "Local ENU metres; origin = take-off point at Cacilhas; x east, y north, z above water surface",
+   "origin_latlon": [
+    38.68784,
+    -9.149
+   ],
+   "m_per_deg_lat": 111009.504,
+   "m_per_deg_lon": 87005.831,
+   "takeoff_pad_height_m": 2.0,
+   "dji_height_note": "DJI Fly 'H' = z - takeoff_pad_height_m",
+   "heading": "compass degrees, 0 = north, clockwise",
+   "gimbal": "degrees, negative = down",
+   "time": "seconds from T0",
+   "t0_local": "2026-11-07T07:20:00",
+   "timezone": "WET (UTC+0)",
+   "interpolation": "Quintic Hermite through keyframes (position, velocity and acceleration continuous). Velocity at a key v_i = (p[i+1]-p[i-1])/(t[i+1]-t[i-1]); acceleration a_i = 2*((p[i+1]-p[i])/h_i - (p[i]-p[i-1])/h_(i-1))/(h_i+h_(i-1)); both zero at the first/last key of each flight and at keys with stop=true. Same rule for x, y, z, yaw (unwrapped), gimbal and the ship's x, y, heading.",
+   "ship_frame": "fwd along ship heading, right = starboard; ship-relative offsets were converted to world keyframes at generation time"
+  },
+  "assumptions": [
+   "Representative date 2026-11-07, T0 07:20 WET; sunrise 07:14:24 (computed, NOAA algorithm)",
+   "Mid-size cruise ship \u2014 250 \u00d7 32 m: generic proportions for its class, a stand-in and not a specific vessel (unverified)",
+   "Ship track and arrival speed profile 10 kn \u2192 0 are assumed (unverified); real tracks come from AIS",
+   "Normal-mode max horizontal speed 15 m/s and max yaw rate 60\u00b0/s are assumptions (unverified)",
+   "Linear stick response (DJI Fly EXP curves ignored)",
+   "Scene EV by sun elevation is a photographic rule of thumb (unverified); confirm exposure on the histogram",
+   "ND8/PL rating assumed to include the polariser's light loss (unverified)",
+   "No regulatory constraints applied, at the operator's instruction; physical safety margins kept (\u2265 40 m hull clearance, no flight over the decks)"
+  ]
+ },
+ "aircraft": {
+  "model": "DJI Mavic 4 Pro 512GB (Creator Combo)",
+  "controller": "DJI RC Pro 2",
+  "stick_mode": 2,
+  "stick_mapping": {
+   "left_stick": {
+    "vertical": "throttle (vertical speed)",
+    "horizontal": "yaw (turn rate)"
+   },
+   "right_stick": {
+    "vertical": "pitch (forward/back speed)",
+    "horizontal": "roll (left/right speed)"
+   },
+   "response": "linear (assumed)"
+  },
+  "flight_mode_limits": {
+   "N": {
+    "v_h_max": 15.0,
+    "v_up": 6.0,
+    "v_down": 6.0,
+    "yaw_rate_max": 60.0
+   }
+  },
+  "flight_mode_limit_sources": {
+   "v_h_max": "ASSUMED (unverified): DJI does not publish the Normal-mode horizontal limit",
+   "v_up": "DJI spec sheet: 6 m/s Normal mode",
+   "v_down": "DJI spec sheet: 6 m/s Normal mode",
+   "yaw_rate_max": "ASSUMED (unverified): depends on DJI Fly 'Max Angular Velocity' setting"
+  },
+  "attitude_model": {
+   "type": "tilt from acceleration plus drag",
+   "max_tilt_deg": 35,
+   "max_tilt_source": "DJI spec sheet: max pitch angle 35\u00b0",
+   "drag_tilt_at_vmax_deg": 20,
+   "drag_tilt_note": "assumed (unverified): tilt needed to hold 15 m/s"
+  },
+  "dimensions_m": {
+   "length": 0.3287,
+   "width": 0.3905,
+   "height": 0.1352
+  },
+  "gimbal": {
+   "tilt_range": [
+    -90,
+    70
+   ],
+   "pan": "none controllable (aircraft yaw points the camera)",
+   "roll_range": [
+    -40,
+    400
+   ]
+  },
+  "lenses": {
+   "wide": {
+    "label": "Wide \u2014 Hasselblad 28 mm eq., 4/3 CMOS",
+    "hfov_deg": 65.5,
+    "vfov_deg": 39.6
+   },
+   "medium": {
+    "label": "Medium tele \u2014 70 mm eq., 1/1.3-in CMOS",
+    "hfov_deg": 28.8,
+    "vfov_deg": 16.4
+   },
+   "tele": {
+    "label": "Tele \u2014 168 mm eq., 1/1.5-in CMOS",
+    "hfov_deg": 12.2,
+    "vfov_deg": 6.9
+   }
+  },
+  "rth": {
+   "altitude_m": 120,
+   "mode": "Advanced RTH, Preset",
+   "signal_lost": "Hover"
+  }
+ },
+ "environment": {
+  "sun": [
+   {
+    "t": -600,
+    "clock": "07:10:00",
+    "elevation_deg": -0.8,
+    "azimuth_deg": 110.4
+   },
+   {
+    "t": -300,
+    "clock": "07:15:00",
+    "elevation_deg": 0.11,
+    "azimuth_deg": 111.2
+   },
+   {
+    "t": 0,
+    "clock": "07:20:00",
+    "elevation_deg": 1.02,
+    "azimuth_deg": 112.0
+   },
+   {
+    "t": 300,
+    "clock": "07:25:00",
+    "elevation_deg": 1.92,
+    "azimuth_deg": 112.7
+   },
+   {
+    "t": 600,
+    "clock": "07:30:00",
+    "elevation_deg": 2.81,
+    "azimuth_deg": 113.5
+   },
+   {
+    "t": 900,
+    "clock": "07:35:00",
+    "elevation_deg": 3.71,
+    "azimuth_deg": 114.4
+   },
+   {
+    "t": 1200,
+    "clock": "07:40:00",
+    "elevation_deg": 4.59,
+    "azimuth_deg": 115.2
+   },
+   {
+    "t": 1500,
+    "clock": "07:45:00",
+    "elevation_deg": 5.47,
+    "azimuth_deg": 116.0
+   },
+   {
+    "t": 1800,
+    "clock": "07:50:00",
+    "elevation_deg": 6.34,
+    "azimuth_deg": 116.8
+   },
+   {
+    "t": 2100,
+    "clock": "07:55:00",
+    "elevation_deg": 7.21,
+    "azimuth_deg": 117.6
+   },
+   {
+    "t": 2400,
+    "clock": "08:00:00",
+    "elevation_deg": 8.07,
+    "azimuth_deg": 118.5
+   },
+   {
+    "t": 2700,
+    "clock": "08:05:00",
+    "elevation_deg": 8.92,
+    "azimuth_deg": 119.3
+   },
+   {
+    "t": 3000,
+    "clock": "08:10:00",
+    "elevation_deg": 9.77,
+    "azimuth_deg": 120.2
+   },
+   {
+    "t": 3300,
+    "clock": "08:15:00",
+    "elevation_deg": 10.61,
+    "azimuth_deg": 121.1
+   }
+  ],
+  "sunrise_local": "07:14:24",
+  "wind": {
+   "assumed_ms": 4,
+   "direction_from_deg": 330,
+   "note": "Light north-westerly typical of a clear morning (assumed, unverified)"
+  },
+  "water_level_z": 0.0
+ },
+ "geo": {
+  "landmarks": {
+   "takeoff_cacilhas": {
+    "lat": 38.68784,
+    "lon": -9.149,
+    "x": 0.0,
+    "y": 0.0
+   },
+   "bridge_25_abril_mid": {
+    "lat": 38.6915,
+    "lon": -9.1772,
+    "x": -2453.6,
+    "y": 406.3
+   },
+   "cristo_rei": {
+    "lat": 38.6786,
+    "lon": -9.1714,
+    "x": -1948.9,
+    "y": -1025.7
+   },
+   "cais_do_sodre": {
+    "lat": 38.7055,
+    "lon": -9.144,
+    "x": 435.0,
+    "y": 1960.4
+   },
+   "terreiro_do_paco": {
+    "lat": 38.7072,
+    "lon": -9.1365,
+    "x": 1087.6,
+    "y": 2149.1
+   },
+   "castelo_sao_jorge": {
+    "lat": 38.71395,
+    "lon": -9.13357,
+    "x": 1342.5,
+    "y": 2898.5
+   },
+   "lisbon_cruise_terminal": {
+    "lat": 38.71012,
+    "lon": -9.12617,
+    "x": 1986.3,
+    "y": 2473.3
+   },
+   "panteao_nacional": {
+    "lat": 38.71496,
+    "lon": -9.12469,
+    "x": 2115.1,
+    "y": 3010.6
+   }
+  },
+  "bridge": {
+   "deck_height_m": 70,
+   "note": "25 de Abril Bridge deck height approx. 70 m (unverified)",
+   "south": {
+    "x": -2436.2,
+    "y": -537.3
+   },
+   "north": {
+    "x": -2471.0,
+    "y": 1349.9
+   }
+  },
+  "note": "Coastline, terrain and buildings come from src/data/geo (OpenStreetMap + terrain tiles), not from this file."
+ },
+ "ship": {
+  "id": "cruise_250",
+  "name": "Mid-size cruise ship \u2014 250 \u00d7 32 m",
+  "type": "cruise",
+  "length_m": 250.0,
+  "beam_m": 32.0,
+  "draft_m": 7.6,
+  "hull_deck_m": 16.0,
+  "superstructure_top_m": 46.0,
+  "funnel_top_m": 55.0,
+  "superstructure_fwd_m": 100.0,
+  "superstructure_aft_m": -104.2,
+  "funnel_x_m": -58.2,
+  "bridge_x_m": 98.2,
+  "hero_x_m": 91.8,
+  "hero_z_m": 34.0,
+  "hero_name": "bridge wings",
+  "note": "Generic cruise-ship proportions for this length; a stand-in, not a specific vessel (unverified).",
+  "keyframes": [
+   {
+    "t": -809.2,
+    "x": -8526.57,
+    "y": -537.29,
+    "heading": 81.53,
+    "stop": false,
+    "name": "off Alg\u00e9s"
+   },
+   {
+    "t": -395.2,
+    "x": -6438.43,
+    "y": -226.46,
+    "heading": 82.27,
+    "stop": false,
+    "name": "off Bel\u00e9m"
+   },
+   {
+    "t": 0.0,
+    "x": -4437.3,
+    "y": 17.76,
+    "heading": 80.98,
+    "stop": false,
+    "name": "the bridge approach"
+   },
+   {
+    "t": 396.4,
+    "x": -2453.56,
+    "y": 406.29,
+    "heading": 73.98,
+    "stop": false,
+    "name": "the 25 de Abril Bridge"
+   },
+   {
+    "t": 729.6,
+    "x": -957.06,
+    "y": 1016.85,
+    "heading": 70.73,
+    "stop": false,
+    "name": "Santos"
+   },
+   {
+    "t": 986.9,
+    "x": 87.01,
+    "y": 1294.37,
+    "heading": 73.7,
+    "stop": false,
+    "name": "Cacilhas"
+   },
+   {
+    "t": 1309.2,
+    "x": 1131.08,
+    "y": 1627.4,
+    "heading": 68.59,
+    "stop": false,
+    "name": "Terreiro do Pa\u00e7o"
+   },
+   {
+    "t": 1639.3,
+    "x": 1870.63,
+    "y": 1993.73,
+    "heading": 51.72,
+    "stop": false,
+    "name": "Jardim do Tabaco (approach)"
+   },
+   {
+    "t": 2404.2,
+    "x": 2350.36,
+    "y": 2589.48,
+    "heading": 39.6,
+    "stop": true,
+    "name": "the berth (stopped 100 m off)"
+   },
+   {
+    "t": 2904.2,
+    "x": 2273.31,
+    "y": 2653.23,
+    "heading": 39.6,
+    "stop": false,
+    "name": "the berth (alongside)"
+   }
+  ],
+  "t_bridge": 396.4,
+  "t_stopped": 2404.2,
+  "t_berthed": 2904.2,
+  "speed_profile_kn": [
+   9.9,
+   9.9,
+   9.9,
+   9.9,
+   8.9,
+   7.4,
+   5.8,
+   3.9,
+   0.0,
+   0.0
+  ]
+ },
+ "flights": [
+  {
+   "id": "A",
+   "name": "Flight A \u2014 Arrival of the moving ship",
+   "battery": 1,
+   "nd_filter": "ND8/PL",
+   "t_takeoff": 105.5,
+   "t_landed": 1311.4,
+   "airborne_s": 1205.9,
+   "keyframes": [
+    {
+     "t": -314.46,
+     "x": 0.0,
+     "y": 0.0,
+     "z": 2.0,
+     "yaw": 60,
+     "gimbal": 0,
+     "stop": false,
+     "phase": "A0"
+    },
+    {
+     "t": 105.54,
+     "x": 0.0,
+     "y": 0.0,
+     "z": 2.0,
+     "yaw": 60,
+     "gimbal": 0,
+     "stop": true,
+     "phase": "A0"
+    },
+    {
+     "t": 119.54,
+     "x": 0,
+     "y": 0,
+     "z": 10,
+     "yaw": 60,
+     "gimbal": 0,
+     "stop": true,
+     "phase": "A1"
+    },
+    {
+     "t": 129.54,
+     "x": 0,
+     "y": 0,
+     "z": 10,
+     "yaw": 60,
+     "gimbal": 0,
+     "stop": true,
+     "phase": "A1"
+    },
+    {
+     "t": 145.54,
+     "x": 0,
+     "y": 0,
+     "z": 30,
+     "yaw": -75,
+     "gimbal": 0,
+     "stop": true,
+     "phase": "A1"
+    },
+    {
+     "t": 171.92,
+     "x": -159.02,
+     "y": 35.5,
+     "z": 31.03,
+     "yaw": -85,
+     "gimbal": -5,
+     "stop": false,
+     "phase": "A2"
+    },
+    {
+     "t": 202.69,
+     "x": -530.06,
+     "y": 118.35,
+     "z": 33.43,
+     "yaw": -85,
+     "gimbal": -5,
+     "stop": false,
+     "phase": "A2"
+    },
+    {
+     "t": 233.47,
+     "x": -901.1,
+     "y": 201.19,
+     "z": 35.83,
+     "yaw": -85,
+     "gimbal": -5,
+     "stop": false,
+     "phase": "A2"
+    },
+    {
+     "t": 264.24,
+     "x": -1272.14,
+     "y": 284.03,
+     "z": 38.24,
+     "yaw": -85,
+     "gimbal": -5,
+     "stop": false,
+     "phase": "A2"
+    },
+    {
+     "t": 295.02,
+     "x": -1643.18,
+     "y": 366.87,
+     "z": 40.64,
+     "yaw": -85,
+     "gimbal": -5,
+     "stop": false,
+     "phase": "A2"
+    },
+    {
+     "t": 321.4,
+     "x": -1802.2,
+     "y": 402.37,
+     "z": 41.67,
+     "yaw": -93.96,
+     "gimbal": -1.37,
+     "stop": true,
+     "phase": "A2"
+    },
+    {
+     "t": 411.4,
+     "x": -1802.2,
+     "y": 402.37,
+     "z": 41.67,
+     "yaw": -83.21,
+     "gimbal": -2.61,
+     "stop": true,
+     "phase": "A3"
+    },
+    {
+     "t": 456.4,
+     "x": -1921.57,
+     "y": 536.57,
+     "z": 20.83,
+     "yaw": -93.14,
+     "gimbal": -0.34,
+     "stop": false,
+     "phase": "A4"
+    },
+    {
+     "t": 481.4,
+     "x": -1810.08,
+     "y": 580.44,
+     "z": 20.0,
+     "yaw": -93.06,
+     "gimbal": 0.0,
+     "stop": false,
+     "phase": "A5"
+    },
+    {
+     "t": 506.4,
+     "x": -1699.92,
+     "y": 627.97,
+     "z": 18.33,
+     "yaw": -92.95,
+     "gimbal": 0.72,
+     "stop": false,
+     "phase": "A5"
+    },
+    {
+     "t": 536.4,
+     "x": -1470.36,
+     "y": 544.84,
+     "z": 33.33,
+     "yaw": -62.0,
+     "gimbal": 0.14,
+     "stop": false,
+     "phase": "A6"
+    },
+    {
+     "t": 566.4,
+     "x": -1354.16,
+     "y": 599.78,
+     "z": 33.33,
+     "yaw": -58.55,
+     "gimbal": 0.14,
+     "stop": false,
+     "phase": "A7"
+    },
+    {
+     "t": 596.4,
+     "x": -1239.11,
+     "y": 654.64,
+     "z": 33.33,
+     "yaw": -54.76,
+     "gimbal": 0.15,
+     "stop": false,
+     "phase": "A7"
+    },
+    {
+     "t": 624.4,
+     "x": -1302.46,
+     "y": 787.32,
+     "z": 13.33,
+     "yaw": -67.92,
+     "gimbal": 5.68,
+     "stop": false,
+     "phase": "A8"
+    },
+    {
+     "t": 636.4,
+     "x": -1284.99,
+     "y": 811.3,
+     "z": 10.0,
+     "yaw": -59.52,
+     "gimbal": 9.74,
+     "stop": false,
+     "phase": "A8"
+    },
+    {
+     "t": 666.4,
+     "x": -1208.86,
+     "y": 849.05,
+     "z": 10.0,
+     "yaw": -19.09,
+     "gimbal": 12.75,
+     "stop": false,
+     "phase": "A9"
+    },
+    {
+     "t": 696.4,
+     "x": -1133.29,
+     "y": 881.51,
+     "z": 10.0,
+     "yaw": 21.41,
+     "gimbal": 9.74,
+     "stop": false,
+     "phase": "A9"
+    },
+    {
+     "t": 704.4,
+     "x": -1092.58,
+     "y": 892.47,
+     "z": 11.67,
+     "yaw": 17.36,
+     "gimbal": 8.72,
+     "stop": false,
+     "phase": "A10"
+    },
+    {
+     "t": 721.4,
+     "x": -996.12,
+     "y": 901.42,
+     "z": 45.83,
+     "yaw": 2.08,
+     "gimbal": -11.22,
+     "stop": false,
+     "phase": "A10"
+    },
+    {
+     "t": 741.4,
+     "x": -880.82,
+     "y": 910.73,
+     "z": 79.17,
+     "yaw": -9.54,
+     "gimbal": -11.87,
+     "stop": false,
+     "phase": "A10"
+    },
+    {
+     "t": 781.4,
+     "x": -487.32,
+     "y": 1060.01,
+     "z": 20.83,
+     "yaw": -65.1,
+     "gimbal": -0.31,
+     "stop": false,
+     "phase": "A11"
+    },
+    {
+     "t": 801.4,
+     "x": -437.31,
+     "y": 1185.64,
+     "z": 20.83,
+     "yaw": -108.8,
+     "gimbal": -0.42,
+     "stop": false,
+     "phase": "A12"
+    },
+    {
+     "t": 821.4,
+     "x": -386.5,
+     "y": 1309.13,
+     "z": 20.83,
+     "yaw": -152.42,
+     "gimbal": -0.31,
+     "stop": false,
+     "phase": "A12"
+    },
+    {
+     "t": 849.4,
+     "x": -406.41,
+     "y": 1386.42,
+     "z": 50.0,
+     "yaw": -169.45,
+     "gimbal": -6.17,
+     "stop": false,
+     "phase": "A13"
+    },
+    {
+     "t": 876.4,
+     "x": -518.05,
+     "y": 1349.37,
+     "z": 75.0,
+     "yaw": -228.23,
+     "gimbal": -11.54,
+     "stop": false,
+     "phase": "A13"
+    },
+    {
+     "t": 906.4,
+     "x": -565.86,
+     "y": 1161.84,
+     "z": 83.33,
+     "yaw": -281.17,
+     "gimbal": -7.29,
+     "stop": false,
+     "phase": "A13"
+    },
+    {
+     "t": 931.4,
+     "x": -456.09,
+     "y": 1173.52,
+     "z": 87.5,
+     "yaw": -282.75,
+     "gimbal": -7.64,
+     "stop": false,
+     "phase": "A14"
+    },
+    {
+     "t": 956.4,
+     "x": -349.21,
+     "y": 1185.43,
+     "z": 91.67,
+     "yaw": -284.45,
+     "gimbal": -7.97,
+     "stop": false,
+     "phase": "A14"
+    },
+    {
+     "t": 1018.4,
+     "x": 62.35,
+     "y": 1026.14,
+     "z": 96.67,
+     "yaw": -335.56,
+     "gimbal": -12.16,
+     "stop": false,
+     "phase": "A15"
+    },
+    {
+     "t": 1086.4,
+     "x": 608.79,
+     "y": 1031.11,
+     "z": 100.0,
+     "yaw": -385.29,
+     "gimbal": -10.43,
+     "stop": true,
+     "phase": "A15"
+    },
+    {
+     "t": 1146.4,
+     "x": 608.79,
+     "y": 1031.11,
+     "z": 100.0,
+     "yaw": -356.12,
+     "gimbal": -9.88,
+     "stop": true,
+     "phase": "A16"
+    },
+    {
+     "t": 1164.4,
+     "x": 555.07,
+     "y": 940.13,
+     "z": 94.71,
+     "yaw": -520,
+     "gimbal": -20,
+     "stop": false,
+     "phase": "A17"
+    },
+    {
+     "t": 1185.4,
+     "x": 429.73,
+     "y": 727.84,
+     "z": 82.35,
+     "yaw": -520,
+     "gimbal": -20,
+     "stop": false,
+     "phase": "A17"
+    },
+    {
+     "t": 1206.4,
+     "x": 304.4,
+     "y": 515.56,
+     "z": 70.0,
+     "yaw": -520,
+     "gimbal": -20,
+     "stop": false,
+     "phase": "A17"
+    },
+    {
+     "t": 1227.4,
+     "x": 179.06,
+     "y": 303.27,
+     "z": 57.65,
+     "yaw": -520,
+     "gimbal": -20,
+     "stop": false,
+     "phase": "A17"
+    },
+    {
+     "t": 1248.4,
+     "x": 53.72,
+     "y": 90.98,
+     "z": 45.29,
+     "yaw": -520,
+     "gimbal": -20,
+     "stop": false,
+     "phase": "A17"
+    },
+    {
+     "t": 1266.4,
+     "x": 0,
+     "y": 0,
+     "z": 40,
+     "yaw": -520,
+     "gimbal": -30,
+     "stop": true,
+     "phase": "A17"
+    },
+    {
+     "t": 1286.4,
+     "x": 0,
+     "y": 0,
+     "z": 15,
+     "yaw": -520,
+     "gimbal": -90,
+     "stop": true,
+     "phase": "A17"
+    },
+    {
+     "t": 1311.4,
+     "x": 0.0,
+     "y": 0.0,
+     "z": 2.0,
+     "yaw": -520,
+     "gimbal": -90,
+     "stop": true,
+     "phase": "A18"
+    }
+   ],
+   "phases": [
+    {
+     "id": "A0",
+     "type": "preflight",
+     "name": "Pre-flight checks",
+     "t_start": -314.5,
+     "t_end": 105.5,
+     "duration_s": 420.0,
+     "clock_start": "07:14:45",
+     "clock_end": "07:21:45",
+     "purpose": "Set the aircraft, cameras and safety settings once, before the ship appears.",
+     "flight_mode": null,
+     "drone_start": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 2.0,
+      "heading": 60,
+      "gimbal": 0
+     },
+     "drone_end": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 2.0,
+      "heading": 60.0,
+      "gimbal": 0.0
+     },
+     "drone_rel_start": {
+      "fwd": 5998,
+      "right": 646
+     },
+     "drone_rel_end": {
+      "fwd": 3820,
+      "right": 813
+     },
+     "altitude_range_m": [
+      2.0,
+      2.0
+     ],
+     "speed_range_ms": [
+      0.0,
+      0.0
+     ],
+     "gimbal_range_deg": [
+      0,
+      0
+     ],
+     "distance_to_ship_m": [
+      3906,
+      6033
+     ],
+     "distance_to_home_m": [
+      0,
+      0
+     ],
+     "min_hull_clearance_m": 3780.3,
+     "ship": {
+      "activity": "Under way, nearing the bridge approach",
+      "speed_ms": 5.1,
+      "speed_kn": 9.9,
+      "heading": 81.8
+     },
+     "camera": null,
+     "focus_exposure": "Set Pro mode on all three cameras; lock white balance; zebras on; histogram on.",
+     "sticks": [],
+     "stick_peak": 0.0,
+     "safety": [
+      "Fit ND8/PL with the props off and the aircraft powered down; set the polariser for the sun in the ESE (about 90\u00b0 from the sun gives the strongest glare cut)",
+      "Calibrate the compass on the pier away from steel bollards and cars if DJI Fly asks",
+      "Set RTH altitude 120 m (above the ship's 55 m air draft), Advanced RTH = Preset, Signal-lost action = Hover",
+      "Obstacle avoidance = Brake; expect it to be blind over water and near the white hull",
+      "Check the ship's AIS position and ETA at the bridge; brief the spotter on the ferry timetable",
+      "Fresh battery \u2265 95 %; 512 GB internal storage formatted; RC Pro 2 charged"
+     ],
+     "abort": [
+      "Rain, fog or visibility under 2 km",
+      "Wind at the pier above 8 m/s",
+      "Ship ETA uncertain or ship delayed beyond the battery window"
+     ],
+     "abort_action": "Flight Pause (brake and hover), then climb away from the ship and return at 120 m; land at Cacilhas."
+    },
+    {
+     "id": "A1",
+     "type": "takeoff",
+     "name": "Take-off and hover check",
+     "t_start": 105.5,
+     "t_end": 145.5,
+     "duration_s": 40.0,
+     "clock_start": "07:21:45",
+     "clock_end": "07:22:25",
+     "purpose": "Lift off, climb vertically to 10 m (at least 7 m is needed for precision landing), confirm a stable hover and the Home Point.",
+     "flight_mode": "N (Normal)",
+     "drone_start": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 2.0,
+      "heading": 60.0,
+      "gimbal": 0.0
+     },
+     "drone_end": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 30.0,
+      "heading": 285.0,
+      "gimbal": 0.0
+     },
+     "drone_rel_start": {
+      "fwd": 3820,
+      "right": 813
+     },
+     "drone_rel_end": {
+      "fwd": 3603,
+      "right": 856
+     },
+     "altitude_range_m": [
+      2.0,
+      30.0
+     ],
+     "speed_range_ms": [
+      0.0,
+      0.0
+     ],
+     "gimbal_range_deg": [
+      0.0,
+      0.0
+     ],
+     "distance_to_ship_m": [
+      3704,
+      3906
+     ],
+     "distance_to_home_m": [
+      0,
+      0
+     ],
+     "min_hull_clearance_m": 3578.3,
+     "ship": {
+      "activity": "Under way, past the bridge approach",
+      "speed_ms": 5.16,
+      "speed_kn": 10.0,
+      "heading": 79.2
+     },
+     "camera": {
+      "lens": "wide",
+      "lens_label": "Wide \u2014 Hasselblad 28 mm eq., 4/3 CMOS",
+      "recording": false,
+      "stills": false,
+      "resolution": "standby (not recording)",
+      "fps": null,
+      "shutter": "1/120 s",
+      "shutter_angle_deg": 180,
+      "iso": 200,
+      "aperture": "f/2.8",
+      "nd": "ND8/PL",
+      "white_balance": "5600 K, fixed, identical on all three cameras",
+      "color_profile": "D-Log M, 10-bit 4:2:2, H.264 ALL-I (Creator Combo)",
+      "scene_ev100": 12.0,
+      "sun_elevation_deg": 1.4,
+      "sun_azimuth_deg": 112.3
+     },
+     "focus_exposure": "Not recording.",
+     "sticks": [
+      {
+       "t_from": 105.5,
+       "t_to": 118.8,
+       "mean": {
+        "throttle": 0.099,
+        "yaw": 0.0,
+        "pitch": 0.0,
+        "roll": 0.0
+       },
+       "peak": {
+        "throttle": 0.179,
+        "yaw": 0.0,
+        "pitch": 0.0,
+        "roll": 0.0
+       },
+       "left_stick": "up (climb) 10%",
+       "right_stick": "centred"
+      },
+      {
+       "t_from": 118.8,
+       "t_to": 132.2,
+       "mean": {
+        "throttle": 0.009,
+        "yaw": -0.006,
+        "pitch": 0.0,
+        "roll": 0.0
+       },
+       "peak": {
+        "throttle": 0.106,
+        "yaw": -0.071,
+        "pitch": 0.0,
+        "roll": 0.0
+       },
+       "left_stick": "left (yaw left) 0.6% (\u22480.4\u00b0/s)",
+       "right_stick": "centred"
+      },
+      {
+       "t_from": 132.2,
+       "t_to": 145.5,
+       "mean": {
+        "throttle": 0.238,
+        "yaw": -0.161,
+        "pitch": 0.0,
+        "roll": 0.0
+       },
+       "peak": {
+        "throttle": 0.391,
+        "yaw": -0.264,
+        "pitch": 0.0,
+        "roll": 0.0
+       },
+       "left_stick": "up (climb) 24%, left (yaw left) 16% (\u22489.6\u00b0/s)",
+       "right_stick": "centred"
+      }
+     ],
+     "stick_peak": 0.391,
+     "safety": [
+      "Climb at least 7 m vertically before moving sideways (needed for precision landing)",
+      "Wait for the Home Point voice prompt"
+     ],
+     "abort": [
+      "Hover drift or any warning in the first 10 s: land and check",
+      "Sustained wind at height above 8 m/s, or gusts the aircraft cannot hold (wind warning in DJI Fly)",
+      "Battery below the planned return reserve for this phase (see phase card)",
+      "Video link weaker than 2 bars or any loss-of-signal warning",
+      "Compass or IMU warning, or ATTI mode",
+      "Any aircraft, helicopter or bird flock converging"
+     ],
+     "abort_action": "Flight Pause (brake and hover), then climb away from the ship and return at 120 m; land at Cacilhas."
+    },
+    {
+     "id": "A2",
+     "type": "transit",
+     "name": "Transit west to the tele position",
+     "t_start": 145.5,
+     "t_end": 321.4,
+     "duration_s": 175.9,
+     "clock_start": "07:22:25",
+     "clock_end": "07:25:21",
+     "purpose": "Fly west along the south side of the channel to the tele position ahead of and starboard of the incoming ship.",
+     "flight_mode": "N (Normal)",
+     "drone_start": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 30.0,
+      "heading": 285.0,
+      "gimbal": 0.0
+     },
+     "drone_end": {
+      "x": -1802.2,
+      "y": 402.4,
+      "z": 41.7,
+      "heading": 266.0,
+      "gimbal": -1.4
+     },
+     "drone_rel_start": {
+      "fwd": 3603,
+      "right": 856
+     },
+     "drone_rel_end": {
+      "fwd": 1006,
+      "right": 171
+     },
+     "altitude_range_m": [
+      30.0,
+      41.7
+     ],
+     "speed_range_ms": [
+      0.0,
+      13.5
+     ],
+     "gimbal_range_deg": [
+      -5.4,
+      0.0
+     ],
+     "distance_to_ship_m": [
+      1020,
+      3704
+     ],
+     "distance_to_home_m": [
+      0,
+      1847
+     ],
+     "min_hull_clearance_m": 894.2,
+     "ship": {
+      "activity": "Under way, nearing the 25 de Abril Bridge",
+      "speed_ms": 5.14,
+      "speed_kn": 10.0,
+      "heading": 76.9
+     },
+     "camera": {
+      "lens": "wide",
+      "lens_label": "Wide \u2014 Hasselblad 28 mm eq., 4/3 CMOS",
+      "recording": false,
+      "stills": false,
+      "resolution": "standby (not recording)",
+      "fps": null,
+      "shutter": "1/120 s",
+      "shutter_angle_deg": 180,
+      "iso": 200,
+      "aperture": "f/2.8",
+      "nd": "ND8/PL",
+      "white_balance": "5600 K, fixed, identical on all three cameras",
+      "color_profile": "D-Log M, 10-bit 4:2:2, H.264 ALL-I (Creator Combo)",
+      "scene_ev100": 12.0,
+      "sun_elevation_deg": 1.7,
+      "sun_azimuth_deg": 112.6
+     },
+     "focus_exposure": "Not recording; set the tele camera: manual focus at infinity, check with focus peaking.",
+     "sticks": [
+      {
+       "t_from": 145.5,
+       "t_to": 204.0,
+       "mean": {
+        "throttle": 0.01,
+        "yaw": -0.003,
+        "pitch": 0.63,
+        "roll": 0.075
+       },
+       "peak": {
+        "throttle": 0.014,
+        "yaw": -0.011,
+        "pitch": 0.891,
+        "roll": 0.128
+       },
+       "left_stick": "centred",
+       "right_stick": "forward 63%, right (slide right) 7%"
+      },
+      {
+       "t_from": 204.0,
+       "t_to": 262.5,
+       "mean": {
+        "throttle": 0.013,
+        "yaw": 0.0,
+        "pitch": 0.816,
+        "roll": 0.109
+       },
+       "peak": {
+        "throttle": 0.013,
+        "yaw": 0.0,
+        "pitch": 0.817,
+        "roll": 0.109
+       },
+       "left_stick": "centred",
+       "right_stick": "forward 82%, right (slide right) 11%"
+      },
+      {
+       "t_from": 262.5,
+       "t_to": 321.0,
+       "mean": {
+        "throttle": 0.01,
+        "yaw": -0.003,
+        "pitch": 0.634,
+        "roll": 0.093
+       },
+       "peak": {
+        "throttle": 0.014,
+        "yaw": -0.009,
+        "pitch": 0.893,
+        "roll": 0.114
+       },
+       "left_stick": "centred",
+       "right_stick": "forward 63%, right (slide right) 9%"
+      }
+     ],
+     "stick_peak": 0.893,
+     "safety": [
+      "Stay south of the ship's track; ferries cross the river here",
+      "Keep 30\u201350 m height to stay clear of masts and the ferry traffic"
+     ],
+     "abort": [
+      "Ship's position or speed differs from plan: hold at a safe point and re-time",
+      "Sustained wind at height above 8 m/s, or gusts the aircraft cannot hold (wind warning in DJI Fly)",
+      "Battery below the planned return reserve for this phase (see phase card)",
+      "Video link weaker than 2 bars or any loss-of-signal warning",
+      "Compass or IMU warning, or ATTI mode",
+      "Any aircraft, helicopter or bird flock converging"
+     ],
+     "abort_action": "Flight Pause (brake and hover), then climb away from the ship and return at 120 m; land at Cacilhas."
+    },
+    {
+     "id": "A3",
+     "type": "shot",
+     "name": "Tele hold \u2014 ship under the 25 de Abril Bridge",
+     "t_start": 321.4,
+     "t_end": 411.4,
+     "duration_s": 90.0,
+     "clock_start": "07:25:21",
+     "clock_end": "07:26:51",
+     "purpose": "Compressed opener: bow emerging from under the bridge with Cristo Rei behind; hover, yaw only.",
+     "flight_mode": "N (Normal)",
+     "drone_start": {
+      "x": -1802.2,
+      "y": 402.4,
+      "z": 41.7,
+      "heading": 266.0,
+      "gimbal": -1.4
+     },
+     "drone_end": {
+      "x": -1802.2,
+      "y": 402.4,
+      "z": 41.7,
+      "heading": 276.8,
+      "gimbal": -2.6
+     },
+     "drone_rel_start": {
+      "fwd": 1004,
+      "right": 171
+     },
+     "drone_rel_end": {
+      "fwd": 550,
+      "right": 186
+     },
+     "altitude_range_m": [
+      41.7,
+      41.7
+     ],
+     "speed_range_ms": [
+      0.0,
+      0.0
+     ],
+     "gimbal_range_deg": [
+      -2.6,
+      -1.4
+     ],
+     "distance_to_ship_m": [
+      581,
+      1018
+     ],
+     "distance_to_home_m": [
+      1847,
+      1847
+     ],
+     "min_hull_clearance_m": 457.6,
+     "ship": {
+      "activity": "Under way, nearing the 25 de Abril Bridge",
+      "speed_ms": 4.99,
+      "speed_kn": 9.7,
+      "heading": 74.4
+     },
+     "camera": {
+      "lens": "tele",
+      "lens_label": "Tele \u2014 168 mm eq., 1/1.5-in CMOS",
+      "recording": true,
+      "stills": false,
+      "resolution": "4K UHD 3840\u00d72160",
+      "fps": 60,
+      "shutter": "1/120 s",
+      "shutter_angle_deg": 180,
+      "iso": 200,
+      "aperture": "f/2.8",
+      "nd": "ND8/PL",
+      "white_balance": "5600 K, fixed, identical on all three cameras",
+      "color_profile": "D-Log M, 10-bit 4:2:2, H.264 ALL-I (Creator Combo)",
+      "scene_ev100": 12.0,
+      "sun_elevation_deg": 2.1,
+      "sun_azimuth_deg": 112.9
+     },
+     "focus_exposure": "Manual focus at infinity (peaking). Expose for the white bow: highlights just below clipping.",
+     "sticks": [
+      {
+       "t_from": 321.4,
+       "t_to": 351.4,
+       "mean": {
+        "throttle": 0.0,
+        "yaw": 0.001,
+        "pitch": 0.0,
+        "roll": 0.0
+       },
+       "peak": {
+        "throttle": 0.0,
+        "yaw": 0.003,
+        "pitch": -0.0,
+        "roll": 0.0
+       },
+       "left_stick": "centred",
+       "right_stick": "centred"
+      },
+      {
+       "t_from": 351.4,
+       "t_to": 381.4,
+       "mean": {
+        "throttle": 0.0,
+        "yaw": 0.003,
+        "pitch": 0.0,
+        "roll": 0.0
+       },
+       "peak": {
+        "throttle": 0.0,
+        "yaw": 0.004,
+        "pitch": -0.0,
+        "roll": 0.0
+       },
+       "left_stick": "centred",
+       "right_stick": "centred"
+      },
+      {
+       "t_from": 381.4,
+       "t_to": 411.4,
+       "mean": {
+        "throttle": 0.0,
+        "yaw": 0.001,
+        "pitch": 0.0,
+        "roll": 0.0
+       },
+       "peak": {
+        "throttle": 0.0,
+        "yaw": 0.003,
+        "pitch": 0.0,
+        "roll": 0.0
+       },
+       "left_stick": "centred",
+       "right_stick": "centred"
+      }
+     ],
+     "stick_peak": 0.004,
+     "safety": [
+      "You are ahead of the ship's track and offset 184 m to starboard: do not drift toward the track",
+      "The bridge deck (about 70 m up) is about 625 m away: no conflict at 42 m"
+     ],
+     "abort": [
+      "Ship closer than 500 m before the shot ends: start A4 early",
+      "Sustained wind at height above 8 m/s, or gusts the aircraft cannot hold (wind warning in DJI Fly)",
+      "Battery below the planned return reserve for this phase (see phase card)",
+      "Video link weaker than 2 bars or any loss-of-signal warning",
+      "Compass or IMU warning, or ATTI mode",
+      "Any aircraft, helicopter or bird flock converging"
+     ],
+     "abort_action": "Flight Pause (brake and hover), then climb away from the ship and return at 120 m; land at Cacilhas."
+    },
+    {
+     "id": "A4",
+     "type": "reposition",
+     "name": "Slide into the head-on slot",
+     "t_start": 411.4,
+     "t_end": 456.4,
+     "duration_s": 45.0,
+     "clock_start": "07:26:51",
+     "clock_end": "07:27:36",
+     "purpose": "Move from the tele position into the head-on slot, 125 m ahead of the bow and 34 m to starboard.",
+     "flight_mode": "N (Normal)",
+     "drone_start": {
+      "x": -1802.2,
+      "y": 402.4,
+      "z": 41.7,
+      "heading": 276.8,
+      "gimbal": -2.6
+     },
+     "drone_end": {
+      "x": -1921.6,
+      "y": 536.6,
+      "z": 20.8,
+      "heading": 266.9,
+      "gimbal": -0.3
+     },
+     "drone_rel_start": {
+      "fwd": 550,
+      "right": 186
+     },
+     "drone_rel_end": {
+      "fwd": 250,
+      "right": 33
+     },
+     "altitude_range_m": [
+      20.8,
+      41.7
+     ],
+     "speed_range_ms": [
+      0.0,
+      6.5
+     ],
+     "gimbal_range_deg": [
+      -2.6,
+      -0.3
+     ],
+     "distance_to_ship_m": [
+      252,
+      581
+     ],
+     "distance_to_home_m": [
+      1847,
+      1995
+     ],
+     "min_hull_clearance_m": 126.2,
+     "ship": {
+      "activity": "Under way, past the 25 de Abril Bridge",
+      "speed_ms": 4.95,
+      "speed_kn": 9.6,
+      "heading": 73.5
+     },
+     "camera": {
+      "lens": "wide",
+      "lens_label": "Wide \u2014 Hasselblad 28 mm eq., 4/3 CMOS",
+      "recording": false,
+      "stills": false,
+      "resolution": "standby (not recording)",
+      "fps": null,
+      "shutter": "1/120 s",
+      "shutter_angle_deg": 180,
+      "iso": 200,
+      "aperture": "f/2.8",
+      "nd": "ND8/PL",
+      "white_balance": "5600 K, fixed, identical on all three cameras",
+      "color_profile": "D-Log M, 10-bit 4:2:2, H.264 ALL-I (Creator Combo)",
+      "scene_ev100": 12.0,
+      "sun_elevation_deg": 2.3,
+      "sun_azimuth_deg": 113.1
+     },
+     "focus_exposure": "Switch to the wide camera; start recording before A5.",
+     "sticks": [
+      {
+       "t_from": 411.4,
+       "t_to": 426.4,
+       "mean": {
+        "throttle": -0.035,
+        "yaw": -0.002,
+        "pitch": 0.104,
+        "roll": 0.075
+       },
+       "peak": {
+        "throttle": -0.085,
+        "yaw": -0.004,
+        "pitch": 0.246,
+        "roll": 0.186
+       },
+       "left_stick": "down (descend) 4%",
+       "right_stick": "forward 10%, right (slide right) 8%"
+      },
+      {
+       "t_from": 426.4,
+       "t_to": 441.4,
+       "mean": {
+        "throttle": -0.113,
+        "yaw": -0.005,
+        "pitch": 0.302,
+        "roll": 0.265
+       },
+       "peak": {
+        "throttle": -0.123,
+        "yaw": -0.006,
+        "pitch": 0.325,
+        "roll": 0.3
+       },
+       "left_stick": "down (descend) 11%, left (yaw left) 0.5% (\u22480.3\u00b0/s)",
+       "right_stick": "forward 30%, right (slide right) 26%"
+      },
+      {
+       "t_from": 441.4,
+       "t_to": 456.4,
+       "mean": {
+        "throttle": -0.084,
+        "yaw": -0.004,
+        "pitch": 0.14,
+        "roll": 0.233
+       },
+       "peak": {
+        "throttle": -0.117,
+        "yaw": -0.006,
+        "pitch": 0.279,
+        "roll": 0.295
+       },
+       "left_stick": "down (descend) 8%",
+       "right_stick": "forward 14%, right (slide right) 23%"
+      }
+     ],
+     "stick_peak": 0.325,
+     "safety": [
+      "Never cross the ship's track in front of the bow during this move"
+     ],
+     "abort": [
+      "Ship turns toward you: climb and move further to starboard",
+      "Sustained wind at height above 8 m/s, or gusts the aircraft cannot hold (wind warning in DJI Fly)",
+      "Battery below the planned return reserve for this phase (see phase card)",
+      "Video link weaker than 2 bars or any loss-of-signal warning",
+      "Compass or IMU warning, or ATTI mode",
+      "Any aircraft, helicopter or bird flock converging"
+     ],
+     "abort_action": "Flight Pause (brake and hover), then climb away from the ship and return at 120 m; land at Cacilhas."
+    },
+    {
+     "id": "A5",
+     "type": "shot",
+     "name": "Head-on pull-back",
+     "t_start": 456.4,
+     "t_end": 506.4,
+     "duration_s": 50.0,
+     "clock_start": "07:27:36",
+     "clock_end": "07:28:26",
+     "purpose": "Bow-on power shot: the ship bears down on camera while the drone flies backwards at ship speed, 125 m ahead of the bow.",
+     "flight_mode": "N (Normal)",
+     "drone_start": {
+      "x": -1921.6,
+      "y": 536.6,
+      "z": 20.8,
+      "heading": 266.9,
+      "gimbal": -0.3
+     },
+     "drone_end": {
+      "x": -1699.9,
+      "y": 628.0,
+      "z": 18.3,
+      "heading": 267.1,
+      "gimbal": 0.7
+     },
+     "drone_rel_start": {
+      "fwd": 250,
+      "right": 33
+     },
+     "drone_rel_end": {
+      "fwd": 242,
+      "right": 34
+     },
+     "altitude_range_m": [
+      17.5,
+      20.8
+     ],
+     "speed_range_ms": [
+      2.5,
+      6.7
+     ],
+     "gimbal_range_deg": [
+      -0.3,
+      0.7
+     ],
+     "distance_to_ship_m": [
+      231,
+      252
+     ],
+     "distance_to_home_m": [
+      1812,
+      1996
+     ],
+     "min_hull_clearance_m": 105.3,
+     "ship": {
+      "activity": "Under way, past the 25 de Abril Bridge",
+      "speed_ms": 4.95,
+      "speed_kn": 9.6,
+      "heading": 72.8
+     },
+     "camera": {
+      "lens": "wide",
+      "lens_label": "Wide \u2014 Hasselblad 28 mm eq., 4/3 CMOS",
+      "recording": true,
+      "stills": false,
+      "resolution": "4K UHD 3840\u00d72160",
+      "fps": 60,
+      "shutter": "1/120 s",
+      "shutter_angle_deg": 180,
+      "iso": 200,
+      "aperture": "f/2.8",
+      "nd": "ND8/PL",
+      "white_balance": "5600 K, fixed, identical on all three cameras",
+      "color_profile": "D-Log M, 10-bit 4:2:2, H.264 ALL-I (Creator Combo)",
+      "scene_ev100": 12.0,
+      "sun_elevation_deg": 2.5,
+      "sun_azimuth_deg": 113.2
+     },
+     "focus_exposure": "Continuous AF on the bow; exposure locked; hull highlights at the top of the histogram.",
+     "sticks": [
+      {
+       "t_from": 456.4,
+       "t_to": 473.1,
+       "mean": {
+        "throttle": -0.01,
+        "yaw": -0.0,
+        "pitch": -0.272,
+        "roll": 0.105
+       },
+       "peak": {
+        "throttle": -0.052,
+        "yaw": -0.002,
+        "pitch": -0.442,
+        "roll": 0.17
+       },
+       "left_stick": "centred",
+       "right_stick": "back (fly backwards) 27%, right (slide right) 10%"
+      },
+      {
+       "t_from": 473.1,
+       "t_to": 489.7,
+       "mean": {
+        "throttle": -0.009,
+        "yaw": -0.001,
+        "pitch": -0.321,
+        "roll": 0.114
+       },
+       "peak": {
+        "throttle": -0.031,
+        "yaw": -0.004,
+        "pitch": -0.428,
+        "roll": 0.176
+       },
+       "left_stick": "centred",
+       "right_stick": "back (fly backwards) 32%, right (slide right) 11%"
+      },
+      {
+       "t_from": 489.7,
+       "t_to": 506.4,
+       "mean": {
+        "throttle": -0.007,
+        "yaw": 0.001,
+        "pitch": -0.314,
+        "roll": 0.086
+       },
+       "peak": {
+        "throttle": 0.04,
+        "yaw": 0.009,
+        "pitch": -0.409,
+        "roll": 0.183
+       },
+       "left_stick": "centred",
+       "right_stick": "back (fly backwards) 31%, right (slide right) 9%"
+      }
+     ],
+     "stick_peak": 0.442,
+     "safety": [
+      "You are flying backwards with blind sensors: the spotter calls ferries and buoys behind the aircraft",
+      "Escape route: right stick to the left (roll left) and climb. Facing west, the aircraft's left is south, away from the ship's track"
+     ],
+     "abort": [
+      "Gap to the bow below 100 m",
+      "Any vessel behind the aircraft within 150 m",
+      "Sustained wind at height above 8 m/s, or gusts the aircraft cannot hold (wind warning in DJI Fly)",
+      "Battery below the planned return reserve for this phase (see phase card)",
+      "Video link weaker than 2 bars or any loss-of-signal warning",
+      "Compass or IMU warning, or ATTI mode",
+      "Any aircraft, helicopter or bird flock converging"
+     ],
+     "abort_action": "Flight Pause (brake and hover), then climb away from the ship and return at 120 m; land at Cacilhas."
+    },
+    {
+     "id": "A6",
+     "type": "reposition",
+     "name": "Swing out to the 3/4-bow slot",
+     "t_start": 506.4,
+     "t_end": 536.4,
+     "duration_s": 30.0,
+     "clock_start": "07:28:26",
+     "clock_end": "07:28:56",
+     "purpose": "Swing out to the 3/4-bow slot on the starboard side.",
+     "flight_mode": "N (Normal)",
+     "drone_start": {
+      "x": -1699.9,
+      "y": 628.0,
+      "z": 18.3,
+      "heading": 267.1,
+      "gimbal": 0.7
+     },
+     "drone_end": {
+      "x": -1470.4,
+      "y": 544.8,
+      "z": 33.3,
+      "heading": 298.0,
+      "gimbal": 0.1
+     },
+     "drone_rel_start": {
+      "fwd": 242,
+      "right": 34
+     },
+     "drone_rel_end": {
+      "fwd": 287,
+      "right": 201
+     },
+     "altitude_range_m": [
+      18.3,
+      33.3
+     ],
+     "speed_range_ms": [
+      5.8,
+      9.9
+     ],
+     "gimbal_range_deg": [
+      0.1,
+      0.7
+     ],
+     "distance_to_ship_m": [
+      244,
+      350
+     ],
+     "distance_to_home_m": [
+      1568,
+      1812
+     ],
+     "min_hull_clearance_m": 118.0,
+     "ship": {
+      "activity": "Under way, past the 25 de Abril Bridge",
+      "speed_ms": 4.95,
+      "speed_kn": 9.6,
+      "heading": 72.3
+     },
+     "camera": {
+      "lens": "medium",
+      "lens_label": "Medium tele \u2014 70 mm eq., 1/1.3-in CMOS",
+      "recording": false,
+      "stills": false,
+      "resolution": "standby (not recording)",
+      "fps": null,
+      "shutter": "1/120 s",
+      "shutter_angle_deg": 180,
+      "iso": 200,
+      "aperture": "f/2.8",
+      "nd": "ND8/PL",
+      "white_balance": "5600 K, fixed, identical on all three cameras",
+      "color_profile": "D-Log M, 10-bit 4:2:2, H.264 ALL-I (Creator Combo)",
+      "scene_ev100": 12.0,
+      "sun_elevation_deg": 2.6,
+      "sun_azimuth_deg": 113.3
+     },
+     "focus_exposure": "Switch to the 70 mm; AF on the bridge wings.",
+     "sticks": [
+      {
+       "t_from": 506.4,
+       "t_to": 516.4,
+       "mean": {
+        "throttle": 0.07,
+        "yaw": 0.015,
+        "pitch": -0.49,
+        "roll": -0.134
+       },
+       "peak": {
+        "throttle": 0.102,
+        "yaw": 0.021,
+        "pitch": -0.587,
+        "roll": -0.192
+       },
+       "left_stick": "up (climb) 7%, right (yaw right) 1.5% (\u22480.9\u00b0/s)",
+       "right_stick": "back (fly backwards) 49%, left (slide left) 13%"
+      },
+      {
+       "t_from": 516.4,
+       "t_to": 526.4,
+       "mean": {
+        "throttle": 0.11,
+        "yaw": 0.022,
+        "pitch": -0.625,
+        "roll": -0.144
+       },
+       "peak": {
+        "throttle": 0.115,
+        "yaw": 0.023,
+        "pitch": -0.643,
+        "roll": -0.193
+       },
+       "left_stick": "up (climb) 11%, right (yaw right) 2.2% (\u22481.3\u00b0/s)",
+       "right_stick": "back (fly backwards) 62%, left (slide left) 14%"
+      },
+      {
+       "t_from": 526.4,
+       "t_to": 536.4,
+       "mean": {
+        "throttle": 0.07,
+        "yaw": 0.015,
+        "pitch": -0.475,
+        "roll": 0.065
+       },
+       "peak": {
+        "throttle": 0.101,
+        "yaw": 0.02,
+        "pitch": -0.601,
+        "roll": 0.153
+       },
+       "left_stick": "up (climb) 7%, right (yaw right) 1.5% (\u22480.9\u00b0/s)",
+       "right_stick": "back (fly backwards) 48%, right (slide right) 7%"
+      }
+     ],
+     "stick_peak": 0.643,
+     "safety": [
+      "Stay ahead of the bow while moving outboard"
+     ],
+     "abort": [
+      "Battery below 65 %: skip A7 and go to A9",
+      "Sustained wind at height above 8 m/s, or gusts the aircraft cannot hold (wind warning in DJI Fly)",
+      "Battery below the planned return reserve for this phase (see phase card)",
+      "Video link weaker than 2 bars or any loss-of-signal warning",
+      "Compass or IMU warning, or ATTI mode",
+      "Any aircraft, helicopter or bird flock converging"
+     ],
+     "abort_action": "Flight Pause (brake and hover), then climb away from the ship and return at 120 m; land at Cacilhas."
+    },
+    {
+     "id": "A7",
+     "type": "shot",
+     "name": "3/4-bow tracking, starboard (sun side)",
+     "t_start": 536.4,
+     "t_end": 596.4,
+     "duration_s": 60.0,
+     "clock_start": "07:28:56",
+     "clock_end": "07:29:56",
+     "purpose": "The brochure angle: front-lit starboard side and bow from 35\u00b0 off the bow, framed on the bridge wings, matched speed, slight drift aft.",
+     "flight_mode": "N (Normal)",
+     "drone_start": {
+      "x": -1470.4,
+      "y": 544.8,
+      "z": 33.3,
+      "heading": 298.0,
+      "gimbal": 0.1
+     },
+     "drone_end": {
+      "x": -1239.1,
+      "y": 654.6,
+      "z": 33.3,
+      "heading": 305.2,
+      "gimbal": 0.1
+     },
+     "drone_rel_start": {
+      "fwd": 287,
+      "right": 201
+     },
+     "drone_rel_end": {
+      "fwd": 245,
+      "right": 209
+     },
+     "altitude_range_m": [
+      33.3,
+      35.0
+     ],
+     "speed_range_ms": [
+      3.3,
+      5.8
+     ],
+     "gimbal_range_deg": [
+      -0.3,
+      0.1
+     ],
+     "distance_to_ship_m": [
+      322,
+      358
+     ],
+     "distance_to_home_m": [
+      1400,
+      1568
+     ],
+     "min_hull_clearance_m": 227.5,
+     "ship": {
+      "activity": "Under way, nearing Santos",
+      "speed_ms": 4.93,
+      "speed_kn": 9.6,
+      "heading": 71.8
+     },
+     "camera": {
+      "lens": "medium",
+      "lens_label": "Medium tele \u2014 70 mm eq., 1/1.3-in CMOS",
+      "recording": true,
+      "stills": false,
+      "resolution": "4K UHD 3840\u00d72160",
+      "fps": 60,
+      "shutter": "1/120 s",
+      "shutter_angle_deg": 180,
+      "iso": 200,
+      "aperture": "f/2.8",
+      "nd": "ND8/PL",
+      "white_balance": "5600 K, fixed, identical on all three cameras",
+      "color_profile": "D-Log M, 10-bit 4:2:2, H.264 ALL-I (Creator Combo)",
+      "scene_ev100": 12.0,
+      "sun_elevation_deg": 2.7,
+      "sun_azimuth_deg": 113.5
+     },
+     "focus_exposure": "Continuous AF on the bridge wings; Cruise Control locked once the speed matches.",
+     "sticks": [
+      {
+       "t_from": 536.4,
+       "t_to": 556.4,
+       "mean": {
+        "throttle": 0.004,
+        "yaw": 0.003,
+        "pitch": -0.177,
+        "roll": 0.229
+       },
+       "peak": {
+        "throttle": 0.042,
+        "yaw": 0.01,
+        "pitch": -0.354,
+        "roll": 0.266
+       },
+       "left_stick": "centred",
+       "right_stick": "back (fly backwards) 18%, right (slide right) 23%"
+      },
+      {
+       "t_from": 556.4,
+       "t_to": 576.4,
+       "mean": {
+        "throttle": 0.001,
+        "yaw": 0.002,
+        "pitch": -0.157,
+        "roll": 0.247
+       },
+       "peak": {
+        "throttle": 0.022,
+        "yaw": 0.004,
+        "pitch": -0.228,
+        "roll": 0.263
+       },
+       "left_stick": "centred",
+       "right_stick": "back (fly backwards) 16%, right (slide right) 25%"
+      },
+      {
+       "t_from": 576.4,
+       "t_to": 596.4,
+       "mean": {
+        "throttle": -0.005,
+        "yaw": 0.002,
+        "pitch": -0.12,
+        "roll": 0.242
+       },
+       "peak": {
+        "throttle": -0.057,
+        "yaw": 0.004,
+        "pitch": -0.233,
+        "roll": 0.257
+       },
+       "left_stick": "centred",
+       "right_stick": "back (fly backwards) 12%, right (slide right) 24%"
+      }
+     ],
+     "stick_peak": 0.354,
+     "safety": [
+      "Keep at least 250 m from the ship's centre; you are on the sun side, so check the screen for glare"
+     ],
+     "abort": [
+      "Ship changes course toward you",
+      "Sustained wind at height above 8 m/s, or gusts the aircraft cannot hold (wind warning in DJI Fly)",
+      "Battery below the planned return reserve for this phase (see phase card)",
+      "Video link weaker than 2 bars or any loss-of-signal warning",
+      "Compass or IMU warning, or ATTI mode",
+      "Any aircraft, helicopter or bird flock converging"
+     ],
+     "abort_action": "Flight Pause (brake and hover), then climb away from the ship and return at 120 m; land at Cacilhas."
+    },
+    {
+     "id": "A8",
+     "type": "reposition",
+     "name": "Drop to the low broadside slot",
+     "t_start": 596.4,
+     "t_end": 636.4,
+     "duration_s": 40.0,
+     "clock_start": "07:29:56",
+     "clock_end": "07:30:36",
+     "purpose": "Descend to 10 m and move in to 52 m off the hull for the low broadside.",
+     "flight_mode": "N (Normal)",
+     "drone_start": {
+      "x": -1239.1,
+      "y": 654.6,
+      "z": 33.3,
+      "heading": 305.2,
+      "gimbal": 0.1
+     },
+     "drone_end": {
+      "x": -1285.0,
+      "y": 811.3,
+      "z": 10.0,
+      "heading": 300.5,
+      "gimbal": 9.7
+     },
+     "drone_rel_start": {
+      "fwd": 245,
+      "right": 209
+     },
+     "drone_rel_end": {
+      "fwd": 58,
+      "right": 68
+     },
+     "altitude_range_m": [
+      10.0,
+      33.3
+     ],
+     "speed_range_ms": [
+      2.5,
+      6.8
+     ],
+     "gimbal_range_deg": [
+      0.1,
+      9.7
+     ],
+     "distance_to_ship_m": [
+      90,
+      322
+     ],
+     "distance_to_home_m": [
+      1401,
+      1529
+     ],
+     "min_hull_clearance_m": 51.9,
+     "ship": {
+      "activity": "Under way, nearing Santos",
+      "speed_ms": 4.85,
+      "speed_kn": 9.4,
+      "heading": 71.3
+     },
+     "camera": {
+      "lens": "wide",
+      "lens_label": "Wide \u2014 Hasselblad 28 mm eq., 4/3 CMOS",
+      "recording": false,
+      "stills": false,
+      "resolution": "standby (not recording)",
+      "fps": null,
+      "shutter": "1/120 s",
+      "shutter_angle_deg": 180,
+      "iso": 200,
+      "aperture": "f/2.8",
+      "nd": "ND8/PL",
+      "white_balance": "5600 K, fixed, identical on all three cameras",
+      "color_profile": "D-Log M, 10-bit 4:2:2, H.264 ALL-I (Creator Combo)",
+      "scene_ev100": 12.0,
+      "sun_elevation_deg": 2.9,
+      "sun_azimuth_deg": 113.6
+     },
+     "focus_exposure": "Switch to the wide camera.",
+     "sticks": [
+      {
+       "t_from": 596.4,
+       "t_to": 609.7,
+       "mean": {
+        "throttle": -0.104,
+        "yaw": -0.007,
+        "pitch": 0.243,
+        "roll": 0.196
+       },
+       "peak": {
+        "throttle": -0.146,
+        "yaw": -0.011,
+        "pitch": 0.392,
+        "roll": 0.21
+       },
+       "left_stick": "down (descend) 10%, left (yaw left) 0.7% (\u22480.4\u00b0/s)",
+       "right_stick": "forward 24%, right (slide right) 20%"
+      },
+      {
+       "t_from": 609.7,
+       "t_to": 623.1,
+       "mean": {
+        "throttle": -0.135,
+        "yaw": -0.009,
+        "pitch": 0.331,
+        "roll": 0.218
+       },
+       "peak": {
+        "throttle": -0.15,
+        "yaw": -0.012,
+        "pitch": 0.403,
+        "roll": 0.226
+       },
+       "left_stick": "down (descend) 13%, left (yaw left) 0.9% (\u22480.5\u00b0/s)",
+       "right_stick": "forward 33%, right (slide right) 22%"
+      },
+      {
+       "t_from": 623.1,
+       "t_to": 636.4,
+       "mean": {
+        "throttle": -0.051,
+        "yaw": 0.01,
+        "pitch": -0.014,
+        "roll": 0.17
+       },
+       "peak": {
+        "throttle": -0.101,
+        "yaw": 0.019,
+        "pitch": 0.187,
+        "roll": 0.217
+       },
+       "left_stick": "down (descend) 5%, right (yaw right) 1.0% (\u22480.6\u00b0/s)",
+       "right_stick": "right (slide right) 17%"
+      }
+     ],
+     "stick_peak": 0.403,
+     "safety": [
+      "Descend over open water only; check for buoys and small craft before going below 20 m"
+     ],
+     "abort": [
+      "Any small craft within 50 m of the low slot",
+      "Sustained wind at height above 8 m/s, or gusts the aircraft cannot hold (wind warning in DJI Fly)",
+      "Battery below the planned return reserve for this phase (see phase card)",
+      "Video link weaker than 2 bars or any loss-of-signal warning",
+      "Compass or IMU warning, or ATTI mode",
+      "Any aircraft, helicopter or bird flock converging"
+     ],
+     "abort_action": "Flight Pause (brake and hover), then climb away from the ship and return at 120 m; land at Cacilhas."
+    },
+    {
+     "id": "A9",
+     "type": "shot",
+     "name": "Low broadside slide",
+     "t_start": 636.4,
+     "t_end": 696.4,
+     "duration_s": 60.0,
+     "clock_start": "07:30:36",
+     "clock_end": "07:31:36",
+     "purpose": "Scale shot 10 m above the water, 52 m off the hull: the drone runs slightly slower than the ship so the hull slides past from bow to stern.",
+     "flight_mode": "N (Normal)",
+     "drone_start": {
+      "x": -1285.0,
+      "y": 811.3,
+      "z": 10.0,
+      "heading": 300.5,
+      "gimbal": 9.7
+     },
+     "drone_end": {
+      "x": -1133.3,
+      "y": 881.5,
+      "z": 10.0,
+      "heading": 21.4,
+      "gimbal": 9.7
+     },
+     "drone_rel_start": {
+      "fwd": 58,
+      "right": 68
+     },
+     "drone_rel_end": {
+      "fwd": -58,
+      "right": 68
+     },
+     "altitude_range_m": [
+      9.7,
+      10.0
+     ],
+     "speed_range_ms": [
+      2.6,
+      3.3
+     ],
+     "gimbal_range_deg": [
+      9.7,
+      12.8
+     ],
+     "distance_to_ship_m": [
+      68,
+      90
+     ],
+     "distance_to_home_m": [
+      1436,
+      1520
+     ],
+     "min_hull_clearance_m": 51.3,
+     "ship": {
+      "activity": "Under way, nearing Santos",
+      "speed_ms": 4.72,
+      "speed_kn": 9.2,
+      "heading": 70.9
+     },
+     "camera": {
+      "lens": "wide",
+      "lens_label": "Wide \u2014 Hasselblad 28 mm eq., 4/3 CMOS",
+      "recording": true,
+      "stills": false,
+      "resolution": "4K UHD 3840\u00d72160",
+      "fps": 60,
+      "shutter": "1/120 s",
+      "shutter_angle_deg": 180,
+      "iso": 200,
+      "aperture": "f/2.8",
+      "nd": "ND8/PL",
+      "white_balance": "5600 K, fixed, identical on all three cameras",
+      "color_profile": "D-Log M, 10-bit 4:2:2, H.264 ALL-I (Creator Combo)",
+      "scene_ev100": 12.0,
+      "sun_elevation_deg": 3.0,
+      "sun_azimuth_deg": 113.7
+     },
+     "focus_exposure": "Continuous AF on the hull; watch the zebras on the white hull.",
+     "sticks": [
+      {
+       "t_from": 636.4,
+       "t_to": 656.4,
+       "mean": {
+        "throttle": -0.001,
+        "yaw": 0.022,
+        "pitch": -0.062,
+        "roll": 0.178
+       },
+       "peak": {
+        "throttle": -0.013,
+        "yaw": 0.023,
+        "pitch": -0.079,
+        "roll": 0.19
+       },
+       "left_stick": "right (yaw right) 2.2% (\u22481.3\u00b0/s)",
+       "right_stick": "back (fly backwards) 6%, right (slide right) 18%"
+      },
+      {
+       "t_from": 656.4,
+       "t_to": 676.4,
+       "mean": {
+        "throttle": 0.001,
+        "yaw": 0.023,
+        "pitch": 0.017,
+        "roll": 0.183
+       },
+       "peak": {
+        "throttle": 0.003,
+        "yaw": 0.023,
+        "pitch": 0.056,
+        "roll": 0.19
+       },
+       "left_stick": "right (yaw right) 2.3% (\u22481.4\u00b0/s)",
+       "right_stick": "right (slide right) 18%"
+      },
+      {
+       "t_from": 676.4,
+       "t_to": 696.4,
+       "mean": {
+        "throttle": 0.0,
+        "yaw": 0.022,
+        "pitch": 0.095,
+        "roll": 0.154
+       },
+       "peak": {
+        "throttle": 0.007,
+        "yaw": 0.024,
+        "pitch": 0.145,
+        "roll": 0.17
+       },
+       "left_stick": "right (yaw right) 2.2% (\u22481.3\u00b0/s)",
+       "right_stick": "forward 10%, right (slide right) 15%"
+      }
+     ],
+     "stick_peak": 0.19,
+     "safety": [
+      "10 m is low over moving water: no automatic height-hold from the vision system, so keep a hand on the throttle",
+      "Stay outside the bow wave and away from the side: hull clearance is planned at \u2265 40 m"
+     ],
+     "abort": [
+      "Height below 8 m",
+      "Clearance to the hull below 40 m",
+      "Sustained wind at height above 8 m/s, or gusts the aircraft cannot hold (wind warning in DJI Fly)",
+      "Battery below the planned return reserve for this phase (see phase card)",
+      "Video link weaker than 2 bars or any loss-of-signal warning",
+      "Compass or IMU warning, or ATTI mode",
+      "Any aircraft, helicopter or bird flock converging"
+     ],
+     "abort_action": "Flight Pause (brake and hover), then climb away from the ship and return at 120 m; land at Cacilhas."
+    },
+    {
+     "id": "A10",
+     "type": "shot",
+     "name": "Rising crane reveal",
+     "t_start": 696.4,
+     "t_end": 741.4,
+     "duration_s": 45.0,
+     "clock_start": "07:31:36",
+     "clock_end": "07:32:21",
+     "purpose": "Climb out of the broadside to reveal Lisbon's waterfront over the ship's decks.",
+     "flight_mode": "N (Normal)",
+     "drone_start": {
+      "x": -1133.3,
+      "y": 881.5,
+      "z": 10.0,
+      "heading": 21.4,
+      "gimbal": 9.7
+     },
+     "drone_end": {
+      "x": -880.8,
+      "y": 910.7,
+      "z": 79.2,
+      "heading": 350.5,
+      "gimbal": -11.9
+     },
+     "drone_rel_start": {
+      "fwd": -58,
+      "right": 68
+     },
+     "drone_rel_end": {
+      "fwd": -17,
+      "right": 125
+     },
+     "altitude_range_m": [
+      9.2,
+      79.6
+     ],
+     "speed_range_ms": [
+      3.3,
+      8.9
+     ],
+     "gimbal_range_deg": [
+      -13.5,
+      10.1
+     ],
+     "distance_to_ship_m": [
+      89,
+      127
+     ],
+     "distance_to_home_m": [
+      1267,
+      1436
+     ],
+     "min_hull_clearance_m": 52.0,
+     "ship": {
+      "activity": "Under way, nearing Santos",
+      "speed_ms": 4.58,
+      "speed_kn": 8.9,
+      "heading": 70.7
+     },
+     "camera": {
+      "lens": "wide",
+      "lens_label": "Wide \u2014 Hasselblad 28 mm eq., 4/3 CMOS",
+      "recording": true,
+      "stills": false,
+      "resolution": "4K UHD 3840\u00d72160",
+      "fps": 60,
+      "shutter": "1/120 s",
+      "shutter_angle_deg": 180,
+      "iso": 200,
+      "aperture": "f/2.8",
+      "nd": "ND8/PL",
+      "white_balance": "5600 K, fixed, identical on all three cameras",
+      "color_profile": "D-Log M, 10-bit 4:2:2, H.264 ALL-I (Creator Combo)",
+      "scene_ev100": 12.0,
+      "sun_elevation_deg": 3.2,
+      "sun_azimuth_deg": 113.9
+     },
+     "focus_exposure": "Exposure locked; the background brightens as the city appears, so allow it to rise.",
+     "sticks": [
+      {
+       "t_from": 696.4,
+       "t_to": 711.4,
+       "mean": {
+        "throttle": 0.166,
+        "yaw": -0.011,
+        "pitch": 0.169,
+        "roll": 0.315
+       },
+       "peak": {
+        "throttle": 0.37,
+        "yaw": -0.02,
+        "pitch": 0.246,
+        "roll": 0.367
+       },
+       "left_stick": "up (climb) 17%, left (yaw left) 1.1% (\u22480.7\u00b0/s)",
+       "right_stick": "forward 17%, right (slide right) 31%"
+      },
+      {
+       "t_from": 711.4,
+       "t_to": 726.4,
+       "mean": {
+        "throttle": 0.347,
+        "yaw": -0.013,
+        "pitch": 0.053,
+        "roll": 0.369
+       },
+       "peak": {
+        "throttle": 0.398,
+        "yaw": -0.017,
+        "pitch": 0.104,
+        "roll": 0.38
+       },
+       "left_stick": "up (climb) 35%, left (yaw left) 1.3% (\u22480.8\u00b0/s)",
+       "right_stick": "forward 5%, right (slide right) 37%"
+      },
+      {
+       "t_from": 726.4,
+       "t_to": 741.4,
+       "mean": {
+        "throttle": 0.254,
+        "yaw": -0.01,
+        "pitch": 0.006,
+        "roll": 0.399
+       },
+       "peak": {
+        "throttle": 0.433,
+        "yaw": -0.019,
+        "pitch": 0.082,
+        "roll": 0.587
+       },
+       "left_stick": "up (climb) 25%, left (yaw left) 1.0% (\u22480.6\u00b0/s)",
+       "right_stick": "right (slide right) 40%"
+      }
+     ],
+     "stick_peak": 0.587,
+     "safety": [
+      "Turbulence possible as you climb past the ship's upper works (46\u201355 m): keep 125 m off the centreline"
+     ],
+     "abort": [
+      "Aircraft drifts toward the ship in turbulence",
+      "Sustained wind at height above 8 m/s, or gusts the aircraft cannot hold (wind warning in DJI Fly)",
+      "Battery below the planned return reserve for this phase (see phase card)",
+      "Video link weaker than 2 bars or any loss-of-signal warning",
+      "Compass or IMU warning, or ATTI mode",
+      "Any aircraft, helicopter or bird flock converging"
+     ],
+     "abort_action": "Flight Pause (brake and hover), then climb away from the ship and return at 120 m; land at Cacilhas."
+    },
+    {
+     "id": "A11",
+     "type": "reposition",
+     "name": "Run ahead for the bow crossing",
+     "t_start": 741.4,
+     "t_end": 781.4,
+     "duration_s": 40.0,
+     "clock_start": "07:32:21",
+     "clock_end": "07:33:01",
+     "purpose": "Run ahead of the ship for the crossing.",
+     "flight_mode": "N (Normal)",
+     "drone_start": {
+      "x": -880.8,
+      "y": 910.7,
+      "z": 79.2,
+      "heading": 350.5,
+      "gimbal": -11.9
+     },
+     "drone_end": {
+      "x": -487.3,
+      "y": 1060.0,
+      "z": 20.8,
+      "heading": 294.9,
+      "gimbal": -0.3
+     },
+     "drone_rel_start": {
+      "fwd": -17,
+      "right": 125
+     },
+     "drone_rel_end": {
+      "fwd": 225,
+      "right": 109
+     },
+     "altitude_range_m": [
+      20.8,
+      79.2
+     ],
+     "speed_range_ms": [
+      8.7,
+      11.7
+     ],
+     "gimbal_range_deg": [
+      -11.9,
+      -0.3
+     ],
+     "distance_to_ship_m": [
+      126,
+      250
+     ],
+     "distance_to_home_m": [
+      1164,
+      1267
+     ],
+     "min_hull_clearance_m": 109.2,
+     "ship": {
+      "activity": "Under way, past Santos",
+      "speed_ms": 4.49,
+      "speed_kn": 8.7,
+      "heading": 70.8
+     },
+     "camera": {
+      "lens": "wide",
+      "lens_label": "Wide \u2014 Hasselblad 28 mm eq., 4/3 CMOS",
+      "recording": false,
+      "stills": false,
+      "resolution": "standby (not recording)",
+      "fps": null,
+      "shutter": "1/120 s",
+      "shutter_angle_deg": 180,
+      "iso": 200,
+      "aperture": "f/2.8",
+      "nd": "ND8/PL",
+      "white_balance": "5600 K, fixed, identical on all three cameras",
+      "color_profile": "D-Log M, 10-bit 4:2:2, H.264 ALL-I (Creator Combo)",
+      "scene_ev100": 12.0,
+      "sun_elevation_deg": 3.3,
+      "sun_azimuth_deg": 114.0
+     },
+     "focus_exposure": "Wide camera; Spotlight ready on the bow.",
+     "sticks": [
+      {
+       "t_from": 741.4,
+       "t_to": 754.7,
+       "mean": {
+        "throttle": -0.182,
+        "yaw": -0.021,
+        "pitch": 0.007,
+        "roll": 0.671
+       },
+       "peak": {
+        "throttle": -0.28,
+        "yaw": -0.022,
+        "pitch": -0.093,
+        "roll": 0.742
+       },
+       "left_stick": "down (descend) 18%, left (yaw left) 2.1% (\u22481.2\u00b0/s)",
+       "right_stick": "right (slide right) 67%"
+      },
+      {
+       "t_from": 754.7,
+       "t_to": 768.1,
+       "mean": {
+        "throttle": -0.312,
+        "yaw": -0.023,
+        "pitch": -0.212,
+        "roll": 0.735
+       },
+       "peak": {
+        "throttle": -0.323,
+        "yaw": -0.024,
+        "pitch": -0.302,
+        "roll": 0.754
+       },
+       "left_stick": "down (descend) 31%, left (yaw left) 2.3% (\u22481.4\u00b0/s)",
+       "right_stick": "back (fly backwards) 21%, right (slide right) 73%"
+      },
+      {
+       "t_from": 768.1,
+       "t_to": 781.4,
+       "mean": {
+        "throttle": -0.231,
+        "yaw": -0.026,
+        "pitch": -0.325,
+        "roll": 0.577
+       },
+       "peak": {
+        "throttle": -0.298,
+        "yaw": -0.028,
+        "pitch": -0.333,
+        "roll": 0.677
+       },
+       "left_stick": "down (descend) 23%, left (yaw left) 2.6% (\u22481.5\u00b0/s)",
+       "right_stick": "back (fly backwards) 33%, right (slide right) 58%"
+      }
+     ],
+     "stick_peak": 0.754,
+     "safety": [
+      "Stay starboard of the track until the crossing starts"
+     ],
+     "abort": [
+      "Battery below 50 %: skip A12\u2013A14 and go to A15",
+      "Sustained wind at height above 8 m/s, or gusts the aircraft cannot hold (wind warning in DJI Fly)",
+      "Battery below the planned return reserve for this phase (see phase card)",
+      "Video link weaker than 2 bars or any loss-of-signal warning",
+      "Compass or IMU warning, or ATTI mode",
+      "Any aircraft, helicopter or bird flock converging"
+     ],
+     "abort_action": "Flight Pause (brake and hover), then climb away from the ship and return at 120 m; land at Cacilhas."
+    },
+    {
+     "id": "A12",
+     "type": "shot",
+     "name": "Bow crossing (Spotlight on the bow)",
+     "t_start": 781.4,
+     "t_end": 821.4,
+     "duration_s": 40.0,
+     "clock_start": "07:33:01",
+     "clock_end": "07:33:41",
+     "purpose": "Cross the ship's path 100 m ahead of the bow, starboard to port, camera locked on the bow (FocusTrack Spotlight).",
+     "flight_mode": "N (Normal)",
+     "drone_start": {
+      "x": -487.3,
+      "y": 1060.0,
+      "z": 20.8,
+      "heading": 294.9,
+      "gimbal": -0.3
+     },
+     "drone_end": {
+      "x": -386.5,
+      "y": 1309.1,
+      "z": 20.8,
+      "heading": 207.6,
+      "gimbal": -0.3
+     },
+     "drone_rel_start": {
+      "fwd": 225,
+      "right": 109
+     },
+     "drone_rel_end": {
+      "fwd": 225,
+      "right": -109
+     },
+     "altitude_range_m": [
+      17.3,
+      20.8
+     ],
+     "speed_range_ms": [
+      4.2,
+      8.7
+     ],
+     "gimbal_range_deg": [
+      -0.4,
+      0.4
+     ],
+     "distance_to_ship_m": [
+      225,
+      256
+     ],
+     "distance_to_home_m": [
+      1167,
+      1365
+     ],
+     "min_hull_clearance_m": 100.0,
+     "ship": {
+      "activity": "Under way, past Santos",
+      "speed_ms": 4.4,
+      "speed_kn": 8.6,
+      "heading": 71.2
+     },
+     "camera": {
+      "lens": "wide",
+      "lens_label": "Wide \u2014 Hasselblad 28 mm eq., 4/3 CMOS",
+      "recording": true,
+      "stills": false,
+      "resolution": "4K UHD 3840\u00d72160",
+      "fps": 60,
+      "shutter": "1/120 s",
+      "shutter_angle_deg": 180,
+      "iso": 200,
+      "aperture": "f/2.8",
+      "nd": "ND8/PL",
+      "white_balance": "5600 K, fixed, identical on all three cameras",
+      "color_profile": "D-Log M, 10-bit 4:2:2, H.264 ALL-I (Creator Combo)",
+      "scene_ev100": 12.0,
+      "sun_elevation_deg": 3.4,
+      "sun_azimuth_deg": 114.1
+     },
+     "focus_exposure": "FocusTrack Spotlight on the bow; AF on the bow.",
+     "sticks": [
+      {
+       "t_from": 781.4,
+       "t_to": 794.7,
+       "mean": {
+        "throttle": -0.019,
+        "yaw": -0.035,
+        "pitch": -0.118,
+        "roll": 0.46
+       },
+       "peak": {
+        "throttle": -0.162,
+        "yaw": -0.041,
+        "pitch": -0.318,
+        "roll": 0.485
+       },
+       "left_stick": "left (yaw left) 3.5% (\u22482.1\u00b0/s)",
+       "right_stick": "back (fly backwards) 12%, right (slide right) 46%"
+      },
+      {
+       "t_from": 794.7,
+       "t_to": 808.1,
+       "mean": {
+        "throttle": 0.007,
+        "yaw": -0.039,
+        "pitch": -0.275,
+        "roll": 0.355
+       },
+       "peak": {
+        "throttle": 0.069,
+        "yaw": -0.043,
+        "pitch": -0.443,
+        "roll": 0.464
+       },
+       "left_stick": "left (yaw left) 3.9% (\u22482.3\u00b0/s)",
+       "right_stick": "back (fly backwards) 28%, right (slide right) 36%"
+      },
+      {
+       "t_from": 808.1,
+       "t_to": 821.4,
+       "mean": {
+        "throttle": 0.011,
+        "yaw": -0.035,
+        "pitch": -0.401,
+        "roll": 0.143
+       },
+       "peak": {
+        "throttle": 0.101,
+        "yaw": -0.043,
+        "pitch": -0.476,
+        "roll": 0.252
+       },
+       "left_stick": "left (yaw left) 3.5% (\u22482.1\u00b0/s)",
+       "right_stick": "back (fly backwards) 40%, right (slide right) 14%"
+      }
+     ],
+     "stick_peak": 0.485,
+     "safety": [
+      "Cross 100 m ahead of the bow, never closer",
+      "Look left and right along the river for ferries before crossing"
+     ],
+     "abort": [
+      "Gap to the bow below 85 m at the start of the cross",
+      "Sustained wind at height above 8 m/s, or gusts the aircraft cannot hold (wind warning in DJI Fly)",
+      "Battery below the planned return reserve for this phase (see phase card)",
+      "Video link weaker than 2 bars or any loss-of-signal warning",
+      "Compass or IMU warning, or ATTI mode",
+      "Any aircraft, helicopter or bird flock converging"
+     ],
+     "abort_action": "Flight Pause (brake and hover), then climb away from the ship and return at 120 m; land at Cacilhas."
+    },
+    {
+     "id": "A13",
+     "type": "reposition",
+     "name": "Climb and drop back behind the stern",
+     "t_start": 821.4,
+     "t_end": 906.4,
+     "duration_s": 85.0,
+     "clock_start": "07:33:41",
+     "clock_end": "07:35:06",
+     "purpose": "Climb and drop back behind the stern on the port side.",
+     "flight_mode": "N (Normal)",
+     "drone_start": {
+      "x": -386.5,
+      "y": 1309.1,
+      "z": 20.8,
+      "heading": 207.6,
+      "gimbal": -0.3
+     },
+     "drone_end": {
+      "x": -565.9,
+      "y": 1161.8,
+      "z": 83.3,
+      "heading": 78.8,
+      "gimbal": -7.3
+     },
+     "drone_rel_start": {
+      "fwd": 225,
+      "right": -109
+     },
+     "drone_rel_end": {
+      "fwd": -350,
+      "right": -50
+     },
+     "altitude_range_m": [
+      20.8,
+      83.3
+     ],
+     "speed_range_ms": [
+      2.3,
+      8.5
+     ],
+     "gimbal_range_deg": [
+      -11.6,
+      -0.3
+     ],
+     "distance_to_ship_m": [
+      218,
+      354
+     ],
+     "distance_to_home_m": [
+      1292,
+      1460
+     ],
+     "min_hull_clearance_m": 136.2,
+     "ship": {
+      "activity": "Under way, nearing Cacilhas",
+      "speed_ms": 4.22,
+      "speed_kn": 8.2,
+      "heading": 72.4
+     },
+     "camera": {
+      "lens": "wide",
+      "lens_label": "Wide \u2014 Hasselblad 28 mm eq., 4/3 CMOS",
+      "recording": false,
+      "stills": false,
+      "resolution": "standby (not recording)",
+      "fps": null,
+      "shutter": "1/120 s",
+      "shutter_angle_deg": 180,
+      "iso": 200,
+      "aperture": "f/2.8",
+      "nd": "ND8/PL",
+      "white_balance": "5600 K, fixed, identical on all three cameras",
+      "color_profile": "D-Log M, 10-bit 4:2:2, H.264 ALL-I (Creator Combo)",
+      "scene_ev100": 12.0,
+      "sun_elevation_deg": 3.6,
+      "sun_azimuth_deg": 114.3
+     },
+     "focus_exposure": "Exposure check: the camera now looks east-north-east, about 37\u00b0 left of the low sun; flare and glitter on the wake are expected.",
+     "sticks": [
+      {
+       "t_from": 821.4,
+       "t_to": 849.7,
+       "mean": {
+        "throttle": 0.173,
+        "yaw": -0.01,
+        "pitch": -0.159,
+        "roll": 0.111
+       },
+       "peak": {
+        "throttle": 0.204,
+        "yaw": -0.023,
+        "pitch": -0.267,
+        "roll": 0.166
+       },
+       "left_stick": "up (climb) 17%, left (yaw left) 1.0% (\u22480.6\u00b0/s)",
+       "right_stick": "back (fly backwards) 16%, right (slide right) 11%"
+      },
+      {
+       "t_from": 849.7,
+       "t_to": 878.1,
+       "mean": {
+        "throttle": 0.151,
+        "yaw": -0.036,
+        "pitch": -0.004,
+        "roll": 0.307
+       },
+       "peak": {
+        "throttle": 0.177,
+        "yaw": -0.043,
+        "pitch": 0.04,
+        "roll": 0.363
+       },
+       "left_stick": "up (climb) 15%, left (yaw left) 3.6% (\u22482.2\u00b0/s)",
+       "right_stick": "right (slide right) 31%"
+      },
+      {
+       "t_from": 878.1,
+       "t_to": 906.4,
+       "mean": {
+        "throttle": 0.043,
+        "yaw": -0.029,
+        "pitch": -0.006,
+        "roll": 0.44
+       },
+       "peak": {
+        "throttle": 0.089,
+        "yaw": -0.034,
+        "pitch": -0.067,
+        "roll": 0.566
+       },
+       "left_stick": "up (climb) 4%, left (yaw left) 2.9% (\u22481.7\u00b0/s)",
+       "right_stick": "right (slide right) 44%"
+      }
+     ],
+     "stick_peak": 0.566,
+     "safety": [
+      "Stay out of the area just downwind of the funnel (exhaust plume)"
+     ],
+     "abort": [
+      "Smell or haze of exhaust on the video: move upwind",
+      "Sustained wind at height above 8 m/s, or gusts the aircraft cannot hold (wind warning in DJI Fly)",
+      "Battery below the planned return reserve for this phase (see phase card)",
+      "Video link weaker than 2 bars or any loss-of-signal warning",
+      "Compass or IMU warning, or ATTI mode",
+      "Any aircraft, helicopter or bird flock converging"
+     ],
+     "abort_action": "Flight Pause (brake and hover), then climb away from the ship and return at 120 m; land at Cacilhas."
+    },
+    {
+     "id": "A14",
+     "type": "shot",
+     "name": "High stern follow \u2014 wake into the city",
+     "t_start": 906.4,
+     "t_end": 956.4,
+     "duration_s": 50.0,
+     "clock_start": "07:35:06",
+     "clock_end": "07:35:56",
+     "purpose": "Contre-jour from behind and above: the sunlit wake leads the eye along the ship toward Terreiro do Pa\u00e7o and Alfama.",
+     "flight_mode": "N (Normal)",
+     "drone_start": {
+      "x": -565.9,
+      "y": 1161.8,
+      "z": 83.3,
+      "heading": 78.8,
+      "gimbal": -7.3
+     },
+     "drone_end": {
+      "x": -349.2,
+      "y": 1185.4,
+      "z": 91.7,
+      "heading": 75.6,
+      "gimbal": -8.0
+     },
+     "drone_rel_start": {
+      "fwd": -350,
+      "right": -50
+     },
+     "drone_rel_end": {
+      "fwd": -333,
+      "right": -17
+     },
+     "altitude_range_m": [
+      83.3,
+      91.7
+     ],
+     "speed_range_ms": [
+      3.0,
+      6.2
+     ],
+     "gimbal_range_deg": [
+      -8.0,
+      -7.0
+     ],
+     "distance_to_ship_m": [
+      334,
+      367
+     ],
+     "distance_to_home_m": [
+      1236,
+      1292
+     ],
+     "min_hull_clearance_m": 208.3,
+     "ship": {
+      "activity": "Under way, nearing Cacilhas",
+      "speed_ms": 3.95,
+      "speed_kn": 7.7,
+      "heading": 73.6
+     },
+     "camera": {
+      "lens": "wide",
+      "lens_label": "Wide \u2014 Hasselblad 28 mm eq., 4/3 CMOS",
+      "recording": true,
+      "stills": false,
+      "resolution": "4K UHD 3840\u00d72160",
+      "fps": 60,
+      "shutter": "1/120 s",
+      "shutter_angle_deg": 180,
+      "iso": 200,
+      "aperture": "f/2.8",
+      "nd": "ND8/PL",
+      "white_balance": "5600 K, fixed, identical on all three cameras",
+      "color_profile": "D-Log M, 10-bit 4:2:2, H.264 ALL-I (Creator Combo)",
+      "scene_ev100": 12.0,
+      "sun_elevation_deg": 3.8,
+      "sun_azimuth_deg": 114.4
+     },
+     "focus_exposure": "Exposure locked; AF on the ship's centre.",
+     "sticks": [
+      {
+       "t_from": 906.4,
+       "t_to": 923.1,
+       "mean": {
+        "throttle": 0.029,
+        "yaw": -0.003,
+        "pitch": 0.266,
+        "roll": 0.063
+       },
+       "peak": {
+        "throttle": 0.038,
+        "yaw": -0.017,
+        "pitch": 0.41,
+        "roll": 0.224
+       },
+       "left_stick": "centred",
+       "right_stick": "forward 27%, right (slide right) 6%"
+      },
+      {
+       "t_from": 923.1,
+       "t_to": 939.7,
+       "mean": {
+        "throttle": 0.028,
+        "yaw": 0.001,
+        "pitch": 0.305,
+        "roll": -0.0
+       },
+       "peak": {
+        "throttle": 0.032,
+        "yaw": 0.005,
+        "pitch": 0.396,
+        "roll": -0.041
+       },
+       "left_stick": "centred",
+       "right_stick": "forward 30%"
+      },
+      {
+       "t_from": 939.7,
+       "t_to": 956.4,
+       "mean": {
+        "throttle": 0.027,
+        "yaw": -0.002,
+        "pitch": 0.292,
+        "roll": 0.048
+       },
+       "peak": {
+        "throttle": 0.033,
+        "yaw": -0.01,
+        "pitch": 0.357,
+        "roll": 0.208
+       },
+       "left_stick": "centred",
+       "right_stick": "forward 29%, right (slide right) 5%"
+      }
+     ],
+     "stick_peak": 0.41,
+     "safety": [
+      "Ferries cross the wake: keep 83 m height"
+     ],
+     "abort": [
+      "Battery below 40 %: go straight to A17",
+      "Sustained wind at height above 8 m/s, or gusts the aircraft cannot hold (wind warning in DJI Fly)",
+      "Battery below the planned return reserve for this phase (see phase card)",
+      "Video link weaker than 2 bars or any loss-of-signal warning",
+      "Compass or IMU warning, or ATTI mode",
+      "Any aircraft, helicopter or bird flock converging"
+     ],
+     "abort_action": "Flight Pause (brake and hover), then climb away from the ship and return at 120 m; land at Cacilhas."
+    },
+    {
+     "id": "A15",
+     "type": "reposition",
+     "name": "Move to the stills hover",
+     "t_start": 956.4,
+     "t_end": 1086.4,
+     "duration_s": 130.0,
+     "clock_start": "07:35:56",
+     "clock_end": "07:38:06",
+     "purpose": "Move to the stills hover over the river south-east of the ship.",
+     "flight_mode": "N (Normal)",
+     "drone_start": {
+      "x": -349.2,
+      "y": 1185.4,
+      "z": 91.7,
+      "heading": 75.6,
+      "gimbal": -8.0
+     },
+     "drone_end": {
+      "x": 608.8,
+      "y": 1031.1,
+      "z": 100.0,
+      "heading": 334.7,
+      "gimbal": -10.4
+     },
+     "drone_rel_start": {
+      "fwd": -333,
+      "right": -17
+     },
+     "drone_rel_end": {
+      "fwd": 59,
+      "right": 401
+     },
+     "altitude_range_m": [
+      91.7,
+      100.0
+     ],
+     "speed_range_ms": [
+      0.0,
+      12.3
+     ],
+     "gimbal_range_deg": [
+      -12.2,
+      -8.0
+     ],
+     "distance_to_ship_m": [
+      309,
+      409
+     ],
+     "distance_to_home_m": [
+      1026,
+      1236
+     ],
+     "min_hull_clearance_m": 184.9,
+     "ship": {
+      "activity": "Under way, past Cacilhas",
+      "speed_ms": 3.68,
+      "speed_kn": 7.1,
+      "heading": 73.5
+     },
+     "camera": {
+      "lens": "wide",
+      "lens_label": "Wide \u2014 Hasselblad 28 mm eq., 4/3 CMOS",
+      "recording": false,
+      "stills": false,
+      "resolution": "standby (not recording)",
+      "fps": null,
+      "shutter": "1/120 s",
+      "shutter_angle_deg": 180,
+      "iso": 200,
+      "aperture": "f/2.8",
+      "nd": "ND8/PL",
+      "white_balance": "5600 K, fixed, identical on all three cameras",
+      "color_profile": "D-Log M, 10-bit 4:2:2, H.264 ALL-I (Creator Combo)",
+      "scene_ev100": 12.0,
+      "sun_elevation_deg": 4.1,
+      "sun_azimuth_deg": 114.7
+     },
+     "focus_exposure": "Switch to Photo, 100 MP DNG, AEB 5 \u00d7 0.7 EV.",
+     "sticks": [
+      {
+       "t_from": 956.4,
+       "t_to": 999.7,
+       "mean": {
+        "throttle": 0.014,
+        "yaw": -0.014,
+        "pitch": 0.258,
+        "roll": 0.379
+       },
+       "peak": {
+        "throttle": 0.018,
+        "yaw": -0.015,
+        "pitch": 0.357,
+        "roll": 0.464
+       },
+       "left_stick": "left (yaw left) 1.4% (\u22480.8\u00b0/s)",
+       "right_stick": "forward 26%, right (slide right) 38%"
+      },
+      {
+       "t_from": 999.7,
+       "t_to": 1043.1,
+       "mean": {
+        "throttle": 0.011,
+        "yaw": -0.015,
+        "pitch": 0.126,
+        "roll": 0.565
+       },
+       "peak": {
+        "throttle": 0.012,
+        "yaw": -0.018,
+        "pitch": 0.152,
+        "roll": 0.809
+       },
+       "left_stick": "left (yaw left) 1.5% (\u22480.9\u00b0/s)",
+       "right_stick": "forward 13%, right (slide right) 57%"
+      },
+      {
+       "t_from": 1043.1,
+       "t_to": 1086.4,
+       "mean": {
+        "throttle": 0.006,
+        "yaw": -0.01,
+        "pitch": -0.073,
+        "roll": 0.461
+       },
+       "peak": {
+        "throttle": 0.012,
+        "yaw": -0.018,
+        "pitch": -0.143,
+        "roll": 0.821
+       },
+       "left_stick": "left (yaw left) 1.0% (\u22480.6\u00b0/s)",
+       "right_stick": "back (fly backwards) 7%, right (slide right) 46%"
+      }
+     ],
+     "stick_peak": 0.821,
+     "safety": [
+      "Settle for 5 s before the first frame"
+     ],
+     "abort": [
+      "Sustained wind at height above 8 m/s, or gusts the aircraft cannot hold (wind warning in DJI Fly)",
+      "Battery below the planned return reserve for this phase (see phase card)",
+      "Video link weaker than 2 bars or any loss-of-signal warning",
+      "Compass or IMU warning, or ATTI mode",
+      "Any aircraft, helicopter or bird flock converging"
+     ],
+     "abort_action": "Flight Pause (brake and hover), then climb away from the ship and return at 120 m; land at Cacilhas."
+    },
+    {
+     "id": "A16",
+     "type": "stills",
+     "name": "Stills \u2014 ship passing Terreiro do Pa\u00e7o",
+     "t_start": 1086.4,
+     "t_end": 1146.4,
+     "duration_s": 60.0,
+     "clock_start": "07:38:06",
+     "clock_end": "07:39:06",
+     "purpose": "100 MP DNG from a steady hover: the ship against Baixa and the castle; AEB 5 frames at 0.7 EV.",
+     "flight_mode": "N (Normal)",
+     "drone_start": {
+      "x": 608.8,
+      "y": 1031.1,
+      "z": 100.0,
+      "heading": 334.7,
+      "gimbal": -10.4
+     },
+     "drone_end": {
+      "x": 608.8,
+      "y": 1031.1,
+      "z": 100.0,
+      "heading": 3.9,
+      "gimbal": -9.9
+     },
+     "drone_rel_start": {
+      "fwd": 59,
+      "right": 401
+     },
+     "drone_rel_end": {
+      "fwd": -157,
+      "right": 398
+     },
+     "altitude_range_m": [
+      100.0,
+      100.0
+     ],
+     "speed_range_ms": [
+      0.0,
+      0.0
+     ],
+     "gimbal_range_deg": [
+      -10.4,
+      -9.9
+     ],
+     "distance_to_ship_m": [
+      401,
+      428
+     ],
+     "distance_to_home_m": [
+      1197,
+      1197
+     ],
+     "min_hull_clearance_m": 383.0,
+     "ship": {
+      "activity": "Under way, past Cacilhas",
+      "speed_ms": 3.52,
+      "speed_kn": 6.8,
+      "heading": 72.7
+     },
+     "camera": {
+      "lens": "wide",
+      "lens_label": "Wide \u2014 Hasselblad 28 mm eq., 4/3 CMOS",
+      "recording": false,
+      "stills": true,
+      "resolution": "100 MP DNG (12288\u00d78192), AEB 5 \u00d7 0.7 EV",
+      "fps": null,
+      "shutter": "1/120 s",
+      "shutter_angle_deg": 180,
+      "iso": 200,
+      "aperture": "f/2.8",
+      "nd": "ND8/PL",
+      "white_balance": "5600 K, fixed, identical on all three cameras",
+      "color_profile": "DNG (RAW)",
+      "scene_ev100": 12.0,
+      "sun_elevation_deg": 4.3,
+      "sun_azimuth_deg": 114.9
+     },
+     "focus_exposure": "AF on the ship; manual exposure; AEB brackets the hull and the city.",
+     "sticks": [
+      {
+       "t_from": 1086.4,
+       "t_to": 1106.4,
+       "mean": {
+        "throttle": 0.0,
+        "yaw": 0.005,
+        "pitch": 0.0,
+        "roll": 0.0
+       },
+       "peak": {
+        "throttle": 0.0,
+        "yaw": 0.012,
+        "pitch": 0.0,
+        "roll": 0.0
+       },
+       "left_stick": "right (yaw right) 0.5% (\u22480.3\u00b0/s)",
+       "right_stick": "centred"
+      },
+      {
+       "t_from": 1106.4,
+       "t_to": 1126.4,
+       "mean": {
+        "throttle": 0.0,
+        "yaw": 0.014,
+        "pitch": 0.0,
+        "roll": 0.0
+       },
+       "peak": {
+        "throttle": 0.0,
+        "yaw": 0.015,
+        "pitch": 0.0,
+        "roll": 0.0
+       },
+       "left_stick": "right (yaw right) 1.4% (\u22480.8\u00b0/s)",
+       "right_stick": "centred"
+      },
+      {
+       "t_from": 1126.4,
+       "t_to": 1146.4,
+       "mean": {
+        "throttle": 0.0,
+        "yaw": 0.005,
+        "pitch": 0.0,
+        "roll": 0.0
+       },
+       "peak": {
+        "throttle": 0.0,
+        "yaw": 0.012,
+        "pitch": 0.0,
+        "roll": 0.0
+       },
+       "left_stick": "right (yaw right) 0.5% (\u22480.3\u00b0/s)",
+       "right_stick": "centred"
+      }
+     ],
+     "stick_peak": 0.015,
+     "safety": [
+      "Hover only; the ship moves through the frame"
+     ],
+     "abort": [
+      "Hover unstable (wind): use 25 MP bursts instead",
+      "Sustained wind at height above 8 m/s, or gusts the aircraft cannot hold (wind warning in DJI Fly)",
+      "Battery below the planned return reserve for this phase (see phase card)",
+      "Video link weaker than 2 bars or any loss-of-signal warning",
+      "Compass or IMU warning, or ATTI mode",
+      "Any aircraft, helicopter or bird flock converging"
+     ],
+     "abort_action": "Flight Pause (brake and hover), then climb away from the ship and return at 120 m; land at Cacilhas."
+    },
+    {
+     "id": "A17",
+     "type": "return",
+     "name": "Return to Cacilhas",
+     "t_start": 1146.4,
+     "t_end": 1286.4,
+     "duration_s": 140.0,
+     "clock_start": "07:39:06",
+     "clock_end": "07:41:26",
+     "purpose": "Return at height and descend over the pier.",
+     "flight_mode": "N (Normal)",
+     "drone_start": {
+      "x": 608.8,
+      "y": 1031.1,
+      "z": 100.0,
+      "heading": 3.9,
+      "gimbal": -9.9
+     },
+     "drone_end": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 15.0,
+      "heading": 200.0,
+      "gimbal": -90.0
+     },
+     "drone_rel_start": {
+      "fwd": -157,
+      "right": 398
+     },
+     "drone_rel_end": {
+      "fwd": -1565,
+      "right": 1123
+     },
+     "altitude_range_m": [
+      15.0,
+      100.0
+     ],
+     "speed_range_ms": [
+      0.0,
+      12.8
+     ],
+     "gimbal_range_deg": [
+      -90.0,
+      -9.9
+     ],
+     "distance_to_ship_m": [
+      428,
+      1926
+     ],
+     "distance_to_home_m": [
+      0,
+      1197
+     ],
+     "min_hull_clearance_m": 383.7,
+     "ship": {
+      "activity": "Under way, nearing Terreiro do Pa\u00e7o",
+      "speed_ms": 3.25,
+      "speed_kn": 6.3,
+      "heading": 71.2
+     },
+     "camera": {
+      "lens": "wide",
+      "lens_label": "Wide \u2014 Hasselblad 28 mm eq., 4/3 CMOS",
+      "recording": false,
+      "stills": false,
+      "resolution": "standby (not recording)",
+      "fps": null,
+      "shutter": "1/120 s",
+      "shutter_angle_deg": 180,
+      "iso": 200,
+      "aperture": "f/2.8",
+      "nd": "ND8/PL",
+      "white_balance": "5600 K, fixed, identical on all three cameras",
+      "color_profile": "D-Log M, 10-bit 4:2:2, H.264 ALL-I (Creator Combo)",
+      "scene_ev100": 12.0,
+      "sun_elevation_deg": 4.6,
+      "sun_azimuth_deg": 115.2
+     },
+     "focus_exposure": "Not recording.",
+     "sticks": [
+      {
+       "t_from": 1146.4,
+       "t_to": 1193.1,
+       "mean": {
+        "throttle": -0.079,
+        "yaw": -0.058,
+        "pitch": 0.527,
+        "roll": 0.053
+       },
+       "peak": {
+        "throttle": -0.107,
+        "yaw": -0.252,
+        "pitch": 0.818,
+        "roll": -0.492
+       },
+       "left_stick": "down (descend) 8%, left (yaw left) 5.8% (\u22483.5\u00b0/s)",
+       "right_stick": "forward 53%, right (slide right) 5%"
+      },
+      {
+       "t_from": 1193.1,
+       "t_to": 1239.7,
+       "mean": {
+        "throttle": -0.1,
+        "yaw": 0.0,
+        "pitch": 0.781,
+        "roll": 0.146
+       },
+       "peak": {
+        "throttle": -0.107,
+        "yaw": 0.0,
+        "pitch": 0.841,
+        "roll": 0.157
+       },
+       "left_stick": "down (descend) 10%",
+       "right_stick": "forward 78%, right (slide right) 15%"
+      },
+      {
+       "t_from": 1239.7,
+       "t_to": 1286.4,
+       "mean": {
+        "throttle": -0.124,
+        "yaw": 0.0,
+        "pitch": 0.279,
+        "roll": 0.052
+       },
+       "peak": {
+        "throttle": -0.391,
+        "yaw": 0.0,
+        "pitch": 0.809,
+        "roll": 0.151
+       },
+       "left_stick": "down (descend) 12%",
+       "right_stick": "forward 28%, right (slide right) 5%"
+      }
+     ],
+     "stick_peak": 0.841,
+     "safety": [
+      "Return at 40\u2013120 m; descend only over the landing spot",
+      "Check that the landing spot is clear of people"
+     ],
+     "abort": [
+      "Low-battery RTH prompt: accept it",
+      "Sustained wind at height above 8 m/s, or gusts the aircraft cannot hold (wind warning in DJI Fly)",
+      "Battery below the planned return reserve for this phase (see phase card)",
+      "Video link weaker than 2 bars or any loss-of-signal warning",
+      "Compass or IMU warning, or ATTI mode",
+      "Any aircraft, helicopter or bird flock converging"
+     ],
+     "abort_action": "Flight Pause (brake and hover), then climb away from the ship and return at 120 m; land at Cacilhas."
+    },
+    {
+     "id": "A18",
+     "type": "landing",
+     "name": "Landing",
+     "t_start": 1286.4,
+     "t_end": 1311.4,
+     "duration_s": 25.0,
+     "clock_start": "07:41:26",
+     "clock_end": "07:41:51",
+     "purpose": "Land on the take-off spot.",
+     "flight_mode": "N (Normal)",
+     "drone_start": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 15.0,
+      "heading": 200.0,
+      "gimbal": -90.0
+     },
+     "drone_end": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 2.0,
+      "heading": 200,
+      "gimbal": -90
+     },
+     "drone_rel_start": {
+      "fwd": -1565,
+      "right": 1123
+     },
+     "drone_rel_end": {
+      "fwd": -1655,
+      "right": 1100
+     },
+     "altitude_range_m": [
+      2.0,
+      15.0
+     ],
+     "speed_range_ms": [
+      0.0,
+      0.0
+     ],
+     "gimbal_range_deg": [
+      -90.0,
+      -90.0
+     ],
+     "distance_to_ship_m": [
+      1926,
+      1987
+     ],
+     "distance_to_home_m": [
+      0,
+      0
+     ],
+     "min_hull_clearance_m": 1816.3,
+     "ship": {
+      "activity": "Under way, nearing Terreiro do Pa\u00e7o",
+      "speed_ms": 2.97,
+      "speed_kn": 5.8,
+      "heading": 68.9
+     },
+     "camera": {
+      "lens": "wide",
+      "lens_label": "Wide \u2014 Hasselblad 28 mm eq., 4/3 CMOS",
+      "recording": false,
+      "stills": false,
+      "resolution": "standby (not recording)",
+      "fps": null,
+      "shutter": "1/120 s",
+      "shutter_angle_deg": 180,
+      "iso": 200,
+      "aperture": "f/2.8",
+      "nd": "ND8/PL",
+      "white_balance": "5600 K, fixed, identical on all three cameras",
+      "color_profile": "D-Log M, 10-bit 4:2:2, H.264 ALL-I (Creator Combo)",
+      "scene_ev100": 12.0,
+      "sun_elevation_deg": 4.9,
+      "sun_azimuth_deg": 115.4
+     },
+     "focus_exposure": "Not recording.",
+     "sticks": [
+      {
+       "t_from": 1286.4,
+       "t_to": 1294.7,
+       "mean": {
+        "throttle": -0.052,
+        "yaw": 0.0,
+        "pitch": 0.0,
+        "roll": 0.0
+       },
+       "peak": {
+        "throttle": -0.123,
+        "yaw": 0.0,
+        "pitch": -0.0,
+        "roll": 0.0
+       },
+       "left_stick": "down (descend) 5%",
+       "right_stick": "centred"
+      },
+      {
+       "t_from": 1294.7,
+       "t_to": 1303.1,
+       "mean": {
+        "throttle": -0.15,
+        "yaw": 0.0,
+        "pitch": 0.0,
+        "roll": 0.0
+       },
+       "peak": {
+        "throttle": -0.163,
+        "yaw": 0.0,
+        "pitch": -0.0,
+        "roll": 0.0
+       },
+       "left_stick": "down (descend) 15%",
+       "right_stick": "centred"
+      },
+      {
+       "t_from": 1303.1,
+       "t_to": 1311.4,
+       "mean": {
+        "throttle": -0.052,
+        "yaw": 0.0,
+        "pitch": 0.0,
+        "roll": 0.0
+       },
+       "peak": {
+        "throttle": -0.123,
+        "yaw": 0.0,
+        "pitch": -0.0,
+        "roll": 0.0
+       },
+       "left_stick": "down (descend) 5%",
+       "right_stick": "centred"
+      }
+     ],
+     "stick_peak": 0.163,
+     "safety": [
+      "Hand-land only if the landing spot is unusable"
+     ],
+     "abort": [
+      "Landing spot blocked: hold at 15 m and choose an alternate",
+      "Sustained wind at height above 8 m/s, or gusts the aircraft cannot hold (wind warning in DJI Fly)",
+      "Battery below the planned return reserve for this phase (see phase card)",
+      "Video link weaker than 2 bars or any loss-of-signal warning",
+      "Compass or IMU warning, or ATTI mode",
+      "Any aircraft, helicopter or bird flock converging"
+     ],
+     "abort_action": "Flight Pause (brake and hover), then climb away from the ship and return at 120 m; land at Cacilhas."
+    }
+   ]
+  },
+  {
+   "id": "B",
+   "name": "Flight B \u2014 Berthing and the ship alongside",
+   "battery": 2,
+   "nd_filter": "ND8/PL",
+   "t_takeoff": 2004.5,
+   "t_landed": 3563.1,
+   "airborne_s": 1558.6,
+   "keyframes": [
+    {
+     "t": 1311.4,
+     "x": 0.0,
+     "y": 0.0,
+     "z": 2.0,
+     "yaw": 60.0,
+     "gimbal": 0.0,
+     "stop": true,
+     "phase": "B0"
+    },
+    {
+     "t": 2004.46,
+     "x": 0.0,
+     "y": 0.0,
+     "z": 2.0,
+     "yaw": 40,
+     "gimbal": 0,
+     "stop": true,
+     "phase": "B0"
+    },
+    {
+     "t": 2018.46,
+     "x": 0,
+     "y": 0,
+     "z": 10,
+     "yaw": 40,
+     "gimbal": 0,
+     "stop": true,
+     "phase": "B1"
+    },
+    {
+     "t": 2028.46,
+     "x": 0,
+     "y": 0,
+     "z": 10,
+     "yaw": 40,
+     "gimbal": 0,
+     "stop": true,
+     "phase": "B1"
+    },
+    {
+     "t": 2044.46,
+     "x": 0,
+     "y": 0,
+     "z": 60,
+     "yaw": 40,
+     "gimbal": 0,
+     "stop": true,
+     "phase": "B1"
+    },
+    {
+     "t": 2093.92,
+     "x": 216.85,
+     "y": 216.83,
+     "z": 62.79,
+     "yaw": 40,
+     "gimbal": -10,
+     "stop": false,
+     "phase": "B2"
+    },
+    {
+     "t": 2132.39,
+     "x": 554.18,
+     "y": 554.13,
+     "z": 67.14,
+     "yaw": 40,
+     "gimbal": -10,
+     "stop": false,
+     "phase": "B2"
+    },
+    {
+     "t": 2170.86,
+     "x": 891.5,
+     "y": 891.43,
+     "z": 71.49,
+     "yaw": 40,
+     "gimbal": -10,
+     "stop": false,
+     "phase": "B2"
+    },
+    {
+     "t": 2209.33,
+     "x": 1228.83,
+     "y": 1228.73,
+     "z": 75.83,
+     "yaw": 40,
+     "gimbal": -10,
+     "stop": false,
+     "phase": "B2"
+    },
+    {
+     "t": 2247.8,
+     "x": 1566.15,
+     "y": 1566.03,
+     "z": 80.18,
+     "yaw": 40,
+     "gimbal": -10,
+     "stop": false,
+     "phase": "B2"
+    },
+    {
+     "t": 2286.27,
+     "x": 1903.48,
+     "y": 1903.33,
+     "z": 84.53,
+     "yaw": 40,
+     "gimbal": -10,
+     "stop": false,
+     "phase": "B2"
+    },
+    {
+     "t": 2324.74,
+     "x": 2240.8,
+     "y": 2240.63,
+     "z": 88.87,
+     "yaw": 40,
+     "gimbal": -10,
+     "stop": false,
+     "phase": "B2"
+    },
+    {
+     "t": 2374.2,
+     "x": 2457.66,
+     "y": 2457.46,
+     "z": 91.67,
+     "yaw": 10,
+     "gimbal": -30,
+     "stop": true,
+     "phase": "B2"
+    },
+    {
+     "t": 2414.2,
+     "x": 2405.06,
+     "y": 2544.23,
+     "z": 100.0,
+     "yaw": -50.4,
+     "gimbal": -46.42,
+     "stop": true,
+     "phase": "B2"
+    },
+    {
+     "t": 2504.2,
+     "x": 2400.61,
+     "y": 2547.92,
+     "z": 100.0,
+     "yaw": -50.4,
+     "gimbal": -46.42,
+     "stop": true,
+     "phase": "B3"
+    },
+    {
+     "t": 2544.2,
+     "x": 2505.2,
+     "y": 2695.14,
+     "z": 45.83,
+     "yaw": -120.35,
+     "gimbal": -6.09,
+     "stop": false,
+     "phase": "B4"
+    },
+    {
+     "t": 2579.2,
+     "x": 2523.42,
+     "y": 2589.0,
+     "z": 45.83,
+     "yaw": -85.37,
+     "gimbal": -6.09,
+     "stop": false,
+     "phase": "B5"
+    },
+    {
+     "t": 2614.2,
+     "x": 2471.01,
+     "y": 2489.68,
+     "z": 45.83,
+     "yaw": -50.4,
+     "gimbal": -6.08,
+     "stop": false,
+     "phase": "B5"
+    },
+    {
+     "t": 2649.2,
+     "x": 2364.31,
+     "y": 2435.27,
+     "z": 45.83,
+     "yaw": -15.43,
+     "gimbal": -6.09,
+     "stop": false,
+     "phase": "B5"
+    },
+    {
+     "t": 2684.2,
+     "x": 2239.08,
+     "y": 2447.79,
+     "z": 45.83,
+     "yaw": 19.55,
+     "gimbal": -6.09,
+     "stop": false,
+     "phase": "B5"
+    },
+    {
+     "t": 2794.2,
+     "x": 2998.56,
+     "y": 2462.15,
+     "z": 33.33,
+     "yaw": -75.48,
+     "gimbal": -0.61,
+     "stop": true,
+     "phase": "B6"
+    },
+    {
+     "t": 2884.2,
+     "x": 2998.56,
+     "y": 2462.15,
+     "z": 33.33,
+     "yaw": -75.24,
+     "gimbal": -0.61,
+     "stop": true,
+     "phase": "B7"
+    },
+    {
+     "t": 3014.2,
+     "x": 2331.02,
+     "y": 2616.3,
+     "z": 16.67,
+     "yaw": -74.07,
+     "gimbal": 4.08,
+     "stop": true,
+     "phase": "B8"
+    },
+    {
+     "t": 3054.2,
+     "x": 2487.51,
+     "y": 2585.94,
+     "z": 65,
+     "yaw": -74.73,
+     "gimbal": 1.21,
+     "stop": false,
+     "phase": "B9"
+    },
+    {
+     "t": 3089.2,
+     "x": 2644.0,
+     "y": 2555.57,
+     "z": 91.67,
+     "yaw": -75.24,
+     "gimbal": -9.81,
+     "stop": true,
+     "phase": "B9"
+    },
+    {
+     "t": 3139.2,
+     "x": 2644.0,
+     "y": 2555.57,
+     "z": 91.67,
+     "yaw": -75.24,
+     "gimbal": -9.81,
+     "stop": true,
+     "phase": "B10"
+    },
+    {
+     "t": 3169.2,
+     "x": 2584.0,
+     "y": 2495.57,
+     "z": 120,
+     "yaw": -140,
+     "gimbal": 0,
+     "stop": true,
+     "phase": "B11"
+    },
+    {
+     "t": 3220.03,
+     "x": 2356.0,
+     "y": 2275.37,
+     "z": 112.94,
+     "yaw": -140,
+     "gimbal": -10,
+     "stop": false,
+     "phase": "B11"
+    },
+    {
+     "t": 3259.57,
+     "x": 2001.33,
+     "y": 1932.84,
+     "z": 101.96,
+     "yaw": -140,
+     "gimbal": -10,
+     "stop": false,
+     "phase": "B11"
+    },
+    {
+     "t": 3299.11,
+     "x": 1646.66,
+     "y": 1590.31,
+     "z": 90.98,
+     "yaw": -140,
+     "gimbal": -10,
+     "stop": false,
+     "phase": "B11"
+    },
+    {
+     "t": 3338.65,
+     "x": 1292.0,
+     "y": 1247.78,
+     "z": 80.0,
+     "yaw": -140,
+     "gimbal": -10,
+     "stop": false,
+     "phase": "B11"
+    },
+    {
+     "t": 3378.19,
+     "x": 937.33,
+     "y": 905.25,
+     "z": 69.02,
+     "yaw": -140,
+     "gimbal": -10,
+     "stop": false,
+     "phase": "B11"
+    },
+    {
+     "t": 3417.73,
+     "x": 582.67,
+     "y": 562.73,
+     "z": 58.04,
+     "yaw": -140,
+     "gimbal": -10,
+     "stop": false,
+     "phase": "B11"
+    },
+    {
+     "t": 3457.26,
+     "x": 228.0,
+     "y": 220.2,
+     "z": 47.06,
+     "yaw": -140,
+     "gimbal": -10,
+     "stop": false,
+     "phase": "B11"
+    },
+    {
+     "t": 3508.1,
+     "x": 0,
+     "y": 0,
+     "z": 40,
+     "yaw": -140,
+     "gimbal": -30,
+     "stop": true,
+     "phase": "B11"
+    },
+    {
+     "t": 3538.1,
+     "x": 0,
+     "y": 0,
+     "z": 15,
+     "yaw": -140,
+     "gimbal": -90,
+     "stop": true,
+     "phase": "B11"
+    },
+    {
+     "t": 3563.1,
+     "x": 0.0,
+     "y": 0.0,
+     "z": 2.0,
+     "yaw": -140,
+     "gimbal": -90,
+     "stop": true,
+     "phase": "B12"
+    }
+   ],
+   "phases": [
+    {
+     "id": "B0",
+     "type": "preflight",
+     "name": "Battery swap and pre-flight",
+     "t_start": 1311.4,
+     "t_end": 2004.5,
+     "duration_s": 693.1,
+     "clock_start": "07:41:51",
+     "clock_end": "07:53:24",
+     "purpose": "Swap battery, check footage and settings, keep ND8/PL fitted.",
+     "flight_mode": null,
+     "drone_start": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 2.0,
+      "heading": 60.0,
+      "gimbal": 0.0
+     },
+     "drone_end": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 2.0,
+      "heading": 40.0,
+      "gimbal": 0.0
+     },
+     "drone_rel_start": {
+      "fwd": -1655,
+      "right": 1100
+     },
+     "drone_rel_end": {
+      "fwd": -3237,
+      "right": 31
+     },
+     "altitude_range_m": [
+      2.0,
+      2.0
+     ],
+     "speed_range_ms": [
+      0.0,
+      0.0
+     ],
+     "gimbal_range_deg": [
+      0.0,
+      0.0
+     ],
+     "distance_to_ship_m": [
+      1987,
+      3237
+     ],
+     "distance_to_home_m": [
+      0,
+      0
+     ],
+     "min_hull_clearance_m": 1875.1,
+     "ship": {
+      "activity": "Slowing to a stop off the berth",
+      "speed_ms": 1.38,
+      "speed_kn": 2.7,
+      "heading": 51.2
+     },
+     "camera": null,
+     "focus_exposure": "Review Flight A clips on the RC Pro 2; re-check WB and focus settings.",
+     "sticks": [],
+     "stick_peak": 0.001,
+     "safety": [
+      "Check props for nicks; reseat the battery until it clicks",
+      "Re-confirm the ship's berthing time"
+     ],
+     "abort": [
+      "Battery below 95 %",
+      "Footage from Flight A shows a fault"
+     ],
+     "abort_action": "Flight Pause (brake and hover), then climb away from the ship and return at 120 m; land at Cacilhas."
+    },
+    {
+     "id": "B1",
+     "type": "takeoff",
+     "name": "Take-off and hover check",
+     "t_start": 2004.5,
+     "t_end": 2044.5,
+     "duration_s": 40.0,
+     "clock_start": "07:53:24",
+     "clock_end": "07:54:04",
+     "purpose": "Lift off and climb to 60 m.",
+     "flight_mode": "N (Normal)",
+     "drone_start": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 2.0,
+      "heading": 40.0,
+      "gimbal": 0.0
+     },
+     "drone_end": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 60.0,
+      "heading": 40.0,
+      "gimbal": -0.0
+     },
+     "drone_rel_start": {
+      "fwd": -3237,
+      "right": 31
+     },
+     "drone_rel_end": {
+      "fwd": -3290,
+      "right": -6
+     },
+     "altitude_range_m": [
+      2.0,
+      60.0
+     ],
+     "speed_range_ms": [
+      0.0,
+      0.0
+     ],
+     "gimbal_range_deg": [
+      -0.0,
+      0.0
+     ],
+     "distance_to_ship_m": [
+      3237,
+      3290
+     ],
+     "distance_to_home_m": [
+      0,
+      0
+     ],
+     "min_hull_clearance_m": 3112.4,
+     "ship": {
+      "activity": "Slowing to a stop off the berth",
+      "speed_ms": 1.32,
+      "speed_kn": 2.6,
+      "heading": 43.0
+     },
+     "camera": {
+      "lens": "wide",
+      "lens_label": "Wide \u2014 Hasselblad 28 mm eq., 4/3 CMOS",
+      "recording": false,
+      "stills": false,
+      "resolution": "standby (not recording)",
+      "fps": null,
+      "shutter": "1/120 s",
+      "shutter_angle_deg": 180,
+      "iso": 100,
+      "aperture": "f/2.8",
+      "nd": "ND8/PL",
+      "white_balance": "5600 K, fixed, identical on all three cameras",
+      "color_profile": "D-Log M, 10-bit 4:2:2, H.264 ALL-I (Creator Combo)",
+      "scene_ev100": 13.0,
+      "sun_elevation_deg": 7.0,
+      "sun_azimuth_deg": 117.4
+     },
+     "focus_exposure": "Not recording.",
+     "sticks": [
+      {
+       "t_from": 2004.5,
+       "t_to": 2017.8,
+       "mean": {
+        "throttle": 0.099,
+        "yaw": 0.0,
+        "pitch": 0.0,
+        "roll": 0.0
+       },
+       "peak": {
+        "throttle": 0.179,
+        "yaw": 0.0,
+        "pitch": 0.0,
+        "roll": 0.0
+       },
+       "left_stick": "up (climb) 10%",
+       "right_stick": "centred"
+      },
+      {
+       "t_from": 2017.8,
+       "t_to": 2031.2,
+       "mean": {
+        "throttle": 0.025,
+        "yaw": 0.0,
+        "pitch": 0.0,
+        "roll": 0.0
+       },
+       "peak": {
+        "throttle": 0.279,
+        "yaw": 0.0,
+        "pitch": 0.0,
+        "roll": 0.0
+       },
+       "left_stick": "centred",
+       "right_stick": "centred"
+      },
+      {
+       "t_from": 2031.2,
+       "t_to": 2044.5,
+       "mean": {
+        "throttle": 0.593,
+        "yaw": 0.0,
+        "pitch": 0.0,
+        "roll": 0.0
+       },
+       "peak": {
+        "throttle": 0.977,
+        "yaw": 0.0,
+        "pitch": 0.0,
+        "roll": 0.0
+       },
+       "left_stick": "up (climb) 59%",
+       "right_stick": "centred"
+      }
+     ],
+     "stick_peak": 0.977,
+     "safety": [
+      "Same as A1"
+     ],
+     "abort": [
+      "Any warning in the first 10 s",
+      "Sustained wind at height above 8 m/s, or gusts the aircraft cannot hold (wind warning in DJI Fly)",
+      "Battery below the planned return reserve for this phase (see phase card)",
+      "Video link weaker than 2 bars or any loss-of-signal warning",
+      "Compass or IMU warning, or ATTI mode",
+      "Any aircraft, helicopter or bird flock converging"
+     ],
+     "abort_action": "Flight Pause (brake and hover), then climb away from the ship and return at 120 m; land at Cacilhas."
+    },
+    {
+     "id": "B2",
+     "type": "transit",
+     "name": "Transit to the berth",
+     "t_start": 2044.5,
+     "t_end": 2414.2,
+     "duration_s": 369.7,
+     "clock_start": "07:54:04",
+     "clock_end": "08:00:14",
+     "purpose": "Transit north-east across the river to the berth.",
+     "flight_mode": "N (Normal)",
+     "drone_start": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 60.0,
+      "heading": 40.0,
+      "gimbal": -0.0
+     },
+     "drone_end": {
+      "x": 2405.1,
+      "y": 2544.2,
+      "z": 100.0,
+      "heading": 309.6,
+      "gimbal": -46.4
+     },
+     "drone_rel_start": {
+      "fwd": -3290,
+      "right": -6
+     },
+     "drone_rel_end": {
+      "fwd": 0,
+      "right": 71
+     },
+     "altitude_range_m": [
+      60.0,
+      100.0
+     ],
+     "speed_range_ms": [
+      0.0,
+      13.9
+     ],
+     "gimbal_range_deg": [
+      -46.4,
+      -0.0
+     ],
+     "distance_to_ship_m": [
+      71,
+      3295
+     ],
+     "distance_to_home_m": [
+      0,
+      3501
+     ],
+     "min_hull_clearance_m": 55.0,
+     "ship": {
+      "activity": "Slowing to a stop off the berth",
+      "speed_ms": 0.54,
+      "speed_kn": 1.1,
+      "heading": 40.1
+     },
+     "camera": {
+      "lens": "wide",
+      "lens_label": "Wide \u2014 Hasselblad 28 mm eq., 4/3 CMOS",
+      "recording": false,
+      "stills": false,
+      "resolution": "standby (not recording)",
+      "fps": null,
+      "shutter": "1/120 s",
+      "shutter_angle_deg": 180,
+      "iso": 100,
+      "aperture": "f/2.8",
+      "nd": "ND8/PL",
+      "white_balance": "5600 K, fixed, identical on all three cameras",
+      "color_profile": "D-Log M, 10-bit 4:2:2, H.264 ALL-I (Creator Combo)",
+      "scene_ev100": 13.0,
+      "sun_elevation_deg": 7.6,
+      "sun_azimuth_deg": 118.0
+     },
+     "focus_exposure": "Not recording; wide camera ready.",
+     "sticks": [
+      {
+       "t_from": 2044.5,
+       "t_to": 2167.7,
+       "mean": {
+        "throttle": 0.015,
+        "yaw": 0.0,
+        "pitch": 0.657,
+        "roll": 0.058
+       },
+       "peak": {
+        "throttle": 0.021,
+        "yaw": 0.0,
+        "pitch": 0.925,
+        "roll": 0.081
+       },
+       "left_stick": "centred",
+       "right_stick": "forward 66%, right (slide right) 6%"
+      },
+      {
+       "t_from": 2167.7,
+       "t_to": 2290.8,
+       "mean": {
+        "throttle": 0.019,
+        "yaw": 0.0,
+        "pitch": 0.824,
+        "roll": 0.072
+       },
+       "peak": {
+        "throttle": 0.019,
+        "yaw": 0.001,
+        "pitch": 0.844,
+        "roll": 0.073
+       },
+       "left_stick": "centred",
+       "right_stick": "forward 82%, right (slide right) 7%"
+      },
+      {
+       "t_from": 2290.8,
+       "t_to": 2414.0,
+       "mean": {
+        "throttle": 0.02,
+        "yaw": -0.012,
+        "pitch": 0.434,
+        "roll": 0.053
+       },
+       "peak": {
+        "throttle": 0.065,
+        "yaw": -0.047,
+        "pitch": 0.926,
+        "roll": 0.21
+       },
+       "left_stick": "left (yaw left) 1.2% (\u22480.7\u00b0/s)",
+       "right_stick": "forward 43%, right (slide right) 5%"
+      }
+     ],
+     "stick_peak": 0.926,
+     "safety": [
+      "Cross the ferry route at 60 m or higher",
+      "Watch for cranes and masts near the quay"
+     ],
+     "abort": [
+      "Battery below 85 % on arrival: shorten the plan (skip B6\u2013B7)",
+      "Sustained wind at height above 8 m/s, or gusts the aircraft cannot hold (wind warning in DJI Fly)",
+      "Battery below the planned return reserve for this phase (see phase card)",
+      "Video link weaker than 2 bars or any loss-of-signal warning",
+      "Compass or IMU warning, or ATTI mode",
+      "Any aircraft, helicopter or bird flock converging"
+     ],
+     "abort_action": "Flight Pause (brake and hover), then climb away from the ship and return at 120 m; land at Cacilhas."
+    },
+    {
+     "id": "B3",
+     "type": "shot",
+     "name": "Near-vertical \u2014 tugs push the ship alongside",
+     "t_start": 2414.2,
+     "t_end": 2504.2,
+     "duration_s": 90.0,
+     "clock_start": "08:00:14",
+     "clock_end": "08:01:44",
+     "purpose": "High, steep view from outboard of the starboard rail: tugs, the closing gap and the quay. Drone stays over water, never over the decks.",
+     "flight_mode": "N (Normal)",
+     "drone_start": {
+      "x": 2405.1,
+      "y": 2544.2,
+      "z": 100.0,
+      "heading": 309.6,
+      "gimbal": -46.4
+     },
+     "drone_end": {
+      "x": 2400.6,
+      "y": 2547.9,
+      "z": 100.0,
+      "heading": 309.6,
+      "gimbal": -46.4
+     },
+     "drone_rel_start": {
+      "fwd": 0,
+      "right": 71
+     },
+     "drone_rel_end": {
+      "fwd": 0,
+      "right": 71
+     },
+     "altitude_range_m": [
+      100.0,
+      100.0
+     ],
+     "speed_range_ms": [
+      0.0,
+      0.1
+     ],
+     "gimbal_range_deg": [
+      -46.4,
+      -46.4
+     ],
+     "distance_to_ship_m": [
+      69,
+      71
+     ],
+     "distance_to_home_m": [
+      3501,
+      3501
+     ],
+     "min_hull_clearance_m": 52.6,
+     "ship": {
+      "activity": "Tugs pushing it sideways onto the quay",
+      "speed_ms": 0.06,
+      "speed_kn": 0.1,
+      "heading": 39.6
+     },
+     "camera": {
+      "lens": "wide",
+      "lens_label": "Wide \u2014 Hasselblad 28 mm eq., 4/3 CMOS",
+      "recording": true,
+      "stills": false,
+      "resolution": "4K UHD 3840\u00d72160",
+      "fps": 60,
+      "shutter": "1/120 s",
+      "shutter_angle_deg": 180,
+      "iso": 100,
+      "aperture": "f/2.8",
+      "nd": "ND8/PL",
+      "white_balance": "5600 K, fixed, identical on all three cameras",
+      "color_profile": "D-Log M, 10-bit 4:2:2, H.264 ALL-I (Creator Combo)",
+      "scene_ev100": 13.0,
+      "sun_elevation_deg": 8.2,
+      "sun_azimuth_deg": 118.7
+     },
+     "focus_exposure": "Exposure locked; AF on the deck edge; record video, add 100 MP stills at the end.",
+     "sticks": [
+      {
+       "t_from": 2414.2,
+       "t_to": 2444.2,
+       "mean": {
+        "throttle": 0.0,
+        "yaw": 0.0,
+        "pitch": 0.003,
+        "roll": 0.0
+       },
+       "peak": {
+        "throttle": 0.0,
+        "yaw": 0.0,
+        "pitch": 0.006,
+        "roll": 0.0
+       },
+       "left_stick": "centred",
+       "right_stick": "centred"
+      },
+      {
+       "t_from": 2444.2,
+       "t_to": 2474.2,
+       "mean": {
+        "throttle": 0.0,
+        "yaw": 0.0,
+        "pitch": 0.007,
+        "roll": 0.0
+       },
+       "peak": {
+        "throttle": 0.0,
+        "yaw": 0.0,
+        "pitch": 0.008,
+        "roll": 0.0
+       },
+       "left_stick": "centred",
+       "right_stick": "centred"
+      },
+      {
+       "t_from": 2474.2,
+       "t_to": 2504.2,
+       "mean": {
+        "throttle": 0.0,
+        "yaw": 0.0,
+        "pitch": 0.003,
+        "roll": 0.0
+       },
+       "peak": {
+        "throttle": 0.0,
+        "yaw": 0.0,
+        "pitch": 0.006,
+        "roll": 0.0
+       },
+       "left_stick": "centred",
+       "right_stick": "centred"
+      }
+     ],
+     "stick_peak": 0.008,
+     "safety": [
+      "Hold 71 m outboard of the ship's centreline (about 55 m from the rail): the aircraft is over water, not over the decks",
+      "Tugs manoeuvre fast: stay at 100 m, above their masts"
+     ],
+     "abort": [
+      "Drift toward the ship above 5 m in gusts",
+      "Sustained wind at height above 8 m/s, or gusts the aircraft cannot hold (wind warning in DJI Fly)",
+      "Battery below the planned return reserve for this phase (see phase card)",
+      "Video link weaker than 2 bars or any loss-of-signal warning",
+      "Compass or IMU warning, or ATTI mode",
+      "Any aircraft, helicopter or bird flock converging"
+     ],
+     "abort_action": "Flight Pause (brake and hover), then climb away from the ship and return at 120 m; land at Cacilhas."
+    },
+    {
+     "id": "B4",
+     "type": "reposition",
+     "name": "Drop to the arc start off the bow",
+     "t_start": 2504.2,
+     "t_end": 2544.2,
+     "duration_s": 40.0,
+     "clock_start": "08:01:44",
+     "clock_end": "08:02:24",
+     "purpose": "Descend to 46 m and move to the arc start off the bow.",
+     "flight_mode": "N (Normal)",
+     "drone_start": {
+      "x": 2400.6,
+      "y": 2547.9,
+      "z": 100.0,
+      "heading": 309.6,
+      "gimbal": -46.4
+     },
+     "drone_end": {
+      "x": 2505.2,
+      "y": 2695.1,
+      "z": 45.8,
+      "heading": 239.7,
+      "gimbal": -6.1
+     },
+     "drone_rel_start": {
+      "fwd": 0,
+      "right": 71
+     },
+     "drone_rel_end": {
+      "fwd": 180,
+      "right": 66
+     },
+     "altitude_range_m": [
+      45.8,
+      100.0
+     ],
+     "speed_range_ms": [
+      0.0,
+      7.7
+     ],
+     "gimbal_range_deg": [
+      -46.4,
+      -6.1
+     ],
+     "distance_to_ship_m": [
+      71,
+      192
+     ],
+     "distance_to_home_m": [
+      3501,
+      3680
+     ],
+     "min_hull_clearance_m": 44.1,
+     "ship": {
+      "activity": "Tugs pushing it sideways onto the quay",
+      "speed_ms": 0.2,
+      "speed_kn": 0.4,
+      "heading": 39.6
+     },
+     "camera": {
+      "lens": "wide",
+      "lens_label": "Wide \u2014 Hasselblad 28 mm eq., 4/3 CMOS",
+      "recording": false,
+      "stills": false,
+      "resolution": "standby (not recording)",
+      "fps": null,
+      "shutter": "1/120 s",
+      "shutter_angle_deg": 180,
+      "iso": 100,
+      "aperture": "f/2.8",
+      "nd": "ND8/PL",
+      "white_balance": "5600 K, fixed, identical on all three cameras",
+      "color_profile": "D-Log M, 10-bit 4:2:2, H.264 ALL-I (Creator Combo)",
+      "scene_ev100": 13.0,
+      "sun_elevation_deg": 8.4,
+      "sun_azimuth_deg": 118.8
+     },
+     "focus_exposure": "Wide camera.",
+     "sticks": [
+      {
+       "t_from": 2504.2,
+       "t_to": 2517.5,
+       "mean": {
+        "throttle": -0.106,
+        "yaw": -0.015,
+        "pitch": 0.006,
+        "roll": 0.153
+       },
+       "peak": {
+        "throttle": -0.257,
+        "yaw": -0.036,
+        "pitch": -0.023,
+        "roll": 0.367
+       },
+       "left_stick": "down (descend) 11%, left (yaw left) 1.5% (\u22480.9\u00b0/s)",
+       "right_stick": "right (slide right) 15%"
+      },
+      {
+       "t_from": 2517.5,
+       "t_to": 2530.9,
+       "mean": {
+        "throttle": -0.342,
+        "yaw": -0.047,
+        "pitch": -0.192,
+        "roll": 0.426
+       },
+       "peak": {
+        "throttle": -0.369,
+        "yaw": -0.05,
+        "pitch": -0.323,
+        "roll": 0.47
+       },
+       "left_stick": "down (descend) 34%, left (yaw left) 4.7% (\u22482.8\u00b0/s)",
+       "right_stick": "back (fly backwards) 19%, right (slide right) 43%"
+      },
+      {
+       "t_from": 2530.9,
+       "t_to": 2544.2,
+       "mean": {
+        "throttle": -0.223,
+        "yaw": -0.025,
+        "pitch": -0.233,
+        "roll": 0.117
+       },
+       "peak": {
+        "throttle": -0.336,
+        "yaw": -0.044,
+        "pitch": -0.325,
+        "roll": 0.313
+       },
+       "left_stick": "down (descend) 22%, left (yaw left) 2.5% (\u22481.5\u00b0/s)",
+       "right_stick": "back (fly backwards) 23%, right (slide right) 12%"
+      }
+     ],
+     "stick_peak": 0.47,
+     "safety": [
+      "Stay over water"
+     ],
+     "abort": [
+      "Sustained wind at height above 8 m/s, or gusts the aircraft cannot hold (wind warning in DJI Fly)",
+      "Battery below the planned return reserve for this phase (see phase card)",
+      "Video link weaker than 2 bars or any loss-of-signal warning",
+      "Compass or IMU warning, or ATTI mode",
+      "Any aircraft, helicopter or bird flock converging"
+     ],
+     "abort_action": "Flight Pause (brake and hover), then climb away from the ship and return at 120 m; land at Cacilhas."
+    },
+    {
+     "id": "B5",
+     "type": "shot",
+     "name": "River-side arc, bow to stern",
+     "t_start": 2544.2,
+     "t_end": 2684.2,
+     "duration_s": 140.0,
+     "clock_start": "08:02:24",
+     "clock_end": "08:04:44",
+     "purpose": "140\u00b0 arc about 190 m from the ship's centre on the river side, camera on the ship's centre; background turns from Alfama to the Baixa.",
+     "flight_mode": "N (Normal)",
+     "drone_start": {
+      "x": 2505.2,
+      "y": 2695.1,
+      "z": 45.8,
+      "heading": 239.7,
+      "gimbal": -6.1
+     },
+     "drone_end": {
+      "x": 2239.1,
+      "y": 2447.8,
+      "z": 45.8,
+      "heading": 19.6,
+      "gimbal": -6.1
+     },
+     "drone_rel_start": {
+      "fwd": 180,
+      "right": 66
+     },
+     "drone_rel_end": {
+      "fwd": -180,
+      "right": 66
+     },
+     "altitude_range_m": [
+      41.6,
+      46.4
+     ],
+     "speed_range_ms": [
+      0.5,
+      7.5
+     ],
+     "gimbal_range_deg": [
+      -6.3,
+      -2.9
+     ],
+     "distance_to_ship_m": [
+      189,
+      200
+     ],
+     "distance_to_home_m": [
+      3303,
+      3684
+     ],
+     "min_hull_clearance_m": 74.1,
+     "ship": {
+      "activity": "Tugs pushing it sideways onto the quay",
+      "speed_ms": 0.36,
+      "speed_kn": 0.7,
+      "heading": 39.6
+     },
+     "camera": {
+      "lens": "wide",
+      "lens_label": "Wide \u2014 Hasselblad 28 mm eq., 4/3 CMOS",
+      "recording": true,
+      "stills": false,
+      "resolution": "4K UHD 3840\u00d72160",
+      "fps": 60,
+      "shutter": "1/120 s",
+      "shutter_angle_deg": 180,
+      "iso": 100,
+      "aperture": "f/2.8",
+      "nd": "ND8/PL",
+      "white_balance": "5600 K, fixed, identical on all three cameras",
+      "color_profile": "D-Log M, 10-bit 4:2:2, H.264 ALL-I (Creator Combo)",
+      "scene_ev100": 13.0,
+      "sun_elevation_deg": 8.7,
+      "sun_azimuth_deg": 119.1
+     },
+     "focus_exposure": "AF on the ship's centre; exposure locked (the sun side changes along the arc).",
+     "sticks": [
+      {
+       "t_from": 2544.2,
+       "t_to": 2590.9,
+       "mean": {
+        "throttle": -0.001,
+        "yaw": 0.017,
+        "pitch": 0.017,
+        "roll": -0.209
+       },
+       "peak": {
+        "throttle": -0.12,
+        "yaw": 0.027,
+        "pitch": -0.113,
+        "roll": -0.301
+       },
+       "left_stick": "right (yaw right) 1.7% (\u22481.0\u00b0/s)",
+       "right_stick": "left (slide left) 21%"
+      },
+      {
+       "t_from": 2590.9,
+       "t_to": 2637.5,
+       "mean": {
+        "throttle": 0.0,
+        "yaw": 0.017,
+        "pitch": 0.023,
+        "roll": -0.225
+       },
+       "peak": {
+        "throttle": 0.0,
+        "yaw": 0.017,
+        "pitch": 0.027,
+        "roll": -0.242
+       },
+       "left_stick": "right (yaw right) 1.7% (\u22481.0\u00b0/s)",
+       "right_stick": "left (slide left) 23%"
+      },
+      {
+       "t_from": 2637.5,
+       "t_to": 2684.2,
+       "mean": {
+        "throttle": -0.0,
+        "yaw": 0.017,
+        "pitch": 0.024,
+        "roll": -0.237
+       },
+       "peak": {
+        "throttle": -0.014,
+        "yaw": 0.028,
+        "pitch": 0.109,
+        "roll": -0.5
+       },
+       "left_stick": "right (yaw right) 1.7% (\u22481.0\u00b0/s)",
+       "right_stick": "left (slide left) 24%"
+      }
+     ],
+     "stick_peak": 0.5,
+     "safety": [
+      "Hold the radius: use roll and yaw together (the classic orbit input)",
+      "Arc stays on the river side only"
+     ],
+     "abort": [
+      "Distance to the ship's centre below 165 m",
+      "Battery below 55 %: skip B6\u2013B7",
+      "Sustained wind at height above 8 m/s, or gusts the aircraft cannot hold (wind warning in DJI Fly)",
+      "Battery below the planned return reserve for this phase (see phase card)",
+      "Video link weaker than 2 bars or any loss-of-signal warning",
+      "Compass or IMU warning, or ATTI mode",
+      "Any aircraft, helicopter or bird flock converging"
+     ],
+     "abort_action": "Flight Pause (brake and hover), then climb away from the ship and return at 120 m; land at Cacilhas."
+    },
+    {
+     "id": "B6",
+     "type": "reposition",
+     "name": "Run out to the tele position",
+     "t_start": 2684.2,
+     "t_end": 2794.2,
+     "duration_s": 110.0,
+     "clock_start": "08:04:44",
+     "clock_end": "08:06:34",
+     "purpose": "Run out over the river to the tele position.",
+     "flight_mode": "N (Normal)",
+     "drone_start": {
+      "x": 2239.1,
+      "y": 2447.8,
+      "z": 45.8,
+      "heading": 19.6,
+      "gimbal": -6.1
+     },
+     "drone_end": {
+      "x": 2998.6,
+      "y": 2462.2,
+      "z": 33.3,
+      "heading": 284.5,
+      "gimbal": -0.6
+     },
+     "drone_rel_start": {
+      "fwd": -180,
+      "right": 66
+     },
+     "drone_rel_end": {
+      "fwd": 315,
+      "right": 673
+     },
+     "altitude_range_m": [
+      33.3,
+      45.8
+     ],
+     "speed_range_ms": [
+      0.0,
+      11.0
+     ],
+     "gimbal_range_deg": [
+      -6.1,
+      -0.6
+     ],
+     "distance_to_ship_m": [
+      181,
+      743
+     ],
+     "distance_to_home_m": [
+      3317,
+      3880
+     ],
+     "min_hull_clearance_m": 74.2,
+     "ship": {
+      "activity": "Tugs pushing it sideways onto the quay",
+      "speed_ms": 0.29,
+      "speed_kn": 0.6,
+      "heading": 39.6
+     },
+     "camera": {
+      "lens": "tele",
+      "lens_label": "Tele \u2014 168 mm eq., 1/1.5-in CMOS",
+      "recording": false,
+      "stills": false,
+      "resolution": "standby (not recording)",
+      "fps": null,
+      "shutter": "1/120 s",
+      "shutter_angle_deg": 180,
+      "iso": 100,
+      "aperture": "f/2.8",
+      "nd": "ND8/PL",
+      "white_balance": "5600 K, fixed, identical on all three cameras",
+      "color_profile": "D-Log M, 10-bit 4:2:2, H.264 ALL-I (Creator Combo)",
+      "scene_ev100": 13.0,
+      "sun_elevation_deg": 9.0,
+      "sun_azimuth_deg": 119.5
+     },
+     "focus_exposure": "Switch to the tele camera, manual focus at infinity.",
+     "sticks": [
+      {
+       "t_from": 2684.2,
+       "t_to": 2720.9,
+       "mean": {
+        "throttle": -0.022,
+        "yaw": -0.015,
+        "pitch": 0.039,
+        "roll": 0.504
+       },
+       "peak": {
+        "throttle": -0.029,
+        "yaw": -0.022,
+        "pitch": -0.163,
+        "roll": 0.688
+       },
+       "left_stick": "left (yaw left) 1.5% (\u22480.9\u00b0/s)",
+       "right_stick": "forward 4%, right (slide right) 50%"
+      },
+      {
+       "t_from": 2720.9,
+       "t_to": 2757.5,
+       "mean": {
+        "throttle": -0.027,
+        "yaw": -0.021,
+        "pitch": -0.391,
+        "roll": 0.518
+       },
+       "peak": {
+        "throttle": -0.03,
+        "yaw": -0.023,
+        "pitch": -0.479,
+        "roll": 0.69
+       },
+       "left_stick": "left (yaw left) 2.1% (\u22481.3\u00b0/s)",
+       "right_stick": "back (fly backwards) 39%, right (slide right) 52%"
+      },
+      {
+       "t_from": 2757.5,
+       "t_to": 2794.2,
+       "mean": {
+        "throttle": -0.008,
+        "yaw": -0.006,
+        "pitch": -0.183,
+        "roll": 0.076
+       },
+       "peak": {
+        "throttle": -0.02,
+        "yaw": -0.016,
+        "pitch": -0.424,
+        "roll": 0.238
+       },
+       "left_stick": "left (yaw left) 0.6% (\u22480.4\u00b0/s)",
+       "right_stick": "back (fly backwards) 18%, right (slide right) 8%"
+      }
+     ],
+     "stick_peak": 0.69,
+     "safety": [
+      "Ferry route crossing: keep 40 m or higher"
+     ],
+     "abort": [
+      "Sustained wind at height above 8 m/s, or gusts the aircraft cannot hold (wind warning in DJI Fly)",
+      "Battery below the planned return reserve for this phase (see phase card)",
+      "Video link weaker than 2 bars or any loss-of-signal warning",
+      "Compass or IMU warning, or ATTI mode",
+      "Any aircraft, helicopter or bird flock converging"
+     ],
+     "abort_action": "Flight Pause (brake and hover), then climb away from the ship and return at 120 m; land at Cacilhas."
+    },
+    {
+     "id": "B7",
+     "type": "shot",
+     "name": "Tele compression \u2014 ship stacked on Alfama and the castle",
+     "t_start": 2794.2,
+     "t_end": 2884.2,
+     "duration_s": 90.0,
+     "clock_start": "08:06:34",
+     "clock_end": "08:08:04",
+     "purpose": "168 mm from 750 m: the ship's superstructure layered against Alfama with S\u00e3o Jorge castle above; video then 50 MP stills.",
+     "flight_mode": "N (Normal)",
+     "drone_start": {
+      "x": 2998.6,
+      "y": 2462.2,
+      "z": 33.3,
+      "heading": 284.5,
+      "gimbal": -0.6
+     },
+     "drone_end": {
+      "x": 2998.6,
+      "y": 2462.2,
+      "z": 33.3,
+      "heading": 284.8,
+      "gimbal": -0.6
+     },
+     "drone_rel_start": {
+      "fwd": 315,
+      "right": 673
+     },
+     "drone_rel_end": {
+      "fwd": 315,
+      "right": 681
+     },
+     "altitude_range_m": [
+      33.3,
+      33.3
+     ],
+     "speed_range_ms": [
+      0.0,
+      0.0
+     ],
+     "gimbal_range_deg": [
+      -0.6,
+      -0.6
+     ],
+     "distance_to_ship_m": [
+      743,
+      750
+     ],
+     "distance_to_home_m": [
+      3880,
+      3880
+     ],
+     "min_hull_clearance_m": 684.1,
+     "ship": {
+      "activity": "Tugs pushing it sideways onto the quay",
+      "speed_ms": 0.08,
+      "speed_kn": 0.1,
+      "heading": 39.6
+     },
+     "camera": {
+      "lens": "tele",
+      "lens_label": "Tele \u2014 168 mm eq., 1/1.5-in CMOS",
+      "recording": true,
+      "stills": false,
+      "resolution": "4K UHD 3840\u00d72160",
+      "fps": 60,
+      "shutter": "1/120 s",
+      "shutter_angle_deg": 180,
+      "iso": 100,
+      "aperture": "f/2.8",
+      "nd": "ND8/PL",
+      "white_balance": "5600 K, fixed, identical on all three cameras",
+      "color_profile": "D-Log M, 10-bit 4:2:2, H.264 ALL-I (Creator Combo)",
+      "scene_ev100": 13.0,
+      "sun_elevation_deg": 9.3,
+      "sun_azimuth_deg": 119.7
+     },
+     "focus_exposure": "Manual focus with peaking; 4K/60 video, then 50 MP stills from the same hover.",
+     "sticks": [
+      {
+       "t_from": 2794.2,
+       "t_to": 2824.2,
+       "mean": {
+        "throttle": 0.0,
+        "yaw": 0.0,
+        "pitch": 0.0,
+        "roll": 0.0
+       },
+       "peak": {
+        "throttle": 0.0,
+        "yaw": 0.0,
+        "pitch": 0.0,
+        "roll": 0.0
+       },
+       "left_stick": "centred",
+       "right_stick": "centred"
+      },
+      {
+       "t_from": 2824.2,
+       "t_to": 2854.2,
+       "mean": {
+        "throttle": 0.0,
+        "yaw": 0.0,
+        "pitch": 0.0,
+        "roll": 0.0
+       },
+       "peak": {
+        "throttle": 0.0,
+        "yaw": 0.0,
+        "pitch": 0.0,
+        "roll": 0.0
+       },
+       "left_stick": "centred",
+       "right_stick": "centred"
+      },
+      {
+       "t_from": 2854.2,
+       "t_to": 2884.2,
+       "mean": {
+        "throttle": 0.0,
+        "yaw": 0.0,
+        "pitch": 0.0,
+        "roll": 0.0
+       },
+       "peak": {
+        "throttle": 0.0,
+        "yaw": 0.0,
+        "pitch": 0.0,
+        "roll": 0.0
+       },
+       "left_stick": "centred",
+       "right_stick": "centred"
+      }
+     ],
+     "stick_peak": 0.0,
+     "safety": [
+      "Hover only"
+     ],
+     "abort": [
+      "Haze or shimmer makes the tele soft: shorten",
+      "Sustained wind at height above 8 m/s, or gusts the aircraft cannot hold (wind warning in DJI Fly)",
+      "Battery below the planned return reserve for this phase (see phase card)",
+      "Video link weaker than 2 bars or any loss-of-signal warning",
+      "Compass or IMU warning, or ATTI mode",
+      "Any aircraft, helicopter or bird flock converging"
+     ],
+     "abort_action": "Flight Pause (brake and hover), then climb away from the ship and return at 120 m; land at Cacilhas."
+    },
+    {
+     "id": "B8",
+     "type": "reposition",
+     "name": "Close in beside the berthed ship",
+     "t_start": 2884.2,
+     "t_end": 3014.2,
+     "duration_s": 130.0,
+     "clock_start": "08:08:04",
+     "clock_end": "08:10:14",
+     "purpose": "Return to a low slot beside the hull for the reveal.",
+     "flight_mode": "N (Normal)",
+     "drone_start": {
+      "x": 2998.6,
+      "y": 2462.2,
+      "z": 33.3,
+      "heading": 284.8,
+      "gimbal": -0.6
+     },
+     "drone_end": {
+      "x": 2331.0,
+      "y": 2616.3,
+      "z": 16.7,
+      "heading": 285.9,
+      "gimbal": 4.1
+     },
+     "drone_rel_start": {
+      "fwd": 315,
+      "right": 681
+     },
+     "drone_rel_end": {
+      "fwd": 8,
+      "right": 68
+     },
+     "altitude_range_m": [
+      16.7,
+      33.3
+     ],
+     "speed_range_ms": [
+      0.0,
+      9.9
+     ],
+     "gimbal_range_deg": [
+      -0.6,
+      4.1
+     ],
+     "distance_to_ship_m": [
+      69,
+      750
+     ],
+     "distance_to_home_m": [
+      3504,
+      3880
+     ],
+     "min_hull_clearance_m": 52.0,
+     "ship": {
+      "activity": "Alongside at Jardim do Tabaco",
+      "speed_ms": 0.0,
+      "speed_kn": 0.0,
+      "heading": 39.6
+     },
+     "camera": {
+      "lens": "wide",
+      "lens_label": "Wide \u2014 Hasselblad 28 mm eq., 4/3 CMOS",
+      "recording": false,
+      "stills": false,
+      "resolution": "standby (not recording)",
+      "fps": null,
+      "shutter": "1/120 s",
+      "shutter_angle_deg": 180,
+      "iso": 100,
+      "aperture": "f/2.8",
+      "nd": "ND8/PL",
+      "white_balance": "5600 K, fixed, identical on all three cameras",
+      "color_profile": "D-Log M, 10-bit 4:2:2, H.264 ALL-I (Creator Combo)",
+      "scene_ev100": 13.0,
+      "sun_elevation_deg": 9.6,
+      "sun_azimuth_deg": 120.1
+     },
+     "focus_exposure": "Wide camera.",
+     "sticks": [
+      {
+       "t_from": 2884.2,
+       "t_to": 2927.5,
+       "mean": {
+        "throttle": -0.013,
+        "yaw": 0.0,
+        "pitch": 0.219,
+        "roll": -0.007
+       },
+       "peak": {
+        "throttle": -0.031,
+        "yaw": 0.0,
+        "pitch": 0.516,
+        "roll": -0.018
+       },
+       "left_stick": "centred",
+       "right_stick": "forward 22%"
+      },
+      {
+       "t_from": 2927.5,
+       "t_to": 2970.9,
+       "mean": {
+        "throttle": -0.037,
+        "yaw": 0.0,
+        "pitch": 0.611,
+        "roll": -0.025
+       },
+       "peak": {
+        "throttle": -0.04,
+        "yaw": 0.0,
+        "pitch": 0.658,
+        "roll": -0.028
+       },
+       "left_stick": "down (descend) 4%",
+       "right_stick": "forward 61%"
+      },
+      {
+       "t_from": 2970.9,
+       "t_to": 3014.2,
+       "mean": {
+        "throttle": -0.013,
+        "yaw": 0.0,
+        "pitch": 0.219,
+        "roll": -0.011
+       },
+       "peak": {
+        "throttle": -0.031,
+        "yaw": 0.0,
+        "pitch": 0.516,
+        "roll": -0.024
+       },
+       "left_stick": "centred",
+       "right_stick": "forward 22%"
+      }
+     ],
+     "stick_peak": 0.658,
+     "safety": [
+      "Final approach to 52 m off the hull at walking pace"
+     ],
+     "abort": [
+      "Clearance below 40 m",
+      "Sustained wind at height above 8 m/s, or gusts the aircraft cannot hold (wind warning in DJI Fly)",
+      "Battery below the planned return reserve for this phase (see phase card)",
+      "Video link weaker than 2 bars or any loss-of-signal warning",
+      "Compass or IMU warning, or ATTI mode",
+      "Any aircraft, helicopter or bird flock converging"
+     ],
+     "abort_action": "Flight Pause (brake and hover), then climb away from the ship and return at 120 m; land at Cacilhas."
+    },
+    {
+     "id": "B9",
+     "type": "shot",
+     "name": "Pull-back reveal to S\u00e3o Jorge castle",
+     "t_start": 3014.2,
+     "t_end": 3089.2,
+     "duration_s": 75.0,
+     "clock_start": "08:10:14",
+     "clock_end": "08:11:29",
+     "purpose": "Start low beside the hull, pull back and climb away from the castle bearing: the ship, then Alfama, then the castle fill the frame.",
+     "flight_mode": "N (Normal)",
+     "drone_start": {
+      "x": 2331.0,
+      "y": 2616.3,
+      "z": 16.7,
+      "heading": 285.9,
+      "gimbal": 4.1
+     },
+     "drone_end": {
+      "x": 2644.0,
+      "y": 2555.6,
+      "z": 91.7,
+      "heading": 284.8,
+      "gimbal": -9.8
+     },
+     "drone_rel_start": {
+      "fwd": 8,
+      "right": 68
+     },
+     "drone_rel_end": {
+      "fwd": 161,
+      "right": 348
+     },
+     "altitude_range_m": [
+      16.7,
+      91.7
+     ],
+     "speed_range_ms": [
+      0.0,
+      7.0
+     ],
+     "gimbal_range_deg": [
+      -9.8,
+      4.1
+     ],
+     "distance_to_ship_m": [
+      69,
+      383
+     ],
+     "distance_to_home_m": [
+      3504,
+      3677
+     ],
+     "min_hull_clearance_m": 52.0,
+     "ship": {
+      "activity": "Alongside at Jardim do Tabaco",
+      "speed_ms": 0.0,
+      "speed_kn": 0.0,
+      "heading": 39.6
+     },
+     "camera": {
+      "lens": "wide",
+      "lens_label": "Wide \u2014 Hasselblad 28 mm eq., 4/3 CMOS",
+      "recording": true,
+      "stills": false,
+      "resolution": "4K UHD 3840\u00d72160",
+      "fps": 60,
+      "shutter": "1/120 s",
+      "shutter_angle_deg": 180,
+      "iso": 100,
+      "aperture": "f/2.8",
+      "nd": "ND8/PL",
+      "white_balance": "5600 K, fixed, identical on all three cameras",
+      "color_profile": "D-Log M, 10-bit 4:2:2, H.264 ALL-I (Creator Combo)",
+      "scene_ev100": 13.0,
+      "sun_elevation_deg": 9.9,
+      "sun_azimuth_deg": 120.4
+     },
+     "focus_exposure": "AF on the hull, then on the castle as it appears (or MF at infinity after 10 s); exposure locked.",
+     "sticks": [
+      {
+       "t_from": 3014.2,
+       "t_to": 3039.2,
+       "mean": {
+        "throttle": 0.179,
+        "yaw": -0.0,
+        "pitch": -0.22,
+        "roll": 0.018
+       },
+       "peak": {
+        "throttle": 0.313,
+        "yaw": -0.0,
+        "pitch": -0.397,
+        "roll": 0.032
+       },
+       "left_stick": "up (climb) 18%",
+       "right_stick": "back (fly backwards) 22%"
+      },
+      {
+       "t_from": 3039.2,
+       "t_to": 3064.2,
+       "mean": {
+        "throttle": 0.213,
+        "yaw": -0.0,
+        "pitch": -0.343,
+        "roll": 0.026
+       },
+       "peak": {
+        "throttle": 0.309,
+        "yaw": -0.0,
+        "pitch": -0.43,
+        "roll": 0.032
+       },
+       "left_stick": "up (climb) 21%",
+       "right_stick": "back (fly backwards) 34%"
+      },
+      {
+       "t_from": 3064.2,
+       "t_to": 3089.2,
+       "mean": {
+        "throttle": 0.108,
+        "yaw": -0.0,
+        "pitch": -0.284,
+        "roll": 0.02
+       },
+       "peak": {
+        "throttle": 0.186,
+        "yaw": -0.0,
+        "pitch": -0.463,
+        "roll": 0.033
+       },
+       "left_stick": "up (climb) 11%",
+       "right_stick": "back (fly backwards) 28%"
+      }
+     ],
+     "stick_peak": 0.463,
+     "safety": [
+      "Flying backwards and climbing: the spotter watches behind",
+      "Pull-back stays over water"
+     ],
+     "abort": [
+      "Any obstacle call from the spotter",
+      "Sustained wind at height above 8 m/s, or gusts the aircraft cannot hold (wind warning in DJI Fly)",
+      "Battery below the planned return reserve for this phase (see phase card)",
+      "Video link weaker than 2 bars or any loss-of-signal warning",
+      "Compass or IMU warning, or ATTI mode",
+      "Any aircraft, helicopter or bird flock converging"
+     ],
+     "abort_action": "Flight Pause (brake and hover), then climb away from the ship and return at 120 m; land at Cacilhas."
+    },
+    {
+     "id": "B10",
+     "type": "stills",
+     "name": "Stills \u2014 berthed ship, Alfama and castle",
+     "t_start": 3089.2,
+     "t_end": 3139.2,
+     "duration_s": 50.0,
+     "clock_start": "08:11:29",
+     "clock_end": "08:12:19",
+     "purpose": "100 MP DNG AEB 5 at 0.7 EV from the reveal's end point; then 48 MP on the 70 mm.",
+     "flight_mode": "N (Normal)",
+     "drone_start": {
+      "x": 2644.0,
+      "y": 2555.6,
+      "z": 91.7,
+      "heading": 284.8,
+      "gimbal": -9.8
+     },
+     "drone_end": {
+      "x": 2644.0,
+      "y": 2555.6,
+      "z": 91.7,
+      "heading": 284.8,
+      "gimbal": -9.8
+     },
+     "drone_rel_start": {
+      "fwd": 161,
+      "right": 348
+     },
+     "drone_rel_end": {
+      "fwd": 161,
+      "right": 348
+     },
+     "altitude_range_m": [
+      91.7,
+      91.7
+     ],
+     "speed_range_ms": [
+      0.0,
+      0.0
+     ],
+     "gimbal_range_deg": [
+      -9.8,
+      -9.8
+     ],
+     "distance_to_ship_m": [
+      383,
+      383
+     ],
+     "distance_to_home_m": [
+      3677,
+      3677
+     ],
+     "min_hull_clearance_m": 333.8,
+     "ship": {
+      "activity": "Alongside at Jardim do Tabaco",
+      "speed_ms": 0.0,
+      "speed_kn": 0.0,
+      "heading": 39.6
+     },
+     "camera": {
+      "lens": "wide",
+      "lens_label": "Wide \u2014 Hasselblad 28 mm eq., 4/3 CMOS",
+      "recording": false,
+      "stills": true,
+      "resolution": "100 MP DNG (12288\u00d78192), AEB 5 \u00d7 0.7 EV",
+      "fps": null,
+      "shutter": "1/120 s",
+      "shutter_angle_deg": 180,
+      "iso": 100,
+      "aperture": "f/4.0",
+      "nd": "ND8/PL",
+      "white_balance": "5600 K, fixed, identical on all three cameras",
+      "color_profile": "DNG (RAW)",
+      "scene_ev100": 14.0,
+      "sun_elevation_deg": 10.1,
+      "sun_azimuth_deg": 120.5
+     },
+     "focus_exposure": "Photo mode, 100 MP DNG AEB 5 \u00d7 0.7 EV; then 70 mm 48 MP singles.",
+     "sticks": [
+      {
+       "t_from": 3089.2,
+       "t_to": 3105.9,
+       "mean": {
+        "throttle": 0.0,
+        "yaw": 0.0,
+        "pitch": 0.0,
+        "roll": 0.0
+       },
+       "peak": {
+        "throttle": 0.0,
+        "yaw": 0.0,
+        "pitch": 0.0,
+        "roll": 0.0
+       },
+       "left_stick": "centred",
+       "right_stick": "centred"
+      },
+      {
+       "t_from": 3105.9,
+       "t_to": 3122.5,
+       "mean": {
+        "throttle": 0.0,
+        "yaw": 0.0,
+        "pitch": 0.0,
+        "roll": 0.0
+       },
+       "peak": {
+        "throttle": 0.0,
+        "yaw": 0.0,
+        "pitch": 0.0,
+        "roll": 0.0
+       },
+       "left_stick": "centred",
+       "right_stick": "centred"
+      },
+      {
+       "t_from": 3122.5,
+       "t_to": 3139.2,
+       "mean": {
+        "throttle": 0.0,
+        "yaw": 0.0,
+        "pitch": 0.0,
+        "roll": 0.0
+       },
+       "peak": {
+        "throttle": 0.0,
+        "yaw": 0.0,
+        "pitch": 0.0,
+        "roll": 0.0
+       },
+       "left_stick": "centred",
+       "right_stick": "centred"
+      }
+     ],
+     "stick_peak": 0.0,
+     "safety": [
+      "Hover only"
+     ],
+     "abort": [
+      "Battery below 35 %: stop and return",
+      "Sustained wind at height above 8 m/s, or gusts the aircraft cannot hold (wind warning in DJI Fly)",
+      "Battery below the planned return reserve for this phase (see phase card)",
+      "Video link weaker than 2 bars or any loss-of-signal warning",
+      "Compass or IMU warning, or ATTI mode",
+      "Any aircraft, helicopter or bird flock converging"
+     ],
+     "abort_action": "Flight Pause (brake and hover), then climb away from the ship and return at 120 m; land at Cacilhas."
+    },
+    {
+     "id": "B11",
+     "type": "return",
+     "name": "Return to Cacilhas",
+     "t_start": 3139.2,
+     "t_end": 3538.1,
+     "duration_s": 398.9,
+     "clock_start": "08:12:19",
+     "clock_end": "08:18:58",
+     "purpose": "Return at 120 m across the river to Cacilhas.",
+     "flight_mode": "N (Normal)",
+     "drone_start": {
+      "x": 2644.0,
+      "y": 2555.6,
+      "z": 91.7,
+      "heading": 284.8,
+      "gimbal": -9.8
+     },
+     "drone_end": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 15.0,
+      "heading": 220.0,
+      "gimbal": -90.0
+     },
+     "drone_rel_start": {
+      "fwd": 161,
+      "right": 348
+     },
+     "drone_rel_end": {
+      "fwd": -3493,
+      "right": -60
+     },
+     "altitude_range_m": [
+      15.0,
+      120.0
+     ],
+     "speed_range_ms": [
+      0.0,
+      14.0
+     ],
+     "gimbal_range_deg": [
+      -90.0,
+      0.0
+     ],
+     "distance_to_ship_m": [
+      329,
+      3494
+     ],
+     "distance_to_home_m": [
+      0,
+      3677
+     ],
+     "min_hull_clearance_m": 299.4,
+     "ship": {
+      "activity": "Alongside at Jardim do Tabaco",
+      "speed_ms": 0.0,
+      "speed_kn": 0.0,
+      "heading": 39.6
+     },
+     "camera": {
+      "lens": "wide",
+      "lens_label": "Wide \u2014 Hasselblad 28 mm eq., 4/3 CMOS",
+      "recording": false,
+      "stills": false,
+      "resolution": "standby (not recording)",
+      "fps": null,
+      "shutter": "1/120 s",
+      "shutter_angle_deg": 180,
+      "iso": 100,
+      "aperture": "f/4.0",
+      "nd": "ND8/PL",
+      "white_balance": "5600 K, fixed, identical on all three cameras",
+      "color_profile": "D-Log M, 10-bit 4:2:2, H.264 ALL-I (Creator Combo)",
+      "scene_ev100": 14.0,
+      "sun_elevation_deg": 10.7,
+      "sun_azimuth_deg": 121.2
+     },
+     "focus_exposure": "Not recording.",
+     "sticks": [
+      {
+       "t_from": 3139.2,
+       "t_to": 3272.0,
+       "mean": {
+        "throttle": 0.009,
+        "yaw": -0.008,
+        "pitch": 0.517,
+        "roll": 0.032
+       },
+       "peak": {
+        "throttle": 0.295,
+        "yaw": -0.067,
+        "pitch": 0.929,
+        "roll": -0.208
+       },
+       "left_stick": "left (yaw left) 0.8% (\u22480.5\u00b0/s)",
+       "right_stick": "forward 52%, right (slide right) 3%"
+      },
+      {
+       "t_from": 3272.0,
+       "t_to": 3404.9,
+       "mean": {
+        "throttle": -0.046,
+        "yaw": 0.0,
+        "pitch": 0.827,
+        "roll": 0.087
+       },
+       "peak": {
+        "throttle": -0.046,
+        "yaw": 0.0,
+        "pitch": 0.827,
+        "roll": 0.087
+       },
+       "left_stick": "down (descend) 5%",
+       "right_stick": "forward 83%, right (slide right) 9%"
+      },
+      {
+       "t_from": 3404.9,
+       "t_to": 3537.7,
+       "mean": {
+        "throttle": -0.058,
+        "yaw": 0.0,
+        "pitch": 0.483,
+        "roll": 0.051
+       },
+       "peak": {
+        "throttle": -0.26,
+        "yaw": 0.0,
+        "pitch": 0.929,
+        "roll": 0.098
+       },
+       "left_stick": "down (descend) 6%",
+       "right_stick": "forward 48%, right (slide right) 5%"
+      }
+     ],
+     "stick_peak": 0.929,
+     "safety": [
+      "Longest leg of the mission (about 3.7 km): watch the headwind estimate in DJI Fly"
+     ],
+     "abort": [
+      "Battery projection below 20 % at landing: land at an alternate on the north bank only if it is safe and clear",
+      "Sustained wind at height above 8 m/s, or gusts the aircraft cannot hold (wind warning in DJI Fly)",
+      "Battery below the planned return reserve for this phase (see phase card)",
+      "Video link weaker than 2 bars or any loss-of-signal warning",
+      "Compass or IMU warning, or ATTI mode",
+      "Any aircraft, helicopter or bird flock converging"
+     ],
+     "abort_action": "Flight Pause (brake and hover), then climb away from the ship and return at 120 m; land at Cacilhas."
+    },
+    {
+     "id": "B12",
+     "type": "landing",
+     "name": "Landing",
+     "t_start": 3538.1,
+     "t_end": 3563.1,
+     "duration_s": 25.0,
+     "clock_start": "08:18:58",
+     "clock_end": "08:19:23",
+     "purpose": "Land on the take-off spot.",
+     "flight_mode": "N (Normal)",
+     "drone_start": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 15.0,
+      "heading": 220.0,
+      "gimbal": -90.0
+     },
+     "drone_end": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 2.0,
+      "heading": 220,
+      "gimbal": -90
+     },
+     "drone_rel_start": {
+      "fwd": -3493,
+      "right": -60
+     },
+     "drone_rel_end": {
+      "fwd": -3493,
+      "right": -60
+     },
+     "altitude_range_m": [
+      2.0,
+      15.0
+     ],
+     "speed_range_ms": [
+      0.0,
+      0.0
+     ],
+     "gimbal_range_deg": [
+      -90.0,
+      -90.0
+     ],
+     "distance_to_ship_m": [
+      3494,
+      3494
+     ],
+     "distance_to_home_m": [
+      0,
+      0
+     ],
+     "min_hull_clearance_m": 3368.7,
+     "ship": {
+      "activity": "Alongside at Jardim do Tabaco",
+      "speed_ms": 0.0,
+      "speed_kn": 0.0,
+      "heading": 39.6
+     },
+     "camera": {
+      "lens": "wide",
+      "lens_label": "Wide \u2014 Hasselblad 28 mm eq., 4/3 CMOS",
+      "recording": false,
+      "stills": false,
+      "resolution": "standby (not recording)",
+      "fps": null,
+      "shutter": "1/120 s",
+      "shutter_angle_deg": 180,
+      "iso": 100,
+      "aperture": "f/4.0",
+      "nd": "ND8/PL",
+      "white_balance": "5600 K, fixed, identical on all three cameras",
+      "color_profile": "D-Log M, 10-bit 4:2:2, H.264 ALL-I (Creator Combo)",
+      "scene_ev100": 14.0,
+      "sun_elevation_deg": 11.3,
+      "sun_azimuth_deg": 121.8
+     },
+     "focus_exposure": "Not recording.",
+     "sticks": [
+      {
+       "t_from": 3538.1,
+       "t_to": 3546.4,
+       "mean": {
+        "throttle": -0.052,
+        "yaw": 0.0,
+        "pitch": 0.0,
+        "roll": 0.0
+       },
+       "peak": {
+        "throttle": -0.123,
+        "yaw": 0.0,
+        "pitch": -0.0,
+        "roll": 0.0
+       },
+       "left_stick": "down (descend) 5%",
+       "right_stick": "centred"
+      },
+      {
+       "t_from": 3546.4,
+       "t_to": 3554.8,
+       "mean": {
+        "throttle": -0.15,
+        "yaw": 0.0,
+        "pitch": 0.0,
+        "roll": 0.0
+       },
+       "peak": {
+        "throttle": -0.163,
+        "yaw": 0.0,
+        "pitch": -0.0,
+        "roll": 0.0
+       },
+       "left_stick": "down (descend) 15%",
+       "right_stick": "centred"
+      },
+      {
+       "t_from": 3554.8,
+       "t_to": 3563.1,
+       "mean": {
+        "throttle": -0.052,
+        "yaw": 0.0,
+        "pitch": 0.0,
+        "roll": 0.0
+       },
+       "peak": {
+        "throttle": -0.123,
+        "yaw": 0.0,
+        "pitch": -0.0,
+        "roll": 0.0
+       },
+       "left_stick": "down (descend) 5%",
+       "right_stick": "centred"
+      }
+     ],
+     "stick_peak": 0.163,
+     "safety": [
+      "Same as A18"
+     ],
+     "abort": [
+      "Same as A18",
+      "Sustained wind at height above 8 m/s, or gusts the aircraft cannot hold (wind warning in DJI Fly)",
+      "Battery below the planned return reserve for this phase (see phase card)",
+      "Video link weaker than 2 bars or any loss-of-signal warning",
+      "Compass or IMU warning, or ATTI mode",
+      "Any aircraft, helicopter or bird flock converging"
+     ],
+     "abort_action": "Flight Pause (brake and hover), then climb away from the ship and return at 120 m; land at Cacilhas."
+    }
+   ]
+  }
+ ],
+ "standard_abort": [
+  "Sustained wind at height above 8 m/s, or gusts the aircraft cannot hold (wind warning in DJI Fly)",
+  "Battery below the planned return reserve for this phase (see phase card)",
+  "Video link weaker than 2 bars or any loss-of-signal warning",
+  "Compass or IMU warning, or ATTI mode",
+  "Any aircraft, helicopter or bird flock converging"
+ ],
+ "standard_abort_action": "Flight Pause (brake and hover), then climb away from the ship and return at 120 m; land at Cacilhas.",
+ "validation": {
+  "min_hull_clearance_rule_m": 40.0,
+  "issues": []
+ }
+}

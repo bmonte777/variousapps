@@ -1,15 +1,26 @@
 #!/usr/bin/env python3
 """
-build_storyboard.py — renders docs/storyboard.md from src/data/shots.json.
+build_storyboard.py — renders docs/storyboards/<ship>.md from src/data/ships/<ship>.json.
 
-The storyboard is never edited by hand: every number in it is read from shots.json,
+The storyboard is never edited by hand: every number in it is read from the ship's plan file,
 which is also what the simulation loads. Change the plan in tools/generate_shots.py,
 re-run both scripts, and the document and the simulation stay identical.
 """
 import json, os, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-D = json.load(open(os.path.join(ROOT, "src", "data", "shots.json"), encoding="utf-8"))
+
+if "--all" in sys.argv:
+    import subprocess
+    _idx = json.load(open(os.path.join(ROOT, "src", "data", "ships", "index.json"), encoding="utf-8"))
+    _bad = 0
+    for _s in _idx["ships"]:
+        _r = subprocess.run([sys.executable, os.path.abspath(__file__)], env=dict(os.environ, SHIP=_s["id"]), capture_output=True, text=True, encoding="utf-8")
+        print(f"{_s['id']:18} " + " | ".join((_r.stdout + _r.stderr).strip().splitlines()[-3:]))
+        _bad += _r.returncode != 0
+    sys.exit(1 if _bad else 0)
+SHIP_ID = os.environ.get("SHIP", "cruise_300")
+D = json.load(open(os.path.join(ROOT, "src", "data", "ships", SHIP_ID + ".json"), encoding="utf-8"))
 
 def mmss(s):
     s = int(round(s)); return f"{s // 60}:{s % 60:02d}"
@@ -138,7 +149,7 @@ def card(p):
 COMMON = None
 
 def flight_cards(f):
-    head = f"## {f['name']}\n\nBattery {f['battery']}, filter {f['nd_filter']}, airborne {mmss(f['airborne_s'])}. Every number below is read from shots.json."
+    head = f"## {f['name']}\n\nBattery {f['battery']}, filter {f['nd_filter']}, airborne {mmss(f['airborne_s'])}. Every number below is read from the ship's plan file."
     return head + "\n\n" + "\n\n".join(card(p) for p in f["phases"])
 
 def method():
@@ -146,9 +157,9 @@ def method():
     return "\n".join([
         "## How the numbers are produced",
         "",
-        "**One source.** `tools/generate_shots.py` defines the ship's track and every drone keyframe, and writes `src/data/shots.json`. `tools/build_storyboard.py` writes this storyboard from that file, and the Phase 3 simulation loads the same file. Edit the plan in one place only. `tools/check_shots.py` re-checks the file: stick range, 120 m ceiling, 40 m hull clearance, phase continuity, and that every card in this document matches the JSON.",
+        "**One source.** `tools/generate_shots.py` defines the ship's track and every drone keyframe, and writes `src/data/ships/<ship>.json`. `tools/build_storyboard.py` writes this storyboard from that file, and the Phase 3 simulation loads the same file. Edit the plan in one place only. `tools/check_shots.py` re-checks the file: stick range, 120 m ceiling, 40 m hull clearance, phase continuity, and that every card in this document matches the JSON.",
         "",
-        "**Paths.** Keyframes are joined by a cubic Hermite curve through time. Each interior key's tangent is (next − previous) / (time between them); the curve stops dead at keys marked `stop`. Position, heading and gimbal all use this rule, and so does the ship. Shots that follow the ship were designed as offsets from it (metres ahead and to starboard) and converted to world positions at generation time.",
+        "**Paths.** Keyframes are joined by a quintic Hermite curve through time, so position, speed and acceleration are all continuous. Each interior key's velocity is (next − previous) / (time between them) and its acceleration is the second divided difference of its neighbours; the curve stops dead, with zero acceleration, at keys marked `stop`. Position, heading and gimbal all use this rule, and so does the ship. Shots that follow the ship were designed as offsets from the 300 m ship (metres ahead and to starboard), scaled with ship length for the other presets, and converted to world positions at generation time.",
         "",
         f"**Sticks.** The stick positions come from the motion, never the other way round. Throttle = vertical speed ÷ {lim['v_up']:.0f} m/s. Yaw = turn rate ÷ {lim['yaw_rate_max']:.0f}°/s. Pitch = forward speed ÷ {lim['v_h_max']:.0f} m/s. Roll = sideways speed ÷ {lim['v_h_max']:.0f} m/s. Forward and sideways are measured along the aircraft's own heading, which is also the camera's direction because the gimbal has no pan. The response is assumed linear; DJI Fly's EXP curves would soften small inputs. The generator rejects any phase that needs more than 100% stick.",
         "",
@@ -162,11 +173,11 @@ def method():
         "",
         "**Abort action:** Flight Pause (brake and hover), climb away from the ship, return at 120 m, land at Cacilhas.",
         "",
-        "**Assumptions carried in shots.json**",
+        "**Assumptions carried in the plan file**",
         "",
         *[f"- {x}" for x in D["meta"]["assumptions"]],
         "",
-        "**shots.json at a glance**",
+        "**The plan file at a glance**",
         "",
         "| Block | What it holds |",
         "| --- | --- |",
@@ -184,9 +195,9 @@ def main():
     COMMON = D["standard_abort"]
     parts = {"summary": summary(), "timeline": timeline(), "flightA": flight_cards(D["flights"][0]),
              "flightB": flight_cards(D["flights"][1]), "method": method()}
-    os.makedirs(os.path.join(ROOT, "docs"), exist_ok=True)
-    full = f"# {D['meta']['title']}\n\n_Phase 2 storyboard — generated from src/data/shots.json v{D['meta']['version']}_\n\n" + "\n\n".join(parts.values()) + "\n"
-    open(os.path.join(ROOT, "docs", "storyboard.md"), "w", encoding="utf-8").write(full)
+    os.makedirs(os.path.join(ROOT, "docs", "storyboards"), exist_ok=True)
+    full = f"# {D['meta']['title']}\n\n_{D['ship']['name']} · storyboard generated from src/data/ships/{SHIP_ID}.json v{D['meta']['version']}_\n\n" + "\n\n".join(parts.values()) + "\n"
+    open(os.path.join(ROOT, "docs", "storyboards", SHIP_ID + ".md"), "w", encoding="utf-8").write(full)
     for k, v in parts.items():
         pass
     print(len(full), "chars")

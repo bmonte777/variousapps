@@ -22,12 +22,12 @@ Conventions (repeated in shots.json -> meta.conventions):
       pitch    = v_forward / V_H_MAX   (forward along aircraft heading)
       roll     = v_right   / V_H_MAX   (to the aircraft's right)
 """
-import json, math, datetime, os
+import json, math, datetime, os, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # ----------------------------------------------------------------------------- constants
-ORIGIN = (38.6880, -9.1490)          # take-off point, Cacilhas (approx., unverified)
+ORIGIN = (38.68784, -9.1490)         # take-off point: open quay at Cacilhas, 12 m back from the water (from the OSM shoreline)
 T0_LOCAL = datetime.datetime(2026, 11, 7, 7, 20, 0)   # representative early-November morning
 UTC_OFFSET_H = 0                     # WET in November
 PAD_Z = 2.0
@@ -40,18 +40,39 @@ MODE_N_SOURCES = dict(
     yaw_rate_max="ASSUMED (unverified): depends on DJI Fly 'Max Angular Velocity' setting",
 )
 
-SHIP = dict(
-    name="Generic 300 m cruise ship (stand-in)",
-    length_m=300.0, beam_m=38.0, draft_m=8.5,
-    hull_deck_m=18.0,          # main hull top above water
-    superstructure_top_m=55.0,
-    funnel_top_m=65.0,         # air draft
-    superstructure_fwd_m=120.0,  # from centre, superstructure spans fwd..aft
-    superstructure_aft_m=-125.0,
-    funnel_x_m=-70.0,          # funnel position along the hull from centre
-    bridge_x_m=118.0,
-    note="Proportions typical of a ~300 m cruise ship; replace per ship (unverified stand-in).",
-)
+def _cruise(name, L, B, draft, deck, top, funnel):
+    return dict(name=name, type="cruise", length_m=float(L), beam_m=float(B), draft_m=draft,
+                hull_deck_m=float(deck), superstructure_top_m=float(top), funnel_top_m=float(funnel),
+                superstructure_fwd_m=round(0.40 * L, 1), superstructure_aft_m=round(-0.417 * L, 1),
+                funnel_x_m=round(-0.233 * L, 1), bridge_x_m=round(0.393 * L, 1),
+                hero_x_m=round(0.367 * L, 1), hero_z_m=round(deck + 0.6 * (top - deck), 1), hero_name="bridge wings",
+                note="Generic cruise-ship proportions for this length; a stand-in, not a specific vessel (unverified).")
+
+def _lng(name, kind, L, B, draft, deck, tank_top, top, funnel, tanks):
+    return dict(name=name, type=kind, length_m=float(L), beam_m=float(B), draft_m=draft,
+                hull_deck_m=float(deck), superstructure_top_m=float(top), funnel_top_m=float(funnel),
+                superstructure_fwd_m=round(-0.33 * L, 1), superstructure_aft_m=round(-0.43 * L, 1),
+                funnel_x_m=round(-0.445 * L, 1), bridge_x_m=round(-0.335 * L, 1),
+                tank_top_m=float(tank_top), tanks=tanks, tank_fwd_m=round(0.37 * L, 1), tank_aft_m=round(-0.30 * L, 1),
+                hero_x_m=round(0.04 * L, 1), hero_z_m=float(tank_top), hero_name="cargo tanks",
+                note="Generic LNG carrier proportions for this size, laden draft; a stand-in, not a specific vessel (unverified).")
+
+# Order = order in the app's drop-down. Dimensions are typical of each class (unverified stand-ins).
+SHIPS = {
+    "cruise_180": _cruise("Small cruise ship — 180 × 25 m", 180, 25, 6.2, 12, 33, 40),
+    "cruise_250": _cruise("Mid-size cruise ship — 250 × 32 m", 250, 32, 7.6, 16, 46, 55),
+    "cruise_300": _cruise("Large cruise ship — 300 × 38 m", 300, 38, 8.5, 18, 55, 65),
+    "cruise_345": _cruise("Mega cruise ship — 345 × 41 m", 345, 41, 9.0, 19, 60, 68),
+    "lng_moss_290": _lng("LNG carrier, spherical tanks (Moss) — 290 × 49 m", "lng_moss", 290, 49, 11.5, 15.5, 41, 45, 50, 5),
+    "lng_membrane_295": _lng("LNG carrier, membrane — 295 × 46 m", "lng_membrane", 295, 46, 11.5, 14.5, 24, 42, 47, 4),
+    "lng_qmax_345": _lng("LNG carrier, Q-Max membrane — 345 × 54 m", "lng_membrane", 345, 54, 12.0, 15, 26, 45, 50, 5),
+}
+DEFAULT_SHIP = "cruise_300"
+SHIP_ID = os.environ.get("SHIP", DEFAULT_SHIP)
+SHIP = dict(id=SHIP_ID, **SHIPS[SHIP_ID])
+KL = SHIP["length_m"] / 300.0            # every ship-relative offset scales with length, so framing is kept
+KH = SHIP["funnel_top_m"] / 65.0
+L2_, B2_ = SHIP["length_m"] / 2, SHIP["beam_m"] / 2
 
 MIN_HULL_CLEARANCE_M = 40.0     # plan-wide safety standoff from the hull outline (horizontal)
 ND_FILTER = "ND8/PL"
@@ -104,9 +125,9 @@ def sun_position(dt_local):
 def clock(t):
     return (T0_LOCAL + datetime.timedelta(seconds=t)).strftime("%H:%M:%S")
 
-# ----------------------------------------------------------------------------- Hermite interpolation
+# ----------------------------------------------------------------------------- quintic Hermite (C2)
 def tangents(keys, field):
-    """Catmull-Rom tangents on non-uniform time; zero at ends and at 'stop' keys."""
+    """Velocity at each key: Catmull-Rom on non-uniform time; zero at ends and at 'stop' keys."""
     n = len(keys); m = []
     for i in range(n):
         if i == 0 or i == n - 1 or keys[i].get("stop"):
@@ -115,19 +136,35 @@ def tangents(keys, field):
         m.append((p1[field] - p0[field]) / (p1["t"] - p0["t"]))
     return m
 
-def hermite(keys, field, t, tans=None):
+def accels(keys, field):
+    """Acceleration at each key: second divided difference; zero at ends and at 'stop' keys."""
+    n = len(keys); a = []
+    for i in range(n):
+        if i == 0 or i == n - 1 or keys[i].get("stop"):
+            a.append(0.0); continue
+        h0 = keys[i]["t"] - keys[i - 1]["t"]; h1 = keys[i + 1]["t"] - keys[i]["t"]
+        d0 = (keys[i][field] - keys[i - 1][field]) / h0; d1 = (keys[i + 1][field] - keys[i][field]) / h1
+        a.append(2 * (d1 - d0) / (h0 + h1))
+    return a
+
+def hermite(keys, field, t, tans=None, accs=None):
+    """Quintic Hermite through the keys: position, velocity and acceleration are all continuous."""
     if tans is None: tans = tangents(keys, field)
+    if accs is None: accs = accels(keys, field)
     if t <= keys[0]["t"]: return keys[0][field], 0.0
     if t >= keys[-1]["t"]: return keys[-1][field], 0.0
     for i in range(len(keys) - 1):
         a, b = keys[i], keys[i + 1]
         if a["t"] <= t <= b["t"]:
             h = b["t"] - a["t"]; s = (t - a["t"]) / h
-            p0, p1, m0, m1 = a[field], b[field], tans[i] * h, tans[i + 1] * h
-            h00 = 2*s**3 - 3*s**2 + 1; h10 = s**3 - 2*s**2 + s; h01 = -2*s**3 + 3*s**2; h11 = s**3 - s**2
-            d00 = 6*s**2 - 6*s; d10 = 3*s**2 - 4*s + 1; d01 = -6*s**2 + 6*s; d11 = 3*s**2 - 2*s
-            val = h00*p0 + h10*m0 + h01*p1 + h11*m1
-            der = (d00*p0 + d10*m0 + d01*p1 + d11*m1) / h
+            p0, p1 = a[field], b[field]
+            v0, v1 = tans[i] * h, tans[i + 1] * h
+            a0, a1 = accs[i] * h * h, accs[i + 1] * h * h
+            s2 = s * s; s3 = s2 * s; s4 = s3 * s; s5 = s4 * s
+            val = ((1 - 10*s3 + 15*s4 - 6*s5) * p0 + (s - 6*s3 + 8*s4 - 3*s5) * v0 + (0.5*s2 - 1.5*s3 + 1.5*s4 - 0.5*s5) * a0
+                   + (10*s3 - 15*s4 + 6*s5) * p1 + (-4*s3 + 7*s4 - 3*s5) * v1 + (0.5*s3 - s4 + 0.5*s5) * a1)
+            der = ((-30*s2 + 60*s3 - 30*s4) * p0 + (1 - 18*s2 + 32*s3 - 15*s4) * v0 + (s - 4.5*s2 + 6*s3 - 2.5*s4) * a0
+                   + (30*s2 - 60*s3 + 30*s4) * p1 + (-12*s2 + 28*s3 - 15*s4) * v1 + (1.5*s2 - 4*s3 + 2.5*s4) * a1) / h
             return val, der
     raise ValueError(t)
 
@@ -135,8 +172,9 @@ class Track:
     def __init__(self, keys, fields):
         self.keys = keys
         self.tans = {f: tangents(keys, f) for f in fields}
+        self.accs = {f: accels(keys, f) for f in fields}
     def at(self, t, f):
-        return hermite(self.keys, f, t, self.tans[f])
+        return hermite(self.keys, f, t, self.tans[f], self.accs[f])
 
 # ----------------------------------------------------------------------------- ship track
 # Track points along the Tagus (approximate, unverified). Speeds are the assumed arrival profile.
@@ -149,16 +187,24 @@ SHIP_POINTS = [
     ("Cacilhas",                         38.6995, -9.1480, 3.8),
     ("Terreiro do Paço",                38.7025, -9.1360, 3.0),
     ("Jardim do Tabaco (approach)",     38.7058, -9.1275, 2.0),
-    ("the berth (stopped 100 m off)",   38.7094, -9.1233, 0.0),
-    ("the berth (alongside)",           38.7101, -9.1241, 0.0),
+    ("the berth (stopped 100 m off)",   None, None, 0.0),
+    ("the berth (alongside)",           None, None, 0.0),
 ]
-BERTH_HEADING = 48.5   # quay orientation (approx.)
+QUAY_FACE = (38.71185, -9.12304)   # middle of the berth on the quay face (straight 700 m of quay in the OSM shoreline, see tools/build_geo.py)
+FENDER_GAP = 3.0
+BERTH_HEADING = 39.6   # quay orientation, fitted to the OSM shoreline
 PUSH_SPEED = 0.2       # tug push, m/s (assumed)
 
 def build_ship():
     keys = []; t = 0.0; prev = None
+    qx, qy = ll2xy(*QUAY_FACE)
+    off = math.radians(BERTH_HEADING + 90)          # from the quay face out over the river
     for i, (name, la, lo, v) in enumerate(SHIP_POINTS):
-        x, y = ll2xy(la, lo)
+        if la is None:
+            d = B2_ + FENDER_GAP + (100.0 if i == len(SHIP_POINTS) - 2 else 0.0)
+            x, y = qx + d * math.sin(off), qy + d * math.cos(off)
+        else:
+            x, y = ll2xy(la, lo)
         if prev is not None:
             d = math.hypot(x - prev[0], y - prev[1])
             if i == len(SHIP_POINTS) - 1:
@@ -208,6 +254,27 @@ def world_to_ship(t, x, y):
     dx, dy = x - sx, y - sy
     return dx * math.sin(hr) + dy * math.cos(hr), dx * math.cos(hr) - dy * math.sin(hr)
 
+def S(f, r, u):
+    """Scale a ship-relative offset designed for the 300 x 38 m ship to the selected ship.
+    Along-ship and height scale with length; the lateral offset keeps its distance from the hull
+    side in proportion; the result is pushed out to at least 44 m from the hull outline."""
+    fs = f * KL
+    rs = (math.copysign(B2_ + (abs(r) - 19.0) * KL, r) if abs(r) > 19.0 else r * B2_ / 19.0)
+    us = max(10.0, min(120.0, u * KL)) if u > 0 else u
+    df, dr = abs(fs) - L2_, abs(rs) - B2_
+    need = MIN_HULL_CLEARANCE_M + 4.0
+    if abs(r) > 19.0 and df < need and dr < 52.0:
+        rs = math.copysign(B2_ + 52.0, r)               # beside the hull: never closer than 52 m to the side
+    elif math.hypot(max(df, 0), max(dr, 0)) < need:
+        if df <= 0:
+            rs = math.copysign(B2_ + need, r if r else 1)
+        else:
+            fs = math.copysign(L2_ + need, fs)
+    return fs, rs, us
+
+def sw(t, f, r, u):
+    return ship_to_world(t, *S(f, r, u))
+
 def hull_clearance(t, x, y):
     """Horizontal distance from (x,y) to the hull rectangle; negative = over the ship."""
     f, r = world_to_ship(t, x, y)
@@ -218,14 +285,14 @@ def hull_clearance(t, x, y):
 
 # ----------------------------------------------------------------------------- landmarks (schematic)
 LANDMARKS = {
-    "takeoff_cacilhas": (38.6880, -9.1490),
+    "takeoff_cacilhas": ORIGIN,
     "bridge_25_abril_mid": (38.6915, -9.1772),
     "cristo_rei": (38.6786, -9.1714),
     "cais_do_sodre": (38.7055, -9.1440),
     "terreiro_do_paco": (38.7072, -9.1365),
-    "castelo_sao_jorge": (38.7139, -9.1334),
-    "lisbon_cruise_terminal": (38.7110, -9.1225),
-    "panteao_nacional": (38.7149, -9.1250),
+    "castelo_sao_jorge": (38.71395, -9.13357),
+    "lisbon_cruise_terminal": (38.71012, -9.12617),
+    "panteao_nacional": (38.71496, -9.12469),
 }
 NORTH_BANK = [(38.6990, -9.2500), (38.6965, -9.2330), (38.6935, -9.2160), (38.6990, -9.2050), (38.6990, -9.1900), (38.7010, -9.1780), (38.7035, -9.1650), (38.7055, -9.1520),
               (38.7055, -9.1440), (38.7068, -9.1365), (38.7080, -9.1300), (38.7082, -9.1272), (38.7127, -9.1208),
@@ -282,8 +349,8 @@ LENSES = {
 # Each keyframe is either absolute ("abs": (x,y,z)) or ship-relative ("rel": (fwd, right, up)).
 # "aim" is a ship-relative point (fwd, right, up) or "abs" point the camera looks at.
 AIM_CENTRE = ("ship", 0, 0, 30)
-AIM_BOW = ("ship", 135, 0, 22)
-AIM_BRIDGE_WINGS = ("ship", 110, 0, 40)
+AIM_BOW = ("shipabs", L2_ - 15 * KL, 0, SHIP["hull_deck_m"] + 4)
+AIM_BRIDGE_WINGS = ("shipabs", SHIP["hero_x_m"], 0, SHIP["hero_z_m"])   # the ship's main feature
 
 def K(t, pos, aim=None, stop=False, yaw=None, gimbal=None):
     return dict(t=t, pos=pos, aim=aim, stop=stop, yaw=yaw, gimbal=gimbal)
@@ -313,8 +380,10 @@ FLIGHTS = []
 
 # ---- Flight A: the moving ship
 tele_A_t0 = T_SHIP_BRIDGE - 75
-tele_pos = ship_to_world(T_SHIP_BRIDGE, 750, 220, 50)    # ahead of the ship's track, to starboard (sun side)
-tA = tele_A_t0 - 200                                     # take-off time
+tele_pos = sw(T_SHIP_BRIDGE, 750, 220, 50)    # ahead of the ship's track, to starboard (sun side)
+KT = max(1.0, KL)                                        # longer moves for longer ships
+A2_DUR = max(160.0, math.hypot(tele_pos[0], tele_pos[1]) / 10.5)   # transit planned at about 10 m/s
+tA = tele_A_t0 - 40 - A2_DUR                             # take-off time
 
 A = dict(id="A", name="Flight A — Arrival of the moving ship", battery=1, nd=ND_FILTER, phases=[])
 A["phases"] = [
@@ -336,7 +405,7 @@ A["phases"] += [
     dict(id="A4", type="reposition", name="Slide into the head-on slot", t0=t, t1=t + 45, lens="wide",
          keys=[K(t, ("abs", tele_pos), stop=True, aim=AIM_BOW), K(t + 45, ("rel", (300, 40, 25)), aim=AIM_BOW)]),
     dict(id="A5", type="shot", name="Head-on pull-back", t0=t + 45, t1=t + 95, lens="wide",
-         purpose="Bow-on power shot: the ship bears down on camera while the drone flies backwards at ship speed, 150 m ahead of the bow.",
+         purpose="Bow-on power shot: the ship bears down on camera while the drone flies backwards at ship speed, {headon_gap} m ahead of the bow.",
          keys=[K(t + 45, ("rel", (300, 40, 25)), aim=AIM_BOW), K(t + 70, ("rel", (295, 40, 24)), aim=AIM_BOW),
                K(t + 95, ("rel", (290, 40, 22)), aim=AIM_BOW)]),
 ]
@@ -347,7 +416,7 @@ A["phases"] += [
     dict(id="A6", type="reposition", name="Swing out to the 3/4-bow slot", t0=t, t1=t + 30, lens="medium",
          keys=[K(t, ("rel", (290, 40, 22)), aim=AIM_BOW), K(t + 30, ("rel", p34), aim=AIM_BRIDGE_WINGS)]),
     dict(id="A7", type="shot", name="3/4-bow tracking, starboard (sun side)", t0=t + 30, t1=t + 90, lens="medium",
-         purpose="The brochure angle: front-lit starboard side and bow at 35° off the bow, matched speed, slight drift aft.",
+         purpose="The brochure angle: front-lit starboard side and bow from 35° off the bow, framed on the {hero}, matched speed, slight drift aft.",
          keys=[K(t + 30, ("rel", p34), aim=AIM_BRIDGE_WINGS), K(t + 60, ("rel", (p34[0] - 25, p34[1] + 5, 40)), aim=AIM_BRIDGE_WINGS),
                K(t + 90, ("rel", (p34[0] - 50, p34[1] + 10, 40)), aim=AIM_BRIDGE_WINGS)]),
 ]
@@ -357,7 +426,7 @@ A["phases"] += [
          keys=[K(t, ("rel", (p34[0] - 50, p34[1] + 10, 40)), aim=AIM_BRIDGE_WINGS), K(t + 28, ("rel", (110, 95, 16)), aim=AIM_CENTRE),
                K(t + 40, ("rel", (70, 80, 12)), aim=AIM_CENTRE)]),
     dict(id="A9", type="shot", name="Low broadside slide", t0=t + 40, t1=t + 100, lens="wide",
-         purpose="Scale shot 12 m above the water, 61 m off the hull: the drone runs slightly slower than the ship so the hull slides past from bow to stern.",
+         purpose="Scale shot {low_alt} m above the water, {low_clear} m off the hull: the drone runs slightly slower than the ship so the hull slides past from bow to stern.",
          keys=[K(t + 40, ("rel", (70, 80, 12)), aim=AIM_CENTRE), K(t + 70, ("rel", (0, 80, 12)), aim=AIM_CENTRE),
                K(t + 100, ("rel", (-70, 80, 12)), aim=AIM_CENTRE)]),
     dict(id="A10", type="shot", name="Rising crane reveal", t0=t + 100, t1=t + 145, lens="wide",
@@ -371,7 +440,7 @@ A["phases"] += [
     dict(id="A11", type="reposition", name="Run ahead for the bow crossing", t0=t, t1=t + 40, lens="wide",
          keys=[K(t, ("rel", (-20, 150, 95)), aim=("ship", 40, -200, 20)), K(t + 40, ("rel", (270, 130, 25)), aim=AIM_BOW)]),
     dict(id="A12", type="shot", name="Bow crossing (Spotlight on the bow)", t0=t + 40, t1=t + 80, lens="wide",
-         purpose="Cross the ship's path 120 m ahead of the bow, starboard to port, camera locked on the bow (FocusTrack Spotlight).",
+         purpose="Cross the ship's path {cross_gap} m ahead of the bow, starboard to port, camera locked on the bow (FocusTrack Spotlight).",
          keys=[K(t + 40, ("rel", (270, 130, 25)), aim=AIM_BOW), K(t + 60, ("rel", (270, 0, 25)), aim=AIM_BOW),
                K(t + 80, ("rel", (270, -130, 25)), aim=AIM_BOW)]),
 ]
@@ -388,12 +457,12 @@ A["phases"] += [
 ]
 t += 135
 # stills hover: absolute point over the river south-east of the ship at that time
-ts = t + 105
+ts = t + 130 * KT
 sx, sy, sh, _ = ship_state(ts + 30)
-stills_pos = ship_to_world(ts + 30, -60, 480, 120)
+stills_pos = sw(ts + 30, -60, 480, 120)
 A["phases"] += [
     dict(id="A15", type="reposition", name="Move to the stills hover", t0=t, t1=ts, lens="wide",
-         keys=[K(t, ("rel", (-400, -20, 110)), aim=("ship", 240, 0, 20)), K(t + 55, ("rel", (-260, 300, 116)), aim=AIM_CENTRE),
+         keys=[K(t, ("rel", (-400, -20, 110)), aim=("ship", 240, 0, 20)), K(t + 62 * KT, ("rel", (-260, 300, 116)), aim=AIM_CENTRE),
                K(ts, ("abs", stills_pos), stop=True, aim=AIM_CENTRE)]),
     dict(id="A16", type="stills", name="Stills — ship passing Terreiro do Paço", t0=ts, t1=ts + 60, lens="wide",
          purpose="100 MP DNG from a steady hover: the ship against Baixa and the castle; AEB 5 frames at 0.7 EV.",
@@ -414,7 +483,8 @@ FLIGHTS.append(A)
 # ---- Flight B: berthing and the berthed ship
 B = dict(id="B", name="Flight B — Berthing and the ship alongside", battery=2, nd=ND_FILTER, phases=[])
 t_berth_shot = T_SHIP_STOP + 10
-tb0 = t_berth_shot - 40 - 340   # take-off time: transit planned at about 10 m/s
+B2_DUR = max(340.0, math.hypot(*sw(t_berth_shot, -40, 200, 110)[:2]) / 9.4)
+tb0 = t_berth_shot - 40 - B2_DUR   # take-off time: transit planned at about 10 m/s
 t_trn = tb0 + 40
 p_berth = (0, 85, 120)
 B["phases"] = [
@@ -425,8 +495,8 @@ B["phases"] = [
                K(tb0 + 24, ("abs", (0, 0, 10)), stop=True, yaw=40, gimbal=0), K(t_trn, ("abs", (0, 0, 60)), stop=True, yaw=40, gimbal=0)]),
     dict(id="B2", type="transit", name="Transit to the berth", t0=t_trn, t1=t_berth_shot, lens="wide",
          keys=[K(t_trn, ("abs", (0, 0, 60)), stop=True, yaw=40, gimbal=0)]
-              + leg(t_trn, (0, 0, 60), t_berth_shot - 40, ship_to_world(t_berth_shot, -40, 200, 110), 6, 40, -10)
-              + [K(t_berth_shot - 40, ("abs", ship_to_world(t_berth_shot, -40, 200, 110)), stop=True, yaw=10, gimbal=-30),
+              + leg(t_trn, (0, 0, 60), t_berth_shot - 40, sw(t_berth_shot, -40, 200, 110), 6, 40, -10)
+              + [K(t_berth_shot - 40, ("abs", sw(t_berth_shot, -40, 200, 110)), stop=True, yaw=10, gimbal=-30),
                  K(t_berth_shot, ("rel", p_berth), stop=True, aim=AIM_CENTRE)]),
     dict(id="B3", type="shot", name="Near-vertical — tugs push the ship alongside", t0=t_berth_shot, t1=t_berth_shot + 90, lens="wide",
          purpose="High, steep view from outboard of the starboard rail: tugs, the closing gap and the quay. Drone stays over water, never over the decks.",
@@ -439,7 +509,7 @@ B["phases"] += [
     dict(id="B4", type="reposition", name="Drop to the arc start off the bow", t0=t, t1=t + 40, lens="wide",
          keys=[K(t, ("rel", p_berth), stop=True, aim=AIM_CENTRE), K(t + 40, ("rel", arc(20)), aim=AIM_CENTRE)]),
     dict(id="B5", type="shot", name="River-side arc, bow to stern", t0=t + 40, t1=t + 180, lens="wide",
-         purpose="140° arc at 230 m radius around the ship on the river side, camera on the ship's centre; background turns from Alfama to the Baixa.",
+         purpose="140° arc about {arc_r} m from the ship's centre on the river side, camera on the ship's centre; background turns from Alfama to the Baixa.",
          keys=[K(t + 40, ("rel", arc(20)), aim=AIM_CENTRE), K(t + 75, ("rel", arc(55)), aim=AIM_CENTRE),
                K(t + 110, ("rel", arc(90)), aim=AIM_CENTRE), K(t + 145, ("rel", arc(125)), aim=AIM_CENTRE),
                K(t + 180, ("rel", arc(160)), aim=AIM_CENTRE)]),
@@ -450,17 +520,19 @@ cx, cy = ll2xy(*LANDMARKS["castelo_sao_jorge"])
 sxb, syb, _, _ = ship_state(T_SHIP_BERTHED)
 brg_castle = bearing(cx - sxb, cy - syb)
 brg_out = (brg_castle + 180) % 360
-tele_B = (sxb + 900 * math.sin(math.radians(brg_out)), syb + 900 * math.cos(math.radians(brg_out)), 40)
+TELE_D = 900 * KL
+tele_B = (sxb + TELE_D * math.sin(math.radians(brg_out)), syb + TELE_D * math.cos(math.radians(brg_out)), max(30.0, 40 * KL))
+B6_DUR = 110 * KT
 B["phases"] += [
-    dict(id="B6", type="reposition", name="Run out to the tele position", t0=t, t1=t + 85, lens="tele",
-         keys=[K(t, ("rel", arc(160)), aim=AIM_CENTRE), K(t + 85, ("abs", tele_B), stop=True, aim=AIM_CENTRE)]),
-    dict(id="B7", type="shot", name="Tele compression — ship stacked on Alfama and the castle", t0=t + 85, t1=t + 175, lens="tele",
-         purpose="168 mm from 900 m: the ship's superstructure layered against Alfama with São Jorge castle above; video then 50 MP stills.",
-         keys=[K(t + 85, ("abs", tele_B), stop=True, aim=AIM_CENTRE), K(t + 175, ("abs", tele_B), stop=True, aim=AIM_CENTRE)]),
+    dict(id="B6", type="reposition", name="Run out to the tele position", t0=t, t1=t + B6_DUR, lens="tele",
+         keys=[K(t, ("rel", arc(160)), aim=AIM_CENTRE), K(t + B6_DUR, ("abs", tele_B), stop=True, aim=AIM_CENTRE)]),
+    dict(id="B7", type="shot", name="Tele compression — ship stacked on Alfama and the castle", t0=t + B6_DUR, t1=t + B6_DUR + 90, lens="tele",
+         purpose="168 mm from {tele_d} m: the ship's superstructure layered against Alfama with São Jorge castle above; video then 50 MP stills.",
+         keys=[K(t + B6_DUR, ("abs", tele_B), stop=True, aim=AIM_CENTRE), K(t + B6_DUR + 90, ("abs", tele_B), stop=True, aim=AIM_CENTRE)]),
 ]
-t += 175
-t_rev0 = max(t + 100, T_SHIP_BERTHED + 10)
-far = (sxb + 460 * math.sin(math.radians(brg_out)), syb + 460 * math.cos(math.radians(brg_out)), 110)
+t += B6_DUR + 90
+t_rev0 = max(t + 130 * KT, T_SHIP_BERTHED + 10)
+far = (sxb + 460 * KL * math.sin(math.radians(brg_out)), syb + 460 * KL * math.cos(math.radians(brg_out)), min(120.0, 110 * KL))
 near_rel_t = t_rev0
 B["phases"] += [
     dict(id="B8", type="reposition", name="Close in beside the berthed ship", t0=t, t1=t_rev0, lens="wide",
@@ -468,20 +540,21 @@ B["phases"] += [
     dict(id="B9", type="shot", name="Pull-back reveal to São Jorge castle", t0=t_rev0, t1=t_rev0 + 75, lens="wide",
          purpose="Start low beside the hull, pull back and climb away from the castle bearing: the ship, then Alfama, then the castle fill the frame.",
          keys=[K(t_rev0, ("rel", (10, 75, 20)), stop=True, aim=("abs", (cx, cy, 90))),
-               K(t_rev0 + 40, ("abs", ((ship_to_world(t_rev0, 10, 75, 0)[0] + far[0]) / 2, (ship_to_world(t_rev0, 10, 75, 0)[1] + far[1]) / 2, 65)), aim=("abs", (cx, cy, 90))),
+               K(t_rev0 + 40, ("abs", ((sw(t_rev0, 10, 75, 0)[0] + far[0]) / 2, (sw(t_rev0, 10, 75, 0)[1] + far[1]) / 2, 65)), aim=("abs", (cx, cy, 90))),
                K(t_rev0 + 75, ("abs", far), stop=True, aim=("abs", (cx, cy, 90)))]),
     dict(id="B10", type="stills", name="Stills — berthed ship, Alfama and castle", t0=t_rev0 + 75, t1=t_rev0 + 125, lens="wide",
          purpose="100 MP DNG AEB 5 at 0.7 EV from the reveal's end point; then 48 MP on the 70 mm.",
          keys=[K(t_rev0 + 75, ("abs", far), stop=True, aim=AIM_CENTRE), K(t_rev0 + 125, ("abs", far), stop=True, aim=AIM_CENTRE)]),
 ]
 t = t_rev0 + 125
+RT = max(300.0, math.hypot(far[0] - 60, far[1] - 60) / 10.6)   # return leg at about 10 m/s
 B["phases"] += [
-    dict(id="B11", type="return", name="Return to Cacilhas", t0=t, t1=t + 360, lens="wide",
+    dict(id="B11", type="return", name="Return to Cacilhas", t0=t, t1=t + RT + 60, lens="wide",
          keys=[K(t, ("abs", far), stop=True, aim=AIM_CENTRE), K(t + 30, ("abs", (far[0] - 60, far[1] - 60, rth_alt)), stop=True, yaw=220, gimbal=0)]
-              + leg(t + 30, (far[0] - 60, far[1] - 60, rth_alt), t + 330, (0, 0, 40), 6, 220, -10)
-              + [K(t + 330, ("abs", (0, 0, 40)), stop=True, yaw=220, gimbal=-30), K(t + 360, ("abs", (0, 0, 15)), stop=True, yaw=220, gimbal=-90)]),
-    dict(id="B12", type="landing", name="Landing", t0=t + 360, t1=t + 385, lens="wide",
-         keys=[K(t + 360, ("abs", (0, 0, 15)), stop=True, yaw=220, gimbal=-90), K(t + 385, ("abs", home), stop=True, yaw=220, gimbal=-90)]),
+              + leg(t + 30, (far[0] - 60, far[1] - 60, rth_alt), t + 30 + RT, (0, 0, 40), 6, 220, -10)
+              + [K(t + 30 + RT, ("abs", (0, 0, 40)), stop=True, yaw=220, gimbal=-30), K(t + RT + 60, ("abs", (0, 0, 15)), stop=True, yaw=220, gimbal=-90)]),
+    dict(id="B12", type="landing", name="Landing", t0=t + RT + 60, t1=t + RT + 85, lens="wide",
+         keys=[K(t + RT + 60, ("abs", (0, 0, 15)), stop=True, yaw=220, gimbal=-90), K(t + RT + 85, ("abs", home), stop=True, yaw=220, gimbal=-90)]),
 ]
 FLIGHTS.append(B)
 
@@ -489,10 +562,11 @@ FLIGHTS.append(B)
 def resolve_point(t, spec):
     kind, v = spec
     if kind == "abs": return tuple(v)
-    return ship_to_world(t, *v)
+    return ship_to_world(t, *S(*v))
 
 def aim_point(t, aim):
-    if aim[0] == "ship": return ship_to_world(t, aim[1], aim[2], aim[3])
+    if aim[0] == "ship": return ship_to_world(t, aim[1] * KL, aim[2] * KL, aim[3] * KH)
+    if aim[0] == "shipabs": return ship_to_world(t, aim[1], aim[2], aim[3])
     return aim[1]
 
 def look(t, x, y, z, aim):
@@ -557,7 +631,7 @@ PHASE_TEXT = {
         focus_exposure="Set Pro mode on all three cameras; lock white balance; zebras on; histogram on.",
         safety=["Fit ND8/PL with the props off and the aircraft powered down; set the polariser for the sun in the ESE (about 90° from the sun gives the strongest glare cut)",
                 "Calibrate the compass on the pier away from steel bollards and cars if DJI Fly asks",
-                "Set RTH altitude 120 m (above the 65 m funnel), Advanced RTH = Preset, Signal-lost action = Hover",
+                "Set RTH altitude 120 m (above the ship's {funnel} m air draft), Advanced RTH = Preset, Signal-lost action = Hover",
                 "Obstacle avoidance = Brake; expect it to be blind over water and near the white hull",
                 "Check the ship's AIS position and ETA at the bridge; brief the spotter on the ferry timetable",
                 "Fresh battery ≥ 95 %; 512 GB internal storage formatted; RC Pro 2 charged"],
@@ -571,40 +645,40 @@ PHASE_TEXT = {
                safety=["Stay south of the ship's track; ferries cross the river here", "Keep 30–50 m height to stay clear of masts and the ferry traffic"],
                abort=["Ship's position or speed differs from plan: hold at a safe point and re-time"]),
     "A3": dict(purpose=None, focus_exposure="Manual focus at infinity (peaking). Expose for the white bow: highlights just below clipping.",
-               safety=["You are ahead of the ship's track and offset 220 m to starboard: do not drift toward the track", "The bridge deck (about 70 m up) is 750 m away: no conflict at 50 m"],
-               abort=["Ship closer than 600 m before the shot ends: start A4 early"]),
-    "A4": dict(purpose="Move from the tele position into the head-on slot, 150 m ahead of the bow and 40 m to starboard.",
+               safety=["You are ahead of the ship's track and offset {tele_a_side} m to starboard: do not drift toward the track", "The bridge deck (about 70 m up) is about {tele_a_ahead} m away: no conflict at {tele_a_alt} m"],
+               abort=["Ship closer than {tele_a_abort} m before the shot ends: start A4 early"]),
+    "A4": dict(purpose="Move from the tele position into the head-on slot, {headon_gap} m ahead of the bow and {headon_side} m to starboard.",
                focus_exposure="Switch to the wide camera; start recording before A5.",
                safety=["Never cross the ship's track in front of the bow during this move"], abort=["Ship turns toward you: climb and move further to starboard"]),
     "A5": dict(purpose=None, focus_exposure="Continuous AF on the bow; exposure locked; hull highlights at the top of the histogram.",
                safety=["You are flying backwards with blind sensors: the spotter calls ferries and buoys behind the aircraft",
                        "Escape route: right stick to the left (roll left) and climb. Facing west, the aircraft's left is south, away from the ship's track"],
-               abort=["Gap to the bow below 120 m", "Any vessel behind the aircraft within 150 m"]),
-    "A6": dict(purpose="Swing out to the 3/4-bow slot on the starboard side.", focus_exposure="Switch to the 70 mm; AF on the bridge wings.",
+               abort=["Gap to the bow below {headon_abort} m", "Any vessel behind the aircraft within 150 m"]),
+    "A6": dict(purpose="Swing out to the 3/4-bow slot on the starboard side.", focus_exposure="Switch to the 70 mm; AF on the {hero}.",
                safety=["Stay ahead of the bow while moving outboard"], abort=["Battery below 65 %: skip A7 and go to A9"]),
-    "A7": dict(purpose=None, focus_exposure="Continuous AF on the bridge wings; Cruise Control locked once the speed matches.",
-               safety=["Keep at least 300 m from the ship's centre; you are on the sun side, so check the screen for glare"],
+    "A7": dict(purpose=None, focus_exposure="Continuous AF on the {hero}; Cruise Control locked once the speed matches.",
+               safety=["Keep at least {a7_min} m from the ship's centre; you are on the sun side, so check the screen for glare"],
                abort=["Ship changes course toward you"]),
-    "A8": dict(purpose="Descend to 12 m and move in to 61 m off the hull for the low broadside.",
+    "A8": dict(purpose="Descend to {low_alt} m and move in to {low_clear} m off the hull for the low broadside.",
                focus_exposure="Switch to the wide camera.",
                safety=["Descend over open water only; check for buoys and small craft before going below 20 m"],
                abort=["Any small craft within 50 m of the low slot"]),
     "A9": dict(purpose=None, focus_exposure="Continuous AF on the hull; watch the zebras on the white hull.",
-               safety=["12 m is low over moving water: no automatic height-hold from the vision system, so keep a hand on the throttle",
+               safety=["{low_alt} m is low over moving water: no automatic height-hold from the vision system, so keep a hand on the throttle",
                        "Stay outside the bow wave and away from the side: hull clearance is planned at ≥ 40 m"],
                abort=["Height below 8 m", "Clearance to the hull below 40 m"]),
     "A10": dict(purpose=None, focus_exposure="Exposure locked; the background brightens as the city appears, so allow it to rise.",
-                safety=["Turbulence possible as you climb past the superstructure top (55–65 m): keep 150 m off the centreline"],
+                safety=["Turbulence possible as you climb past the ship's upper works ({top}–{funnel} m): keep {crane_side} m off the centreline"],
                 abort=["Aircraft drifts toward the ship in turbulence"]),
     "A11": dict(purpose="Run ahead of the ship for the crossing.", focus_exposure="Wide camera; Spotlight ready on the bow.",
                 safety=["Stay starboard of the track until the crossing starts"], abort=["Battery below 50 %: skip A12–A14 and go to A15"]),
     "A12": dict(purpose=None, focus_exposure="FocusTrack Spotlight on the bow; AF on the bow.",
-                safety=["Cross 120 m ahead of the bow, never closer", "Look left and right along the river for ferries before crossing"],
-                abort=["Gap to the bow below 100 m at the start of the cross"]),
+                safety=["Cross {cross_gap} m ahead of the bow, never closer", "Look left and right along the river for ferries before crossing"],
+                abort=["Gap to the bow below {cross_abort} m at the start of the cross"]),
     "A13": dict(purpose="Climb and drop back behind the stern on the port side.", focus_exposure="Exposure check: the camera now looks east-north-east, about 37° left of the low sun; flare and glitter on the wake are expected.",
                 safety=["Stay out of the area just downwind of the funnel (exhaust plume)"], abort=["Smell or haze of exhaust on the video: move upwind"]),
     "A14": dict(purpose=None, focus_exposure="Exposure locked; AF on the ship's centre.",
-                safety=["Ferries cross the wake: keep 110 m height"], abort=["Battery below 40 %: go straight to A17"]),
+                safety=["Ferries cross the wake: keep {stern_alt} m height"], abort=["Battery below 40 %: go straight to A17"]),
     "A15": dict(purpose="Move to the stills hover over the river south-east of the ship.", focus_exposure="Switch to Photo, 100 MP DNG, AEB 5 × 0.7 EV.",
                 safety=["Settle for 5 s before the first frame"], abort=[]),
     "A16": dict(purpose=None, focus_exposure="AF on the ship; manual exposure; AEB brackets the hull and the city.",
@@ -623,31 +697,48 @@ PHASE_TEXT = {
                safety=["Cross the ferry route at 60 m or higher", "Watch for cranes and masts near the quay"],
                abort=["Battery below 85 % on arrival: shorten the plan (skip B6–B7)"]),
     "B3": dict(purpose=None, focus_exposure="Exposure locked; AF on the deck edge; record video, add 100 MP stills at the end.",
-               safety=["Hold 85 m outboard of the ship's centreline (about 65 m from the rail): the aircraft is over water, not over the decks",
-                       "Tugs manoeuvre fast: stay at 120 m, above their masts"],
+               safety=["Hold {berth_out} m outboard of the ship's centreline (about {berth_rail} m from the rail): the aircraft is over water, not over the decks",
+                       "Tugs manoeuvre fast: stay at {berth_alt} m, above their masts"],
                abort=["Drift toward the ship above 5 m in gusts"]),
-    "B4": dict(purpose="Descend to 55 m and move to the arc start off the bow.", focus_exposure="Wide camera.",
+    "B4": dict(purpose="Descend to {arc_alt} m and move to the arc start off the bow.", focus_exposure="Wide camera.",
                safety=["Stay over water"], abort=[]),
     "B5": dict(purpose=None, focus_exposure="AF on the ship's centre; exposure locked (the sun side changes along the arc).",
                safety=["Hold the radius: use roll and yaw together (the classic orbit input)", "Arc stays on the river side only"],
-               abort=["Radius below 200 m", "Battery below 55 %: skip B6–B7"]),
+               abort=["Distance to the ship's centre below {arc_abort} m", "Battery below 55 %: skip B6–B7"]),
     "B6": dict(purpose="Run out over the river to the tele position.", focus_exposure="Switch to the tele camera, manual focus at infinity.",
                safety=["Ferry route crossing: keep 40 m or higher"], abort=[]),
     "B7": dict(purpose=None, focus_exposure="Manual focus with peaking; 4K/60 video, then 50 MP stills from the same hover.",
                safety=["Hover only"], abort=["Haze or shimmer makes the tele soft: shorten"]),
     "B8": dict(purpose="Return to a low slot beside the hull for the reveal.", focus_exposure="Wide camera.",
-               safety=["Final approach to 56 m off the hull at walking pace"], abort=["Clearance below 40 m"]),
+               safety=["Final approach to {reveal_clear} m off the hull at walking pace"], abort=["Clearance below 40 m"]),
     "B9": dict(purpose=None, focus_exposure="AF on the hull, then on the castle as it appears (or MF at infinity after 10 s); exposure locked.",
                safety=["Flying backwards and climbing: the spotter watches behind", "Pull-back stays over water"],
                abort=["Any obstacle call from the spotter"]),
     "B10": dict(purpose=None, focus_exposure="Photo mode, 100 MP DNG AEB 5 × 0.7 EV; then 70 mm 48 MP singles.",
                 safety=["Hover only"], abort=["Battery below 35 %: stop and return"]),
     "B11": dict(purpose="Return at 120 m across the river to Cacilhas.", focus_exposure="Not recording.",
-                safety=["Longest leg of the mission (about 3 km): watch the headwind estimate in DJI Fly"],
+                safety=["Longest leg of the mission (about {return_km} km): watch the headwind estimate in DJI Fly"],
                 abort=["Battery projection below 20 % at landing: land at an alternate on the north bank only if it is safe and clear"]),
     "B12": dict(purpose="Land on the take-off spot.", focus_exposure="Not recording.",
                 safety=["Same as A18"], abort=["Same as A18"]),
 }
+
+def _r5(v): return int(round(v / 5.0) * 5)
+_ho = S(300, 40, 25); _lo = S(70, 80, 12); _ta = S(750, 220, 50); _be = S(0, 85, 120); _cr = S(270, 0, 25)
+V = dict(
+    hero=SHIP["hero_name"], funnel=round(SHIP["funnel_top_m"]), top=round(SHIP["superstructure_top_m"]),
+    tele_a_side=round(abs(_ta[1])), tele_a_ahead=_r5(_ta[0]), tele_a_alt=round(_ta[2]), tele_a_abort=_r5(_ta[0] * 0.8),
+    headon_gap=round(_ho[0] - L2_), headon_side=round(_ho[1]), headon_abort=_r5((_ho[0] - L2_) * 0.8),
+    a7_min=_r5(300 * KL), low_alt=round(_lo[2]), low_clear=round(abs(_lo[1]) - B2_),
+    crane_side=round(abs(S(-20, 150, 95)[1])), cross_gap=round(_cr[0] - L2_), cross_abort=_r5((_cr[0] - L2_) * 0.83),
+    stern_alt=round(S(-420, -60, 100)[2]), berth_out=round(abs(_be[1])), berth_rail=round(abs(_be[1]) - B2_), berth_alt=round(_be[2]),
+    arc_alt=round(S(0, 230, 55)[2]), arc_r=_r5(math.hypot(*S(0, 230, 55)[:2])), arc_abort=_r5(math.hypot(*S(0, 230, 55)[:2]) * 0.87),
+    tele_d=_r5(TELE_D), return_km=round(math.hypot(far[0], far[1]) / 1000, 1), reveal_clear=round(abs(S(10, 75, 20)[1]) - B2_),
+)
+def fmt(v):
+    if isinstance(v, str): return v.format(**V)
+    if isinstance(v, list): return [fmt(x) for x in v]
+    return v
 
 def phase_camera(ph, t_mid):
     if ph["lens"] is None or ph["type"] in ("preflight",):
@@ -714,8 +805,10 @@ def build():
         phases = []
         for ph in fl["phases"]:
             ts = []
-            t = ph["t0"]
-            while t <= ph["t1"] + 1e-6:
+            # sample from the rounded phase times written to the plan file, so the simulator
+            # (which only sees those) reproduces the stick means exactly
+            t = round(ph["t0"], 1)
+            while t <= round(ph["t1"], 1) + 1e-6:
                 ts.append(t); t += 0.5
             smp = [sample(track, tt) for tt in ts]
             all_samples[ph["id"]] = smp
@@ -733,7 +826,7 @@ def build():
                 id=ph["id"], type=ph["type"], name=ph["name"],
                 t_start=round(ph["t0"], 1), t_end=round(ph["t1"], 1), duration_s=round(ph["t1"] - ph["t0"], 1),
                 clock_start=clock(ph["t0"]), clock_end=clock(ph["t1"]),
-                purpose=ph.get("purpose") or meta["purpose"],
+                purpose=fmt(ph.get("purpose") or meta["purpose"]),
                 flight_mode="N (Normal)" if ph["type"] not in ("preflight",) else None,
                 drone_start=dict(x=round(s0["x"], 1), y=round(s0["y"], 1), z=round(s0["z"], 1), heading=round(s0["heading"], 1), gimbal=round(s0["gimbal"], 1)),
                 drone_end=dict(x=round(s1["x"], 1), y=round(s1["y"], 1), z=round(s1["z"], 1), heading=round(s1["heading"], 1), gimbal=round(s1["gimbal"], 1)),
@@ -747,11 +840,11 @@ def build():
                 min_hull_clearance_m=None if clear is None else round(clear, 1),
                 ship=dict(activity=ship_desc, speed_ms=round(sv, 2), speed_kn=round(sv / 0.514444, 1), heading=round(sh, 1)),
                 camera=cam,
-                focus_exposure=meta["focus_exposure"],
+                focus_exposure=fmt(meta["focus_exposure"]),
                 sticks=stick_segments(smp) if ph["type"] != "preflight" else [],
                 stick_peak=round(stick_peak, 3),
-                safety=meta["safety"],
-                abort=meta["abort"] + ([] if ph["type"] in ("preflight",) else COMMON_ABORT),
+                safety=fmt(meta["safety"]),
+                abort=fmt(meta["abort"]) + ([] if ph["type"] in ("preflight",) else COMMON_ABORT),
                 abort_action="Flight Pause (brake and hover), then climb away from the ship and return at 120 m; land at Cacilhas.",
             ))
             # checks
@@ -799,29 +892,28 @@ def main():
 
     data = dict(
         meta=dict(
-            title="Cruise ship arrival — Lisbon — DJI Mavic 4 Pro pre-visualisation",
-            version="2.0.0", generated=datetime.date.today().isoformat(), phase="Phase 2 — storyboard and shot list",
+            title="Ship arrival — Lisbon — DJI Mavic 4 Pro pre-visualisation",
+            version="3.0.0", generated=datetime.date.today().isoformat(), phase="Phase 2 — storyboard and shot list",
             generator="tools/generate_shots.py",
-            scenario="Generic early-morning arrival; reusable for any ship by editing SHIP and SHIP_POINTS and re-running the generator.",
+            scenario="Generic early-morning arrival. Ship-relative shot positions are designed on the 300 m ship and scaled with ship length for the other presets (SHIPS in the generator).",
             conventions=dict(
                 frame="Local ENU metres; origin = take-off point at Cacilhas; x east, y north, z above water surface",
                 origin_latlon=list(ORIGIN), m_per_deg_lat=round(M_LAT, 3), m_per_deg_lon=round(M_LON, 3),
                 takeoff_pad_height_m=PAD_Z, dji_height_note="DJI Fly 'H' = z - takeoff_pad_height_m",
                 heading="compass degrees, 0 = north, clockwise", gimbal="degrees, negative = down",
                 time="seconds from T0", t0_local=T0_LOCAL.isoformat(), timezone="WET (UTC+0)",
-                interpolation="Cubic Hermite through keyframes; tangent m_i = (p[i+1]-p[i-1])/(t[i+1]-t[i-1]); zero at first/last key of each flight and at keys with stop=true. Same rule for x, y, z, yaw (unwrapped), gimbal and the ship's x, y, heading.",
+                interpolation="Quintic Hermite through keyframes (position, velocity and acceleration continuous). Velocity at a key v_i = (p[i+1]-p[i-1])/(t[i+1]-t[i-1]); acceleration a_i = 2*((p[i+1]-p[i])/h_i - (p[i]-p[i-1])/h_(i-1))/(h_i+h_(i-1)); both zero at the first/last key of each flight and at keys with stop=true. Same rule for x, y, z, yaw (unwrapped), gimbal and the ship's x, y, heading.",
                 ship_frame="fwd along ship heading, right = starboard; ship-relative offsets were converted to world keyframes at generation time",
             ),
             assumptions=[
                 "Representative date 2026-11-07, T0 07:20 WET; sunrise " + sunrise + " (computed, NOAA algorithm)",
-                "Generic 300 m ship; proportions in 'ship' are a stand-in (unverified)",
+                SHIP["name"] + ": generic proportions for its class, a stand-in and not a specific vessel (unverified)",
                 "Ship track and arrival speed profile 10 kn → 0 are assumed (unverified); real tracks come from AIS",
                 "Normal-mode max horizontal speed 15 m/s and max yaw rate 60°/s are assumptions (unverified)",
                 "Linear stick response (DJI Fly EXP curves ignored)",
                 "Scene EV by sun elevation is a photographic rule of thumb (unverified); confirm exposure on the histogram",
                 "ND8/PL rating assumed to include the polariser's light loss (unverified)",
                 "No regulatory constraints applied, at the operator's instruction; physical safety margins kept (≥ 40 m hull clearance, no flight over the decks)",
-                "Coastlines are schematic (approximate lat/lon points), for orientation only",
             ],
         ),
         aircraft=dict(
@@ -845,12 +937,10 @@ def main():
         ),
         geo=dict(
             landmarks={k: dict(lat=v[0], lon=v[1], x=round(ll2xy(*v)[0], 1), y=round(ll2xy(*v)[1], 1)) for k, v in LANDMARKS.items()},
-            north_bank=[dict(x=round(ll2xy(*p)[0], 1), y=round(ll2xy(*p)[1], 1)) for p in NORTH_BANK],
-            south_bank=[dict(x=round(ll2xy(*p)[0], 1), y=round(ll2xy(*p)[1], 1)) for p in SOUTH_BANK],
             bridge=dict(deck_height_m=70, note="25 de Abril Bridge deck height approx. 70 m (unverified)",
                         south=dict(x=round(ll2xy(38.6830, -9.1770)[0], 1), y=round(ll2xy(38.6830, -9.1770)[1], 1)),
                         north=dict(x=round(ll2xy(38.7000, -9.1774)[0], 1), y=round(ll2xy(38.7000, -9.1774)[1], 1))),
-            note="Schematic coastline for orientation only (approximate, unverified).",
+            note="Coastline, terrain and buildings come from src/data/geo (OpenStreetMap + terrain tiles), not from this file.",
         ),
         ship=dict(**SHIP, keyframes=[dict(t=k["t"], x=round(k["x"], 2), y=round(k["y"], 2), heading=round(k["heading"], 2),
                                          stop=bool(k.get("stop")), name=k["name"]) for k in SHIP_KEYS],
@@ -861,14 +951,26 @@ def main():
         standard_abort_action="Flight Pause (brake and hover), then climb away from the ship and return at 120 m; land at Cacilhas.",
         validation=dict(min_hull_clearance_rule_m=MIN_HULL_CLEARANCE_M, issues=checks),
     )
-    os.makedirs(os.path.join(ROOT, "src", "data"), exist_ok=True)
-    with open(os.path.join(ROOT, "src", "data", "shots.json"), "w", encoding="utf-8") as f:
+    os.makedirs(os.path.join(ROOT, "src", "data", "ships"), exist_ok=True)
+    with open(os.path.join(ROOT, "src", "data", "ships", SHIP_ID + ".json"), "w", encoding="utf-8") as f:
         json.dump(data, f, indent=1)
     return data, checks
 
 if __name__ == "__main__":
+    if "--all" in sys.argv:
+        import subprocess
+        bad = 0
+        for sid in SHIPS:
+            r = subprocess.run([sys.executable, os.path.abspath(__file__), "--quiet"], env=dict(os.environ, SHIP=sid), capture_output=True, text=True, encoding="utf-8")
+            first = (r.stdout.strip().splitlines() or [r.stderr.strip()[-400:]])[0]
+            print(f"{sid:18} {first}")
+            bad += r.returncode != 0 or "issues: []" not in first
+        json.dump(dict(default=DEFAULT_SHIP, ships=[dict(id=k, name=v["name"], type=v["type"], length_m=v["length_m"], beam_m=v["beam_m"]) for k, v in SHIPS.items()]),
+                  open(os.path.join(ROOT, "src", "data", "ships", "index.json"), "w", encoding="utf-8"), indent=1)
+        sys.exit(1 if bad else 0)
     data, checks = main()
-    print("issues:", checks)
+    print("issues:", checks, "| airborne", [fl["airborne_s"] for fl in data["flights"]], "| peak stick", max(p["stick_peak"] for fl in data["flights"] for p in fl["phases"]))
+    if "--quiet" in sys.argv: sys.exit(0)
     for fl in data["flights"]:
         print(fl["id"], "airborne", fl["airborne_s"], "s")
         for p in fl["phases"]:

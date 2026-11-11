@@ -1,0 +1,71 @@
+{
+ "extent": {
+  "x0": -10400.0,
+  "x1": 6800.0,
+  "y0": -6400.0,
+  "y1": 7900.0
+ },
+ "sdf": {
+  "step": 10.0,
+  "width": 1720,
+  "height": 1430,
+  "encoding": "uint8 = metres*2 + 128, + on land; row 0 = north"
+ },
+ "dem": {
+  "step": 20.0,
+  "width": 861,
+  "height": 716,
+  "encoding": "uint8 metres; row 0 = north"
+ },
+ "buildings": {
+  "boxes": 38984,
+  "outlines": 413,
+  "tagged_height": 12919,
+  "box_record": "int16 cx*2, int16 cy*2, uint8 halfLength*2, uint8 halfWidth*2, uint8 angle*256/180 (ccw from east), uint8 height*2, uint8 distToWater/20, uint8 seed",
+  "outline_record": "uint8 n, uint8 height*2, uint8 distToWater/20, uint8 seed, then n \u00d7 (int16 x*2, int16 y*2)"
+ },
+ "bridge": {
+  "south": {
+   "x": -2316.0,
+   "y": -893.3
+  },
+  "north": {
+   "x": -2616.9,
+   "y": 2272.4
+  },
+  "length_m": 3179.9,
+  "water_from_m": 105.0,
+  "water_to_m": 2207.5,
+  "islands_m": [
+   576.25,
+   2101.25,
+   2166.25
+  ],
+  "south_tower_m": 576.25,
+  "north_tower_m": 1589.25,
+  "main_span_m": 1013.0
+ },
+ "landmarks": {
+  "cristo_rei": [
+   -1914.3,
+   -1081.1
+  ],
+  "castelo_sao_jorge": [
+   1340.8,
+   2898.7
+  ],
+  "panteao_nacional": [
+   2112.8,
+   3010.8
+  ],
+  "cruise_terminal": [
+   1984.0,
+   2472.6
+  ]
+ },
+ "fetched_utc": "2026-11-10T06:34:23Z",
+ "sources": [
+  "OpenStreetMap contributors (ODbL) via Overpass API",
+  "Mapzen Terrain Tiles on AWS (terrarium): SRTM / EU-DEM and others"
+ ]
+}
