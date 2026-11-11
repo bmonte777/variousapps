@@ -1,9 +1,9 @@
 {
   "name": "cruise-previs",
   "private": true,
-  "version": "1.0.0",
+  "version": "2.0.0",
   "type": "module",
-  "description": "Cruise Pre-Vis — DJI Mavic 4 Pro cruise-ship filming pre-visualisation and training simulator",
+  "description": "Cruise Pre-Vis — DJI Mavic 4 Pro cruise-ship filming ship-filming pre-visualisation",
   "author": "Bruno Monte",
   "scripts": {
     "dev": "vite",
@@ -12,6 +12,7 @@
     "check": "svelte-check --tsconfig ./tsconfig.json",
     "test": "node --experimental-strip-types scripts/test-consistency.ts",
     "shots": "node scripts/screenshots.mjs",
+    "test:export": "node scripts/test-export.mjs",
     "tauri": "tauri"
   },
   "dependencies": {
@@ -23,6 +24,7 @@
     "@tauri-apps/api": "^2.12.4",
     "@tauri-apps/plugin-dialog": "^2.8.4",
     "@tauri-apps/plugin-fs": "^2.7.1",
+    "pdf-lib": "1.17.1",
     "svelte": "^5.57.3",
     "three": "^0.187.0"
   },

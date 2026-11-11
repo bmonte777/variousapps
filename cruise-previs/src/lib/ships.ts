@@ -109,8 +109,8 @@ export function planShape(s: Ship, inset: number, aft: number, fwd: number, nose
   for (let i = N; i >= 0; i--) { const x = aft + (fwd - aft) * i / N; pts.push(new THREE.Vector2(-hb(x), x)); }
   return new THREE.Shape(pts);
 }
-function extrude(shape: THREE.Shape, z0: number, z1: number, mats: THREE.Material | THREE.Material[]) {
-  const g = new THREE.ExtrudeGeometry(shape, { depth: z1 - z0, bevelEnabled: false, curveSegments: 8 });
+function extrude(shape: THREE.Shape, z0: number, z1: number, mats: THREE.Material | THREE.Material[], curveSegments = 8) {
+  const g = new THREE.ExtrudeGeometry(shape, { depth: z1 - z0, bevelEnabled: false, curveSegments });
   g.rotateX(-Math.PI / 2); g.translate(0, z0, 0);
   const m = new THREE.Mesh(g, mats); m.castShadow = true; m.receiveShadow = true;
   return m;
@@ -163,11 +163,18 @@ function cruise(s: Ship, g: THREE.Group) {
     const tex = rowsTexture(Math.max(1, Math.round((z1 - z0) / 3))); tex.repeat.set(1 / 24, 1 / (z1 - z0));
     g.add(extrude(planShape(s, t.inset, t.k, t.f, 0.06 * L), z0, z1, [wood, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.45 })]));
   }
-  // navigation bridge with wings, a little wider than the hull
+  // navigation bridge: a glazed house across the front of the superstructure, with open wings that
+  // reach just past the ship's side
   const bx = s.bridge_x_m, bz = s.hero_z_m ?? deck + H * 0.6;
-  const glass = rowsTexture(1, true, true); glass.repeat.set(1 / 8, 1 / 4);
-  const wing = new THREE.Mesh(new THREE.BoxGeometry(2 * B2 + 3, 4, 0.04 * L), [white, white, white, white, new THREE.MeshStandardMaterial({ map: glass, roughness: 0.3 }), white]);
-  wing.position.set(0, bz + 1, -(bx - 0.012 * L)); wing.castShadow = true; g.add(wing);
+  const glassMat = () => { const t = rowsTexture(1, true, true); t.repeat.set(1 / 8, 1 / 3.2); return new THREE.MeshStandardMaterial({ map: t, roughness: 0.25, metalness: 0.1 }); };
+  const houseW = 2 * (deckHalfBreadth(s, bx - 6) - 2.2), houseD = 6;
+  const house = new THREE.Mesh(new THREE.BoxGeometry(houseW, 3.2, houseD), [white, white, white, white, white, glassMat()]);   // −Z face = forward
+  house.position.set(0, bz + 0.4, -(bx - houseD / 2 - 0.5)); house.castShadow = true; g.add(house);
+  const wingLen = B2 + 1.6 - houseW / 2 + 0.5;
+  for (const side of [-1, 1]) {
+    const w = new THREE.Mesh(new THREE.BoxGeometry(wingLen, 2.4, 3.6), [white, white, white, white, white, glassMat()]);
+    w.position.set(side * (houseW / 2 + wingLen / 2 - 0.5), bz, -(bx - houseD / 2 - 0.5)); w.castShadow = true; g.add(w);
+  }
   // mast and radar
   const mastX = bx - 0.06 * L;
   const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 1.0, s.funnel_top_m - top + 4, 8), white); mast.position.set(0, top + (s.funnel_top_m - top + 4) / 2 - 2, -mastX); g.add(mast);
@@ -175,13 +182,23 @@ function cruise(s: Ship, g: THREE.Group) {
   // funnel: swept, with a dark top band
   const fx = s.funnel_x_m, fl = 0.05 * L;
   const fsh = new THREE.Shape(); fsh.absellipse(0, fx, B2 * 0.3, fl, 0, Math.PI * 2);
-  g.add(extrude(fsh, top - 1, s.funnel_top_m - 3, white), extrude(fsh, s.funnel_top_m - 3, s.funnel_top_m, navy));
-  // lifeboats under the promenade, both sides
-  const n = Math.max(4, Math.round(L / 23)), boatGeo = new THREE.CapsuleGeometry(1.7, 7, 4, 10); boatGeo.rotateX(Math.PI / 2);
-  const boats = new THREE.InstancedMesh(boatGeo, std('#e8742a', 0.6), n * 2); let k = 0; const m = new THREE.Matrix4();
-  const bz0 = deck + H * 0.17, span = 0.5 * L;
-  for (const side of [-1, 1]) for (let i = 0; i < n; i++) { const x = 0.24 * L - span * i / (n - 1); m.makeTranslation(side * (deckHalfBreadth(s, x) - 0.2), bz0, -x); boats.setMatrixAt(k++, m); }
-  boats.castShadow = true; g.add(boats);
+  g.add(extrude(fsh, top - 1, s.funnel_top_m - 3, white, 28), extrude(fsh, s.funnel_top_m - 3, s.funnel_top_m, navy, 28));
+  // lifeboats: enclosed boats (orange hull, white canopy) hanging in a shaded recess along the
+  // parallel part of the hull, both sides
+  const n = Math.max(4, Math.round(L / 25)), m = new THREE.Matrix4();
+  const hullGeo = new THREE.CapsuleGeometry(1.25, 6.4, 4, 12); hullGeo.rotateX(Math.PI / 2); hullGeo.scale(1, 0.85, 1);
+  const canopyGeo = new THREE.BoxGeometry(2.0, 1.0, 6.6);
+  const hulls = new THREE.InstancedMesh(hullGeo, std('#cf5f2a', 0.7), n * 2), canopies = new THREE.InstancedMesh(canopyGeo, std('#ecebe6', 0.6), n * 2);
+  const bz0 = deck + H * 0.17, x0 = 0.2 * L, x1 = -0.27 * L, wall = B2 - 0.6; let k = 0;
+  for (const side of [-1, 1]) {
+    g.add(box(0.12, 4.6, x0 - x1 + 14, side * (wall + 0.04), bz0 + 0.5, (x0 + x1) / 2, std('#2b3238', 0.9)));   // the recess
+    for (let i = 0; i < n; i++) {
+      const x = x0 + (x1 - x0) * i / (n - 1);
+      m.makeTranslation(side * (wall - 0.3), bz0, -x); hulls.setMatrixAt(k, m);
+      m.makeTranslation(side * (wall - 0.3), bz0 + 1.05, -x); canopies.setMatrixAt(k, m); k++;
+    }
+  }
+  hulls.castShadow = true; canopies.castShadow = true; g.add(hulls, canopies);
   // pool deck
   g.add(box(B2 * 0.5, 0.3, 0.07 * L, 0, top + 0.2, 0.03 * L, std('#3e9fc0', 0.15)));
 }
@@ -239,17 +256,49 @@ function lngMembrane(s: Ship, g: THREE.Group) {
   lngHull(s, g);
   const f = s.tank_fwd_m ?? 0.37 * s.length_m, a = s.tank_aft_m ?? -0.3 * s.length_m, deck = s.hull_deck_m, top = s.tank_top_m ?? deck + 9;
   const n = s.tanks ?? 4, B = s.beam_m;
-  // trunk deck: a long raised box with sloped (chamfered) sides
-  const h = top - deck, w0 = B * 0.46, w1 = B * 0.33;
+  // trunk deck: a long raised box with sloped (chamfered) sides, in red-oxide deck paint
+  const h = top - deck, w0 = B * 0.46, w1 = B * 0.33, len = f - a, mid = (f + a) / 2;
   const sec = new THREE.Shape([new THREE.Vector2(-w0, 0), new THREE.Vector2(w0, 0), new THREE.Vector2(w1, h), new THREE.Vector2(-w1, h)]);
-  const tg = new THREE.ExtrudeGeometry(sec, { depth: f - a, bevelEnabled: false }); tg.translate(0, deck, -f);
-  const trunk = new THREE.Mesh(tg, std('#b9553f', 0.8)); trunk.castShadow = true; trunk.receiveShadow = true; g.add(trunk);
-  const steel = std('#8a8f93', 0.6, 0.3), pale = std('#d9d6cc', 0.7);
-  // cofferdam gaps between tanks, tank domes, pipe rack, manifold
-  for (let i = 1; i < n; i++) g.add(box(2 * w1 + 0.4, 0.5, 2.5, 0, top + 0.1, a + (f - a) * i / n, std('#5d2e24', 0.9)));
-  for (let i = 0; i < n; i++) { const x = a + (f - a) * (i + 0.5) / n; g.add(box(5, 3, 5, 0, top + 1.5, x - (f - a) / n * 0.3, pale), box(3, 4.5, 3, 0, top + 2.2, x + (f - a) / n * 0.3, pale)); }
-  g.add(box(3.5, 1.6, f - a, -w1 * 0.45, top + 0.8, (f + a) / 2, steel));
-  g.add(box(B * 0.98, 3, 12, 0, deck + 2, (f + a) / 2, steel));
+  const tg = new THREE.ExtrudeGeometry(sec, { depth: len, bevelEnabled: false }); tg.translate(0, deck, -f);
+  const trunk = new THREE.Mesh(tg, std('#8c4636', 0.92)); trunk.castShadow = true; trunk.receiveShadow = true; g.add(trunk);
+  const steel = std('#8a8f93', 0.6, 0.3), pale = std('#d9d6cc', 0.7), dark = std('#5a2c23', 0.95), grey = std('#a7abad', 0.8);
+  const inst = (geo: THREE.BufferGeometry, mat: THREE.Material, at: [number, number, number][]) => {
+    const im = new THREE.InstancedMesh(geo, mat, at.length), mm = new THREE.Matrix4();
+    at.forEach(([x, y, fw], i) => { mm.makeTranslation(x, y, -fw); im.setMatrixAt(i, mm); });
+    im.castShadow = true; im.receiveShadow = true; g.add(im);
+  };
+  // deck plating: stiffeners across the trunk top and down its sloped sides, every ~7 m
+  const ribs: [number, number, number][] = []; for (let x = a + 3.5; x < f; x += 7) ribs.push([0, top + 0.12, x]);
+  inst(new THREE.BoxGeometry(2 * w1, 0.25, 0.35), dark, ribs);
+  const slope = Math.atan2(h, w0 - w1), slopeLen = Math.hypot(h, w0 - w1);
+  for (const side of [-1, 1]) {
+    const sg = new THREE.BoxGeometry(slopeLen, 0.2, 0.35); sg.rotateZ(side * -slope); sg.translate(side * (w0 + w1) / 2, deck + h / 2 + 0.1, 0);
+    inst(sg, dark, ribs.map(([, , x]) => [0, 0, x] as [number, number, number]));
+  }
+  // cofferdams between the tanks, a walkway to starboard, cargo and vapour lines to port
+  for (let i = 1; i < n; i++) g.add(box(2 * w1 + 0.4, 0.5, 2.5, 0, top + 0.15, a + len * i / n, dark));
+  g.add(box(1.6, 0.25, len, w1 * 0.62, top + 0.2, mid, grey));
+  const pipe = new THREE.CylinderGeometry(0.45, 0.45, len, 10); pipe.rotateX(Math.PI / 2);
+  inst(pipe, pale, [[-w1 * 0.30, top + 1.5, mid], [-w1 * 0.42, top + 1.5, mid], [-w1 * 0.54, top + 1.5, mid]]);
+  const racks: [number, number, number][] = []; for (let x = a + 6; x < f; x += 12) racks.push([-w1 * 0.42, top + 0.55, x]);
+  inst(new THREE.BoxGeometry(w1 * 0.36, 1.1, 0.4), steel, racks);
+  // each tank: a liquid dome aft and a vapour dome forward, round, with a branch to the lines
+  const liquid: [number, number, number][] = [], vapour: [number, number, number][] = [], branch: [number, number, number][] = [];
+  for (let i = 0; i < n; i++) {
+    const x = a + len * (i + 0.5) / n;
+    liquid.push([0, top + 1.6, x - len / n * 0.3]); vapour.push([0, top + 2.3, x + len / n * 0.3]);
+    branch.push([-w1 * 0.21, top + 1.5, x - len / n * 0.3], [-w1 * 0.21, top + 1.5, x + len / n * 0.3]);
+  }
+  inst(new THREE.CylinderGeometry(2.6, 2.9, 3.2, 20), pale, liquid);
+  inst(new THREE.CylinderGeometry(1.5, 1.7, 4.6, 16), pale, vapour);
+  inst(new THREE.BoxGeometry(w1 * 0.42, 0.7, 0.7), pale, branch);
+  // manifold amidships: crossover lines out to both sides, drip trays and two hose cranes
+  g.add(box(B * 0.98, 1.2, 1.2, 0, top + 1.5, mid - 3, pale), box(B * 0.98, 1.2, 1.2, 0, top + 1.5, mid + 3, pale));
+  for (const side of [-1, 1]) {
+    g.add(box(4.5, top - deck + 1.2, 13, side * (B / 2 - 3.2), deck + (top - deck + 1.2) / 2, mid, steel));
+    g.add(box(0.9, 9, 0.9, side * (w1 - 1.5), top + 4.5, mid + 11, std('#d8a23a', 0.6)));
+    const boom = new THREE.Mesh(new THREE.BoxGeometry(B * 0.26, 0.7, 0.7), std('#d8a23a', 0.6)); boom.position.set(side * (w1 - 1.5 + B * 0.11), top + 8.6, -(mid + 11)); boom.rotation.z = side * 0.22; boom.castShadow = true; g.add(boom);
+  }
   // forecastle
   g.add(extrude(planShape(s, 0.5, f + 0.02 * s.length_m, s.length_m / 2 - 2), deck, deck + 3, std('#16324a', 0.6)));
   accommodation(s, g);

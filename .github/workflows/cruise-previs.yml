@@ -18,7 +18,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  CP_VERSION: 1.0.${{ github.run_number }}
+  CP_VERSION: 2.0.${{ github.run_number }}
   RELEASE_TAG: cruise-previs-latest
   CI: true
 
@@ -42,8 +42,8 @@ jobs:
           cache-dependency-path: cruise-previs/pnpm-lock.yaml
       - name: Install
         run: pnpm install --frozen-lockfile --node-linker=hoisted
-      - name: Shot plan checks (sticks, ceiling, 40 m hull clearance, storyboard = JSON)
-        run: python3 tools/check_shots.py
+      - name: Shot plan checks for every ship (sticks, ceiling, 40 m hull clearance, storyboard = JSON)
+        run: python3 tools/check_shots.py --all
       - name: Simulator reproduces the storyboard's stick inputs
         run: pnpm test
       - name: Type check

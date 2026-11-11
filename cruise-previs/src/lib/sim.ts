@@ -9,6 +9,9 @@ import { CameraLook, OPTICS, dofLimits, type LookMode, type Optics } from './loo
 export type View = 'drone' | 'chase' | 'map' | 'orbit';
 export type Rect = { x: number; y: number; w: number; h: number };
 type Lens = 'wide' | 'medium' | 'tele';
+/** A north-up map crop: centre (m east, m north), half-height in metres, width ÷ height. */
+const MAP_PRINT_GAIN = 2.6;
+export type MapFrame = { cx: number; cy: number; half: number; aspect: number };
 
 export interface Snapshot {
   t: number; playing: boolean; speed: number; view: View;
@@ -38,6 +41,7 @@ export class Sim {
   private last = performance.now(); private wall = 0; private raf = 0; private prevTarget = new THREE.Vector3();
   private shipNow = new THREE.Matrix4(); private shipPrev = new THREE.Matrix4(); private shipBox = new THREE.Vector3();
   lowDetail: boolean;
+  private mapFrame: MapFrame | null = null; private mapHighlight = true; private quiet = false;
   private rec: {
     ids: string[]; index: number; canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D; recorder: MediaRecorder; chunks: Blob[];
     resolve: (b: Blob) => void; reject: (e: Error) => void; saved: { view: View; speed: number; playing: boolean; t: number }; mime: string;
@@ -177,6 +181,51 @@ export class Sim {
     }
   }
 
+  // ------------------------------------------------------------------ stills for the storyboard PDF
+  /** Where a phase happens: a north-up map frame that holds its whole path and the ship. */
+  phaseMapFrame(p: Phase, aspect: number): MapFrame {
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    const add = (x: number, y: number) => { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); };
+    const n = 40;
+    for (let i = 0; i <= n; i++) { const t = p.t_start + (p.t_end - p.t_start) * i / n; const st = this.model.state(t); add(st.x, st.y); }
+    for (const t of [p.t_start, (p.t_start + p.t_end) / 2, p.t_end]) { const s = this.model.shipState(t); add(s.x, s.y); }
+    const half = Math.max((y1 - y0) / 2, (x1 - x0) / 2 / aspect) * 1.3 + this.model.data.ship.length_m * 0.75 + 60;
+    return { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, half, aspect };
+  }
+  /** A map frame that holds both flights, the take-off point and the berth. */
+  missionMapFrame(aspect: number): MapFrame {
+    let x0 = 0, x1 = 0, y0 = 0, y1 = 0;
+    for (const f of this.model.data.flights) for (const k of f.keyframes) { x0 = Math.min(x0, k.x); x1 = Math.max(x1, k.x); y0 = Math.min(y0, k.y); y1 = Math.max(y1, k.y); }
+    return { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, half: Math.max((y1 - y0) / 2, (x1 - x0) / 2 / aspect) * 1.12 + 120, aspect };
+  }
+  /**
+   * Render one still at time t into `out` (its width and height set the picture size): the drone
+   * camera's picture with the current look, or the north-up map cropped to `map`. Nothing the user
+   * set (time, view, zoom) is changed. Returns the state at t.
+   */
+  capture(t: number, out: HTMLCanvasElement, map?: MapFrame, highlight = true): Snapshot {
+    const saved = { t: this.t, view: this.view, playing: this.playing, stage: this.stageEl, pip: this.pipEl };
+    this.t = THREE.MathUtils.clamp(t, this.model.t0, this.model.t1); this.view = map ? 'map' : 'drone'; this.playing = false;
+    this.stageEl = null; this.pipEl = null; this.mapFrame = map ?? null; this.mapHighlight = highlight; this.quiet = true;
+    const exposure = this.renderer.toneMappingExposure, dof = this.look.dof;
+    if (!map && !this.model.state(this.t).airborne) this.look.dof = false;       // on the pad the lens sits 5 cm off the ground: keep the view readable
+    if (map) this.renderer.toneMappingExposure = exposure * MAP_PRINT_GAIN;   // dawn light is too dark on paper
+    try {
+      this.frame();
+      const s = this.snapshot, c = this.canvas, pr = c.width / c.clientWidth, ctx = out.getContext('2d')!;
+      if (map) {
+        const ch = Math.min(c.height, c.width / map.aspect), cw = ch * map.aspect;
+        ctx.drawImage(c, (c.width - cw) / 2, (c.height - ch) / 2, cw, ch, 0, 0, out.width, out.height);
+      } else if (s.droneRect) {
+        const r = s.droneRect; ctx.drawImage(c, r.x * pr, r.y * pr, r.w * pr, r.h * pr, 0, 0, out.width, out.height);
+      }
+      return s;
+    } finally {
+      this.t = saved.t; this.view = saved.view; this.playing = saved.playing; this.stageEl = saved.stage; this.pipEl = saved.pip;
+      this.mapFrame = null; this.mapHighlight = true; this.quiet = false; this.renderer.toneMappingExposure = exposure; this.look.dof = dof;
+    }
+  }
+
   // ------------------------------------------------------------------ loop
   start() { const loop = () => { this.frame(); this.raf = requestAnimationFrame(loop); }; this.raf = requestAnimationFrame(loop); }
   stop() { cancelAnimationFrame(this.raf); }
@@ -272,13 +321,16 @@ export class Sim {
       droneRect = this.fit169(stage); drawDrone(droneRect);
     } else {
       if (this.view === 'map') {
-        const a = W / H; const hs = span; this.mapCam.left = -hs * a; this.mapCam.right = hs * a; this.mapCam.top = hs; this.mapCam.bottom = -hs;
-        this.mapCam.position.set(mx + this.mapPan.x, 8000, -(my + this.mapPan.y)); this.mapCam.lookAt(mx + this.mapPan.x, 0, -(my + this.mapPan.y));
+        const a = W / H; const mf = this.mapFrame;
+        const hs = mf ? mf.half * H / Math.min(H, W / mf.aspect) : span;
+        const mcx = mf ? mf.cx : mx + this.mapPan.x, mcy = mf ? mf.cy : my + this.mapPan.y;
+        this.mapCam.left = -hs * a; this.mapCam.right = hs * a; this.mapCam.top = hs; this.mapCam.bottom = -hs;
+        this.mapCam.position.set(mcx, 8000, -mcy); this.mapCam.lookAt(mcx, 0, -mcy);
         this.mapCam.updateProjectionMatrix();
         mapMpp = (2 * hs) / H;
         this.world.scaleMapMarkers(mapMpp);
         this.world.setLineResolution(W, H);
-        this.world.setPhaseLine(phase?.id ?? '', W, H);
+        this.world.setPhaseLine(this.mapHighlight ? phase?.id ?? '' : '', W, H);
         const range = Math.max(Math.hypot(st.x - ss.x, st.y - ss.y) * 1.25, 200);
         this.world.setWedge(st.x, st.y, st.heading, L.hfov_deg, range);
       } else {
@@ -297,6 +349,7 @@ export class Sim {
       focusM, dofNear: dof.near, dofFar: dof.far, shutterS, optics,
       recording: r && cur ? { phaseId: cur.id, index: r.index, total: r.ids.length, progress: THREE.MathUtils.clamp((this.t - cur.t_start) / (cur.t_end - cur.t_start), 0, 1) } : null,
     };
+    if (this.quiet) return;
     if (this.rec) this.recordFrame(this.snapshot);
     this.onFrame?.(this.snapshot);
   }

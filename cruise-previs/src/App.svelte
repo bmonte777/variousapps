@@ -102,7 +102,7 @@
   });
 
   async function chooseShip(id: string) {
-    if (!sim || id === shipId || shipBusy || snap?.recording) return;
+    if (!sim || id === shipId || shipBusy || snap?.recording || pdfJob) return;
     shipBusy = true;
     try {
       const d = await loadShip(id);
@@ -131,6 +131,22 @@
       say('Saved: ' + await saveFile(`CruisePrevis_${data.ship.id}.kml`, blob));
     } catch (e) { say((e as Error).message); }
   }
+  let pdfJob = $state<{ done: number; total: number; label: string } | null>(null);
+  let pdfCancel = false;
+  async function exportPdf() {
+    if (!sim || !data || pdfJob) return;
+    showExport = false; pdfCancel = false; sim.pause();
+    pdfJob = { done: 0, total: sim.model.phases.length + 1, label: 'Starting' };
+    try {
+      const { buildStoryboardPdf } = await import('./lib/pdf');
+      // ?pdfonly=A5,B3 limits the phase pages (used by scripts/test-export.mjs to keep the test short)
+      const only = new URLSearchParams(location.search).get('pdfonly')?.split(',').filter(Boolean);
+      const blob = await buildStoryboardPdf(sim, (p) => (pdfJob = p), () => pdfCancel, only);
+      pdfJob = null;
+      say('Saved: ' + await saveFile(`CruisePrevis_${data.ship.id}_storyboard.pdf`, blob));
+    } catch (e) { say((e as Error).message); }
+    pdfJob = null;
+  }
   $effect(() => { if (sim) { sim.pipEl = pipEl ?? null; sim.stageEl = stageEl ?? null; } });
 
   function setView(v: View) { sim?.setView(v); save('view', v); }
@@ -139,7 +155,7 @@
     if (!sim || (e.target as HTMLElement)?.tagName === 'SELECT') return;
     const k = e.key;
     if (k === 'Escape') { showExport = false; showInfo = false; return; }
-    if (snap?.recording) return; // the recording drives the clock and the view
+    if (snap?.recording || pdfJob) return; // the recording or the storyboard drives the clock and the view
     if (k === ' ') { sim.toggle(); e.preventDefault(); }
     else if (k === 'ArrowRight') sim.seek(sim.t + (e.shiftKey ? 30 : 5));
     else if (k === 'ArrowLeft') sim.seek(sim.t - (e.shiftKey ? 30 : 5));
@@ -229,7 +245,7 @@
       <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><use href="#logo" /></svg>
       <span class="name">Cruise Pre-Vis</span>
     </div>
-    <select class="ship" aria-label="Ship" title="Ship" value={shipId} disabled={shipBusy || !!rec} onchange={(e) => chooseShip((e.target as HTMLSelectElement).value)}>
+    <select class="ship" aria-label="Ship" title="Ship" value={shipId} disabled={shipBusy || !!rec || !!pdfJob} onchange={(e) => chooseShip((e.target as HTMLSelectElement).value)}>
       {#each ships as s}<option value={s.id}>{s.name}</option>{/each}
     </select>
     <div class="phase-title">
@@ -266,7 +282,7 @@
       <button class:on={dof} onclick={() => (dof = !dof)} title="Depth of field from the real focal length and aperture (D)">{narrow ? 'DoF' : 'Depth of field'}</button>
       <button class:on={pol} onclick={() => (pol = !pol)} title="Polariser on the drone's lens: cuts reflections on the water (P)">{narrow ? 'Pol' : 'Polariser'}</button>
       <div class="menuwrap">
-        <button class:on={showExport} onclick={() => (showExport = !showExport)} aria-haspopup="menu" aria-expanded={showExport} disabled={!!rec}>Export ▾</button>
+        <button class:on={showExport} onclick={() => (showExport = !showExport)} aria-haspopup="menu" aria-expanded={showExport} disabled={!!rec || !!pdfJob}>Export ▾</button>
         {#if showExport}
           <div class="menu panel" role="menu">
             <h3>Animatic video</h3>
@@ -282,6 +298,11 @@
             {:else}
               <p class="small muted">This device cannot record video from the picture.</p>
             {/if}
+            <h3>Storyboard</h3>
+            <button role="menuitem" onclick={exportPdf}>
+              <b>Printable storyboard (PDF)</b>
+              <span>A4 landscape, one page per phase: drone picture, map, camera, sticks, safety — {(model?.phases.length ?? 0) + 1} pages, with the look set now</span>
+            </button>
             <h3>Flight plan</h3>
             <button role="menuitem" onclick={exportKml}>
               <b>Google Earth file (KML)</b>
@@ -430,6 +451,14 @@
     <button onclick={() => sim?.stopAnimatic()}>Stop and save</button>
   </div>
 {/if}
+{#if pdfJob}
+  <div class="recbar panel" role="status" style="top:{topH + 28}px">
+    <span>Building the storyboard PDF</span>
+    <span class="muted">page {Math.min(pdfJob.done + 1, pdfJob.total)} of {pdfJob.total} · {pdfJob.label}</span>
+    <progress class="pdf" max={pdfJob.total} value={pdfJob.done}></progress>
+    <button onclick={() => (pdfCancel = true)}>Cancel</button>
+  </div>
+{/if}
 {#if toast}<div class="toast panel" role="status" style="bottom:{dockH + 34}px">{toast}</div>{/if}
 
 {#if showInfo}
@@ -517,6 +546,7 @@
   .menu button span { font: 400 11.5px/1.35 var(--ui); color: var(--muted); }
   .recbar { position: fixed; z-index: 15; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; padding: 8px 12px; font: 600 12px var(--ui); background: var(--panel-solid); max-width: 94vw; flex-wrap: wrap; }
   .recbar progress { width: 160px; accent-color: var(--rec); }
+  .recbar progress.pdf { accent-color: var(--accent); }
   .toast { position: fixed; z-index: 30; left: 50%; transform: translateX(-50%); padding: 9px 14px; font: 500 13px var(--ui); background: var(--panel-solid); max-width: 92vw; overflow-wrap: anywhere; }
 
   .left, .right { position: relative; display: flex; flex-direction: column; min-height: 0; }

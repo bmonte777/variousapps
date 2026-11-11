@@ -27,6 +27,11 @@ const shots = (process.argv[2] ? JSON.parse(process.argv[2]) : [
   { name: 'map-A12', q: 'view=map&phase=A12' },
   { name: 'orbit-B5-arc', q: 'view=orbit&phase=B5&orbit=ship' },
   { name: 'drone-B3-near-vertical-day', q: 'view=drone&phase=B3&theme=day&frame=2.39' },
+  { name: 'drone-A7-lng-moss', q: 'ship=lng_moss_290&view=drone&phase=A7&t=560' },
+  { name: 'drone-B5-lng-membrane', q: 'ship=lng_membrane_295&view=drone&phase=B5' },
+  { name: 'orbit-A9-lng-qmax-day', q: 'ship=lng_qmax_345&view=orbit&phase=A9&orbit=ship&theme=day' },
+  { name: 'drone-A10-cruise-250-dlog', q: 'ship=cruise_250&view=drone&phase=A10&look=dlog' },
+  { name: 'phone-drone-A5', q: 'view=drone&phase=A5', viewport: { width: 844, height: 390 }, dpr: 2 },
 ]);
 const vp = process.env.VP ? JSON.parse(process.env.VP) : { width: 1600, height: 900 };
 for (const s of shots) {
