@@ -4,12 +4,12 @@ _Large cruise ship — 300 × 38 m · storyboard generated from src/data/ships/c
 
 ## Summary
 
-Two flights from the Cacilhas pier cover one early-morning arrival. **Flight A** (07:21:58–07:41:51, 19:53 in the air) films the ship under way, from the 25 de Abril Bridge to Terreiro do Paço. **Flight B** (07:50:09–08:14:59, 24:50 in the air) films the berthing and the ship alongside Jardim do Tabaco. Sunrise is 07:14:24, so both flights shoot in low, warm light from the east-south-east.
+Two flights from the Cacilhas pier cover one early-morning arrival. **Flight A** (07:21:57–07:41:51, 19:54 in the air) films the ship under way, from the 25 de Abril Bridge to Terreiro do Paço. **Flight B** (07:53:24–08:19:26, 26:02 in the air) films the berthing and the ship alongside Jardim do Tabaco. Sunrise is 07:14:24, so both flights shoot in low, warm light from the east-south-east.
 
 | Flight | Battery | Shots | Lenses | Farthest from home | Closest to the hull |
 | --- | --- | --- | --- | --- | --- |
-| A | 1 | 8 | medium, tele, wide | 1.9 km | 60 m |
-| B | 2 | 5 | tele, wide | 3.6 km | 53 m |
+| A | 1 | 8 | medium, tele, wide | 2.0 km | 60 m |
+| B | 2 | 5 | tele, wide | 4.0 km | 53 m |
 
 **Why the plan looks like this.**
 
@@ -28,9 +28,9 @@ Times are local (WET) on a representative morning, 2026-11-07. Ship times follow
 
 | Phase | Name | Start | Duration | Ship | Lens |
 | --- | --- | --- | --- | --- | --- |
-| A0 | Preflight: Pre-flight checks | 07:14:58 | 7:00 | Under way, nearing the bridge approach (9.9 kn) | — |
-| A1 | Takeoff: Take-off and hover check | 07:21:58 | 0:40 | Under way, past the bridge approach (10.0 kn) | — |
-| A2 | Transit: Transit west to the tele position | 07:22:38 | 2:43 | Under way, nearing the 25 de Abril Bridge (10.0 kn) | — |
+| A0 | Preflight: Pre-flight checks | 07:14:57 | 7:00 | Under way, nearing the bridge approach (9.9 kn) | — |
+| A1 | Takeoff: Take-off and hover check | 07:21:57 | 0:40 | Under way, past the bridge approach (10.0 kn) | — |
+| A2 | Transit: Transit west to the tele position | 07:22:37 | 2:44 | Under way, nearing the 25 de Abril Bridge (10.0 kn) | — |
 | A3 | **Shot**: Tele hold — ship under the 25 de Abril Bridge | 07:25:21 | 1:30 | Under way, nearing the 25 de Abril Bridge (9.7 kn) | tele |
 | A4 | Reposition: Slide into the head-on slot | 07:26:51 | 0:45 | Under way, past the 25 de Abril Bridge (9.6 kn) | — |
 | A5 | **Shot**: Head-on pull-back | 07:27:36 | 0:50 | Under way, past the 25 de Abril Bridge (9.6 kn) | wide |
@@ -47,29 +47,29 @@ Times are local (WET) on a representative morning, 2026-11-07. Ship times follow
 | A16 | **Stills**: Stills — ship passing Terreiro do Paço | 07:38:06 | 1:00 | Under way, past Cacilhas (6.8 kn) | wide |
 | A17 | Return: Return to Cacilhas | 07:39:06 | 2:20 | Under way, nearing Terreiro do Paço (6.3 kn) | — |
 | A18 | Landing: Landing | 07:41:26 | 0:25 | Under way, nearing Terreiro do Paço (5.8 kn) | — |
-| B0 | Preflight: Battery swap and pre-flight | 07:41:51 | 8:18 | Under way, nearing Jardim do Tabaco (approach) (4.1 kn) | — |
-| B1 | Takeoff: Take-off and hover check | 07:50:09 | 0:40 | Slowing to a stop off the berth (2.8 kn) | — |
-| B2 | Transit: Transit to the berth | 07:50:49 | 5:40 | Slowing to a stop off the berth (1.4 kn) | — |
-| B3 | **Shot**: Near-vertical — tugs push the ship alongside | 07:56:29 | 1:30 | Tugs pushing it sideways onto the quay (0.1 kn) | wide |
-| B4 | Reposition: Drop to the arc start off the bow | 07:57:59 | 0:40 | Tugs pushing it sideways onto the quay (0.4 kn) | — |
-| B5 | **Shot**: River-side arc, bow to stern | 07:58:39 | 2:20 | Tugs pushing it sideways onto the quay (0.7 kn) | wide |
-| B6 | Reposition: Run out to the tele position | 08:00:59 | 1:50 | Tugs pushing it sideways onto the quay (0.6 kn) | — |
-| B7 | **Shot**: Tele compression — ship stacked on Alfama and the castle | 08:02:49 | 1:30 | Tugs pushing it sideways onto the quay (0.1 kn) | tele |
-| B8 | Reposition: Close in beside the berthed ship | 08:04:19 | 2:10 | Alongside at Jardim do Tabaco (0.0 kn) | — |
-| B9 | **Shot**: Pull-back reveal to São Jorge castle | 08:06:29 | 1:15 | Alongside at Jardim do Tabaco (0.0 kn) | wide |
-| B10 | **Stills**: Stills — berthed ship, Alfama and castle | 08:07:44 | 0:50 | Alongside at Jardim do Tabaco (0.0 kn) | wide |
-| B11 | Return: Return to Cacilhas | 08:08:34 | 6:00 | Alongside at Jardim do Tabaco (0.0 kn) | — |
-| B12 | Landing: Landing | 08:14:34 | 0:25 | Alongside at Jardim do Tabaco (0.0 kn) | — |
+| B0 | Preflight: Battery swap and pre-flight | 07:41:51 | 11:33 | Slowing to a stop off the berth (2.7 kn) | — |
+| B1 | Takeoff: Take-off and hover check | 07:53:24 | 0:40 | Slowing to a stop off the berth (2.6 kn) | — |
+| B2 | Transit: Transit to the berth | 07:54:04 | 6:09 | Slowing to a stop off the berth (1.0 kn) | — |
+| B3 | **Shot**: Near-vertical — tugs push the ship alongside | 08:00:14 | 1:30 | Tugs pushing it sideways onto the quay (0.1 kn) | wide |
+| B4 | Reposition: Drop to the arc start off the bow | 08:01:44 | 0:40 | Tugs pushing it sideways onto the quay (0.4 kn) | — |
+| B5 | **Shot**: River-side arc, bow to stern | 08:02:24 | 2:20 | Tugs pushing it sideways onto the quay (0.7 kn) | wide |
+| B6 | Reposition: Run out to the tele position | 08:04:44 | 1:50 | Tugs pushing it sideways onto the quay (0.6 kn) | — |
+| B7 | **Shot**: Tele compression — ship stacked on Alfama and the castle | 08:06:34 | 1:30 | Tugs pushing it sideways onto the quay (0.1 kn) | tele |
+| B8 | Reposition: Close in beside the berthed ship | 08:08:04 | 2:10 | Alongside at Jardim do Tabaco (0.0 kn) | — |
+| B9 | **Shot**: Pull-back reveal to São Jorge castle | 08:10:14 | 1:15 | Alongside at Jardim do Tabaco (0.0 kn) | wide |
+| B10 | **Stills**: Stills — berthed ship, Alfama and castle | 08:11:29 | 0:50 | Alongside at Jardim do Tabaco (0.0 kn) | wide |
+| B11 | Return: Return to Cacilhas | 08:12:19 | 6:43 | Alongside at Jardim do Tabaco (0.0 kn) | — |
+| B12 | Landing: Landing | 08:19:01 | 0:25 | Alongside at Jardim do Tabaco (0.0 kn) | — |
 
-Key ship moments: under the bridge at 07:26:36, stopped off the berth at 07:56:19, alongside at 08:04:39.
+Key ship moments: under the bridge at 07:26:36, stopped off the berth at 08:00:04, alongside at 08:08:24.
 
 ## Flight A — Arrival of the moving ship
 
-Battery 1, filter ND8/PL, airborne 19:53. Every number below is read from shots.json.
+Battery 1, filter ND8/PL, airborne 19:54. Every number below is read from the ship's plan file.
 
 ### A0 — Pre-flight checks
 
-**07:14:58–07:21:58 (7:00).** Set the aircraft, cameras and safety settings once, before the ship appears.
+**07:14:57–07:21:57 (7:00).** Set the aircraft, cameras and safety settings once, before the ship appears.
 
 **Checklist**
 
@@ -88,7 +88,7 @@ Battery 1, filter ND8/PL, airborne 19:53. Every number below is read from shots.
 
 ### A1 — Take-off and hover check
 
-**07:21:58–07:22:38 (0:40).** Lift off, climb vertically to 10 m (at least 7 m is needed for precision landing), confirm a stable hover and the Home Point.
+**07:21:57–07:22:37 (0:40).** Lift off, climb vertically to 10 m (at least 7 m is needed for precision landing), confirm a stable hover and the Home Point.
 
 | Item | Value |
 | --- | --- |
@@ -98,7 +98,7 @@ Battery 1, filter ND8/PL, airborne 19:53. Every number below is read from shots.
 | Ground speed | 0.0 m/s |
 | Heading (camera direction) | 60° (ENE) → 285° (WNW) |
 | Gimbal pitch | 0° |
-| Distance to ship / closest to hull | 3640–3842 m / 3490 m |
+| Distance to ship / closest to hull | 3642–3845 m / 3492 m |
 | Flight mode | N (Normal) |
 | Lens | Wide — Hasselblad 28 mm eq., 4/3 CMOS |
 | Capture | standby (not recording) |
@@ -128,17 +128,17 @@ Battery 1, filter ND8/PL, airborne 19:53. Every number below is read from shots.
 
 ### A2 — Transit west to the tele position
 
-**07:22:38–07:25:21 (2:43).** Fly west along the south side of the channel to the tele position ahead of and starboard of the incoming ship.
+**07:22:37–07:25:21 (2:44).** Fly west along the south side of the channel to the tele position ahead of and starboard of the incoming ship.
 
 | Item | Value |
 | --- | --- |
 | Ship | Under way, nearing the 25 de Abril Bridge; 10.0 kn, heading 77° (ENE) |
-| Drone position | World (0, 0) → (-1672, 384) m east/north of the take-off point; 0–1716 m from home |
+| Drone position | World (0, 0) → (-1672, 402) m east/north of the take-off point; 0–1720 m from home |
 | Altitude above water | 30–50 m |
 | Ground speed | 0.0–13.5 m/s |
 | Heading (camera direction) | 285° (WNW) → 267° (W) |
 | Gimbal pitch | −5° to 0° |
-| Distance to ship / closest to hull | 1150–3640 m / 999 m |
+| Distance to ship / closest to hull | 1149–3642 m / 998 m |
 | Flight mode | N (Normal) |
 | Lens | Wide — Hasselblad 28 mm eq., 4/3 CMOS |
 | Capture | standby (not recording) |
@@ -152,9 +152,9 @@ Battery 1, filter ND8/PL, airborne 19:53. Every number below is read from shots.
 
 | Time | Left stick | Right stick |
 | --- | --- | --- |
-| +0:00 to +0:54 | centred | forward 63%, right (slide right) 8% |
-| +0:54 to +1:49 | centred | forward 82%, right (slide right) 11% |
-| +1:49 to +2:43 | centred | forward 63%, right (slide right) 10% |
+| +0:00 to +0:54 | centred | forward 63%, right (slide right) 9% |
+| +0:54 to +1:49 | centred | forward 81%, right (slide right) 12% |
+| +1:49 to +2:44 | centred | forward 63%, right (slide right) 10% |
 
 **Safety**
 
@@ -173,7 +173,7 @@ Battery 1, filter ND8/PL, airborne 19:53. Every number below is read from shots.
 | Item | Value |
 | --- | --- |
 | Ship | Under way, nearing the 25 de Abril Bridge; 9.7 kn, heading 74° (ENE) |
-| Drone position | Start 1129 m ahead of the ship's centre, 205 m to starboard → end 675 m ahead of the ship's centre, 223 m to starboard. World (-1672, 384) → (-1672, 384) m east/north of the take-off point |
+| Drone position | Start 1129 m ahead of the ship's centre, 205 m to starboard → end 675 m ahead of the ship's centre, 223 m to starboard. World (-1672, 402) → (-1672, 402) m east/north of the take-off point |
 | Altitude above water | 50 m |
 | Ground speed | 0.0 m/s |
 | Heading (camera direction) | 267° (W) → 276° (W) |
@@ -213,7 +213,7 @@ Battery 1, filter ND8/PL, airborne 19:53. Every number below is read from shots.
 | Item | Value |
 | --- | --- |
 | Ship | Under way, past the 25 de Abril Bridge; 9.6 kn, heading 74° (ENE) |
-| Drone position | Start 675 m ahead of the ship's centre, 223 m to starboard → end 300 m ahead of the ship's centre, 40 m to starboard. World (-1672, 384) → (-1872, 527) m east/north of the take-off point |
+| Drone position | Start 675 m ahead of the ship's centre, 223 m to starboard → end 300 m ahead of the ship's centre, 40 m to starboard. World (-1672, 402) → (-1872, 545) m east/north of the take-off point |
 | Altitude above water | 25–50 m |
 | Ground speed | 0.0–9.0 m/s |
 | Heading (camera direction) | 276° (W) → 267° (W) |
@@ -252,7 +252,7 @@ Battery 1, filter ND8/PL, airborne 19:53. Every number below is read from shots.
 | Item | Value |
 | --- | --- |
 | Ship | Under way, past the 25 de Abril Bridge; 9.6 kn, heading 73° (ENE) |
-| Drone position | Start 300 m ahead of the ship's centre, 40 m to starboard → end 290 m ahead of the ship's centre, 40 m to starboard. World (-1872, 527) → (-1652, 618) m east/north of the take-off point |
+| Drone position | Start 300 m ahead of the ship's centre, 40 m to starboard → end 290 m ahead of the ship's centre, 40 m to starboard. World (-1872, 545) → (-1652, 636) m east/north of the take-off point |
 | Altitude above water | 21–25 m |
 | Ground speed | 2.4–7.2 m/s |
 | Heading (camera direction) | 267° (W) → 267° (W) |
@@ -293,7 +293,7 @@ Battery 1, filter ND8/PL, airborne 19:53. Every number below is read from shots.
 | Item | Value |
 | --- | --- |
 | Ship | Under way, past the 25 de Abril Bridge; 9.6 kn, heading 72° (ENE) |
-| Drone position | Start 290 m ahead of the ship's centre, 40 m to starboard → end 344 m ahead of the ship's centre, 241 m to starboard. World (-1652, 618) → (-1404, 507) m east/north of the take-off point |
+| Drone position | Start 290 m ahead of the ship's centre, 40 m to starboard → end 344 m ahead of the ship's centre, 241 m to starboard. World (-1652, 636) → (-1404, 524) m east/north of the take-off point |
 | Altitude above water | 22–40 m |
 | Ground speed | 6.1–11.3 m/s |
 | Heading (camera direction) | 267° (W) → 298° (WNW) |
@@ -332,7 +332,7 @@ Battery 1, filter ND8/PL, airborne 19:53. Every number below is read from shots.
 | Item | Value |
 | --- | --- |
 | Ship | Under way, nearing Santos; 9.6 kn, heading 72° (ENE) |
-| Drone position | Start 344 m ahead of the ship's centre, 241 m to starboard → end 294 m ahead of the ship's centre, 251 m to starboard. World (-1404, 507) → (-1179, 613) m east/north of the take-off point |
+| Drone position | Start 344 m ahead of the ship's centre, 241 m to starboard → end 294 m ahead of the ship's centre, 251 m to starboard. World (-1404, 524) → (-1179, 631) m east/north of the take-off point |
 | Altitude above water | 40–42 m |
 | Ground speed | 3.2–6.1 m/s |
 | Heading (camera direction) | 298° (WNW) → 305° (NW) |
@@ -371,7 +371,7 @@ Battery 1, filter ND8/PL, airborne 19:53. Every number below is read from shots.
 | Item | Value |
 | --- | --- |
 | Ship | Under way, nearing Santos; 9.4 kn, heading 71° (ENE) |
-| Drone position | Start 294 m ahead of the ship's centre, 251 m to starboard → end 70 m ahead of the ship's centre, 80 m to starboard. World (-1179, 613) → (-1270, 786) m east/north of the take-off point |
+| Drone position | Start 294 m ahead of the ship's centre, 251 m to starboard → end 70 m ahead of the ship's centre, 80 m to starboard. World (-1179, 631) → (-1270, 804) m east/north of the take-off point |
 | Altitude above water | 12–40 m |
 | Ground speed | 2.2–8.4 m/s |
 | Heading (camera direction) | 305° (NW) → 300° (WNW) |
@@ -410,7 +410,7 @@ Battery 1, filter ND8/PL, airborne 19:53. Every number below is read from shots.
 | Item | Value |
 | --- | --- |
 | Ship | Under way, nearing Santos; 9.2 kn, heading 71° (ENE) |
-| Drone position | Start 70 m ahead of the ship's centre, 80 m to starboard → end 70 m behind the ship's centre, 80 m to starboard. World (-1270, 786) → (-1140, 849) m east/north of the take-off point |
+| Drone position | Start 70 m ahead of the ship's centre, 80 m to starboard → end 70 m behind the ship's centre, 80 m to starboard. World (-1270, 804) → (-1140, 866) m east/north of the take-off point |
 | Altitude above water | 12 m |
 | Ground speed | 2.2–3.0 m/s |
 | Heading (camera direction) | 300° (WNW) → 22° (NNE) |
@@ -451,7 +451,7 @@ Battery 1, filter ND8/PL, airborne 19:53. Every number below is read from shots.
 | Item | Value |
 | --- | --- |
 | Ship | Under way, nearing Santos; 8.9 kn, heading 71° (ENE) |
-| Drone position | Start 70 m behind the ship's centre, 80 m to starboard → end 20 m behind the ship's centre, 150 m to starboard. World (-1140, 849) → (-876, 868) m east/north of the take-off point |
+| Drone position | Start 70 m behind the ship's centre, 80 m to starboard → end 20 m behind the ship's centre, 150 m to starboard. World (-1140, 866) → (-876, 886) m east/north of the take-off point |
 | Altitude above water | 11–96 m |
 | Ground speed | 3.0–9.8 m/s |
 | Heading (camera direction) | 22° (NNE) → 350° (N) |
@@ -490,7 +490,7 @@ Battery 1, filter ND8/PL, airborne 19:53. Every number below is read from shots.
 | Item | Value |
 | --- | --- |
 | Ship | Under way, past Santos; 8.7 kn, heading 71° (ENE) |
-| Drone position | Start 20 m behind the ship's centre, 150 m to starboard → end 270 m ahead of the ship's centre, 130 m to starboard. World (-876, 868) → (-438, 1037) m east/north of the take-off point |
+| Drone position | Start 20 m behind the ship's centre, 150 m to starboard → end 270 m ahead of the ship's centre, 130 m to starboard. World (-876, 886) → (-438, 1054) m east/north of the take-off point |
 | Altitude above water | 25–95 m |
 | Ground speed | 9.6–13.1 m/s |
 | Heading (camera direction) | 350° (N) → 295° (WNW) |
@@ -529,7 +529,7 @@ Battery 1, filter ND8/PL, airborne 19:53. Every number below is read from shots.
 | Item | Value |
 | --- | --- |
 | Ship | Under way, past Santos; 8.6 kn, heading 71° (ENE) |
-| Drone position | Start 270 m ahead of the ship's centre, 130 m to starboard → end 270 m ahead of the ship's centre, 130 m to port. World (-438, 1037) → (-351, 1326) m east/north of the take-off point |
+| Drone position | Start 270 m ahead of the ship's centre, 130 m to starboard → end 270 m ahead of the ship's centre, 130 m to port. World (-438, 1054) → (-351, 1344) m east/north of the take-off point |
 | Altitude above water | 21–25 m |
 | Ground speed | 4.8–9.6 m/s |
 | Heading (camera direction) | 295° (WNW) → 208° (SSW) |
@@ -569,7 +569,7 @@ Battery 1, filter ND8/PL, airborne 19:53. Every number below is read from shots.
 | Item | Value |
 | --- | --- |
 | Ship | Under way, nearing Cacilhas; 8.2 kn, heading 72° (ENE) |
-| Drone position | Start 270 m ahead of the ship's centre, 130 m to port → end 420 m behind the ship's centre, 60 m to port. World (-351, 1326) → (-636, 1133) m east/north of the take-off point |
+| Drone position | Start 270 m ahead of the ship's centre, 130 m to port → end 420 m behind the ship's centre, 60 m to port. World (-351, 1344) → (-636, 1151) m east/north of the take-off point |
 | Altitude above water | 25–100 m |
 | Ground speed | 3.3–10.6 m/s |
 | Heading (camera direction) | 208° (SSW) → 79° (E) |
@@ -608,7 +608,7 @@ Battery 1, filter ND8/PL, airborne 19:53. Every number below is read from shots.
 | Item | Value |
 | --- | --- |
 | Ship | Under way, nearing Cacilhas; 7.7 kn, heading 74° (ENE) |
-| Drone position | Start 420 m behind the ship's centre, 60 m to port → end 400 m behind the ship's centre, 20 m to port. World (-636, 1133) → (-414, 1152) m east/north of the take-off point |
+| Drone position | Start 420 m behind the ship's centre, 60 m to port → end 400 m behind the ship's centre, 20 m to port. World (-636, 1151) → (-414, 1170) m east/north of the take-off point |
 | Altitude above water | 100–110 m |
 | Ground speed | 3.1–6.8 m/s |
 | Heading (camera direction) | 79° (E) → 76° (ENE) |
@@ -647,12 +647,12 @@ Battery 1, filter ND8/PL, airborne 19:53. Every number below is read from shots.
 | Item | Value |
 | --- | --- |
 | Ship | Under way, past Cacilhas; 7.1 kn, heading 74° (ENE) |
-| Drone position | Start 400 m behind the ship's centre, 20 m to port → end 49 m ahead of the ship's centre, 481 m to starboard. World (-414, 1152) → (624, 934) m east/north of the take-off point |
+| Drone position | Start 400 m behind the ship's centre, 20 m to port → end 49 m ahead of the ship's centre, 481 m to starboard. World (-414, 1170) → (623, 952) m east/north of the take-off point |
 | Altitude above water | 110–120 m |
-| Ground speed | 0.0–13.3 m/s |
+| Ground speed | 0.0–13.2 m/s |
 | Heading (camera direction) | 76° (ENE) → 337° (NNW) |
 | Gimbal pitch | −12° to −8° |
-| Distance to ship / closest to hull | 370–486 m / 221 m |
+| Distance to ship / closest to hull | 370–485 m / 221 m |
 | Flight mode | N (Normal) |
 | Lens | Wide — Hasselblad 28 mm eq., 4/3 CMOS |
 | Capture | standby (not recording) |
@@ -685,12 +685,12 @@ Battery 1, filter ND8/PL, airborne 19:53. Every number below is read from shots.
 | Item | Value |
 | --- | --- |
 | Ship | Under way, past Cacilhas; 6.8 kn, heading 73° (ENE) |
-| Drone position | Start 49 m ahead of the ship's centre, 481 m to starboard → end 168 m behind the ship's centre, 478 m to starboard. World (624, 934) → (624, 934) m east/north of the take-off point |
+| Drone position | Start 49 m ahead of the ship's centre, 481 m to starboard → end 168 m behind the ship's centre, 478 m to starboard. World (623, 952) → (623, 952) m east/north of the take-off point |
 | Altitude above water | 120 m |
 | Ground speed | 0.0 m/s |
 | Heading (camera direction) | 337° (NNW) → 2° (N) |
-| Gimbal pitch | −10° |
-| Distance to ship / closest to hull | 481–506 m / 459 m |
+| Gimbal pitch | −11° to −10° |
+| Distance to ship / closest to hull | 481–507 m / 459 m |
 | Flight mode | N (Normal) |
 | Lens | Wide — Hasselblad 28 mm eq., 4/3 CMOS |
 | Capture | 100 MP DNG (12288×8192), AEB 5 × 0.7 EV |
@@ -724,12 +724,12 @@ Battery 1, filter ND8/PL, airborne 19:53. Every number below is read from shots.
 | Item | Value |
 | --- | --- |
 | Ship | Under way, nearing Terreiro do Paço; 6.3 kn, heading 71° (ENE) |
-| Drone position | World (624, 934) → (0, 0) m east/north of the take-off point; 0–1124 m from home |
+| Drone position | World (623, 952) → (0, 0) m east/north of the take-off point; 0–1138 m from home |
 | Altitude above water | 15–120 m |
-| Ground speed | 0.0–12.0 m/s |
+| Ground speed | 0.0–12.2 m/s |
 | Heading (camera direction) | 2° (N) → 200° (SSW) |
 | Gimbal pitch | −90° to −10° |
-| Distance to ship / closest to hull | 506–1911 m / 459 m |
+| Distance to ship / closest to hull | 507–1926 m / 460 m |
 | Flight mode | N (Normal) |
 | Lens | Wide — Hasselblad 28 mm eq., 4/3 CMOS |
 | Capture | standby (not recording) |
@@ -743,8 +743,8 @@ Battery 1, filter ND8/PL, airborne 19:53. Every number below is read from shots.
 
 | Time | Left stick | Right stick |
 | --- | --- | --- |
-| +0:00 to +0:47 | down (descend) 10%, left (yaw left) 5.7% (≈3.4°/s) | forward 49%, right (slide right) 8% |
-| +0:47 to +1:33 | down (descend) 13% | forward 72%, right (slide right) 18% |
+| +0:00 to +0:47 | down (descend) 10%, left (yaw left) 5.7% (≈3.4°/s) | forward 50%, right (slide right) 7% |
+| +0:47 to +1:33 | down (descend) 13% | forward 73%, right (slide right) 17% |
 | +1:33 to +2:20 | down (descend) 14% | forward 26%, right (slide right) 6% |
 
 **Safety**
@@ -769,7 +769,7 @@ Battery 1, filter ND8/PL, airborne 19:53. Every number below is read from shots.
 | Ground speed | 0.0 m/s |
 | Heading (camera direction) | 200° (SSW) → 200° (SSW) |
 | Gimbal pitch | −90° |
-| Distance to ship / closest to hull | 1911–1973 m / 1779 m |
+| Distance to ship / closest to hull | 1926–1987 m / 1795 m |
 | Flight mode | N (Normal) |
 | Lens | Wide — Hasselblad 28 mm eq., 4/3 CMOS |
 | Capture | standby (not recording) |
@@ -798,11 +798,11 @@ Battery 1, filter ND8/PL, airborne 19:53. Every number below is read from shots.
 
 ## Flight B — Berthing and the ship alongside
 
-Battery 2, filter ND8/PL, airborne 24:50. Every number below is read from shots.json.
+Battery 2, filter ND8/PL, airborne 26:02. Every number below is read from the ship's plan file.
 
 ### B0 — Battery swap and pre-flight
 
-**07:41:51–07:50:09 (8:18).** Swap battery, check footage and settings, keep ND8/PL fitted.
+**07:41:51–07:53:24 (11:33).** Swap battery, check footage and settings, keep ND8/PL fitted.
 
 **Checklist**
 
@@ -816,17 +816,17 @@ Battery 2, filter ND8/PL, airborne 24:50. Every number below is read from shots.
 
 ### B1 — Take-off and hover check
 
-**07:50:09–07:50:49 (0:40).** Lift off and climb to 60 m.
+**07:53:24–07:54:04 (0:40).** Lift off and climb to 60 m.
 
 | Item | Value |
 | --- | --- |
-| Ship | Slowing to a stop off the berth; 2.8 kn, heading 51° (NE) |
+| Ship | Slowing to a stop off the berth; 2.6 kn, heading 43° (NE) |
 | Drone position | World (0, 0) → (0, 0) m east/north of the take-off point; 0 m from home |
 | Altitude above water | 2–60 m |
 | Ground speed | 0.0 m/s |
 | Heading (camera direction) | 40° (NE) → 40° (NE) |
 | Gimbal pitch | 0° |
-| Distance to ship / closest to hull | 2967–3024 m / 2816 m |
+| Distance to ship / closest to hull | 3238–3290 m / 3088 m |
 | Flight mode | N (Normal) |
 | Lens | Wide — Hasselblad 28 mm eq., 4/3 CMOS |
 | Capture | standby (not recording) |
@@ -855,17 +855,17 @@ Battery 2, filter ND8/PL, airborne 24:50. Every number below is read from shots.
 
 ### B2 — Transit to the berth
 
-**07:50:49–07:56:29 (5:40).** Transit north-east across the river to the berth.
+**07:54:04–08:00:14 (6:09).** Transit north-east across the river to the berth.
 
 | Item | Value |
 | --- | --- |
-| Ship | Slowing to a stop off the berth; 1.4 kn, heading 49° (NE) |
-| Drone position | World (0, 0) → (2289, 2314) m east/north of the take-off point; 0–3255 m from home |
+| Ship | Slowing to a stop off the berth; 1.0 kn, heading 40° (NE) |
+| Drone position | World (0, 0) → (2418, 2533) m east/north of the take-off point; 0–3502 m from home |
 | Altitude above water | 60–120 m |
-| Ground speed | 0.0–14.1 m/s |
-| Heading (camera direction) | 40° (NE) → 318° (NW) |
+| Ground speed | 0.0–13.9 m/s |
+| Heading (camera direction) | 40° (NE) → 310° (NW) |
 | Gimbal pitch | −47° to 0° |
-| Distance to ship / closest to hull | 85–3030 m / 66 m |
+| Distance to ship / closest to hull | 85–3296 m / 66 m |
 | Flight mode | N (Normal) |
 | Lens | Wide — Hasselblad 28 mm eq., 4/3 CMOS |
 | Capture | standby (not recording) |
@@ -879,9 +879,9 @@ Battery 2, filter ND8/PL, airborne 24:50. Every number below is read from shots.
 
 | Time | Left stick | Right stick |
 | --- | --- | --- |
-| +0:00 to +1:53 | centred | forward 67%, right (slide right) 8% |
-| +1:53 to +3:47 | up (climb) 3% | forward 83%, right (slide right) 10% |
-| +3:47 to +5:40 | left (yaw left) 1.2% (≈0.7°/s) | forward 43%, right (slide right) 6% |
+| +0:00 to +2:03 | centred | forward 66%, right (slide right) 6% |
+| +2:03 to +4:06 | centred | forward 82%, right (slide right) 8% |
+| +4:06 to +6:09 | left (yaw left) 1.2% (≈0.7°/s) | forward 45%, right (slide right) 6% |
 
 **Safety**
 
@@ -895,15 +895,15 @@ Battery 2, filter ND8/PL, airborne 24:50. Every number below is read from shots.
 
 ### B3 — Near-vertical — tugs push the ship alongside
 
-**07:56:29–07:57:59 (1:30).** High, steep view from outboard of the starboard rail: tugs, the closing gap and the quay. Drone stays over water, never over the decks.
+**08:00:14–08:01:44 (1:30).** High, steep view from outboard of the starboard rail: tugs, the closing gap and the quay. Drone stays over water, never over the decks.
 
 | Item | Value |
 | --- | --- |
-| Ship | Tugs pushing it sideways onto the quay; 0.1 kn, heading 48° (NE) |
-| Drone position | Start 0 m ahead of the ship's centre, 85 m to starboard → end 0 m ahead of the ship's centre, 85 m to starboard. World (2289, 2314) → (2285, 2318) m east/north of the take-off point |
+| Ship | Tugs pushing it sideways onto the quay; 0.1 kn, heading 40° (NE) |
+| Drone position | Start 0 m ahead of the ship's centre, 85 m to starboard → end 0 m ahead of the ship's centre, 85 m to starboard. World (2418, 2533) → (2414, 2537) m east/north of the take-off point |
 | Altitude above water | 120 m |
 | Ground speed | 0.0 m/s |
-| Heading (camera direction) | 318° (NW) → 318° (NW) |
+| Heading (camera direction) | 310° (NW) → 310° (NW) |
 | Gimbal pitch | −47° |
 | Distance to ship / closest to hull | 83–85 m / 64 m |
 | Flight mode | N (Normal) |
@@ -935,15 +935,15 @@ Battery 2, filter ND8/PL, airborne 24:50. Every number below is read from shots.
 
 ### B4 — Drop to the arc start off the bow
 
-**07:57:59–07:58:39 (0:40).** Descend to 55 m and move to the arc start off the bow.
+**08:01:44–08:02:24 (0:40).** Descend to 55 m and move to the arc start off the bow.
 
 | Item | Value |
 | --- | --- |
-| Ship | Tugs pushing it sideways onto the quay; 0.4 kn, heading 48° (NE) |
-| Drone position | Start 0 m ahead of the ship's centre, 85 m to starboard → end 216 m ahead of the ship's centre, 79 m to starboard. World (2285, 2318) → (2437, 2472) m east/north of the take-off point |
+| Ship | Tugs pushing it sideways onto the quay; 0.4 kn, heading 40° (NE) |
+| Drone position | Start 0 m ahead of the ship's centre, 85 m to starboard → end 216 m ahead of the ship's centre, 79 m to starboard. World (2414, 2537) → (2540, 2713) m east/north of the take-off point |
 | Altitude above water | 55–120 m |
 | Ground speed | 0.0–9.2 m/s |
-| Heading (camera direction) | 318° (NW) → 248° (WSW) |
+| Heading (camera direction) | 310° (NW) → 240° (WSW) |
 | Gimbal pitch | −47° to −6° |
 | Distance to ship / closest to hull | 85–230 m / 53 m |
 | Flight mode | N (Normal) |
@@ -973,17 +973,17 @@ Battery 2, filter ND8/PL, airborne 24:50. Every number below is read from shots.
 
 ### B5 — River-side arc, bow to stern
 
-**07:58:39–08:00:59 (2:20).** 140° arc about 230 m from the ship's centre on the river side, camera on the ship's centre; background turns from Alfama to the Baixa.
+**08:02:24–08:04:44 (2:20).** 140° arc about 230 m from the ship's centre on the river side, camera on the ship's centre; background turns from Alfama to the Baixa.
 
 | Item | Value |
 | --- | --- |
-| Ship | Tugs pushing it sideways onto the quay; 0.7 kn, heading 48° (NE) |
-| Drone position | Start 216 m ahead of the ship's centre, 79 m to starboard → end 216 m behind the ship's centre, 79 m to starboard. World (2437, 2472) → (2082, 2221) m east/north of the take-off point |
+| Ship | Tugs pushing it sideways onto the quay; 0.7 kn, heading 40° (NE) |
+| Drone position | Start 216 m ahead of the ship's centre, 79 m to starboard → end 216 m behind the ship's centre, 79 m to starboard. World (2540, 2713) → (2228, 2410) m east/north of the take-off point |
 | Altitude above water | 50–56 m |
-| Ground speed | 0.4–8.9 m/s |
-| Heading (camera direction) | 248° (WSW) → 28° (NNE) |
+| Ground speed | 0.6–8.9 m/s |
+| Heading (camera direction) | 240° (WSW) → 20° (NNE) |
 | Gimbal pitch | −6° to −3° |
-| Distance to ship / closest to hull | 225–240 m / 88 m |
+| Distance to ship / closest to hull | 226–240 m / 89 m |
 | Flight mode | N (Normal) |
 | Lens | Wide — Hasselblad 28 mm eq., 4/3 CMOS |
 | Capture | 4K UHD 3840×2160 @ 60 fps |
@@ -1014,17 +1014,17 @@ Battery 2, filter ND8/PL, airborne 24:50. Every number below is read from shots.
 
 ### B6 — Run out to the tele position
 
-**08:00:59–08:02:49 (1:50).** Run out over the river to the tele position.
+**08:04:44–08:06:34 (1:50).** Run out over the river to the tele position.
 
 | Item | Value |
 | --- | --- |
-| Ship | Tugs pushing it sideways onto the quay; 0.6 kn, heading 48° (NE) |
-| Drone position | Start 216 m behind the ship's centre, 79 m to starboard → end 321 m ahead of the ship's centre, 833 m to starboard. World (2082, 2221) → (2964, 2036) m east/north of the take-off point |
+| Ship | Tugs pushing it sideways onto the quay; 0.6 kn, heading 40° (NE) |
+| Drone position | Start 216 m behind the ship's centre, 79 m to starboard → end 377 m ahead of the ship's centre, 810 m to starboard. World (2228, 2410) → (3146, 2421) m east/north of the take-off point |
 | Altitude above water | 40–55 m |
-| Ground speed | 0.0–13.0 m/s |
-| Heading (camera direction) | 28° (NNE) → 297° (WNW) |
+| Ground speed | 0.0–13.3 m/s |
+| Heading (camera direction) | 20° (NNE) → 285° (WNW) |
 | Gimbal pitch | −6° to −1° |
-| Distance to ship / closest to hull | 222–893 m / 89 m |
+| Distance to ship / closest to hull | 218–893 m / 89 m |
 | Flight mode | N (Normal) |
 | Lens | Tele — 168 mm eq., 1/1.5-in CMOS |
 | Capture | standby (not recording) |
@@ -1038,8 +1038,8 @@ Battery 2, filter ND8/PL, airborne 24:50. Every number below is read from shots.
 
 | Time | Left stick | Right stick |
 | --- | --- | --- |
-| +0:00 to +0:37 | left (yaw left) 1.5% (≈0.9°/s) | right (slide right) 60% |
-| +0:37 to +1:13 | down (descend) 3%, left (yaw left) 2.1% (≈1.2°/s) | back (fly backwards) 48%, right (slide right) 60% |
+| +0:00 to +0:37 | left (yaw left) 1.5% (≈0.9°/s) | forward 4%, right (slide right) 61% |
+| +0:37 to +1:13 | down (descend) 3%, left (yaw left) 2.1% (≈1.3°/s) | back (fly backwards) 47%, right (slide right) 62% |
 | +1:13 to +1:50 | left (yaw left) 0.6% (≈0.4°/s) | back (fly backwards) 22%, right (slide right) 9% |
 
 **Safety**
@@ -1052,17 +1052,17 @@ Battery 2, filter ND8/PL, airborne 24:50. Every number below is read from shots.
 
 ### B7 — Tele compression — ship stacked on Alfama and the castle
 
-**08:02:49–08:04:19 (1:30).** 168 mm from 900 m: the ship's superstructure layered against Alfama with São Jorge castle above; video then 50 MP stills.
+**08:06:34–08:08:04 (1:30).** 168 mm from 900 m: the ship's superstructure layered against Alfama with São Jorge castle above; video then 50 MP stills.
 
 | Item | Value |
 | --- | --- |
-| Ship | Tugs pushing it sideways onto the quay; 0.1 kn, heading 48° (NE) |
-| Drone position | Start 321 m ahead of the ship's centre, 833 m to starboard → end 321 m ahead of the ship's centre, 841 m to starboard. World (2964, 2036) → (2964, 2036) m east/north of the take-off point |
+| Ship | Tugs pushing it sideways onto the quay; 0.1 kn, heading 40° (NE) |
+| Drone position | Start 377 m ahead of the ship's centre, 810 m to starboard → end 377 m ahead of the ship's centre, 817 m to starboard. World (3146, 2421) → (3146, 2421) m east/north of the take-off point |
 | Altitude above water | 40 m |
 | Ground speed | 0.0 m/s |
-| Heading (camera direction) | 297° (WNW) → 298° (WNW) |
+| Heading (camera direction) | 285° (WNW) → 285° (WNW) |
 | Gimbal pitch | −1° |
-| Distance to ship / closest to hull | 893–900 m / 832 m |
+| Distance to ship / closest to hull | 893–900 m / 823 m |
 | Flight mode | N (Normal) |
 | Lens | Tele — 168 mm eq., 1/1.5-in CMOS |
 | Capture | 4K UHD 3840×2160 @ 60 fps |
@@ -1091,15 +1091,15 @@ Battery 2, filter ND8/PL, airborne 24:50. Every number below is read from shots.
 
 ### B8 — Close in beside the berthed ship
 
-**08:04:19–08:06:29 (2:10).** Return to a low slot beside the hull for the reveal.
+**08:08:04–08:10:14 (2:10).** Return to a low slot beside the hull for the reveal.
 
 | Item | Value |
 | --- | --- |
-| Ship | Alongside at Jardim do Tabaco; 0.0 kn, heading 48° (NE) |
-| Drone position | Start 321 m ahead of the ship's centre, 841 m to starboard → end 10 m ahead of the ship's centre, 75 m to starboard. World (2964, 2036) → (2223, 2403) m east/north of the take-off point |
+| Ship | Alongside at Jardim do Tabaco; 0.0 kn, heading 40° (NE) |
+| Drone position | Start 377 m ahead of the ship's centre, 817 m to starboard → end 10 m ahead of the ship's centre, 75 m to starboard. World (3146, 2421) → (2340, 2611) m east/north of the take-off point |
 | Altitude above water | 20–40 m |
 | Ground speed | 0.0–11.9 m/s |
-| Heading (camera direction) | 298° (WNW) → 299° (WNW) |
+| Heading (camera direction) | 285° (WNW) → 286° (WNW) |
 | Gimbal pitch | −1° to 4° |
 | Distance to ship / closest to hull | 76–900 m / 56 m |
 | Flight mode | N (Normal) |
@@ -1115,7 +1115,7 @@ Battery 2, filter ND8/PL, airborne 24:50. Every number below is read from shots.
 
 | Time | Left stick | Right stick |
 | --- | --- | --- |
-| +0:00 to +0:43 | centred | forward 26% |
+| +0:00 to +0:43 | centred | forward 27% |
 | +0:43 to +1:27 | down (descend) 4% | forward 74% |
 | +1:27 to +2:10 | centred | forward 26% |
 
@@ -1130,15 +1130,15 @@ Battery 2, filter ND8/PL, airborne 24:50. Every number below is read from shots.
 
 ### B9 — Pull-back reveal to São Jorge castle
 
-**08:06:29–08:07:44 (1:15).** Start low beside the hull, pull back and climb away from the castle bearing: the ship, then Alfama, then the castle fill the frame.
+**08:10:14–08:11:29 (1:15).** Start low beside the hull, pull back and climb away from the castle bearing: the ship, then Alfama, then the castle fill the frame.
 
 | Item | Value |
 | --- | --- |
-| Ship | Alongside at Jardim do Tabaco; 0.0 kn, heading 48° (NE) |
-| Drone position | Start 10 m ahead of the ship's centre, 75 m to starboard → end 164 m ahead of the ship's centre, 430 m to starboard. World (2223, 2403) → (2574, 2239) m east/north of the take-off point |
+| Ship | Alongside at Jardim do Tabaco; 0.0 kn, heading 40° (NE) |
+| Drone position | Start 10 m ahead of the ship's centre, 75 m to starboard → end 193 m ahead of the ship's centre, 418 m to starboard. World (2340, 2611) → (2720, 2534) m east/north of the take-off point |
 | Altitude above water | 20–110 m |
-| Ground speed | 0.0–8.4 m/s |
-| Heading (camera direction) | 299° (WNW) → 298° (WNW) |
+| Ground speed | 0.0–8.5 m/s |
+| Heading (camera direction) | 286° (WNW) → 285° (WNW) |
 | Gimbal pitch | −10° to 4° |
 | Distance to ship / closest to hull | 76–460 m / 56 m |
 | Flight mode | N (Normal) |
@@ -1170,21 +1170,21 @@ Battery 2, filter ND8/PL, airborne 24:50. Every number below is read from shots.
 
 ### B10 — Stills — berthed ship, Alfama and castle
 
-**08:07:44–08:08:34 (0:50).** 100 MP DNG AEB 5 at 0.7 EV from the reveal's end point; then 48 MP on the 70 mm.
+**08:11:29–08:12:19 (0:50).** 100 MP DNG AEB 5 at 0.7 EV from the reveal's end point; then 48 MP on the 70 mm.
 
 | Item | Value |
 | --- | --- |
-| Ship | Alongside at Jardim do Tabaco; 0.0 kn, heading 48° (NE) |
-| Drone position | Start 164 m ahead of the ship's centre, 430 m to starboard → end 164 m ahead of the ship's centre, 430 m to starboard. World (2574, 2239) → (2574, 2239) m east/north of the take-off point |
+| Ship | Alongside at Jardim do Tabaco; 0.0 kn, heading 40° (NE) |
+| Drone position | Start 193 m ahead of the ship's centre, 418 m to starboard → end 193 m ahead of the ship's centre, 418 m to starboard. World (2720, 2534) → (2720, 2534) m east/north of the take-off point |
 | Altitude above water | 110 m |
 | Ground speed | 0.0 m/s |
-| Heading (camera direction) | 298° (WNW) → 298° (WNW) |
+| Heading (camera direction) | 285° (WNW) → 285° (WNW) |
 | Gimbal pitch | −10° |
-| Distance to ship / closest to hull | 460 m / 411 m |
+| Distance to ship / closest to hull | 460 m / 401 m |
 | Flight mode | N (Normal) |
 | Lens | Wide — Hasselblad 28 mm eq., 4/3 CMOS |
 | Capture | 100 MP DNG (12288×8192), AEB 5 × 0.7 EV |
-| Shutter / ISO / aperture | 1/120 s (180°) / ISO 100 / f/2.8 |
+| Shutter / ISO / aperture | 1/120 s (180°) / ISO 100 / f/4.0 |
 | ND filter | ND8/PL |
 | White balance | 5600 K, fixed, identical on all three cameras |
 | Colour profile | DNG (RAW) |
@@ -1209,17 +1209,17 @@ Battery 2, filter ND8/PL, airborne 24:50. Every number below is read from shots.
 
 ### B11 — Return to Cacilhas
 
-**08:08:34–08:14:34 (6:00).** Return at 120 m across the river to Cacilhas.
+**08:12:19–08:19:01 (6:43).** Return at 120 m across the river to Cacilhas.
 
 | Item | Value |
 | --- | --- |
-| Ship | Alongside at Jardim do Tabaco; 0.0 kn, heading 48° (NE) |
-| Drone position | World (2574, 2239) → (0, 0) m east/north of the take-off point; 0–3412 m from home |
+| Ship | Alongside at Jardim do Tabaco; 0.0 kn, heading 40° (NE) |
+| Drone position | World (2720, 2534) → (0, 0) m east/north of the take-off point; 0–3717 m from home |
 | Altitude above water | 15–120 m |
-| Ground speed | 0.0–14.7 m/s |
-| Heading (camera direction) | 298° (WNW) → 220° (SW) |
+| Ground speed | 0.0–14.0 m/s |
+| Heading (camera direction) | 285° (WNW) → 220° (SW) |
 | Gimbal pitch | −90° to 0° |
-| Distance to ship / closest to hull | 434–3272 m / 411 m |
+| Distance to ship / closest to hull | 392–3494 m / 354 m |
 | Flight mode | N (Normal) |
 | Lens | Wide — Hasselblad 28 mm eq., 4/3 CMOS |
 | Capture | standby (not recording) |
@@ -1233,13 +1233,13 @@ Battery 2, filter ND8/PL, airborne 24:50. Every number below is read from shots.
 
 | Time | Left stick | Right stick |
 | --- | --- | --- |
-| +0:00 to +2:00 | left (yaw left) 1.1% (≈0.6°/s) | forward 52%, right (slide right) 5% |
-| +2:00 to +4:00 | down (descend) 5% | forward 86%, right (slide right) 14% |
-| +4:00 to +6:00 | down (descend) 6% | forward 48%, right (slide right) 8% |
+| +0:00 to +2:14 | left (yaw left) 0.8% (≈0.5°/s) | forward 52%, right (slide right) 4% |
+| +2:14 to +4:28 | down (descend) 5% | forward 83%, right (slide right) 10% |
+| +4:28 to +6:42 | down (descend) 6% | forward 48%, right (slide right) 6% |
 
 **Safety**
 
-- Longest leg of the mission (about 3 km): watch the headwind estimate in DJI Fly
+- Longest leg of the mission (about 3.7 km): watch the headwind estimate in DJI Fly
 
 **Abort if**
 
@@ -1248,17 +1248,17 @@ Battery 2, filter ND8/PL, airborne 24:50. Every number below is read from shots.
 
 ### B12 — Landing
 
-**08:14:34–08:14:59 (0:25).** Land on the take-off spot.
+**08:19:01–08:19:26 (0:25).** Land on the take-off spot.
 
 | Item | Value |
 | --- | --- |
-| Ship | Alongside at Jardim do Tabaco; 0.0 kn, heading 48° (NE) |
+| Ship | Alongside at Jardim do Tabaco; 0.0 kn, heading 40° (NE) |
 | Drone position | World (0, 0) → (0, 0) m east/north of the take-off point; 0 m from home |
 | Altitude above water | 2–15 m |
 | Ground speed | 0.0 m/s |
 | Heading (camera direction) | 220° (SW) → 220° (SW) |
 | Gimbal pitch | −90° |
-| Distance to ship / closest to hull | 3272 m / 3121 m |
+| Distance to ship / closest to hull | 3494 m / 3344 m |
 | Flight mode | N (Normal) |
 | Lens | Wide — Hasselblad 28 mm eq., 4/3 CMOS |
 | Capture | standby (not recording) |
@@ -1289,7 +1289,7 @@ Battery 2, filter ND8/PL, airborne 24:50. Every number below is read from shots.
 
 **One source.** `tools/generate_shots.py` defines the ship's track and every drone keyframe, and writes `src/data/ships/<ship>.json`. `tools/build_storyboard.py` writes this storyboard from that file, and the Phase 3 simulation loads the same file. Edit the plan in one place only. `tools/check_shots.py` re-checks the file: stick range, 120 m ceiling, 40 m hull clearance, phase continuity, and that every card in this document matches the JSON.
 
-**Paths.** Keyframes are joined by a cubic Hermite curve through time. Each interior key's tangent is (next − previous) / (time between them); the curve stops dead at keys marked `stop`. Position, heading and gimbal all use this rule, and so does the ship. Shots that follow the ship were designed as offsets from it (metres ahead and to starboard) and converted to world positions at generation time.
+**Paths.** Keyframes are joined by a quintic Hermite curve through time, so position, speed and acceleration are all continuous. Each interior key's velocity is (next − previous) / (time between them) and its acceleration is the second divided difference of its neighbours; the curve stops dead, with zero acceleration, at keys marked `stop`. Position, heading and gimbal all use this rule, and so does the ship. Shots that follow the ship were designed as offsets from the 300 m ship (metres ahead and to starboard), scaled with ship length for the other presets, and converted to world positions at generation time.
 
 **Sticks.** The stick positions come from the motion, never the other way round. Throttle = vertical speed ÷ 6 m/s. Yaw = turn rate ÷ 60°/s. Pitch = forward speed ÷ 15 m/s. Roll = sideways speed ÷ 15 m/s. Forward and sideways are measured along the aircraft's own heading, which is also the camera's direction because the gimbal has no pan. The response is assumed linear; DJI Fly's EXP curves would soften small inputs. The generator rejects any phase that needs more than 100% stick.
 
@@ -1307,7 +1307,7 @@ Battery 2, filter ND8/PL, airborne 24:50. Every number below is read from shots.
 
 **Abort action:** Flight Pause (brake and hover), climb away from the ship, return at 120 m, land at Cacilhas.
 
-**Assumptions carried in shots.json**
+**Assumptions carried in the plan file**
 
 - Representative date 2026-11-07, T0 07:20 WET; sunrise 07:14:24 (computed, NOAA algorithm)
 - Large cruise ship — 300 × 38 m: generic proportions for its class, a stand-in and not a specific vessel (unverified)
@@ -1317,9 +1317,8 @@ Battery 2, filter ND8/PL, airborne 24:50. Every number below is read from shots.
 - Scene EV by sun elevation is a photographic rule of thumb (unverified); confirm exposure on the histogram
 - ND8/PL rating assumed to include the polariser's light loss (unverified)
 - No regulatory constraints applied, at the operator's instruction; physical safety margins kept (≥ 40 m hull clearance, no flight over the decks)
-- Coastlines are schematic (approximate lat/lon points), for orientation only
 
-**shots.json at a glance**
+**The plan file at a glance**
 
 | Block | What it holds |
 | --- | --- |

@@ -36,7 +36,7 @@ function bridge(d: ShotsData, T: Geography) {
   const g = new THREE.Group();
   const S = T.bridge?.south ?? d.geo.bridge.south, N = T.bridge?.north ?? d.geo.bridge.north, deck = d.geo.bridge.deck_height_m;
   const dx = N.x - S.x, dy = N.y - S.y, full = Math.hypot(dx, dy);
-  const ux = dx / len, uy = dy / len; // along the bridge, south → north
+  const ux = dx / full, uy = dy / full; // along the bridge, south → north
   const px = uy, py = -ux; // perpendicular (to the east side)
   // main span: between the towers (south tower footing from the OSM shoreline; 1013 m span, 483 m side spans — published figures)
   const HALF = 506.5, SIDE = 483, len = 2 * (HALF + SIDE);

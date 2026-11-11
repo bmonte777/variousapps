@@ -805,8 +805,10 @@ def build():
         phases = []
         for ph in fl["phases"]:
             ts = []
-            t = ph["t0"]
-            while t <= ph["t1"] + 1e-6:
+            # sample from the rounded phase times written to the plan file, so the simulator
+            # (which only sees those) reproduces the stick means exactly
+            t = round(ph["t0"], 1)
+            while t <= round(ph["t1"], 1) + 1e-6:
                 ts.append(t); t += 0.5
             smp = [sample(track, tt) for tt in ts]
             all_samples[ph["id"]] = smp

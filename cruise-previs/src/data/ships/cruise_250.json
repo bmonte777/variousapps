@@ -2,7 +2,7 @@
  "meta": {
   "title": "Ship arrival \u2014 Lisbon \u2014 DJI Mavic 4 Pro pre-visualisation",
   "version": "3.0.0",
-  "generated": "2026-11-10",
+  "generated": "2026-11-11",
   "phase": "Phase 2 \u2014 storyboard and shot list",
   "generator": "tools/generate_shots.py",
   "scenario": "Generic early-morning arrival. Ship-relative shot positions are designed on the 300 m ship and scaled with ship length for the other presets (SHIPS in the generator).",
@@ -885,13 +885,13 @@
      ],
      "distance_to_ship_m": [
       3906,
-      6032
+      6033
      ],
      "distance_to_home_m": [
       0,
       0
      ],
-     "min_hull_clearance_m": 3780.1,
+     "min_hull_clearance_m": 3780.3,
      "ship": {
       "activity": "Under way, nearing the bridge approach",
       "speed_ms": 5.1,
@@ -963,14 +963,14 @@
       0.0
      ],
      "distance_to_ship_m": [
-      3703,
+      3704,
       3906
      ],
      "distance_to_home_m": [
       0,
       0
      ],
-     "min_hull_clearance_m": 3578.2,
+     "min_hull_clearance_m": 3578.3,
      "ship": {
       "activity": "Under way, past the bridge approach",
       "speed_ms": 5.16,
@@ -999,7 +999,7 @@
      "sticks": [
       {
        "t_from": 105.5,
-       "t_to": 118.9,
+       "t_to": 118.8,
        "mean": {
         "throttle": 0.099,
         "yaw": 0.0,
@@ -1016,17 +1016,17 @@
        "right_stick": "centred"
       },
       {
-       "t_from": 118.9,
+       "t_from": 118.8,
        "t_to": 132.2,
        "mean": {
-        "throttle": 0.01,
+        "throttle": 0.009,
         "yaw": -0.006,
         "pitch": 0.0,
         "roll": 0.0
        },
        "peak": {
-        "throttle": 0.108,
-        "yaw": -0.073,
+        "throttle": 0.106,
+        "yaw": -0.071,
         "pitch": 0.0,
         "roll": 0.0
        },
@@ -1037,8 +1037,8 @@
        "t_from": 132.2,
        "t_to": 145.5,
        "mean": {
-        "throttle": 0.237,
-        "yaw": -0.16,
+        "throttle": 0.238,
+        "yaw": -0.161,
         "pitch": 0.0,
         "roll": 0.0
        },
@@ -1097,7 +1097,7 @@
       "right": 856
      },
      "drone_rel_end": {
-      "fwd": 1005,
+      "fwd": 1006,
       "right": 171
      },
      "altitude_range_m": [
@@ -1114,13 +1114,13 @@
      ],
      "distance_to_ship_m": [
       1020,
-      3703
+      3704
      ],
      "distance_to_home_m": [
       0,
       1847
      ],
-     "min_hull_clearance_m": 894.0,
+     "min_hull_clearance_m": 894.2,
      "ship": {
       "activity": "Under way, nearing the 25 de Abril Bridge",
       "speed_ms": 5.14,
@@ -1153,7 +1153,7 @@
        "mean": {
         "throttle": 0.01,
         "yaw": -0.003,
-        "pitch": 0.631,
+        "pitch": 0.63,
         "roll": 0.075
        },
        "peak": {
@@ -1163,7 +1163,7 @@
         "roll": 0.128
        },
        "left_stick": "centred",
-       "right_stick": "forward 63%, right (slide right) 8%"
+       "right_stick": "forward 63%, right (slide right) 7%"
       },
       {
        "t_from": 204.0,
@@ -1190,7 +1190,7 @@
         "throttle": 0.01,
         "yaw": -0.003,
         "pitch": 0.634,
-        "roll": 0.092
+        "roll": 0.093
        },
        "peak": {
         "throttle": 0.014,
@@ -4117,7 +4117,7 @@
       0,
       0
      ],
-     "min_hull_clearance_m": 3112.3,
+     "min_hull_clearance_m": 3112.4,
      "ship": {
       "activity": "Slowing to a stop off the berth",
       "speed_ms": 1.32,
@@ -4164,15 +4164,15 @@
       },
       {
        "t_from": 2017.8,
-       "t_to": 2031.1,
+       "t_to": 2031.2,
        "mean": {
-        "throttle": 0.024,
+        "throttle": 0.025,
         "yaw": 0.0,
         "pitch": 0.0,
         "roll": 0.0
        },
        "peak": {
-        "throttle": 0.272,
+        "throttle": 0.279,
         "yaw": 0.0,
         "pitch": 0.0,
         "roll": 0.0
@@ -4181,10 +4181,10 @@
        "right_stick": "centred"
       },
       {
-       "t_from": 2031.1,
+       "t_from": 2031.2,
        "t_to": 2044.5,
        "mean": {
-        "throttle": 0.594,
+        "throttle": 0.593,
         "yaw": 0.0,
         "pitch": 0.0,
         "roll": 0.0
@@ -4295,7 +4295,7 @@
      "sticks": [
       {
        "t_from": 2044.5,
-       "t_to": 2167.6,
+       "t_to": 2167.7,
        "mean": {
         "throttle": 0.015,
         "yaw": 0.0,
@@ -4312,7 +4312,7 @@
        "right_stick": "forward 66%, right (slide right) 6%"
       },
       {
-       "t_from": 2167.6,
+       "t_from": 2167.7,
        "t_to": 2290.8,
        "mean": {
         "throttle": 0.019,
@@ -5728,8 +5728,8 @@
       "x": 0.0,
       "y": 0.0,
       "z": 2.0,
-      "heading": 220.0,
-      "gimbal": -90.0
+      "heading": 220,
+      "gimbal": -90
      },
      "drone_rel_start": {
       "fwd": -3493,
@@ -5814,7 +5814,7 @@
         "roll": 0.0
        },
        "peak": {
-        "throttle": -0.162,
+        "throttle": -0.163,
         "yaw": 0.0,
         "pitch": -0.0,
         "roll": 0.0
@@ -5841,7 +5841,7 @@
        "right_stick": "centred"
       }
      ],
-     "stick_peak": 0.162,
+     "stick_peak": 0.163,
      "safety": [
       "Same as A18"
      ],

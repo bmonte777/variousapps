@@ -30,7 +30,7 @@ export class Geography {
   bridge = meta.bridge as { south: { x: number; y: number }; north: { x: number; y: number }; south_tower_m?: number } | null;
   stats = meta.buildings;
   sources = meta.sources as string[];
-  private sdf = new Uint8Array(0); private dem = new Uint8Array(0);
+  private sdf: Uint8Array = new Uint8Array(0); private dem: Uint8Array = new Uint8Array(0);
   private X0 = meta.extent.x0; private X1 = meta.extent.x1; private Y0 = meta.extent.y0; private Y1 = meta.extent.y1;
 
   constructor(private low: boolean) {

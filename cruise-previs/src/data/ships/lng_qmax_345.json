@@ -2,7 +2,7 @@
  "meta": {
   "title": "Ship arrival \u2014 Lisbon \u2014 DJI Mavic 4 Pro pre-visualisation",
   "version": "3.0.0",
-  "generated": "2026-11-10",
+  "generated": "2026-11-11",
   "phase": "Phase 2 \u2014 storyboard and shot list",
   "generator": "tools/generate_shots.py",
   "scenario": "Generic early-morning arrival. Ship-relative shot positions are designed on the 300 m ship and scaled with ship length for the other presets (SHIPS in the generator).",
@@ -4097,7 +4097,7 @@
       "y": 0.0,
       "z": 60.0,
       "heading": 40.0,
-      "gimbal": -0.0
+      "gimbal": 0.0
      },
      "drone_rel_start": {
       "fwd": -3238,
@@ -4116,7 +4116,7 @@
       0.0
      ],
      "gimbal_range_deg": [
-      -0.0,
+      0.0,
       0.0
      ],
      "distance_to_ship_m": [
@@ -4159,13 +4159,13 @@
        "t_to": 2018.1,
        "mean": {
         "throttle": 0.099,
-        "yaw": 0.0,
+        "yaw": -0.0,
         "pitch": 0.0,
         "roll": 0.0
        },
        "peak": {
         "throttle": 0.179,
-        "yaw": 0.0,
+        "yaw": -0.0,
         "pitch": 0.0,
         "roll": 0.0
        },
@@ -4182,7 +4182,7 @@
         "roll": 0.0
        },
        "peak": {
-        "throttle": 0.272,
+        "throttle": 0.27,
         "yaw": 0.0,
         "pitch": 0.0,
         "roll": 0.0
@@ -4239,7 +4239,7 @@
       "y": 0.0,
       "z": 60.0,
       "heading": 40.0,
-      "gimbal": -0.0
+      "gimbal": 0.0
      },
      "drone_end": {
       "x": 2438.1,
@@ -4266,7 +4266,7 @@
      ],
      "gimbal_range_deg": [
       -43.3,
-      -0.0
+      0.0
      ],
      "distance_to_ship_m": [
       103,
@@ -5738,8 +5738,8 @@
       "x": 0.0,
       "y": 0.0,
       "z": 2.0,
-      "heading": 220.0,
-      "gimbal": -90.0
+      "heading": 220,
+      "gimbal": -90
      },
      "drone_rel_start": {
       "fwd": -3493,
@@ -5800,7 +5800,7 @@
        "t_from": 3581.3,
        "t_to": 3589.6,
        "mean": {
-        "throttle": -0.052,
+        "throttle": -0.053,
         "yaw": 0.0,
         "pitch": 0.0,
         "roll": 0.0
@@ -5816,7 +5816,7 @@
       },
       {
        "t_from": 3589.6,
-       "t_to": 3597.9,
+       "t_to": 3598.0,
        "mean": {
         "throttle": -0.15,
         "yaw": 0.0,
@@ -5833,7 +5833,7 @@
        "right_stick": "centred"
       },
       {
-       "t_from": 3597.9,
+       "t_from": 3598.0,
        "t_to": 3606.3,
        "mean": {
         "throttle": -0.052,

@@ -2,7 +2,7 @@
  "meta": {
   "title": "Ship arrival \u2014 Lisbon \u2014 DJI Mavic 4 Pro pre-visualisation",
   "version": "3.0.0",
-  "generated": "2026-11-10",
+  "generated": "2026-11-11",
   "phase": "Phase 2 \u2014 storyboard and shot list",
   "generator": "tools/generate_shots.py",
   "scenario": "Generic early-morning arrival. Ship-relative shot positions are designed on the 300 m ship and scaled with ship length for the other presets (SHIPS in the generator).",
@@ -4170,7 +4170,7 @@
       },
       {
        "t_from": 2018.4,
-       "t_to": 2031.7,
+       "t_to": 2031.8,
        "mean": {
         "throttle": 0.024,
         "yaw": 0.0,
@@ -4178,7 +4178,7 @@
         "roll": 0.0
        },
        "peak": {
-        "throttle": 0.272,
+        "throttle": 0.277,
         "yaw": 0.0,
         "pitch": 0.0,
         "roll": 0.0
@@ -4187,10 +4187,10 @@
        "right_stick": "centred"
       },
       {
-       "t_from": 2031.7,
+       "t_from": 2031.8,
        "t_to": 2045.1,
        "mean": {
-        "throttle": 0.594,
+        "throttle": 0.593,
         "yaw": 0.0,
         "pitch": 0.0,
         "roll": 0.0
