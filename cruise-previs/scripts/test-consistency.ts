@@ -1,15 +1,20 @@
 // Checks that the simulator's flight engine (src/lib/flight.ts) reproduces the Python generator:
 // for every phase it re-samples the path every 0.5 s, recomputes the Mode 2 stick means over the same
-// thirds, and compares them with the means stored in shots.json (rounded to 3 dp there).
+// thirds, and compares them with the means stored in each ship's plan file (rounded to 3 dp there).
 // Also checks hull clearance, the altitude ceiling and phase continuity.
 import { readFileSync } from 'node:fs';
 import { Model, type ShotsData } from '../src/lib/flight.ts';
 
-const data = JSON.parse(readFileSync(new URL('../src/data/shots.json', import.meta.url), 'utf8')) as ShotsData;
-const model = new Model(data);
+const read = (f: string) => JSON.parse(readFileSync(new URL('../src/data/ships/' + f, import.meta.url), 'utf8'));
+const index = read('index.json') as { ships: { id: string }[] };
 const AX = ['throttle', 'yaw', 'pitch', 'roll'] as const;
 let fails = 0, checked = 0;
-const fail = (m: string) => { fails++; if (fails < 40) console.error('FAIL ' + m); };
+let nPhases = 0;
+for (const ship of index.ships) {
+const data = read(ship.id + '.json') as ShotsData;
+const model = new Model(data);
+nPhases += model.phases.length;
+const fail = (m0: string) => { const m = ship.id + ' ' + m0; fails++; if (fails < 40) console.error('FAIL ' + m); };
 
 model.flights.forEach(({ flight, track }) => {
   let prevEnd: number | null = null;
@@ -48,6 +53,7 @@ model.flights.forEach(({ flight, track }) => {
 const st = model.state(500), kn = model.kin(500);
 if (Math.abs(st.pitch - kn.pitch) > 1e-12 || Math.abs(st.yaw - kn.yaw) > 1e-12) fail('state() and kin() disagree');
 
-console.log(`${checked} stick means compared across ${model.phases.length} phases`);
+}
+console.log(`${checked} stick means compared across ${nPhases} phases of ${index.ships.length} ships`);
 if (fails) { console.error(`${fails} failure(s)`); process.exit(1); }
-console.log('consistency: simulator matches shots.json');
+console.log('consistency: simulator matches the plan of every ship');

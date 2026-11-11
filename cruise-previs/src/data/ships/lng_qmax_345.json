@@ -1,19 +1,19 @@
 {
  "meta": {
-  "title": "Cruise ship arrival \u2014 Lisbon \u2014 DJI Mavic 4 Pro pre-visualisation",
-  "version": "2.0.0",
-  "generated": "2026-11-07",
+  "title": "Ship arrival \u2014 Lisbon \u2014 DJI Mavic 4 Pro pre-visualisation",
+  "version": "3.0.0",
+  "generated": "2026-11-10",
   "phase": "Phase 2 \u2014 storyboard and shot list",
   "generator": "tools/generate_shots.py",
-  "scenario": "Generic early-morning arrival; reusable for any ship by editing SHIP and SHIP_POINTS and re-running the generator.",
+  "scenario": "Generic early-morning arrival. Ship-relative shot positions are designed on the 300 m ship and scaled with ship length for the other presets (SHIPS in the generator).",
   "conventions": {
    "frame": "Local ENU metres; origin = take-off point at Cacilhas; x east, y north, z above water surface",
    "origin_latlon": [
-    38.688,
+    38.68784,
     -9.149
    ],
-   "m_per_deg_lat": 111009.507,
-   "m_per_deg_lon": 87005.637,
+   "m_per_deg_lat": 111009.504,
+   "m_per_deg_lon": 87005.831,
    "takeoff_pad_height_m": 2.0,
    "dji_height_note": "DJI Fly 'H' = z - takeoff_pad_height_m",
    "heading": "compass degrees, 0 = north, clockwise",
@@ -21,19 +21,18 @@
    "time": "seconds from T0",
    "t0_local": "2026-11-07T07:20:00",
    "timezone": "WET (UTC+0)",
-   "interpolation": "Cubic Hermite through keyframes; tangent m_i = (p[i+1]-p[i-1])/(t[i+1]-t[i-1]); zero at first/last key of each flight and at keys with stop=true. Same rule for x, y, z, yaw (unwrapped), gimbal and the ship's x, y, heading.",
+   "interpolation": "Quintic Hermite through keyframes (position, velocity and acceleration continuous). Velocity at a key v_i = (p[i+1]-p[i-1])/(t[i+1]-t[i-1]); acceleration a_i = 2*((p[i+1]-p[i])/h_i - (p[i]-p[i-1])/h_(i-1))/(h_i+h_(i-1)); both zero at the first/last key of each flight and at keys with stop=true. Same rule for x, y, z, yaw (unwrapped), gimbal and the ship's x, y, heading.",
    "ship_frame": "fwd along ship heading, right = starboard; ship-relative offsets were converted to world keyframes at generation time"
   },
   "assumptions": [
    "Representative date 2026-11-07, T0 07:20 WET; sunrise 07:14:24 (computed, NOAA algorithm)",
-   "Generic 300 m ship; proportions in 'ship' are a stand-in (unverified)",
+   "LNG carrier, Q-Max membrane \u2014 345 \u00d7 54 m: generic proportions for its class, a stand-in and not a specific vessel (unverified)",
    "Ship track and arrival speed profile 10 kn \u2192 0 are assumed (unverified); real tracks come from AIS",
    "Normal-mode max horizontal speed 15 m/s and max yaw rate 60\u00b0/s are assumptions (unverified)",
    "Linear stick response (DJI Fly EXP curves ignored)",
    "Scene EV by sun elevation is a photographic rule of thumb (unverified); confirm exposure on the histogram",
    "ND8/PL rating assumed to include the polariser's light loss (unverified)",
-   "No regulatory constraints applied, at the operator's instruction; physical safety margins kept (\u2265 40 m hull clearance, no flight over the decks)",
-   "Coastlines are schematic (approximate lat/lon points), for orientation only"
+   "No regulatory constraints applied, at the operator's instruction; physical safety margins kept (\u2265 40 m hull clearance, no flight over the decks)"
   ]
  },
  "aircraft": {
@@ -190,6 +189,18 @@
     "clock": "08:10:00",
     "elevation_deg": 9.77,
     "azimuth_deg": 120.2
+   },
+   {
+    "t": 3300,
+    "clock": "08:15:00",
+    "elevation_deg": 10.61,
+    "azimuth_deg": 121.1
+   },
+   {
+    "t": 3600,
+    "clock": "08:20:00",
+    "elevation_deg": 11.44,
+    "azimuth_deg": 122.0
    }
   ],
   "sunrise_local": "07:14:24",
@@ -203,7 +214,7 @@
  "geo": {
   "landmarks": {
    "takeoff_cacilhas": {
-    "lat": 38.688,
+    "lat": 38.68784,
     "lon": -9.149,
     "x": 0.0,
     "y": 0.0
@@ -212,217 +223,102 @@
     "lat": 38.6915,
     "lon": -9.1772,
     "x": -2453.6,
-    "y": 388.5
+    "y": 406.3
    },
    "cristo_rei": {
     "lat": 38.6786,
     "lon": -9.1714,
     "x": -1948.9,
-    "y": -1043.5
+    "y": -1025.7
    },
    "cais_do_sodre": {
     "lat": 38.7055,
     "lon": -9.144,
     "x": 435.0,
-    "y": 1942.7
+    "y": 1960.4
    },
    "terreiro_do_paco": {
     "lat": 38.7072,
     "lon": -9.1365,
     "x": 1087.6,
-    "y": 2131.4
+    "y": 2149.1
    },
    "castelo_sao_jorge": {
-    "lat": 38.7139,
-    "lon": -9.1334,
-    "x": 1357.3,
-    "y": 2875.1
+    "lat": 38.71395,
+    "lon": -9.13357,
+    "x": 1342.5,
+    "y": 2898.5
    },
    "lisbon_cruise_terminal": {
-    "lat": 38.711,
-    "lon": -9.1225,
-    "x": 2305.6,
-    "y": 2553.2
+    "lat": 38.71012,
+    "lon": -9.12617,
+    "x": 1986.3,
+    "y": 2473.3
    },
    "panteao_nacional": {
-    "lat": 38.7149,
-    "lon": -9.125,
-    "x": 2088.1,
-    "y": 2986.2
+    "lat": 38.71496,
+    "lon": -9.12469,
+    "x": 2115.1,
+    "y": 3010.6
    }
   },
-  "north_bank": [
-   {
-    "x": -8787.6,
-    "y": 1221.1
-   },
-   {
-    "x": -7308.5,
-    "y": 943.6
-   },
-   {
-    "x": -5829.4,
-    "y": 610.6
-   },
-   {
-    "x": -4872.3,
-    "y": 1221.1
-   },
-   {
-    "x": -3567.2,
-    "y": 1221.1
-   },
-   {
-    "x": -2523.2,
-    "y": 1443.1
-   },
-   {
-    "x": -1392.1,
-    "y": 1720.6
-   },
-   {
-    "x": -261.0,
-    "y": 1942.7
-   },
-   {
-    "x": 435.0,
-    "y": 1942.7
-   },
-   {
-    "x": 1087.6,
-    "y": 2087.0
-   },
-   {
-    "x": 1653.1,
-    "y": 2220.2
-   },
-   {
-    "x": 1896.7,
-    "y": 2242.4
-   },
-   {
-    "x": 2453.6,
-    "y": 2741.9
-   },
-   {
-    "x": 2871.2,
-    "y": 3108.3
-   },
-   {
-    "x": 3567.2,
-    "y": 3885.3
-   }
-  ],
-  "south_bank": [
-   {
-    "x": -9657.6,
-    "y": -2664.2
-   },
-   {
-    "x": -7482.5,
-    "y": -1665.1
-   },
-   {
-    "x": -5481.4,
-    "y": -1221.1
-   },
-   {
-    "x": -4872.3,
-    "y": -666.1
-   },
-   {
-    "x": -3567.2,
-    "y": -555.0
-   },
-   {
-    "x": -2523.2,
-    "y": -444.0
-   },
-   {
-    "x": -1392.1,
-    "y": -388.5
-   },
-   {
-    "x": -609.0,
-    "y": -222.0
-   },
-   {
-    "x": -87.0,
-    "y": -22.2
-   },
-   {
-    "x": 174.0,
-    "y": 111.0
-   },
-   {
-    "x": 609.0,
-    "y": -55.5
-   },
-   {
-    "x": 1044.1,
-    "y": -444.0
-   },
-   {
-    "x": 1653.1,
-    "y": -1110.1
-   },
-   {
-    "x": 2523.2,
-    "y": -1776.2
-   },
-   {
-    "x": 3567.2,
-    "y": -1998.2
-   }
-  ],
   "bridge": {
    "deck_height_m": 70,
    "note": "25 de Abril Bridge deck height approx. 70 m (unverified)",
    "south": {
     "x": -2436.2,
-    "y": -555.0
+    "y": -537.3
    },
    "north": {
     "x": -2471.0,
-    "y": 1332.1
+    "y": 1349.9
    }
   },
-  "note": "Schematic coastline for orientation only (approximate, unverified)."
+  "note": "Coastline, terrain and buildings come from src/data/geo (OpenStreetMap + terrain tiles), not from this file."
  },
  "ship": {
-  "name": "Generic 300 m cruise ship (stand-in)",
-  "length_m": 300.0,
-  "beam_m": 38.0,
-  "draft_m": 8.5,
-  "hull_deck_m": 18.0,
-  "superstructure_top_m": 55.0,
-  "funnel_top_m": 65.0,
-  "superstructure_fwd_m": 120.0,
-  "superstructure_aft_m": -125.0,
-  "funnel_x_m": -70.0,
-  "bridge_x_m": 118.0,
-  "note": "Proportions typical of a ~300 m cruise ship; replace per ship (unverified stand-in).",
+  "id": "lng_qmax_345",
+  "name": "LNG carrier, Q-Max membrane \u2014 345 \u00d7 54 m",
+  "type": "lng_membrane",
+  "length_m": 345.0,
+  "beam_m": 54.0,
+  "draft_m": 12.0,
+  "hull_deck_m": 15.0,
+  "superstructure_top_m": 45.0,
+  "funnel_top_m": 50.0,
+  "superstructure_fwd_m": -113.9,
+  "superstructure_aft_m": -148.3,
+  "funnel_x_m": -153.5,
+  "bridge_x_m": -115.6,
+  "tank_top_m": 26.0,
+  "tanks": 5,
+  "tank_fwd_m": 127.6,
+  "tank_aft_m": -103.5,
+  "hero_x_m": 13.8,
+  "hero_z_m": 26.0,
+  "hero_name": "cargo tanks",
+  "note": "Generic LNG carrier proportions for this size, laden draft; a stand-in, not a specific vessel (unverified).",
   "keyframes": [
    {
     "t": -809.2,
-    "x": -8526.55,
-    "y": -555.05,
+    "x": -8526.57,
+    "y": -537.29,
     "heading": 81.53,
     "stop": false,
     "name": "off Alg\u00e9s"
    },
    {
-    "t": -395.3,
-    "x": -6438.42,
-    "y": -244.22,
+    "t": -395.2,
+    "x": -6438.43,
+    "y": -226.46,
     "heading": 82.27,
     "stop": false,
     "name": "off Bel\u00e9m"
    },
    {
     "t": 0.0,
-    "x": -4437.29,
-    "y": 0.0,
+    "x": -4437.3,
+    "y": 17.76,
     "heading": 80.98,
     "stop": false,
     "name": "the bridge approach"
@@ -430,7 +326,7 @@
    {
     "t": 396.4,
     "x": -2453.56,
-    "y": 388.53,
+    "y": 406.29,
     "heading": 73.98,
     "stop": false,
     "name": "the 25 de Abril Bridge"
@@ -438,7 +334,7 @@
    {
     "t": 729.6,
     "x": -957.06,
-    "y": 999.09,
+    "y": 1016.85,
     "heading": 70.73,
     "stop": false,
     "name": "Santos"
@@ -446,47 +342,47 @@
    {
     "t": 986.9,
     "x": 87.01,
-    "y": 1276.61,
+    "y": 1294.37,
     "heading": 73.7,
     "stop": false,
     "name": "Cacilhas"
    },
    {
     "t": 1309.2,
-    "x": 1131.07,
-    "y": 1609.64,
+    "x": 1131.08,
+    "y": 1627.4,
     "heading": 68.59,
     "stop": false,
     "name": "Terreiro do Pa\u00e7o"
    },
    {
     "t": 1639.3,
-    "x": 1870.62,
-    "y": 1975.97,
-    "heading": 55.27,
+    "x": 1870.63,
+    "y": 1993.73,
+    "heading": 52.12,
     "stop": false,
     "name": "Jardim do Tabaco (approach)"
    },
    {
-    "t": 2180.8,
-    "x": 2236.04,
-    "y": 2375.6,
-    "heading": 48.5,
+    "t": 2404.1,
+    "x": 2358.84,
+    "y": 2582.47,
+    "heading": 39.6,
     "stop": true,
     "name": "the berth (stopped 100 m off)"
    },
    {
-    "t": 2702.4,
-    "x": 2166.44,
-    "y": 2453.31,
-    "heading": 48.5,
+    "t": 2904.1,
+    "x": 2281.79,
+    "y": 2646.22,
+    "heading": 39.6,
     "stop": false,
     "name": "the berth (alongside)"
    }
   ],
   "t_bridge": 396.4,
-  "t_stopped": 2180.8,
-  "t_berthed": 2702.4,
+  "t_stopped": 2404.1,
+  "t_berthed": 2904.1,
   "speed_profile_kn": [
    9.9,
    9.9,
@@ -507,8 +403,8 @@
    "battery": 1,
    "nd_filter": "ND8/PL",
    "t_takeoff": 121.4,
-   "t_landed": 1286.4,
-   "airborne_s": 1165.0,
+   "t_landed": 1330.9,
+   "airborne_s": 1209.5,
    "keyframes": [
     {
      "t": -298.6,
@@ -562,9 +458,9 @@
     },
     {
      "t": 185.4,
-     "x": -147.53,
-     "y": 33.88,
-     "z": 31.76,
+     "x": -137.06,
+     "y": 34.95,
+     "z": 32.43,
      "yaw": -85,
      "gimbal": -5,
      "stop": false,
@@ -572,9 +468,9 @@
     },
     {
      "t": 213.4,
-     "x": -491.76,
-     "y": 112.95,
-     "z": 35.88,
+     "x": -456.86,
+     "y": 116.52,
+     "z": 38.09,
      "yaw": -85,
      "gimbal": -5,
      "stop": false,
@@ -582,9 +478,9 @@
     },
     {
      "t": 241.4,
-     "x": -835.99,
-     "y": 192.01,
-     "z": 40.0,
+     "x": -776.66,
+     "y": 198.08,
+     "z": 43.75,
      "yaw": -85,
      "gimbal": -5,
      "stop": false,
@@ -592,9 +488,9 @@
     },
     {
      "t": 269.4,
-     "x": -1180.21,
-     "y": 271.07,
-     "z": 44.12,
+     "x": -1096.46,
+     "y": 279.64,
+     "z": 49.41,
      "yaw": -85,
      "gimbal": -5,
      "stop": false,
@@ -602,9 +498,9 @@
     },
     {
      "t": 297.4,
-     "x": -1524.44,
-     "y": 350.14,
-     "z": 48.24,
+     "x": -1416.26,
+     "y": 361.2,
+     "z": 55.07,
      "yaw": -85,
      "gimbal": -5,
      "stop": false,
@@ -612,268 +508,268 @@
     },
     {
      "t": 321.4,
-     "x": -1671.97,
-     "y": 384.02,
-     "z": 50,
-     "yaw": -93.15,
-     "gimbal": -1.58,
+     "x": -1553.32,
+     "y": 396.16,
+     "z": 57.5,
+     "yaw": -92.34,
+     "gimbal": -1.98,
      "stop": true,
      "phase": "A2"
     },
     {
      "t": 411.4,
-     "x": -1671.97,
-     "y": 384.02,
-     "z": 50,
+     "x": -1553.32,
+     "y": 396.16,
+     "z": 57.5,
      "yaw": -83.75,
-     "gimbal": -2.74,
+     "gimbal": -3.22,
      "stop": true,
      "phase": "A3"
     },
     {
      "t": 456.4,
-     "x": -1872.46,
-     "y": 531.43,
-     "z": 25,
-     "yaw": -93.23,
-     "gimbal": -1.01,
+     "x": -1825.53,
+     "y": 547.19,
+     "z": 28.75,
+     "yaw": -91.75,
+     "gimbal": -2.84,
      "stop": false,
      "phase": "A4"
     },
     {
      "t": 481.4,
-     "x": -1761.96,
-     "y": 576.77,
-     "z": 24,
-     "yaw": -93.16,
-     "gimbal": -0.69,
+     "x": -1715.62,
+     "y": 591.15,
+     "z": 27.6,
+     "yaw": -91.63,
+     "gimbal": -2.58,
      "stop": false,
      "phase": "A5"
     },
     {
      "t": 506.4,
-     "x": -1652.58,
-     "y": 624.43,
-     "z": 22,
-     "yaw": -93.06,
-     "gimbal": 0.0,
+     "x": -1607.03,
+     "y": 638.74,
+     "z": 25.3,
+     "yaw": -91.48,
+     "gimbal": -1.95,
      "stop": false,
      "phase": "A5"
     },
     {
      "t": 536.4,
-     "x": -1403.78,
-     "y": 510.99,
-     "z": 40,
-     "yaw": -62.07,
-     "gimbal": 0.0,
+     "x": -1341.73,
+     "y": 500.93,
+     "z": 46.0,
+     "yaw": -71.41,
+     "gimbal": -2.41,
      "stop": false,
      "phase": "A6"
     },
     {
      "t": 566.4,
-     "x": -1290.66,
-     "y": 561.45,
-     "z": 40,
-     "yaw": -58.61,
-     "gimbal": 0.0,
+     "x": -1232.28,
+     "y": 552.68,
+     "z": 46.0,
+     "yaw": -69.03,
+     "gimbal": -2.51,
      "stop": false,
      "phase": "A7"
     },
     {
      "t": 596.4,
-     "x": -1178.74,
-     "y": 611.66,
-     "z": 40,
-     "yaw": -54.81,
-     "gimbal": 0.0,
+     "x": -1123.98,
+     "y": 604.2,
+     "z": 46.0,
+     "yaw": -66.38,
+     "gimbal": -2.62,
      "stop": false,
      "phase": "A7"
     },
     {
      "t": 624.4,
-     "x": -1279.16,
-     "y": 757.48,
-     "z": 16,
-     "yaw": -67.98,
-     "gimbal": 5.5,
+     "x": -1258.18,
+     "y": 765.34,
+     "z": 18.4,
+     "yaw": -66.67,
+     "gimbal": 1.57,
      "stop": false,
      "phase": "A8"
     },
     {
      "t": 636.4,
-     "x": -1269.15,
-     "y": 782.46,
-     "z": 12,
-     "yaw": -60.07,
-     "gimbal": 9.61,
+     "x": -1254.57,
+     "y": 790.9,
+     "z": 13.8,
+     "yaw": -58.54,
+     "gimbal": 4.21,
      "stop": false,
      "phase": "A8"
     },
     {
      "t": 666.4,
-     "x": -1204.22,
-     "y": 816.8,
-     "z": 12,
-     "yaw": -19.08,
-     "gimbal": 12.68,
+     "x": -1199.33,
+     "y": 821.5,
+     "z": 13.8,
+     "yaw": -19.09,
+     "gimbal": 5.45,
      "stop": false,
      "phase": "A9"
     },
     {
      "t": 696.4,
-     "x": -1140.05,
-     "y": 847.14,
-     "z": 12,
-     "yaw": 21.98,
-     "gimbal": 9.61,
+     "x": -1144.63,
+     "y": 846.69,
+     "z": 13.8,
+     "yaw": 20.44,
+     "gimbal": 4.21,
      "stop": false,
      "phase": "A9"
     },
     {
      "t": 704.4,
-     "x": -1097.79,
-     "y": 856.89,
-     "z": 14,
-     "yaw": 17.43,
-     "gimbal": 8.49,
+     "x": -1101.11,
+     "y": 855.38,
+     "z": 16.1,
+     "yaw": 16.04,
+     "gimbal": 3.13,
      "stop": false,
      "phase": "A10"
     },
     {
      "t": 721.4,
-     "x": -996.91,
-     "y": 863.12,
-     "z": 55,
-     "yaw": 2.11,
-     "gimbal": -11.44,
+     "x": -995.92,
+     "y": 857.64,
+     "z": 63.25,
+     "yaw": 1.38,
+     "gimbal": -15.3,
      "stop": false,
      "phase": "A10"
     },
     {
      "t": 741.4,
-     "x": -875.74,
-     "y": 868.19,
-     "z": 95,
-     "yaw": -9.52,
-     "gimbal": -11.93,
+     "x": -869.48,
+     "y": 859.09,
+     "z": 109.25,
+     "yaw": -9.66,
+     "gimbal": -12.79,
      "stop": false,
      "phase": "A10"
     },
     {
      "t": 781.4,
-     "x": -437.42,
-     "y": 1033.89,
-     "z": 25,
-     "yaw": -65.02,
-     "gimbal": -0.92,
+     "x": -391.44,
+     "y": 1044.31,
+     "z": 28.75,
+     "yaw": -64.17,
+     "gimbal": -2.55,
      "stop": false,
      "phase": "A11"
     },
     {
      "t": 801.4,
-     "x": -394.21,
-     "y": 1179.19,
-     "z": 25,
-     "yaw": -108.67,
-     "gimbal": -1.27,
+     "x": -356.37,
+     "y": 1213.2,
+     "z": 28.75,
+     "yaw": -108.8,
+     "gimbal": -3.59,
      "stop": false,
      "phase": "A12"
     },
     {
      "t": 821.4,
-     "x": -350.31,
-     "y": 1323.15,
-     "z": 25,
-     "yaw": -152.26,
-     "gimbal": -0.92,
+     "x": -320.01,
+     "y": 1379.97,
+     "z": 28.75,
+     "yaw": -153.35,
+     "gimbal": -2.55,
      "stop": false,
      "phase": "A12"
     },
     {
      "t": 849.4,
-     "x": -398.79,
-     "y": 1411.89,
-     "z": 60,
-     "yaw": -169.4,
-     "gimbal": -6.27,
+     "x": -392.08,
+     "y": 1476.13,
+     "z": 69.0,
+     "yaw": -169.87,
+     "gimbal": -8.21,
      "stop": false,
      "phase": "A13"
     },
     {
      "t": 876.4,
-     "x": -556.12,
-     "y": 1363.74,
-     "z": 90,
-     "yaw": -228.31,
-     "gimbal": -11.63,
+     "x": -588.4,
+     "y": 1415.61,
+     "z": 103.5,
+     "yaw": -227.8,
+     "gimbal": -13.32,
      "stop": false,
      "phase": "A13"
     },
     {
      "t": 906.4,
-     "x": -637.47,
-     "y": 1133.74,
-     "z": 100,
-     "yaw": -281.33,
-     "gimbal": -7.32,
+     "x": -700.14,
+     "y": 1146.54,
+     "z": 115.0,
+     "yaw": -280.78,
+     "gimbal": -7.91,
      "stop": false,
      "phase": "A13"
     },
     {
      "t": 931.4,
-     "x": -524.8,
-     "y": 1143.28,
-     "z": 105,
-     "yaw": -282.9,
-     "gimbal": -7.67,
+     "x": -585.62,
+     "y": 1153.78,
+     "z": 120.0,
+     "yaw": -282.37,
+     "gimbal": -8.2,
      "stop": false,
      "phase": "A14"
     },
     {
      "t": 956.4,
-     "x": -414.68,
-     "y": 1152.41,
-     "z": 110,
-     "yaw": -284.54,
-     "gimbal": -8.0,
+     "x": -473.97,
+     "y": 1160.82,
+     "z": 120.0,
+     "yaw": -284.07,
+     "gimbal": -8.08,
      "stop": false,
      "phase": "A14"
     },
     {
-     "t": 1011.4,
-     "x": 10.19,
-     "y": 941.04,
-     "z": 116,
-     "yaw": -335.5,
-     "gimbal": -12.22,
+     "t": 1027.7,
+     "x": 44.9,
+     "y": 916.44,
+     "z": 120.0,
+     "yaw": -336.02,
+     "gimbal": -11.89,
      "stop": false,
      "phase": "A15"
     },
     {
-     "t": 1061.4,
-     "x": 538.16,
-     "y": 908.23,
-     "z": 120,
-     "yaw": -382.77,
-     "gimbal": -10.55,
+     "t": 1105.9,
+     "x": 705.05,
+     "y": 895.74,
+     "z": 120.0,
+     "yaw": -381.26,
+     "gimbal": -9.82,
      "stop": true,
      "phase": "A15"
     },
     {
-     "t": 1121.4,
-     "x": 538.16,
-     "y": 908.23,
-     "z": 120,
-     "yaw": -358.0,
-     "gimbal": -10.06,
+     "t": 1165.9,
+     "x": 705.05,
+     "y": 895.74,
+     "z": 120.0,
+     "yaw": -360.33,
+     "gimbal": -9.45,
      "stop": true,
      "phase": "A16"
     },
     {
-     "t": 1139.4,
-     "x": 490.67,
-     "y": 828.09,
+     "t": 1183.9,
+     "x": 642.84,
+     "y": 816.71,
      "z": 112.94,
      "yaw": -520,
      "gimbal": -20,
@@ -881,9 +777,9 @@
      "phase": "A17"
     },
     {
-     "t": 1160.4,
-     "x": 379.88,
-     "y": 641.1,
+     "t": 1204.9,
+     "x": 497.68,
+     "y": 632.29,
      "z": 96.47,
      "yaw": -520,
      "gimbal": -20,
@@ -891,9 +787,9 @@
      "phase": "A17"
     },
     {
-     "t": 1181.4,
-     "x": 269.08,
-     "y": 454.11,
+     "t": 1225.9,
+     "x": 352.53,
+     "y": 447.87,
      "z": 80.0,
      "yaw": -520,
      "gimbal": -20,
@@ -901,9 +797,9 @@
      "phase": "A17"
     },
     {
-     "t": 1202.4,
-     "x": 158.28,
-     "y": 267.13,
+     "t": 1246.9,
+     "x": 207.37,
+     "y": 263.45,
      "z": 63.53,
      "yaw": -520,
      "gimbal": -20,
@@ -911,9 +807,9 @@
      "phase": "A17"
     },
     {
-     "t": 1223.4,
-     "x": 47.48,
-     "y": 80.14,
+     "t": 1267.9,
+     "x": 62.21,
+     "y": 79.04,
      "z": 47.06,
      "yaw": -520,
      "gimbal": -20,
@@ -921,7 +817,7 @@
      "phase": "A17"
     },
     {
-     "t": 1241.4,
+     "t": 1285.9,
      "x": 0,
      "y": 0,
      "z": 40,
@@ -931,7 +827,7 @@
      "phase": "A17"
     },
     {
-     "t": 1261.4,
+     "t": 1305.9,
      "x": 0,
      "y": 0,
      "z": 15,
@@ -941,7 +837,7 @@
      "phase": "A17"
     },
     {
-     "t": 1286.4,
+     "t": 1330.9,
      "x": 0.0,
      "y": 0.0,
      "z": 2.0,
@@ -978,12 +874,12 @@
       "gimbal": 0.0
      },
      "drone_rel_start": {
-      "fwd": 5919,
-      "right": 622
+      "fwd": 5917,
+      "right": 645
      },
      "drone_rel_end": {
-      "fwd": 3735,
-      "right": 815
+      "fwd": 3734,
+      "right": 830
      },
      "altitude_range_m": [
       2.0,
@@ -998,14 +894,14 @@
       0
      ],
      "distance_to_ship_m": [
-      3823,
+      3825,
       5952
      ],
      "distance_to_home_m": [
       0,
       0
      ],
-     "min_hull_clearance_m": 3672.7,
+     "min_hull_clearance_m": 3651.2,
      "ship": {
       "activity": "Under way, nearing the bridge approach",
       "speed_ms": 5.1,
@@ -1019,7 +915,7 @@
      "safety": [
       "Fit ND8/PL with the props off and the aircraft powered down; set the polariser for the sun in the ESE (about 90\u00b0 from the sun gives the strongest glare cut)",
       "Calibrate the compass on the pier away from steel bollards and cars if DJI Fly asks",
-      "Set RTH altitude 120 m (above the 65 m funnel), Advanced RTH = Preset, Signal-lost action = Hover",
+      "Set RTH altitude 120 m (above the ship's 50 m air draft), Advanced RTH = Preset, Signal-lost action = Hover",
       "Obstacle avoidance = Brake; expect it to be blind over water and near the white hull",
       "Check the ship's AIS position and ETA at the bridge; brief the spotter on the ferry timetable",
       "Fresh battery \u2265 95 %; 512 GB internal storage formatted; RC Pro 2 charged"
@@ -1057,12 +953,12 @@
       "gimbal": 0.0
      },
      "drone_rel_start": {
-      "fwd": 3735,
-      "right": 815
+      "fwd": 3734,
+      "right": 830
      },
      "drone_rel_end": {
-      "fwd": 3518,
-      "right": 858
+      "fwd": 3516,
+      "right": 874
      },
      "altitude_range_m": [
       2.0,
@@ -1077,19 +973,19 @@
       0.0
      ],
      "distance_to_ship_m": [
-      3621,
-      3823
+      3623,
+      3825
      ],
      "distance_to_home_m": [
       0,
       0
      ],
-     "min_hull_clearance_m": 3471.1,
+     "min_hull_clearance_m": 3449.4,
      "ship": {
       "activity": "Under way, past the bridge approach",
-      "speed_ms": 5.15,
+      "speed_ms": 5.16,
       "speed_kn": 10.0,
-      "heading": 78.8
+      "heading": 78.9
      },
      "camera": {
       "lens": "wide",
@@ -1115,13 +1011,13 @@
        "t_from": 121.4,
        "t_to": 134.7,
        "mean": {
-        "throttle": 0.098,
+        "throttle": 0.099,
         "yaw": 0.0,
         "pitch": 0.0,
         "roll": 0.0
        },
        "peak": {
-        "throttle": 0.143,
+        "throttle": 0.179,
         "yaw": 0.0,
         "pitch": 0.0,
         "roll": 0.0
@@ -1133,40 +1029,40 @@
        "t_from": 134.7,
        "t_to": 148.1,
        "mean": {
-        "throttle": 0.02,
-        "yaw": -0.013,
+        "throttle": 0.01,
+        "yaw": -0.006,
         "pitch": 0.0,
         "roll": 0.0
        },
        "peak": {
-        "throttle": 0.165,
-        "yaw": -0.111,
+        "throttle": 0.109,
+        "yaw": -0.073,
         "pitch": 0.0,
         "roll": 0.0
        },
-       "left_stick": "left (yaw left) 1.3% (\u22480.8\u00b0/s)",
+       "left_stick": "left (yaw left) 0.6% (\u22480.4\u00b0/s)",
        "right_stick": "centred"
       },
       {
        "t_from": 148.1,
        "t_to": 161.4,
        "mean": {
-        "throttle": 0.227,
-        "yaw": -0.154,
+        "throttle": 0.237,
+        "yaw": -0.16,
         "pitch": 0.0,
         "roll": 0.0
        },
        "peak": {
-        "throttle": 0.312,
-        "yaw": -0.211,
+        "throttle": 0.391,
+        "yaw": -0.264,
         "pitch": 0.0,
         "roll": 0.0
        },
-       "left_stick": "up (climb) 23%, left (yaw left) 15% (\u22489.2\u00b0/s)",
+       "left_stick": "up (climb) 24%, left (yaw left) 16% (\u22489.6\u00b0/s)",
        "right_stick": "centred"
       }
      ],
-     "stick_peak": 0.312,
+     "stick_peak": 0.391,
      "safety": [
       "Climb at least 7 m vertically before moving sideways (needed for precision landing)",
       "Wait for the Home Point voice prompt"
@@ -1200,46 +1096,46 @@
       "gimbal": 0.0
      },
      "drone_end": {
-      "x": -1672.0,
-      "y": 384.0,
-      "z": 50.0,
-      "heading": 266.9,
-      "gimbal": -1.6
+      "x": -1553.3,
+      "y": 396.2,
+      "z": 57.5,
+      "heading": 267.7,
+      "gimbal": -2.0
      },
      "drone_rel_start": {
-      "fwd": 3518,
-      "right": 858
+      "fwd": 3516,
+      "right": 874
      },
      "drone_rel_end": {
-      "fwd": 1130,
-      "right": 205
+      "fwd": 1243,
+      "right": 241
      },
      "altitude_range_m": [
       30.0,
-      50.0
+      57.5
      ],
      "speed_range_ms": [
       0.0,
-      13.6
+      12.9
      ],
      "gimbal_range_deg": [
       -5.4,
       0.0
      ],
      "distance_to_ship_m": [
-      1149,
-      3621
+      1266,
+      3623
      ],
      "distance_to_home_m": [
       0,
-      1716
+      1603
      ],
-     "min_hull_clearance_m": 997.6,
+     "min_hull_clearance_m": 1091.2,
      "ship": {
       "activity": "Under way, nearing the 25 de Abril Bridge",
-      "speed_ms": 5.12,
-      "speed_kn": 9.9,
-      "heading": 76.8
+      "speed_ms": 5.13,
+      "speed_kn": 10.0,
+      "heading": 76.7
      },
      "camera": {
       "lens": "wide",
@@ -1265,58 +1161,58 @@
        "t_from": 161.4,
        "t_to": 214.7,
        "mean": {
-        "throttle": 0.019,
+        "throttle": 0.026,
         "yaw": -0.003,
-        "pitch": 0.643,
-        "roll": 0.08
+        "pitch": 0.599,
+        "roll": 0.089
        },
        "peak": {
-        "throttle": 0.026,
-        "yaw": -0.01,
-        "pitch": 0.896,
-        "roll": 0.133
+        "throttle": 0.037,
+        "yaw": -0.012,
+        "pitch": 0.846,
+        "roll": 0.147
        },
        "left_stick": "centred",
-       "right_stick": "forward 64%, right (slide right) 8%"
+       "right_stick": "forward 60%, right (slide right) 9%"
       },
       {
        "t_from": 214.7,
        "t_to": 268.1,
        "mean": {
-        "throttle": 0.025,
+        "throttle": 0.034,
         "yaw": 0.0,
-        "pitch": 0.833,
-        "roll": 0.116
+        "pitch": 0.775,
+        "roll": 0.127
        },
        "peak": {
-        "throttle": 0.025,
+        "throttle": 0.034,
         "yaw": 0.0,
-        "pitch": 0.833,
-        "roll": 0.116
+        "pitch": 0.775,
+        "roll": 0.127
        },
-       "left_stick": "centred",
-       "right_stick": "forward 83%, right (slide right) 12%"
+       "left_stick": "up (climb) 3%",
+       "right_stick": "forward 78%, right (slide right) 13%"
       },
       {
        "t_from": 268.1,
        "t_to": 321.4,
        "mean": {
-        "throttle": 0.019,
-        "yaw": -0.003,
-        "pitch": 0.641,
-        "roll": 0.097
+        "throttle": 0.026,
+        "yaw": -0.002,
+        "pitch": 0.597,
+        "roll": 0.104
        },
        "peak": {
-        "throttle": 0.026,
+        "throttle": 0.037,
         "yaw": -0.008,
-        "pitch": 0.898,
-        "roll": 0.121
+        "pitch": 0.848,
+        "roll": 0.135
        },
        "left_stick": "centred",
-       "right_stick": "forward 64%, right (slide right) 10%"
+       "right_stick": "forward 60%, right (slide right) 10%"
       }
      ],
-     "stick_peak": 0.898,
+     "stick_peak": 0.848,
      "safety": [
       "Stay south of the ship's track; ferries cross the river here",
       "Keep 30\u201350 m height to stay clear of masts and the ferry traffic"
@@ -1343,51 +1239,51 @@
      "purpose": "Compressed opener: bow emerging from under the bridge with Cristo Rei behind; hover, yaw only.",
      "flight_mode": "N (Normal)",
      "drone_start": {
-      "x": -1672.0,
-      "y": 384.0,
-      "z": 50.0,
-      "heading": 266.9,
-      "gimbal": -1.6
+      "x": -1553.3,
+      "y": 396.2,
+      "z": 57.5,
+      "heading": 267.7,
+      "gimbal": -2.0
      },
      "drone_end": {
-      "x": -1672.0,
-      "y": 384.0,
-      "z": 50.0,
+      "x": -1553.3,
+      "y": 396.2,
+      "z": 57.5,
       "heading": 276.2,
-      "gimbal": -2.7
+      "gimbal": -3.2
      },
      "drone_rel_start": {
-      "fwd": 1130,
-      "right": 205
+      "fwd": 1243,
+      "right": 241
      },
      "drone_rel_end": {
-      "fwd": 675,
-      "right": 223
+      "fwd": 787,
+      "right": 261
      },
      "altitude_range_m": [
-      50.0,
-      50.0
+      57.5,
+      57.5
      ],
      "speed_range_ms": [
       0.0,
       0.0
      ],
      "gimbal_range_deg": [
-      -2.7,
-      -1.6
+      -3.2,
+      -2.0
      ],
      "distance_to_ship_m": [
-      711,
-      1149
+      829,
+      1266
      ],
      "distance_to_home_m": [
-      1716,
-      1716
+      1603,
+      1603
      ],
-     "min_hull_clearance_m": 563.1,
+     "min_hull_clearance_m": 657.9,
      "ship": {
       "activity": "Under way, nearing the 25 de Abril Bridge",
-      "speed_ms": 5.0,
+      "speed_ms": 4.99,
       "speed_kn": 9.7,
       "heading": 74.4
      },
@@ -1468,11 +1364,11 @@
      ],
      "stick_peak": 0.003,
      "safety": [
-      "You are ahead of the ship's track and offset 220 m to starboard: do not drift toward the track",
-      "The bridge deck (about 70 m up) is 750 m away: no conflict at 50 m"
+      "You are ahead of the ship's track and offset 258 m to starboard: do not drift toward the track",
+      "The bridge deck (about 70 m up) is about 860 m away: no conflict at 57 m"
      ],
      "abort": [
-      "Ship closer than 600 m before the shot ends: start A4 early",
+      "Ship closer than 690 m before the shot ends: start A4 early",
       "Sustained wind at height above 8 m/s, or gusts the aircraft cannot hold (wind warning in DJI Fly)",
       "Battery below the planned return reserve for this phase (see phase card)",
       "Video link weaker than 2 bars or any loss-of-signal warning",
@@ -1490,54 +1386,54 @@
      "duration_s": 45.0,
      "clock_start": "07:26:51",
      "clock_end": "07:27:36",
-     "purpose": "Move from the tele position into the head-on slot, 150 m ahead of the bow and 40 m to starboard.",
+     "purpose": "Move from the tele position into the head-on slot, 172 m ahead of the bow and 51 m to starboard.",
      "flight_mode": "N (Normal)",
      "drone_start": {
-      "x": -1672.0,
-      "y": 384.0,
-      "z": 50.0,
+      "x": -1553.3,
+      "y": 396.2,
+      "z": 57.5,
       "heading": 276.2,
-      "gimbal": -2.7
+      "gimbal": -3.2
      },
      "drone_end": {
-      "x": -1872.5,
-      "y": 531.4,
-      "z": 25.0,
-      "heading": 266.8,
-      "gimbal": -1.0
+      "x": -1825.5,
+      "y": 547.2,
+      "z": 28.8,
+      "heading": 268.2,
+      "gimbal": -2.8
      },
      "drone_rel_start": {
-      "fwd": 675,
-      "right": 223
+      "fwd": 787,
+      "right": 261
      },
      "drone_rel_end": {
-      "fwd": 300,
-      "right": 40
+      "fwd": 345,
+      "right": 51
      },
      "altitude_range_m": [
-      25.0,
-      50.0
+      28.8,
+      57.5
      ],
      "speed_range_ms": [
       0.0,
-      7.7
+      11.3
      ],
      "gimbal_range_deg": [
-      -2.7,
-      -1.0
+      -3.2,
+      -2.8
      ],
      "distance_to_ship_m": [
-      303,
-      711
+      349,
+      829
      ],
      "distance_to_home_m": [
-      1716,
-      1946
+      1603,
+      1906
      ],
-     "min_hull_clearance_m": 151.5,
+     "min_hull_clearance_m": 174.2,
      "ship": {
       "activity": "Under way, past the 25 de Abril Bridge",
-      "speed_ms": 4.96,
+      "speed_ms": 4.95,
       "speed_kn": 9.6,
       "heading": 73.5
      },
@@ -1565,58 +1461,58 @@
        "t_from": 411.4,
        "t_to": 426.4,
        "mean": {
-        "throttle": -0.058,
-        "yaw": -0.002,
-        "pitch": 0.222,
-        "roll": 0.109
+        "throttle": -0.048,
+        "yaw": -0.001,
+        "pitch": 0.207,
+        "roll": 0.077
        },
        "peak": {
-        "throttle": -0.103,
-        "yaw": -0.004,
-        "pitch": 0.383,
-        "roll": 0.202
+        "throttle": -0.117,
+        "yaw": -0.003,
+        "pitch": 0.498,
+        "roll": 0.192
        },
-       "left_stick": "down (descend) 6%",
-       "right_stick": "forward 22%, right (slide right) 11%"
+       "left_stick": "down (descend) 5%",
+       "right_stick": "forward 21%, right (slide right) 8%"
       },
       {
        "t_from": 426.4,
        "t_to": 441.4,
        "mean": {
-        "throttle": -0.12,
-        "yaw": -0.005,
-        "pitch": 0.419,
-        "roll": 0.258
+        "throttle": -0.155,
+        "yaw": -0.004,
+        "pitch": 0.636,
+        "roll": 0.282
        },
        "peak": {
-        "throttle": -0.126,
+        "throttle": -0.169,
         "yaw": -0.005,
-        "pitch": 0.435,
-        "roll": 0.29
+        "pitch": 0.688,
+        "roll": 0.325
        },
-       "left_stick": "down (descend) 12%, left (yaw left) 0.5% (\u22480.3\u00b0/s)",
-       "right_stick": "forward 42%, right (slide right) 26%"
+       "left_stick": "down (descend) 16%, left (yaw left) 0.4% (\u22480.3\u00b0/s)",
+       "right_stick": "forward 64%, right (slide right) 28%"
       },
       {
        "t_from": 441.4,
        "t_to": 456.4,
        "mean": {
-        "throttle": -0.099,
-        "yaw": -0.004,
-        "pitch": 0.261,
-        "roll": 0.257
+        "throttle": -0.116,
+        "yaw": -0.003,
+        "pitch": 0.388,
+        "roll": 0.259
        },
        "peak": {
-        "throttle": -0.123,
-        "yaw": -0.005,
-        "pitch": 0.397,
-        "roll": 0.29
+        "throttle": -0.161,
+        "yaw": -0.004,
+        "pitch": 0.626,
+        "roll": 0.323
        },
-       "left_stick": "down (descend) 10%",
-       "right_stick": "forward 26%, right (slide right) 26%"
+       "left_stick": "down (descend) 12%",
+       "right_stick": "forward 39%, right (slide right) 26%"
       }
      ],
-     "stick_peak": 0.435,
+     "stick_peak": 0.688,
      "safety": [
       "Never cross the ship's track in front of the bow during this move"
      ],
@@ -1639,54 +1535,54 @@
      "duration_s": 50.0,
      "clock_start": "07:27:36",
      "clock_end": "07:28:26",
-     "purpose": "Bow-on power shot: the ship bears down on camera while the drone flies backwards at ship speed, 150 m ahead of the bow.",
+     "purpose": "Bow-on power shot: the ship bears down on camera while the drone flies backwards at ship speed, 172 m ahead of the bow.",
      "flight_mode": "N (Normal)",
      "drone_start": {
-      "x": -1872.5,
-      "y": 531.4,
-      "z": 25.0,
-      "heading": 266.8,
-      "gimbal": -1.0
+      "x": -1825.5,
+      "y": 547.2,
+      "z": 28.8,
+      "heading": 268.2,
+      "gimbal": -2.8
      },
      "drone_end": {
-      "x": -1652.6,
-      "y": 624.4,
-      "z": 22.0,
-      "heading": 266.9,
-      "gimbal": 0.0
+      "x": -1607.0,
+      "y": 638.7,
+      "z": 25.3,
+      "heading": 268.5,
+      "gimbal": -1.9
      },
      "drone_rel_start": {
-      "fwd": 300,
-      "right": 40
+      "fwd": 345,
+      "right": 51
      },
      "drone_rel_end": {
-      "fwd": 290,
-      "right": 40
+      "fwd": 334,
+      "right": 51
      },
      "altitude_range_m": [
-      21.2,
-      25.0
+      24.2,
+      28.8
      ],
      "speed_range_ms": [
-      2.5,
-      6.6
+      2.4,
+      7.6
      ],
      "gimbal_range_deg": [
-      -1.0,
-      0.0
+      -2.8,
+      -1.9
      ],
      "distance_to_ship_m": [
-      281,
-      303
+      318,
+      349
      ],
      "distance_to_home_m": [
-      1767,
-      1949
+      1729,
+      1913
      ],
-     "min_hull_clearance_m": 129.6,
+     "min_hull_clearance_m": 143.5,
      "ship": {
       "activity": "Under way, past the 25 de Abril Bridge",
-      "speed_ms": 4.96,
+      "speed_ms": 4.95,
       "speed_kn": 9.6,
       "heading": 72.8
      },
@@ -1714,64 +1610,64 @@
        "t_from": 456.4,
        "t_to": 473.1,
        "mean": {
-        "throttle": -0.013,
+        "throttle": -0.014,
         "yaw": -0.0,
-        "pitch": -0.256,
-        "roll": 0.112
+        "pitch": -0.249,
+        "roll": 0.114
        },
        "peak": {
-        "throttle": -0.062,
+        "throttle": -0.071,
         "yaw": -0.002,
-        "pitch": -0.427,
-        "roll": 0.188
+        "pitch": -0.501,
+        "roll": 0.19
        },
        "left_stick": "centred",
-       "right_stick": "back (fly backwards) 26%, right (slide right) 11%"
+       "right_stick": "back (fly backwards) 25%, right (slide right) 11%"
       },
       {
        "t_from": 473.1,
        "t_to": 489.7,
        "mean": {
-        "throttle": -0.011,
-        "yaw": -0.001,
-        "pitch": -0.327,
-        "roll": 0.121
+        "throttle": -0.012,
+        "yaw": -0.0,
+        "pitch": -0.324,
+        "roll": 0.127
        },
        "peak": {
-        "throttle": -0.034,
-        "yaw": -0.003,
-        "pitch": -0.426,
-        "roll": 0.178
+        "throttle": -0.043,
+        "yaw": -0.002,
+        "pitch": -0.481,
+        "roll": 0.21
        },
        "left_stick": "centred",
-       "right_stick": "back (fly backwards) 33%, right (slide right) 12%"
+       "right_stick": "back (fly backwards) 32%, right (slide right) 13%"
       },
       {
        "t_from": 489.7,
        "t_to": 506.4,
        "mean": {
-        "throttle": -0.007,
+        "throttle": -0.009,
         "yaw": 0.001,
-        "pitch": -0.317,
-        "roll": 0.078
+        "pitch": -0.311,
+        "roll": 0.09
        },
        "peak": {
-        "throttle": 0.048,
-        "yaw": 0.009,
-        "pitch": -0.429,
-        "roll": 0.178
+        "throttle": 0.056,
+        "yaw": 0.006,
+        "pitch": -0.45,
+        "roll": 0.221
        },
        "left_stick": "centred",
-       "right_stick": "back (fly backwards) 32%, right (slide right) 8%"
+       "right_stick": "back (fly backwards) 31%, right (slide right) 9%"
       }
      ],
-     "stick_peak": 0.429,
+     "stick_peak": 0.501,
      "safety": [
       "You are flying backwards with blind sensors: the spotter calls ferries and buoys behind the aircraft",
       "Escape route: right stick to the left (roll left) and climb. Facing west, the aircraft's left is south, away from the ship's track"
      ],
      "abort": [
-      "Gap to the bow below 120 m",
+      "Gap to the bow below 140 m",
       "Any vessel behind the aircraft within 150 m",
       "Sustained wind at height above 8 m/s, or gusts the aircraft cannot hold (wind warning in DJI Fly)",
       "Battery below the planned return reserve for this phase (see phase card)",
@@ -1793,51 +1689,51 @@
      "purpose": "Swing out to the 3/4-bow slot on the starboard side.",
      "flight_mode": "N (Normal)",
      "drone_start": {
-      "x": -1652.6,
-      "y": 624.4,
-      "z": 22.0,
-      "heading": 266.9,
-      "gimbal": 0.0
+      "x": -1607.0,
+      "y": 638.7,
+      "z": 25.3,
+      "heading": 268.5,
+      "gimbal": -1.9
      },
      "drone_end": {
-      "x": -1403.8,
-      "y": 511.0,
-      "z": 40.0,
-      "heading": 297.9,
-      "gimbal": 0.0
+      "x": -1341.7,
+      "y": 500.9,
+      "z": 46.0,
+      "heading": 288.6,
+      "gimbal": -2.4
      },
      "drone_rel_start": {
-      "fwd": 290,
-      "right": 40
+      "fwd": 334,
+      "right": 51
      },
      "drone_rel_end": {
-      "fwd": 344,
-      "right": 241
+      "fwd": 396,
+      "right": 282
      },
      "altitude_range_m": [
-      22.0,
-      40.0
+      25.3,
+      46.0
      ],
      "speed_range_ms": [
-      6.1,
-      10.6
+      6.4,
+      12.6
      ],
      "gimbal_range_deg": [
-      0.0,
-      0.1
+      -2.4,
+      -1.9
      ],
      "distance_to_ship_m": [
-      293,
-      420
+      337,
+      486
      ],
      "distance_to_home_m": [
-      1494,
-      1767
+      1432,
+      1729
      ],
-     "min_hull_clearance_m": 141.6,
+     "min_hull_clearance_m": 162.8,
      "ship": {
       "activity": "Under way, past the 25 de Abril Bridge",
-      "speed_ms": 4.94,
+      "speed_ms": 4.95,
       "speed_kn": 9.6,
       "heading": 72.3
      },
@@ -1859,64 +1755,64 @@
       "sun_elevation_deg": 2.6,
       "sun_azimuth_deg": 113.3
      },
-     "focus_exposure": "Switch to the 70 mm; AF on the bridge wings.",
+     "focus_exposure": "Switch to the 70 mm; AF on the cargo tanks.",
      "sticks": [
       {
        "t_from": 506.4,
        "t_to": 516.4,
        "mean": {
-        "throttle": 0.088,
-        "yaw": 0.015,
-        "pitch": -0.54,
-        "roll": -0.202
+        "throttle": 0.097,
+        "yaw": 0.01,
+        "pitch": -0.562,
+        "roll": -0.237
        },
        "peak": {
-        "throttle": 0.117,
-        "yaw": 0.02,
-        "pitch": -0.633,
-        "roll": -0.247
+        "throttle": 0.141,
+        "yaw": 0.013,
+        "pitch": -0.692,
+        "roll": -0.348
        },
-       "left_stick": "up (climb) 9%, right (yaw right) 1.5% (\u22480.9\u00b0/s)",
-       "right_stick": "back (fly backwards) 54%, left (slide left) 20%"
+       "left_stick": "up (climb) 10%, right (yaw right) 1.0% (\u22480.6\u00b0/s)",
+       "right_stick": "back (fly backwards) 56%, left (slide left) 24%"
       },
       {
        "t_from": 516.4,
        "t_to": 526.4,
        "mean": {
-        "throttle": 0.122,
-        "yaw": 0.021,
-        "pitch": -0.667,
-        "roll": -0.191
+        "throttle": 0.151,
+        "yaw": 0.014,
+        "pitch": -0.742,
+        "roll": -0.326
        },
        "peak": {
-        "throttle": 0.125,
-        "yaw": 0.021,
-        "pitch": -0.681,
-        "roll": -0.246
+        "throttle": 0.158,
+        "yaw": 0.015,
+        "pitch": -0.765,
+        "roll": -0.363
        },
-       "left_stick": "up (climb) 12%, right (yaw right) 2.1% (\u22481.2\u00b0/s)",
-       "right_stick": "back (fly backwards) 67%, left (slide left) 19%"
+       "left_stick": "up (climb) 15%, right (yaw right) 1.4% (\u22480.9\u00b0/s)",
+       "right_stick": "back (fly backwards) 74%, left (slide left) 33%"
       },
       {
        "t_from": 526.4,
        "t_to": 536.4,
        "mean": {
-        "throttle": 0.089,
-        "yaw": 0.016,
-        "pitch": -0.549,
-        "roll": 0.011
+        "throttle": 0.096,
+        "yaw": 0.01,
+        "pitch": -0.569,
+        "roll": -0.083
        },
        "peak": {
-        "throttle": 0.117,
-        "yaw": 0.02,
-        "pitch": -0.66,
-        "roll": 0.127
+        "throttle": 0.139,
+        "yaw": 0.013,
+        "pitch": -0.718,
+        "roll": -0.234
        },
-       "left_stick": "up (climb) 9%, right (yaw right) 1.6% (\u22480.9\u00b0/s)",
-       "right_stick": "back (fly backwards) 55%"
+       "left_stick": "up (climb) 10%, right (yaw right) 1.0% (\u22480.6\u00b0/s)",
+       "right_stick": "back (fly backwards) 57%, left (slide left) 8%"
       }
      ],
-     "stick_peak": 0.681,
+     "stick_peak": 0.765,
      "safety": [
       "Stay ahead of the bow while moving outboard"
      ],
@@ -1939,55 +1835,55 @@
      "duration_s": 60.0,
      "clock_start": "07:28:56",
      "clock_end": "07:29:56",
-     "purpose": "The brochure angle: front-lit starboard side and bow at 35\u00b0 off the bow, matched speed, slight drift aft.",
+     "purpose": "The brochure angle: front-lit starboard side and bow from 35\u00b0 off the bow, framed on the cargo tanks, matched speed, slight drift aft.",
      "flight_mode": "N (Normal)",
      "drone_start": {
-      "x": -1403.8,
-      "y": 511.0,
-      "z": 40.0,
-      "heading": 297.9,
-      "gimbal": 0.0
+      "x": -1341.7,
+      "y": 500.9,
+      "z": 46.0,
+      "heading": 288.6,
+      "gimbal": -2.4
      },
      "drone_end": {
-      "x": -1178.7,
-      "y": 611.7,
-      "z": 40.0,
-      "heading": 305.2,
-      "gimbal": 0.0
+      "x": -1124.0,
+      "y": 604.2,
+      "z": 46.0,
+      "heading": 293.6,
+      "gimbal": -2.6
      },
      "drone_rel_start": {
-      "fwd": 344,
-      "right": 241
+      "fwd": 396,
+      "right": 282
      },
      "drone_rel_end": {
-      "fwd": 294,
-      "right": 251
+      "fwd": 338,
+      "right": 294
      },
      "altitude_range_m": [
-      40.0,
-      41.8
+      46.0,
+      48.3
      ],
      "speed_range_ms": [
       3.1,
-      6.1
+      6.4
      ],
      "gimbal_range_deg": [
-      -0.4,
-      0.0
+      -2.9,
+      -2.4
      ],
      "distance_to_ship_m": [
-      387,
-      428
+      448,
+      497
      ],
      "distance_to_home_m": [
-      1326,
-      1494
+      1271,
+      1432
      ],
-     "min_hull_clearance_m": 273.0,
+     "min_hull_clearance_m": 313.9,
      "ship": {
       "activity": "Under way, nearing Santos",
-      "speed_ms": 4.9,
-      "speed_kn": 9.5,
+      "speed_ms": 4.93,
+      "speed_kn": 9.6,
       "heading": 71.8
      },
      "camera": {
@@ -2008,66 +1904,66 @@
       "sun_elevation_deg": 2.7,
       "sun_azimuth_deg": 113.5
      },
-     "focus_exposure": "Continuous AF on the bridge wings; Cruise Control locked once the speed matches.",
+     "focus_exposure": "Continuous AF on the cargo tanks; Cruise Control locked once the speed matches.",
      "sticks": [
       {
        "t_from": 536.4,
        "t_to": 556.4,
        "mean": {
-        "throttle": 0.006,
-        "yaw": 0.003,
-        "pitch": -0.185,
-        "roll": 0.214
+        "throttle": 0.005,
+        "yaw": 0.002,
+        "pitch": -0.209,
+        "roll": 0.179
        },
        "peak": {
-        "throttle": 0.05,
-        "yaw": 0.01,
-        "pitch": -0.388,
-        "roll": 0.252
+        "throttle": 0.057,
+        "yaw": 0.006,
+        "pitch": -0.425,
+        "roll": 0.25
        },
        "left_stick": "centred",
-       "right_stick": "back (fly backwards) 18%, right (slide right) 21%"
+       "right_stick": "back (fly backwards) 21%, right (slide right) 18%"
       },
       {
        "t_from": 556.4,
        "t_to": 576.4,
        "mean": {
         "throttle": 0.002,
-        "yaw": 0.002,
-        "pitch": -0.158,
-        "roll": 0.239
+        "yaw": 0.001,
+        "pitch": -0.19,
+        "roll": 0.204
        },
        "peak": {
-        "throttle": 0.023,
-        "yaw": 0.004,
-        "pitch": -0.233,
-        "roll": 0.252
+        "throttle": 0.03,
+        "yaw": 0.002,
+        "pitch": -0.293,
+        "roll": 0.246
        },
        "left_stick": "centred",
-       "right_stick": "back (fly backwards) 16%, right (slide right) 24%"
+       "right_stick": "back (fly backwards) 19%, right (slide right) 20%"
       },
       {
        "t_from": 576.4,
        "t_to": 596.4,
        "mean": {
-        "throttle": -0.008,
-        "yaw": 0.002,
-        "pitch": -0.11,
-        "roll": 0.228
+        "throttle": -0.007,
+        "yaw": 0.001,
+        "pitch": -0.15,
+        "roll": 0.199
        },
        "peak": {
-        "throttle": -0.069,
-        "yaw": 0.004,
-        "pitch": -0.233,
-        "roll": 0.242
+        "throttle": -0.079,
+        "yaw": 0.002,
+        "pitch": -0.302,
+        "roll": 0.212
        },
        "left_stick": "centred",
-       "right_stick": "back (fly backwards) 11%, right (slide right) 23%"
+       "right_stick": "back (fly backwards) 15%, right (slide right) 20%"
       }
      ],
-     "stick_peak": 0.388,
+     "stick_peak": 0.425,
      "safety": [
-      "Keep at least 300 m from the ship's centre; you are on the sun side, so check the screen for glare"
+      "Keep at least 345 m from the ship's centre; you are on the sun side, so check the screen for glare"
      ],
      "abort": [
       "Ship changes course toward you",
@@ -2088,54 +1984,54 @@
      "duration_s": 40.0,
      "clock_start": "07:29:56",
      "clock_end": "07:30:36",
-     "purpose": "Descend to 12 m and move in to 61 m off the hull for the low broadside.",
+     "purpose": "Descend to 14 m and move in to 70 m off the hull for the low broadside.",
      "flight_mode": "N (Normal)",
      "drone_start": {
-      "x": -1178.7,
-      "y": 611.7,
-      "z": 40.0,
-      "heading": 305.2,
-      "gimbal": 0.0
+      "x": -1124.0,
+      "y": 604.2,
+      "z": 46.0,
+      "heading": 293.6,
+      "gimbal": -2.6
      },
      "drone_end": {
-      "x": -1269.2,
-      "y": 782.5,
-      "z": 12.0,
-      "heading": 299.9,
-      "gimbal": 9.6
+      "x": -1254.6,
+      "y": 790.9,
+      "z": 13.8,
+      "heading": 301.5,
+      "gimbal": 4.2
      },
      "drone_rel_start": {
-      "fwd": 294,
-      "right": 251
+      "fwd": 338,
+      "right": 294
      },
      "drone_rel_end": {
-      "fwd": 70,
-      "right": 80
+      "fwd": 81,
+      "right": 97
      },
      "altitude_range_m": [
-      12.0,
-      40.0
+      13.8,
+      46.0
      ],
      "speed_range_ms": [
-      2.2,
-      7.7
+      1.9,
+      9.8
      ],
      "gimbal_range_deg": [
-      0.0,
-      9.6
+      -2.6,
+      4.2
      ],
      "distance_to_ship_m": [
-      106,
-      387
+      126,
+      448
      ],
      "distance_to_home_m": [
-      1328,
-      1496
+      1276,
+      1488
      ],
-     "min_hull_clearance_m": 61.0,
+     "min_hull_clearance_m": 70.2,
      "ship": {
       "activity": "Under way, nearing Santos",
-      "speed_ms": 4.83,
+      "speed_ms": 4.85,
       "speed_kn": 9.4,
       "heading": 71.3
      },
@@ -2163,58 +2059,58 @@
        "t_from": 596.4,
        "t_to": 609.7,
        "mean": {
-        "throttle": -0.128,
-        "yaw": -0.008,
-        "pitch": 0.334,
-        "roll": 0.178
+        "throttle": -0.143,
+        "yaw": -0.0,
+        "pitch": 0.368,
+        "roll": 0.224
        },
        "peak": {
-        "throttle": -0.166,
-        "yaw": -0.011,
-        "pitch": 0.467,
-        "roll": 0.192
+        "throttle": -0.202,
+        "yaw": -0.001,
+        "pitch": 0.589,
+        "roll": 0.239
        },
-       "left_stick": "down (descend) 13%, left (yaw left) 0.8% (\u22480.5\u00b0/s)",
-       "right_stick": "forward 33%, right (slide right) 18%"
+       "left_stick": "down (descend) 14%",
+       "right_stick": "forward 37%, right (slide right) 22%"
       },
       {
        "t_from": 609.7,
        "t_to": 623.1,
        "mean": {
-        "throttle": -0.159,
-        "yaw": -0.008,
-        "pitch": 0.422,
-        "roll": 0.209
+        "throttle": -0.186,
+        "yaw": -0.0,
+        "pitch": 0.526,
+        "roll": 0.231
        },
        "peak": {
-        "throttle": -0.17,
-        "yaw": -0.011,
-        "pitch": 0.475,
-        "roll": 0.218
+        "throttle": -0.208,
+        "yaw": 0.002,
+        "pitch": 0.61,
+        "roll": 0.241
        },
-       "left_stick": "down (descend) 16%, left (yaw left) 0.8% (\u22480.5\u00b0/s)",
-       "right_stick": "forward 42%, right (slide right) 21%"
+       "left_stick": "down (descend) 19%",
+       "right_stick": "forward 53%, right (slide right) 23%"
       },
       {
        "t_from": 623.1,
        "t_to": 636.4,
        "mean": {
-        "throttle": -0.061,
-        "yaw": 0.01,
-        "pitch": 0.03,
-        "roll": 0.158
+        "throttle": -0.07,
+        "yaw": 0.011,
+        "pitch": 0.07,
+        "roll": 0.146
        },
        "peak": {
-        "throttle": -0.125,
+        "throttle": -0.14,
         "yaw": 0.019,
-        "pitch": 0.281,
-        "roll": 0.211
+        "pitch": 0.346,
+        "roll": 0.205
        },
-       "left_stick": "down (descend) 6%, right (yaw right) 1.0% (\u22480.6\u00b0/s)",
-       "right_stick": "right (slide right) 16%"
+       "left_stick": "down (descend) 7%, right (yaw right) 1.1% (\u22480.6\u00b0/s)",
+       "right_stick": "forward 7%, right (slide right) 15%"
       }
      ],
-     "stick_peak": 0.475,
+     "stick_peak": 0.61,
      "safety": [
       "Descend over open water only; check for buoys and small craft before going below 20 m"
      ],
@@ -2237,51 +2133,51 @@
      "duration_s": 60.0,
      "clock_start": "07:30:36",
      "clock_end": "07:31:36",
-     "purpose": "Scale shot 12 m above the water, 61 m off the hull: the drone runs slightly slower than the ship so the hull slides past from bow to stern.",
+     "purpose": "Scale shot 14 m above the water, 70 m off the hull: the drone runs slightly slower than the ship so the hull slides past from bow to stern.",
      "flight_mode": "N (Normal)",
      "drone_start": {
-      "x": -1269.2,
-      "y": 782.5,
-      "z": 12.0,
-      "heading": 299.9,
-      "gimbal": 9.6
+      "x": -1254.6,
+      "y": 790.9,
+      "z": 13.8,
+      "heading": 301.5,
+      "gimbal": 4.2
      },
      "drone_end": {
-      "x": -1140.0,
-      "y": 847.1,
-      "z": 12.0,
-      "heading": 22.0,
-      "gimbal": 9.6
+      "x": -1144.6,
+      "y": 846.7,
+      "z": 13.8,
+      "heading": 20.4,
+      "gimbal": 4.2
      },
      "drone_rel_start": {
-      "fwd": 70,
-      "right": 80
+      "fwd": 81,
+      "right": 97
      },
      "drone_rel_end": {
-      "fwd": -70,
-      "right": 80
+      "fwd": -81,
+      "right": 97
      },
      "altitude_range_m": [
-      11.6,
-      12.0
+      13.4,
+      13.8
      ],
      "speed_range_ms": [
-      2.2,
-      3.0
+      1.8,
+      2.7
      ],
      "gimbal_range_deg": [
-      9.6,
-      12.7
+      4.2,
+      5.5
      ],
      "distance_to_ship_m": [
-      80,
-      106
+      97,
+      126
      ],
      "distance_to_home_m": [
-      1420,
-      1491
+      1424,
+      1483
      ],
-     "min_hull_clearance_m": 59.5,
+     "min_hull_clearance_m": 69.0,
      "ship": {
       "activity": "Under way, nearing Santos",
       "speed_ms": 4.72,
@@ -2312,60 +2208,60 @@
        "t_from": 636.4,
        "t_to": 656.4,
        "mean": {
-        "throttle": -0.002,
+        "throttle": -0.001,
         "yaw": 0.022,
-        "pitch": -0.049,
-        "roll": 0.155
+        "pitch": -0.037,
+        "roll": 0.136
        },
        "peak": {
-        "throttle": -0.016,
-        "yaw": 0.024,
-        "pitch": -0.058,
-        "roll": 0.166
+        "throttle": -0.018,
+        "yaw": 0.023,
+        "pitch": -0.046,
+        "roll": 0.144
        },
        "left_stick": "right (yaw right) 2.2% (\u22481.3\u00b0/s)",
-       "right_stick": "back (fly backwards) 5%, right (slide right) 15%"
+       "right_stick": "back (fly backwards) 4%, right (slide right) 14%"
       },
       {
        "t_from": 656.4,
        "t_to": 676.4,
        "mean": {
         "throttle": 0.001,
-        "yaw": 0.024,
-        "pitch": 0.018,
-        "roll": 0.154
+        "yaw": 0.022,
+        "pitch": 0.017,
+        "roll": 0.135
        },
        "peak": {
-        "throttle": 0.005,
-        "yaw": 0.025,
-        "pitch": 0.056,
-        "roll": 0.167
+        "throttle": 0.004,
+        "yaw": 0.023,
+        "pitch": 0.043,
+        "roll": 0.143
        },
-       "left_stick": "right (yaw right) 2.4% (\u22481.4\u00b0/s)",
-       "right_stick": "right (slide right) 15%"
+       "left_stick": "right (yaw right) 2.2% (\u22481.3\u00b0/s)",
+       "right_stick": "right (slide right) 13%"
       },
       {
        "t_from": 676.4,
        "t_to": 696.4,
        "mean": {
-        "throttle": 0.001,
+        "throttle": 0.0,
         "yaw": 0.022,
-        "pitch": 0.092,
-        "roll": 0.132
+        "pitch": 0.072,
+        "roll": 0.113
        },
        "peak": {
-        "throttle": 0.009,
-        "yaw": 0.025,
-        "pitch": 0.135,
-        "roll": 0.147
+        "throttle": 0.01,
+        "yaw": 0.023,
+        "pitch": 0.116,
+        "roll": 0.141
        },
        "left_stick": "right (yaw right) 2.2% (\u22481.3\u00b0/s)",
-       "right_stick": "forward 9%, right (slide right) 13%"
+       "right_stick": "forward 7%, right (slide right) 11%"
       }
      ],
-     "stick_peak": 0.167,
+     "stick_peak": 0.144,
      "safety": [
-      "12 m is low over moving water: no automatic height-hold from the vision system, so keep a hand on the throttle",
+      "14 m is low over moving water: no automatic height-hold from the vision system, so keep a hand on the throttle",
       "Stay outside the bow wave and away from the side: hull clearance is planned at \u2265 40 m"
      ],
      "abort": [
@@ -2391,51 +2287,51 @@
      "purpose": "Climb out of the broadside to reveal Lisbon's waterfront over the ship's decks.",
      "flight_mode": "N (Normal)",
      "drone_start": {
-      "x": -1140.0,
-      "y": 847.1,
-      "z": 12.0,
-      "heading": 22.0,
-      "gimbal": 9.6
+      "x": -1144.6,
+      "y": 846.7,
+      "z": 13.8,
+      "heading": 20.4,
+      "gimbal": 4.2
      },
      "drone_end": {
-      "x": -875.7,
-      "y": 868.2,
-      "z": 95.0,
-      "heading": 350.5,
-      "gimbal": -11.9
+      "x": -869.5,
+      "y": 859.1,
+      "z": 109.2,
+      "heading": 350.3,
+      "gimbal": -12.8
      },
      "drone_rel_start": {
-      "fwd": -70,
-      "right": 80
+      "fwd": -81,
+      "right": 97
      },
      "drone_rel_end": {
-      "fwd": -20,
-      "right": 150
+      "fwd": -23,
+      "right": 178
      },
      "altitude_range_m": [
-      11.3,
-      95.3
+      12.7,
+      109.9
      ],
      "speed_range_ms": [
-      3.0,
-      9.7
+      2.7,
+      10.5
      ],
      "gimbal_range_deg": [
-      -13.5,
-      9.8
+      -16.4,
+      4.5
      ],
      "distance_to_ship_m": [
-      106,
-      152
+      126,
+      180
      ],
      "distance_to_home_m": [
-      1233,
-      1420
+      1222,
+      1424
      ],
-     "min_hull_clearance_m": 61.0,
+     "min_hull_clearance_m": 70.1,
      "ship": {
       "activity": "Under way, nearing Santos",
-      "speed_ms": 4.59,
+      "speed_ms": 4.58,
       "speed_kn": 8.9,
       "heading": 70.7
      },
@@ -2463,60 +2359,60 @@
        "t_from": 696.4,
        "t_to": 711.4,
        "mean": {
-        "throttle": 0.196,
-        "yaw": -0.012,
-        "pitch": 0.164,
-        "roll": 0.33
+        "throttle": 0.23,
+        "yaw": -0.011,
+        "pitch": 0.148,
+        "roll": 0.35
        },
        "peak": {
-        "throttle": 0.43,
-        "yaw": -0.018,
-        "pitch": 0.228,
-        "roll": 0.384
+        "throttle": 0.511,
+        "yaw": -0.02,
+        "pitch": 0.238,
+        "roll": 0.407
        },
-       "left_stick": "up (climb) 20%, left (yaw left) 1.2% (\u22480.7\u00b0/s)",
-       "right_stick": "forward 16%, right (slide right) 33%"
+       "left_stick": "up (climb) 23%, left (yaw left) 1.1% (\u22480.7\u00b0/s)",
+       "right_stick": "forward 15%, right (slide right) 35%"
       },
       {
        "t_from": 711.4,
        "t_to": 726.4,
        "mean": {
-        "throttle": 0.426,
+        "throttle": 0.479,
         "yaw": -0.013,
-        "pitch": 0.039,
-        "roll": 0.383
+        "pitch": 0.021,
+        "roll": 0.403
        },
        "peak": {
-        "throttle": 0.469,
+        "throttle": 0.548,
         "yaw": -0.016,
-        "pitch": 0.099,
-        "roll": 0.399
+        "pitch": 0.076,
+        "roll": 0.417
        },
-       "left_stick": "up (climb) 43%, left (yaw left) 1.3% (\u22480.8\u00b0/s)",
-       "right_stick": "forward 4%, right (slide right) 38%"
+       "left_stick": "up (climb) 48%, left (yaw left) 1.3% (\u22480.8\u00b0/s)",
+       "right_stick": "right (slide right) 40%"
       },
       {
        "t_from": 726.4,
        "t_to": 741.4,
        "mean": {
-        "throttle": 0.298,
-        "yaw": -0.01,
-        "pitch": -0.007,
-        "roll": 0.424
+        "throttle": 0.35,
+        "yaw": -0.009,
+        "pitch": -0.024,
+        "roll": 0.439
        },
        "peak": {
-        "throttle": 0.473,
-        "yaw": -0.019,
-        "pitch": 0.084,
-        "roll": 0.644
+        "throttle": 0.598,
+        "yaw": -0.018,
+        "pitch": -0.103,
+        "roll": 0.697
        },
-       "left_stick": "up (climb) 30%, left (yaw left) 1.0% (\u22480.6\u00b0/s)",
-       "right_stick": "right (slide right) 42%"
+       "left_stick": "up (climb) 35%, left (yaw left) 0.9% (\u22480.6\u00b0/s)",
+       "right_stick": "right (slide right) 44%"
       }
      ],
-     "stick_peak": 0.644,
+     "stick_peak": 0.697,
      "safety": [
-      "Turbulence possible as you climb past the superstructure top (55\u201365 m): keep 150 m off the centreline"
+      "Turbulence possible as you climb past the ship's upper works (45\u201350 m): keep 178 m off the centreline"
      ],
      "abort": [
       "Aircraft drifts toward the ship in turbulence",
@@ -2540,53 +2436,53 @@
      "purpose": "Run ahead of the ship for the crossing.",
      "flight_mode": "N (Normal)",
      "drone_start": {
-      "x": -875.7,
-      "y": 868.2,
-      "z": 95.0,
-      "heading": 350.5,
-      "gimbal": -11.9
+      "x": -869.5,
+      "y": 859.1,
+      "z": 109.2,
+      "heading": 350.3,
+      "gimbal": -12.8
      },
      "drone_end": {
-      "x": -437.4,
-      "y": 1033.9,
-      "z": 25.0,
-      "heading": 295.0,
-      "gimbal": -0.9
+      "x": -391.4,
+      "y": 1044.3,
+      "z": 28.8,
+      "heading": 295.8,
+      "gimbal": -2.5
      },
      "drone_rel_start": {
-      "fwd": -20,
-      "right": 150
+      "fwd": -23,
+      "right": 178
      },
      "drone_rel_end": {
-      "fwd": 270,
-      "right": 130
+      "fwd": 310,
+      "right": 155
      },
      "altitude_range_m": [
-      25.0,
-      95.0
+      28.8,
+      109.2
      ],
      "speed_range_ms": [
-      9.6,
-      12.8
+      10.4,
+      14.4
      ],
      "gimbal_range_deg": [
-      -11.9,
-      -0.9
+      -12.8,
+      -2.5
      ],
      "distance_to_ship_m": [
-      151,
-      300
+      178,
+      347
      ],
      "distance_to_home_m": [
-      1118,
-      1233
+      1106,
+      1222
      ],
-     "min_hull_clearance_m": 131.0,
+     "min_hull_clearance_m": 150.7,
      "ship": {
       "activity": "Under way, past Santos",
-      "speed_ms": 4.48,
+      "speed_ms": 4.49,
       "speed_kn": 8.7,
-      "heading": 70.9
+      "heading": 70.8
      },
      "camera": {
       "lens": "wide",
@@ -2612,58 +2508,58 @@
        "t_from": 741.4,
        "t_to": 754.7,
        "mean": {
-        "throttle": -0.217,
+        "throttle": -0.251,
         "yaw": -0.02,
-        "pitch": -0.006,
-        "roll": 0.754
+        "pitch": 0.009,
+        "roll": 0.812
        },
        "peak": {
-        "throttle": -0.321,
+        "throttle": -0.386,
         "yaw": -0.022,
         "pitch": -0.11,
-        "roll": 0.825
+        "roll": 0.911
        },
-       "left_stick": "down (descend) 22%, left (yaw left) 2.0% (\u22481.2\u00b0/s)",
-       "right_stick": "right (slide right) 75%"
+       "left_stick": "down (descend) 25%, left (yaw left) 2.0% (\u22481.2\u00b0/s)",
+       "right_stick": "right (slide right) 81%"
       },
       {
        "t_from": 754.7,
        "t_to": 768.1,
        "mean": {
-        "throttle": -0.359,
+        "throttle": -0.431,
         "yaw": -0.023,
-        "pitch": -0.223,
-        "roll": 0.813
+        "pitch": -0.252,
+        "roll": 0.908
        },
        "peak": {
-        "throttle": -0.371,
-        "yaw": -0.025,
-        "pitch": -0.314,
-        "roll": 0.833
+        "throttle": -0.446,
+        "yaw": -0.023,
+        "pitch": -0.356,
+        "roll": 0.931
        },
-       "left_stick": "down (descend) 36%, left (yaw left) 2.3% (\u22481.4\u00b0/s)",
-       "right_stick": "back (fly backwards) 22%, right (slide right) 81%"
+       "left_stick": "down (descend) 43%, left (yaw left) 2.3% (\u22481.4\u00b0/s)",
+       "right_stick": "back (fly backwards) 25%, right (slide right) 91%"
       },
       {
        "t_from": 768.1,
        "t_to": 781.4,
        "mean": {
-        "throttle": -0.292,
-        "yaw": -0.026,
-        "pitch": -0.348,
-        "roll": 0.654
+        "throttle": -0.318,
+        "yaw": -0.025,
+        "pitch": -0.368,
+        "roll": 0.714
        },
        "peak": {
-        "throttle": -0.359,
+        "throttle": -0.411,
         "yaw": -0.028,
-        "pitch": -0.36,
-        "roll": 0.758
+        "pitch": -0.381,
+        "roll": 0.837
        },
-       "left_stick": "down (descend) 29%, left (yaw left) 2.6% (\u22481.6\u00b0/s)",
-       "right_stick": "back (fly backwards) 35%, right (slide right) 65%"
+       "left_stick": "down (descend) 32%, left (yaw left) 2.5% (\u22481.5\u00b0/s)",
+       "right_stick": "back (fly backwards) 37%, right (slide right) 71%"
       }
      ],
-     "stick_peak": 0.833,
+     "stick_peak": 0.931,
      "safety": [
       "Stay starboard of the track until the crossing starts"
      ],
@@ -2686,56 +2582,56 @@
      "duration_s": 40.0,
      "clock_start": "07:33:01",
      "clock_end": "07:33:41",
-     "purpose": "Cross the ship's path 120 m ahead of the bow, starboard to port, camera locked on the bow (FocusTrack Spotlight).",
+     "purpose": "Cross the ship's path 138 m ahead of the bow, starboard to port, camera locked on the bow (FocusTrack Spotlight).",
      "flight_mode": "N (Normal)",
      "drone_start": {
-      "x": -437.4,
-      "y": 1033.9,
-      "z": 25.0,
-      "heading": 295.0,
-      "gimbal": -0.9
+      "x": -391.4,
+      "y": 1044.3,
+      "z": 28.8,
+      "heading": 295.8,
+      "gimbal": -2.5
      },
      "drone_end": {
-      "x": -350.3,
-      "y": 1323.2,
-      "z": 25.0,
-      "heading": 207.7,
-      "gimbal": -0.9
+      "x": -320.0,
+      "y": 1380.0,
+      "z": 28.8,
+      "heading": 206.7,
+      "gimbal": -2.5
      },
      "drone_rel_start": {
-      "fwd": 270,
-      "right": 130
+      "fwd": 310,
+      "right": 155
      },
      "drone_rel_end": {
-      "fwd": 270,
-      "right": -130
+      "fwd": 310,
+      "right": -155
      },
      "altitude_range_m": [
-      21.5,
-      25.0
+      23.9,
+      28.8
      ],
      "speed_range_ms": [
-      4.8,
-      9.6
+      5.5,
+      10.4
      ],
      "gimbal_range_deg": [
-      -1.3,
-      -0.5
+      -3.6,
+      -2.1
      ],
      "distance_to_ship_m": [
-      270,
-      305
+      310,
+      356
      ],
      "distance_to_home_m": [
-      1123,
-      1369
+      1115,
+      1417
      ],
-     "min_hull_clearance_m": 120.0,
+     "min_hull_clearance_m": 138.0,
      "ship": {
       "activity": "Under way, past Santos",
-      "speed_ms": 4.38,
-      "speed_kn": 8.5,
-      "heading": 71.3
+      "speed_ms": 4.4,
+      "speed_kn": 8.6,
+      "heading": 71.2
      },
      "camera": {
       "lens": "wide",
@@ -2761,64 +2657,64 @@
        "t_from": 781.4,
        "t_to": 794.7,
        "mean": {
-        "throttle": -0.025,
-        "yaw": -0.035,
-        "pitch": -0.096,
-        "roll": 0.515
+        "throttle": -0.027,
+        "yaw": -0.036,
+        "pitch": -0.05,
+        "roll": 0.597
        },
        "peak": {
-        "throttle": -0.194,
-        "yaw": -0.039,
-        "pitch": -0.339,
-        "roll": 0.539
+        "throttle": -0.224,
+        "yaw": -0.042,
+        "pitch": -0.342,
+        "roll": 0.643
        },
-       "left_stick": "left (yaw left) 3.5% (\u22482.1\u00b0/s)",
-       "right_stick": "back (fly backwards) 10%, right (slide right) 52%"
+       "left_stick": "left (yaw left) 3.6% (\u22482.2\u00b0/s)",
+       "right_stick": "back (fly backwards) 5%, right (slide right) 60%"
       },
       {
        "t_from": 794.7,
        "t_to": 808.1,
        "mean": {
-        "throttle": 0.008,
-        "yaw": -0.039,
-        "pitch": -0.271,
-        "roll": 0.434
+        "throttle": 0.009,
+        "yaw": -0.04,
+        "pitch": -0.27,
+        "roll": 0.515
        },
        "peak": {
-        "throttle": 0.065,
-        "yaw": -0.041,
-        "pitch": -0.462,
-        "roll": 0.529
+        "throttle": 0.095,
+        "yaw": -0.044,
+        "pitch": -0.515,
+        "roll": 0.639
        },
-       "left_stick": "left (yaw left) 3.9% (\u22482.3\u00b0/s)",
-       "right_stick": "back (fly backwards) 27%, right (slide right) 43%"
+       "left_stick": "left (yaw left) 4.0% (\u22482.4\u00b0/s)",
+       "right_stick": "back (fly backwards) 27%, right (slide right) 52%"
       },
       {
        "t_from": 808.1,
        "t_to": 821.4,
        "mean": {
         "throttle": 0.016,
-        "yaw": -0.034,
-        "pitch": -0.43,
-        "roll": 0.207
+        "yaw": -0.035,
+        "pitch": -0.476,
+        "roll": 0.27
        },
        "peak": {
-        "throttle": 0.122,
-        "yaw": -0.041,
-        "pitch": -0.488,
-        "roll": 0.319
+        "throttle": 0.14,
+        "yaw": -0.044,
+        "pitch": -0.571,
+        "roll": 0.403
        },
-       "left_stick": "left (yaw left) 3.4% (\u22482.1\u00b0/s)",
-       "right_stick": "back (fly backwards) 43%, right (slide right) 21%"
+       "left_stick": "left (yaw left) 3.5% (\u22482.1\u00b0/s)",
+       "right_stick": "back (fly backwards) 48%, right (slide right) 27%"
       }
      ],
-     "stick_peak": 0.539,
+     "stick_peak": 0.643,
      "safety": [
-      "Cross 120 m ahead of the bow, never closer",
+      "Cross 138 m ahead of the bow, never closer",
       "Look left and right along the river for ferries before crossing"
      ],
      "abort": [
-      "Gap to the bow below 100 m at the start of the cross",
+      "Gap to the bow below 115 m at the start of the cross",
       "Sustained wind at height above 8 m/s, or gusts the aircraft cannot hold (wind warning in DJI Fly)",
       "Battery below the planned return reserve for this phase (see phase card)",
       "Video link weaker than 2 bars or any loss-of-signal warning",
@@ -2839,51 +2735,51 @@
      "purpose": "Climb and drop back behind the stern on the port side.",
      "flight_mode": "N (Normal)",
      "drone_start": {
-      "x": -350.3,
-      "y": 1323.2,
-      "z": 25.0,
-      "heading": 207.7,
-      "gimbal": -0.9
+      "x": -320.0,
+      "y": 1380.0,
+      "z": 28.8,
+      "heading": 206.7,
+      "gimbal": -2.5
      },
      "drone_end": {
-      "x": -637.5,
-      "y": 1133.7,
-      "z": 100.0,
-      "heading": 78.7,
-      "gimbal": -7.3
+      "x": -700.1,
+      "y": 1146.5,
+      "z": 115.0,
+      "heading": 79.2,
+      "gimbal": -7.9
      },
      "drone_rel_start": {
-      "fwd": 270,
-      "right": -130
+      "fwd": 310,
+      "right": -155
      },
      "drone_rel_end": {
-      "fwd": -420,
-      "right": -60
+      "fwd": -483,
+      "right": -74
      },
      "altitude_range_m": [
-      25.0,
-      100.0
+      28.8,
+      115.0
      ],
      "speed_range_ms": [
-      3.4,
-      9.9
+      4.2,
+      12.5
      ],
      "gimbal_range_deg": [
-      -11.6,
-      -0.9
+      -13.3,
+      -2.5
      ],
      "distance_to_ship_m": [
-      262,
-      424
+      306,
+      489
      ],
      "distance_to_home_m": [
-      1301,
-      1486
+      1343,
+      1549
      ],
-     "min_hull_clearance_m": 163.5,
+     "min_hull_clearance_m": 188.0,
      "ship": {
       "activity": "Under way, nearing Cacilhas",
-      "speed_ms": 4.21,
+      "speed_ms": 4.22,
       "speed_kn": 8.2,
       "heading": 72.4
      },
@@ -2911,58 +2807,58 @@
        "t_from": 821.4,
        "t_to": 849.7,
        "mean": {
-        "throttle": 0.207,
+        "throttle": 0.239,
         "yaw": -0.01,
-        "pitch": -0.163,
-        "roll": 0.186
+        "pitch": -0.164,
+        "roll": 0.242
        },
        "peak": {
-        "throttle": 0.238,
+        "throttle": 0.281,
         "yaw": -0.023,
-        "pitch": -0.283,
-        "roll": 0.254
+        "pitch": -0.304,
+        "roll": 0.328
        },
-       "left_stick": "up (climb) 21%, left (yaw left) 1.0% (\u22480.6\u00b0/s)",
-       "right_stick": "back (fly backwards) 16%, right (slide right) 19%"
+       "left_stick": "up (climb) 24%, left (yaw left) 1.0% (\u22480.6\u00b0/s)",
+       "right_stick": "back (fly backwards) 16%, right (slide right) 24%"
       },
       {
        "t_from": 849.7,
        "t_to": 878.1,
        "mean": {
-        "throttle": 0.18,
+        "throttle": 0.208,
         "yaw": -0.036,
-        "pitch": -0.015,
-        "roll": 0.423
+        "pitch": -0.018,
+        "roll": 0.524
        },
        "peak": {
-        "throttle": 0.209,
-        "yaw": -0.041,
-        "pitch": -0.051,
-        "roll": 0.475
+        "throttle": 0.244,
+        "yaw": -0.042,
+        "pitch": -0.072,
+        "roll": 0.607
        },
-       "left_stick": "up (climb) 18%, left (yaw left) 3.6% (\u22482.2\u00b0/s)",
-       "right_stick": "right (slide right) 42%"
+       "left_stick": "up (climb) 21%, left (yaw left) 3.6% (\u22482.1\u00b0/s)",
+       "right_stick": "right (slide right) 52%"
       },
       {
        "t_from": 878.1,
        "t_to": 906.4,
        "mean": {
-        "throttle": 0.052,
+        "throttle": 0.06,
         "yaw": -0.029,
-        "pitch": -0.057,
-        "roll": 0.547
+        "pitch": -0.095,
+        "roll": 0.648
        },
        "peak": {
-        "throttle": 0.103,
+        "throttle": 0.122,
         "yaw": -0.034,
-        "pitch": -0.125,
-        "roll": 0.656
+        "pitch": -0.188,
+        "roll": 0.829
        },
-       "left_stick": "up (climb) 5%, left (yaw left) 2.9% (\u22481.7\u00b0/s)",
-       "right_stick": "back (fly backwards) 6%, right (slide right) 55%"
+       "left_stick": "up (climb) 6%, left (yaw left) 2.9% (\u22481.7\u00b0/s)",
+       "right_stick": "back (fly backwards) 10%, right (slide right) 65%"
       }
      ],
-     "stick_peak": 0.656,
+     "stick_peak": 0.829,
      "safety": [
       "Stay out of the area just downwind of the funnel (exhaust plume)"
      ],
@@ -2988,53 +2884,53 @@
      "purpose": "Contre-jour from behind and above: the sunlit wake leads the eye along the ship toward Terreiro do Pa\u00e7o and Alfama.",
      "flight_mode": "N (Normal)",
      "drone_start": {
-      "x": -637.5,
-      "y": 1133.7,
-      "z": 100.0,
-      "heading": 78.7,
-      "gimbal": -7.3
+      "x": -700.1,
+      "y": 1146.5,
+      "z": 115.0,
+      "heading": 79.2,
+      "gimbal": -7.9
      },
      "drone_end": {
-      "x": -414.7,
-      "y": 1152.4,
-      "z": 110.0,
-      "heading": 75.5,
-      "gimbal": -8.0
+      "x": -474.0,
+      "y": 1160.8,
+      "z": 120.0,
+      "heading": 75.9,
+      "gimbal": -8.1
      },
      "drone_rel_start": {
-      "fwd": -420,
-      "right": -60
+      "fwd": -483,
+      "right": -74
      },
      "drone_rel_end": {
-      "fwd": -400,
-      "right": -20
+      "fwd": -460,
+      "right": -28
      },
      "altitude_range_m": [
-      100.0,
-      110.0
+      115.0,
+      120.4
      ],
      "speed_range_ms": [
-      3.1,
-      7.1
+      3.2,
+      7.0
      ],
      "gimbal_range_deg": [
-      -8.0,
-      -7.1
+      -8.2,
+      -7.6
      ],
      "distance_to_ship_m": [
-      400,
-      438
+      461,
+      507
      ],
      "distance_to_home_m": [
-      1225,
-      1301
+      1254,
+      1343
      ],
-     "min_hull_clearance_m": 250.0,
+     "min_hull_clearance_m": 287.5,
      "ship": {
       "activity": "Under way, nearing Cacilhas",
-      "speed_ms": 3.98,
+      "speed_ms": 3.95,
       "speed_kn": 7.7,
-      "heading": 73.5
+      "heading": 73.6
      },
      "camera": {
       "lens": "wide",
@@ -3060,60 +2956,60 @@
        "t_from": 906.4,
        "t_to": 923.1,
        "mean": {
-        "throttle": 0.035,
+        "throttle": 0.039,
         "yaw": -0.003,
-        "pitch": 0.259,
-        "roll": 0.079
+        "pitch": 0.265,
+        "roll": 0.084
        },
        "peak": {
-        "throttle": 0.045,
+        "throttle": 0.05,
         "yaw": -0.017,
-        "pitch": 0.406,
-        "roll": 0.269
+        "pitch": 0.464,
+        "roll": 0.312
        },
-       "left_stick": "up (climb) 3%",
-       "right_stick": "forward 26%, right (slide right) 8%"
+       "left_stick": "up (climb) 4%",
+       "right_stick": "forward 27%, right (slide right) 8%"
       },
       {
        "t_from": 923.1,
        "t_to": 939.7,
        "mean": {
-        "throttle": 0.033,
-        "yaw": 0.002,
-        "pitch": 0.319,
-        "roll": -0.007
+        "throttle": 0.015,
+        "yaw": 0.001,
+        "pitch": 0.322,
+        "roll": 0.002
        },
        "peak": {
-        "throttle": 0.037,
-        "yaw": 0.004,
-        "pitch": 0.406,
-        "roll": 0.042
+        "throttle": 0.027,
+        "yaw": 0.005,
+        "pitch": 0.445,
+        "roll": -0.05
        },
-       "left_stick": "up (climb) 3%",
+       "left_stick": "centred",
        "right_stick": "forward 32%"
       },
       {
        "t_from": 939.7,
        "t_to": 956.4,
        "mean": {
-        "throttle": 0.032,
+        "throttle": -0.004,
         "yaw": -0.002,
-        "pitch": 0.303,
+        "pitch": 0.304,
         "roll": 0.067
        },
        "peak": {
-        "throttle": 0.037,
-        "yaw": -0.011,
-        "pitch": 0.389,
-        "roll": 0.275
+        "throttle": -0.007,
+        "yaw": -0.009,
+        "pitch": 0.383,
+        "roll": 0.265
        },
-       "left_stick": "up (climb) 3%",
+       "left_stick": "centred",
        "right_stick": "forward 30%, right (slide right) 7%"
       }
      ],
-     "stick_peak": 0.406,
+     "stick_peak": 0.464,
      "safety": [
-      "Ferries cross the wake: keep 110 m height"
+      "Ferries cross the wake: keep 115 m height"
      ],
      "abort": [
       "Battery below 40 %: go straight to A17",
@@ -3130,60 +3026,60 @@
      "type": "reposition",
      "name": "Move to the stills hover",
      "t_start": 956.4,
-     "t_end": 1061.4,
-     "duration_s": 105.0,
+     "t_end": 1105.9,
+     "duration_s": 149.5,
      "clock_start": "07:35:56",
-     "clock_end": "07:37:41",
+     "clock_end": "07:38:25",
      "purpose": "Move to the stills hover over the river south-east of the ship.",
      "flight_mode": "N (Normal)",
      "drone_start": {
-      "x": -414.7,
-      "y": 1152.4,
-      "z": 110.0,
-      "heading": 75.5,
-      "gimbal": -8.0
+      "x": -474.0,
+      "y": 1160.8,
+      "z": 120.0,
+      "heading": 75.9,
+      "gimbal": -8.1
      },
      "drone_end": {
-      "x": 538.2,
-      "y": 908.2,
+      "x": 705.0,
+      "y": 895.7,
       "z": 120.0,
-      "heading": 337.2,
-      "gimbal": -10.6
+      "heading": 338.7,
+      "gimbal": -9.8
      },
      "drone_rel_start": {
-      "fwd": -400,
-      "right": -20
+      "fwd": -460,
+      "right": -28
      },
      "drone_rel_end": {
-      "fwd": 50,
-      "right": 481
+      "fwd": 40,
+      "right": 558
      },
      "altitude_range_m": [
-      110.0,
+      120.0,
       120.0
      ],
      "speed_range_ms": [
       0.0,
-      14.2
+      12.9
      ],
      "gimbal_range_deg": [
-      -12.3,
-      -8.0
+      -11.9,
+      -8.1
      ],
      "distance_to_ship_m": [
-      372,
-      484
+      425,
+      561
      ],
      "distance_to_home_m": [
-      931,
-      1225
+      910,
+      1254
      ],
-     "min_hull_clearance_m": 224.0,
+     "min_hull_clearance_m": 251.8,
      "ship": {
       "activity": "Under way, past Cacilhas",
-      "speed_ms": 3.72,
-      "speed_kn": 7.2,
-      "heading": 73.6
+      "speed_ms": 3.66,
+      "speed_kn": 7.1,
+      "heading": 73.5
      },
      "camera": {
       "lens": "wide",
@@ -3200,67 +3096,67 @@
       "white_balance": "5600 K, fixed, identical on all three cameras",
       "color_profile": "D-Log M, 10-bit 4:2:2, H.264 ALL-I (Creator Combo)",
       "scene_ev100": 12.0,
-      "sun_elevation_deg": 4.0,
-      "sun_azimuth_deg": 114.6
+      "sun_elevation_deg": 4.1,
+      "sun_azimuth_deg": 114.7
      },
      "focus_exposure": "Switch to Photo, 100 MP DNG, AEB 5 \u00d7 0.7 EV.",
      "sticks": [
       {
        "t_from": 956.4,
-       "t_to": 991.4,
+       "t_to": 1006.2,
        "mean": {
-        "throttle": 0.019,
-        "yaw": -0.015,
-        "pitch": 0.283,
-        "roll": 0.464
+        "throttle": 0.0,
+        "yaw": -0.012,
+        "pitch": 0.261,
+        "roll": 0.455
        },
        "peak": {
-        "throttle": 0.023,
-        "yaw": -0.017,
-        "pitch": 0.389,
-        "roll": 0.584
+        "throttle": 0.0,
+        "yaw": -0.013,
+        "pitch": 0.383,
+        "roll": 0.536
        },
-       "left_stick": "left (yaw left) 1.5% (\u22480.9\u00b0/s)",
-       "right_stick": "forward 28%, right (slide right) 46%"
+       "left_stick": "left (yaw left) 1.2% (\u22480.7\u00b0/s)",
+       "right_stick": "forward 26%, right (slide right) 46%"
       },
       {
-       "t_from": 991.4,
-       "t_to": 1026.4,
+       "t_from": 1006.2,
+       "t_to": 1056.1,
        "mean": {
-        "throttle": 0.017,
-        "yaw": -0.018,
-        "pitch": 0.121,
-        "roll": 0.689
+        "throttle": 0.0,
+        "yaw": -0.012,
+        "pitch": 0.102,
+        "roll": 0.615
        },
        "peak": {
-        "throttle": 0.018,
-        "yaw": -0.021,
-        "pitch": 0.164,
-        "roll": 0.93
-       },
-       "left_stick": "left (yaw left) 1.8% (\u22481.1\u00b0/s)",
-       "right_stick": "forward 12%, right (slide right) 69%"
-      },
-      {
-       "t_from": 1026.4,
-       "t_to": 1061.4,
-       "mean": {
-        "throttle": 0.012,
+        "throttle": 0.0,
         "yaw": -0.014,
-        "pitch": -0.104,
-        "roll": 0.645
+        "pitch": 0.129,
+        "roll": 0.849
+       },
+       "left_stick": "left (yaw left) 1.2% (\u22480.7\u00b0/s)",
+       "right_stick": "forward 10%, right (slide right) 62%"
+      },
+      {
+       "t_from": 1056.1,
+       "t_to": 1105.9,
+       "mean": {
+        "throttle": 0.0,
+        "yaw": -0.008,
+        "pitch": -0.071,
+        "roll": 0.483
        },
        "peak": {
-        "throttle": 0.018,
-        "yaw": -0.021,
-        "pitch": -0.188,
-        "roll": 0.944
+        "throttle": 0.0,
+        "yaw": -0.014,
+        "pitch": -0.135,
+        "roll": 0.859
        },
-       "left_stick": "left (yaw left) 1.4% (\u22480.9\u00b0/s)",
-       "right_stick": "back (fly backwards) 10%, right (slide right) 65%"
+       "left_stick": "left (yaw left) 0.8% (\u22480.5\u00b0/s)",
+       "right_stick": "back (fly backwards) 7%, right (slide right) 48%"
       }
      ],
-     "stick_peak": 0.944,
+     "stick_peak": 0.859,
      "safety": [
       "Settle for 5 s before the first frame"
      ],
@@ -3277,34 +3173,34 @@
      "id": "A16",
      "type": "stills",
      "name": "Stills \u2014 ship passing Terreiro do Pa\u00e7o",
-     "t_start": 1061.4,
-     "t_end": 1121.4,
+     "t_start": 1105.9,
+     "t_end": 1165.9,
      "duration_s": 60.0,
-     "clock_start": "07:37:41",
-     "clock_end": "07:38:41",
+     "clock_start": "07:38:25",
+     "clock_end": "07:39:25",
      "purpose": "100 MP DNG from a steady hover: the ship against Baixa and the castle; AEB 5 frames at 0.7 EV.",
      "flight_mode": "N (Normal)",
      "drone_start": {
-      "x": 538.2,
-      "y": 908.2,
+      "x": 705.0,
+      "y": 895.7,
       "z": 120.0,
-      "heading": 337.2,
-      "gimbal": -10.6
+      "heading": 338.7,
+      "gimbal": -9.8
      },
      "drone_end": {
-      "x": 538.2,
-      "y": 908.2,
+      "x": 705.0,
+      "y": 895.7,
       "z": 120.0,
-      "heading": 2.0,
-      "gimbal": -10.1
+      "heading": 359.7,
+      "gimbal": -9.4
      },
      "drone_rel_start": {
-      "fwd": 50,
-      "right": 481
+      "fwd": 40,
+      "right": 558
      },
      "drone_rel_end": {
-      "fwd": -169,
-      "right": 478
+      "fwd": -176,
+      "right": 555
      },
      "altitude_range_m": [
       120.0,
@@ -3315,23 +3211,23 @@
       0.0
      ],
      "gimbal_range_deg": [
-      -10.6,
-      -10.1
+      -9.8,
+      -9.4
      ],
      "distance_to_ship_m": [
-      481,
-      507
+      558,
+      582
      ],
      "distance_to_home_m": [
-      1056,
-      1056
+      1140,
+      1140
      ],
-     "min_hull_clearance_m": 459.6,
+     "min_hull_clearance_m": 528.1,
      "ship": {
       "activity": "Under way, past Cacilhas",
-      "speed_ms": 3.56,
-      "speed_kn": 6.9,
-      "heading": 72.9
+      "speed_ms": 3.48,
+      "speed_kn": 6.8,
+      "heading": 72.5
      },
      "camera": {
       "lens": "wide",
@@ -3348,17 +3244,17 @@
       "white_balance": "5600 K, fixed, identical on all three cameras",
       "color_profile": "DNG (RAW)",
       "scene_ev100": 12.0,
-      "sun_elevation_deg": 4.3,
-      "sun_azimuth_deg": 114.9
+      "sun_elevation_deg": 4.4,
+      "sun_azimuth_deg": 115.0
      },
      "focus_exposure": "AF on the ship; manual exposure; AEB brackets the hull and the city.",
      "sticks": [
       {
-       "t_from": 1061.4,
-       "t_to": 1081.4,
+       "t_from": 1105.9,
+       "t_to": 1125.9,
        "mean": {
         "throttle": 0.0,
-        "yaw": 0.005,
+        "yaw": 0.004,
         "pitch": 0.0,
         "roll": 0.0
        },
@@ -3368,12 +3264,12 @@
         "pitch": 0.0,
         "roll": 0.0
        },
-       "left_stick": "right (yaw right) 0.5% (\u22480.3\u00b0/s)",
+       "left_stick": "centred",
        "right_stick": "centred"
       },
       {
-       "t_from": 1081.4,
-       "t_to": 1101.4,
+       "t_from": 1125.9,
+       "t_to": 1145.9,
        "mean": {
         "throttle": 0.0,
         "yaw": 0.01,
@@ -3382,7 +3278,7 @@
        },
        "peak": {
         "throttle": 0.0,
-        "yaw": 0.01,
+        "yaw": 0.011,
         "pitch": 0.0,
         "roll": 0.0
        },
@@ -3390,11 +3286,11 @@
        "right_stick": "centred"
       },
       {
-       "t_from": 1101.4,
-       "t_to": 1121.4,
+       "t_from": 1145.9,
+       "t_to": 1165.9,
        "mean": {
         "throttle": 0.0,
-        "yaw": 0.005,
+        "yaw": 0.004,
         "pitch": 0.0,
         "roll": 0.0
        },
@@ -3404,11 +3300,11 @@
         "pitch": 0.0,
         "roll": 0.0
        },
-       "left_stick": "right (yaw right) 0.5% (\u22480.3\u00b0/s)",
+       "left_stick": "centred",
        "right_stick": "centred"
       }
      ],
-     "stick_peak": 0.01,
+     "stick_peak": 0.011,
      "safety": [
       "Hover only; the ship moves through the frame"
      ],
@@ -3426,19 +3322,19 @@
      "id": "A17",
      "type": "return",
      "name": "Return to Cacilhas",
-     "t_start": 1121.4,
-     "t_end": 1261.4,
+     "t_start": 1165.9,
+     "t_end": 1305.9,
      "duration_s": 140.0,
-     "clock_start": "07:38:41",
-     "clock_end": "07:41:01",
+     "clock_start": "07:39:25",
+     "clock_end": "07:41:45",
      "purpose": "Return at height and descend over the pier.",
      "flight_mode": "N (Normal)",
      "drone_start": {
-      "x": 538.2,
-      "y": 908.2,
+      "x": 705.0,
+      "y": 895.7,
       "z": 120.0,
-      "heading": 2.0,
-      "gimbal": -10.1
+      "heading": 359.7,
+      "gimbal": -9.4
      },
      "drone_end": {
       "x": 0.0,
@@ -3448,12 +3344,12 @@
       "gimbal": -90.0
      },
      "drone_rel_start": {
-      "fwd": -169,
-      "right": 478
+      "fwd": -176,
+      "right": 555
      },
      "drone_rel_end": {
-      "fwd": -1472,
-      "right": 1121
+      "fwd": -1635,
+      "right": 1105
      },
      "altitude_range_m": [
       15.0,
@@ -3461,26 +3357,26 @@
      ],
      "speed_range_ms": [
       0.0,
-      11.1
+      12.2
      ],
      "gimbal_range_deg": [
       -90.0,
-      -10.1
+      -9.4
      ],
      "distance_to_ship_m": [
-      507,
-      1850
+      582,
+      1974
      ],
      "distance_to_home_m": [
       0,
-      1056
+      1140
      ],
-     "min_hull_clearance_m": 459.7,
+     "min_hull_clearance_m": 528.1,
      "ship": {
       "activity": "Under way, nearing Terreiro do Pa\u00e7o",
-      "speed_ms": 3.31,
-      "speed_kn": 6.4,
-      "heading": 71.4
+      "speed_ms": 3.18,
+      "speed_kn": 6.2,
+      "heading": 70.7
      },
      "camera": {
       "lens": "wide",
@@ -3497,67 +3393,67 @@
       "white_balance": "5600 K, fixed, identical on all three cameras",
       "color_profile": "D-Log M, 10-bit 4:2:2, H.264 ALL-I (Creator Combo)",
       "scene_ev100": 12.0,
-      "sun_elevation_deg": 4.6,
-      "sun_azimuth_deg": 115.1
+      "sun_elevation_deg": 4.7,
+      "sun_azimuth_deg": 115.3
      },
      "focus_exposure": "Not recording.",
      "sticks": [
       {
-       "t_from": 1121.4,
-       "t_to": 1168.1,
+       "t_from": 1165.9,
+       "t_to": 1212.6,
        "mean": {
         "throttle": -0.105,
         "yaw": -0.057,
-        "pitch": 0.463,
-        "roll": 0.045
+        "pitch": 0.494,
+        "roll": 0.116
        },
        "peak": {
-        "throttle": -0.141,
-        "yaw": -0.209,
-        "pitch": 0.715,
-        "roll": -0.383
+        "throttle": -0.143,
+        "yaw": -0.246,
+        "pitch": 0.745,
+        "roll": -0.444
        },
        "left_stick": "down (descend) 10%, left (yaw left) 5.7% (\u22483.4\u00b0/s)",
-       "right_stick": "forward 46%, right (slide right) 5%"
+       "right_stick": "forward 49%, right (slide right) 12%"
       },
       {
-       "t_from": 1168.1,
-       "t_to": 1214.7,
+       "t_from": 1212.6,
+       "t_to": 1259.2,
        "mean": {
         "throttle": -0.133,
         "yaw": 0.0,
-        "pitch": 0.688,
-        "roll": 0.129
+        "pitch": 0.719,
+        "roll": 0.236
        },
        "peak": {
-        "throttle": -0.141,
+        "throttle": -0.143,
         "yaw": 0.0,
-        "pitch": 0.73,
-        "roll": 0.137
+        "pitch": 0.773,
+        "roll": 0.254
        },
        "left_stick": "down (descend) 13%",
-       "right_stick": "forward 69%, right (slide right) 13%"
+       "right_stick": "forward 72%, right (slide right) 24%"
       },
       {
-       "t_from": 1214.7,
-       "t_to": 1261.4,
+       "t_from": 1259.2,
+       "t_to": 1305.9,
        "mean": {
         "throttle": -0.136,
         "yaw": 0.0,
-        "pitch": 0.246,
-        "roll": 0.046
+        "pitch": 0.257,
+        "roll": 0.084
        },
        "peak": {
-        "throttle": -0.312,
+        "throttle": -0.391,
         "yaw": 0.0,
-        "pitch": 0.698,
-        "roll": 0.131
+        "pitch": 0.745,
+        "roll": 0.245
        },
        "left_stick": "down (descend) 14%",
-       "right_stick": "forward 25%, right (slide right) 5%"
+       "right_stick": "forward 26%, right (slide right) 8%"
       }
      ],
-     "stick_peak": 0.73,
+     "stick_peak": 0.773,
      "safety": [
       "Return at 40\u2013120 m; descend only over the landing spot",
       "Check that the landing spot is clear of people"
@@ -3576,11 +3472,11 @@
      "id": "A18",
      "type": "landing",
      "name": "Landing",
-     "t_start": 1261.4,
-     "t_end": 1286.4,
+     "t_start": 1305.9,
+     "t_end": 1330.9,
      "duration_s": 25.0,
-     "clock_start": "07:41:01",
-     "clock_end": "07:41:26",
+     "clock_start": "07:41:45",
+     "clock_end": "07:42:10",
      "purpose": "Land on the take-off spot.",
      "flight_mode": "N (Normal)",
      "drone_start": {
@@ -3598,12 +3494,12 @@
       "gimbal": -90
      },
      "drone_rel_start": {
-      "fwd": -1472,
-      "right": 1121
+      "fwd": -1635,
+      "right": 1105
      },
      "drone_rel_end": {
-      "fwd": -1561,
-      "right": 1103
+      "fwd": -1725,
+      "right": 1080
      },
      "altitude_range_m": [
       2.0,
@@ -3618,19 +3514,19 @@
       -90.0
      ],
      "distance_to_ship_m": [
-      1850,
-      1911
+      1974,
+      2035
      ],
      "distance_to_home_m": [
       0,
       0
      ],
-     "min_hull_clearance_m": 1720.8,
+     "min_hull_clearance_m": 1817.3,
      "ship": {
-      "activity": "Under way, nearing Terreiro do Pa\u00e7o",
-      "speed_ms": 3.06,
-      "speed_kn": 5.9,
-      "heading": 69.5
+      "activity": "Under way, past Terreiro do Pa\u00e7o",
+      "speed_ms": 2.92,
+      "speed_kn": 5.7,
+      "heading": 68.3
      },
      "camera": {
       "lens": "wide",
@@ -3647,67 +3543,67 @@
       "white_balance": "5600 K, fixed, identical on all three cameras",
       "color_profile": "D-Log M, 10-bit 4:2:2, H.264 ALL-I (Creator Combo)",
       "scene_ev100": 12.0,
-      "sun_elevation_deg": 4.8,
-      "sun_azimuth_deg": 115.4
+      "sun_elevation_deg": 4.9,
+      "sun_azimuth_deg": 115.5
      },
      "focus_exposure": "Not recording.",
      "sticks": [
       {
-       "t_from": 1261.4,
-       "t_to": 1269.7,
+       "t_from": 1305.9,
+       "t_to": 1314.2,
        "mean": {
-        "throttle": -0.065,
+        "throttle": -0.052,
         "yaw": 0.0,
         "pitch": 0.0,
         "roll": 0.0
        },
        "peak": {
-        "throttle": -0.113,
+        "throttle": -0.123,
         "yaw": 0.0,
         "pitch": -0.0,
         "roll": 0.0
        },
-       "left_stick": "down (descend) 6%",
+       "left_stick": "down (descend) 5%",
        "right_stick": "centred"
       },
       {
-       "t_from": 1269.7,
-       "t_to": 1278.1,
+       "t_from": 1314.2,
+       "t_to": 1322.6,
        "mean": {
-        "throttle": -0.125,
+        "throttle": -0.15,
         "yaw": 0.0,
         "pitch": 0.0,
         "roll": 0.0
        },
        "peak": {
-        "throttle": -0.13,
+        "throttle": -0.163,
         "yaw": 0.0,
         "pitch": -0.0,
         "roll": 0.0
        },
-       "left_stick": "down (descend) 13%",
+       "left_stick": "down (descend) 15%",
        "right_stick": "centred"
       },
       {
-       "t_from": 1278.1,
-       "t_to": 1286.4,
+       "t_from": 1322.6,
+       "t_to": 1330.9,
        "mean": {
-        "throttle": -0.065,
+        "throttle": -0.052,
         "yaw": 0.0,
         "pitch": 0.0,
         "roll": 0.0
        },
        "peak": {
-        "throttle": -0.113,
+        "throttle": -0.123,
         "yaw": 0.0,
         "pitch": -0.0,
         "roll": 0.0
        },
-       "left_stick": "down (descend) 6%",
+       "left_stick": "down (descend) 5%",
        "right_stick": "centred"
       }
      ],
-     "stick_peak": 0.13,
+     "stick_peak": 0.163,
      "safety": [
       "Hand-land only if the landing spot is unusable"
      ],
@@ -3728,12 +3624,12 @@
    "name": "Flight B \u2014 Berthing and the ship alongside",
    "battery": 2,
    "nd_filter": "ND8/PL",
-   "t_takeoff": 1810.8,
-   "t_landed": 3245.8,
-   "airborne_s": 1435.0,
+   "t_takeoff": 2004.8,
+   "t_landed": 3606.3,
+   "airborne_s": 1601.5,
    "keyframes": [
     {
-     "t": 1286.4,
+     "t": 1330.9,
      "x": 0.0,
      "y": 0.0,
      "z": 2.0,
@@ -3743,7 +3639,7 @@
      "phase": "B0"
     },
     {
-     "t": 1810.8,
+     "t": 2004.81,
      "x": 0.0,
      "y": 0.0,
      "z": 2.0,
@@ -3753,7 +3649,7 @@
      "phase": "B0"
     },
     {
-     "t": 1824.8,
+     "t": 2018.81,
      "x": 0,
      "y": 0,
      "z": 10,
@@ -3763,7 +3659,7 @@
      "phase": "B1"
     },
     {
-     "t": 1834.8,
+     "t": 2028.81,
      "x": 0,
      "y": 0,
      "z": 10,
@@ -3773,7 +3669,7 @@
      "phase": "B1"
     },
     {
-     "t": 1850.8,
+     "t": 2044.81,
      "x": 0,
      "y": 0,
      "z": 60,
@@ -3783,219 +3679,219 @@
      "phase": "B1"
     },
     {
-     "t": 1895.8,
-     "x": 206.34,
-     "y": 194.06,
-     "z": 64.41,
+     "t": 2094.21,
+     "x": 221.53,
+     "y": 211.51,
+     "z": 65.29,
      "yaw": 40,
      "gimbal": -10,
      "stop": false,
      "phase": "B2"
     },
     {
-     "t": 1930.8,
-     "x": 527.32,
-     "y": 495.94,
-     "z": 71.27,
+     "t": 2132.62,
+     "x": 566.14,
+     "y": 540.53,
+     "z": 73.53,
      "yaw": 40,
      "gimbal": -10,
      "stop": false,
      "phase": "B2"
     },
     {
-     "t": 1965.8,
-     "x": 848.29,
-     "y": 797.82,
-     "z": 78.14,
+     "t": 2171.04,
+     "x": 910.74,
+     "y": 869.55,
+     "z": 81.76,
      "yaw": 40,
      "gimbal": -10,
      "stop": false,
      "phase": "B2"
     },
     {
-     "t": 2000.8,
-     "x": 1169.27,
-     "y": 1099.7,
-     "z": 85.0,
+     "t": 2209.46,
+     "x": 1255.35,
+     "y": 1198.57,
+     "z": 90.0,
      "yaw": 40,
      "gimbal": -10,
      "stop": false,
      "phase": "B2"
     },
     {
-     "t": 2035.8,
-     "x": 1490.24,
-     "y": 1401.57,
-     "z": 91.86,
+     "t": 2247.87,
+     "x": 1599.95,
+     "y": 1527.59,
+     "z": 98.24,
      "yaw": 40,
      "gimbal": -10,
      "stop": false,
      "phase": "B2"
     },
     {
-     "t": 2070.8,
-     "x": 1811.22,
-     "y": 1703.45,
-     "z": 98.73,
+     "t": 2286.29,
+     "x": 1944.56,
+     "y": 1856.61,
+     "z": 106.47,
      "yaw": 40,
      "gimbal": -10,
      "stop": false,
      "phase": "B2"
     },
     {
-     "t": 2105.8,
-     "x": 2132.19,
-     "y": 2005.33,
-     "z": 105.59,
+     "t": 2324.71,
+     "x": 2289.16,
+     "y": 2185.63,
+     "z": 114.71,
      "yaw": 40,
      "gimbal": -10,
      "stop": false,
      "phase": "B2"
     },
     {
-     "t": 2150.8,
-     "x": 2338.53,
-     "y": 2199.39,
-     "z": 110,
+     "t": 2374.1,
+     "x": 2510.7,
+     "y": 2397.14,
+     "z": 120.0,
      "yaw": 10,
      "gimbal": -30,
      "stop": true,
      "phase": "B2"
     },
     {
-     "t": 2190.8,
-     "x": 2292.29,
-     "y": 2312.03,
-     "z": 120,
-     "yaw": -41.5,
-     "gimbal": -46.64,
+     "t": 2414.1,
+     "x": 2438.12,
+     "y": 2516.89,
+     "z": 120.0,
+     "yaw": -50.4,
+     "gimbal": -43.29,
      "stop": true,
      "phase": "B2"
     },
     {
-     "t": 2280.8,
-     "x": 2285.67,
-     "y": 2319.42,
-     "z": 120,
-     "yaw": -41.5,
-     "gimbal": -46.64,
+     "t": 2504.1,
+     "x": 2433.66,
+     "y": 2520.57,
+     "z": 120.0,
+     "yaw": -50.4,
+     "gimbal": -43.29,
      "stop": true,
      "phase": "B3"
     },
     {
-     "t": 2320.8,
-     "x": 2437.69,
-     "y": 2473.69,
-     "z": 55,
-     "yaw": -111.5,
-     "gimbal": -6.2,
+     "t": 2544.1,
+     "x": 2580.34,
+     "y": 2721.81,
+     "z": 63.25,
+     "yaw": -119.36,
+     "gimbal": -8.58,
      "stop": false,
      "phase": "B4"
     },
     {
-     "t": 2355.8,
-     "x": 2441.44,
-     "y": 2342.28,
-     "z": 55,
-     "yaw": -76.5,
-     "gimbal": -6.2,
+     "t": 2579.1,
+     "x": 2608.33,
+     "y": 2572.97,
+     "z": 63.25,
+     "yaw": -84.77,
+     "gimbal": -8.5,
      "stop": false,
      "phase": "B5"
     },
     {
-     "t": 2390.8,
-     "x": 2363.69,
-     "y": 2230.99,
-     "z": 55,
-     "yaw": -41.5,
-     "gimbal": -6.2,
+     "t": 2614.1,
+     "x": 2539.44,
+     "y": 2433.06,
+     "z": 63.25,
+     "yaw": -50.4,
+     "gimbal": -8.47,
      "stop": false,
      "phase": "B5"
     },
     {
-     "t": 2425.8,
-     "x": 2230.44,
-     "y": 2182.41,
-     "z": 55,
-     "yaw": -6.5,
-     "gimbal": -6.2,
+     "t": 2649.1,
+     "x": 2395.96,
+     "y": 2354.86,
+     "z": 63.25,
+     "yaw": -16.03,
+     "gimbal": -8.5,
      "stop": false,
      "phase": "B5"
     },
     {
-     "t": 2460.8,
-     "x": 2087.66,
-     "y": 2216.61,
-     "z": 55,
-     "yaw": 28.5,
-     "gimbal": -6.2,
+     "t": 2684.1,
+     "x": 2226.97,
+     "y": 2368.99,
+     "z": 63.25,
+     "yaw": 18.56,
+     "gimbal": -8.58,
      "stop": false,
      "phase": "B5"
     },
     {
-     "t": 2545.8,
-     "x": 2964.5,
-     "y": 2037.26,
-     "z": 40,
-     "yaw": -62.98,
-     "gimbal": -0.65,
+     "t": 2810.6,
+     "x": 3281.37,
+     "y": 2377.78,
+     "z": 46.0,
+     "yaw": -75.08,
+     "gimbal": -1.27,
      "stop": true,
      "phase": "B6"
     },
     {
-     "t": 2635.8,
-     "x": 2964.5,
-     "y": 2037.26,
-     "z": 40,
-     "yaw": -62.57,
-     "gimbal": -0.64,
+     "t": 2900.6,
+     "x": 3281.37,
+     "y": 2377.78,
+     "z": 46.0,
+     "yaw": -74.97,
+     "gimbal": -1.27,
      "stop": true,
      "phase": "B7"
     },
     {
-     "t": 2735.8,
-     "x": 2223.63,
-     "y": 2403.76,
-     "z": 20,
-     "yaw": -61.45,
-     "gimbal": 4.06,
+     "t": 3050.1,
+     "x": 2359.54,
+     "y": 2596.82,
+     "z": 23.0,
+     "yaw": -73.48,
+     "gimbal": 3.61,
      "stop": true,
      "phase": "B8"
     },
     {
-     "t": 2775.8,
-     "x": 2398.98,
-     "y": 2322.21,
+     "t": 3090.1,
+     "x": 2576.11,
+     "y": 2552.92,
      "z": 65,
-     "yaw": -62.04,
-     "gimbal": 1.21,
+     "yaw": -74.35,
+     "gimbal": 1.12,
      "stop": false,
      "phase": "B9"
     },
     {
-     "t": 2810.8,
-     "x": 2574.34,
-     "y": 2240.66,
-     "z": 110,
-     "yaw": -62.47,
-     "gimbal": -9.87,
+     "t": 3125.1,
+     "x": 2792.69,
+     "y": 2509.02,
+     "z": 120.0,
+     "yaw": -74.97,
+     "gimbal": -10.38,
      "stop": true,
      "phase": "B9"
     },
     {
-     "t": 2860.8,
-     "x": 2574.34,
-     "y": 2240.66,
-     "z": 110,
-     "yaw": -62.47,
-     "gimbal": -9.87,
+     "t": 3175.1,
+     "x": 2792.69,
+     "y": 2509.02,
+     "z": 120.0,
+     "yaw": -74.97,
+     "gimbal": -10.38,
      "stop": true,
      "phase": "B10"
     },
     {
-     "t": 2890.8,
-     "x": 2514.34,
-     "y": 2180.66,
+     "t": 3205.1,
+     "x": 2732.69,
+     "y": 2449.02,
      "z": 120,
      "yaw": -140,
      "gimbal": 0,
@@ -4003,9 +3899,9 @@
      "phase": "B11"
     },
     {
-     "t": 2935.8,
-     "x": 2292.48,
-     "y": 1988.25,
+     "t": 3257.03,
+     "x": 2491.57,
+     "y": 2232.93,
      "z": 112.94,
      "yaw": -140,
      "gimbal": -10,
@@ -4013,9 +3909,9 @@
      "phase": "B11"
     },
     {
-     "t": 2970.8,
-     "x": 1947.38,
-     "y": 1688.94,
+     "t": 3297.41,
+     "x": 2116.49,
+     "y": 1896.79,
      "z": 101.96,
      "yaw": -140,
      "gimbal": -10,
@@ -4023,9 +3919,9 @@
      "phase": "B11"
     },
     {
-     "t": 3005.8,
-     "x": 1602.27,
-     "y": 1389.64,
+     "t": 3337.8,
+     "x": 1741.42,
+     "y": 1560.65,
      "z": 90.98,
      "yaw": -140,
      "gimbal": -10,
@@ -4033,9 +3929,9 @@
      "phase": "B11"
     },
     {
-     "t": 3040.8,
-     "x": 1257.17,
-     "y": 1090.33,
+     "t": 3378.19,
+     "x": 1366.34,
+     "y": 1224.51,
      "z": 80.0,
      "yaw": -140,
      "gimbal": -10,
@@ -4043,9 +3939,9 @@
      "phase": "B11"
     },
     {
-     "t": 3075.8,
-     "x": 912.06,
-     "y": 791.02,
+     "t": 3418.58,
+     "x": 991.27,
+     "y": 888.37,
      "z": 69.02,
      "yaw": -140,
      "gimbal": -10,
@@ -4053,9 +3949,9 @@
      "phase": "B11"
     },
     {
-     "t": 3110.8,
-     "x": 566.96,
-     "y": 491.72,
+     "t": 3458.96,
+     "x": 616.19,
+     "y": 552.23,
      "z": 58.04,
      "yaw": -140,
      "gimbal": -10,
@@ -4063,9 +3959,9 @@
      "phase": "B11"
     },
     {
-     "t": 3145.8,
-     "x": 221.85,
-     "y": 192.41,
+     "t": 3499.35,
+     "x": 241.12,
+     "y": 216.09,
      "z": 47.06,
      "yaw": -140,
      "gimbal": -10,
@@ -4073,7 +3969,7 @@
      "phase": "B11"
     },
     {
-     "t": 3190.8,
+     "t": 3551.28,
      "x": 0,
      "y": 0,
      "z": 40,
@@ -4083,7 +3979,7 @@
      "phase": "B11"
     },
     {
-     "t": 3220.8,
+     "t": 3581.28,
      "x": 0,
      "y": 0,
      "z": 15,
@@ -4093,7 +3989,7 @@
      "phase": "B11"
     },
     {
-     "t": 3245.8,
+     "t": 3606.28,
      "x": 0.0,
      "y": 0.0,
      "z": 2.0,
@@ -4108,11 +4004,11 @@
      "id": "B0",
      "type": "preflight",
      "name": "Battery swap and pre-flight",
-     "t_start": 1286.4,
-     "t_end": 1810.8,
-     "duration_s": 524.4,
-     "clock_start": "07:41:26",
-     "clock_end": "07:50:10",
+     "t_start": 1330.9,
+     "t_end": 2004.8,
+     "duration_s": 673.9,
+     "clock_start": "07:42:10",
+     "clock_end": "07:53:24",
      "purpose": "Swap battery, check footage and settings, keep ND8/PL fitted.",
      "flight_mode": null,
      "drone_start": {
@@ -4130,12 +4026,12 @@
       "gimbal": 0.0
      },
      "drone_rel_start": {
-      "fwd": -1561,
-      "right": 1103
+      "fwd": -1725,
+      "right": 1080
      },
      "drone_rel_end": {
-      "fwd": -2941,
-      "right": 411
+      "fwd": -3238,
+      "right": 35
      },
      "altitude_range_m": [
       2.0,
@@ -4150,19 +4046,19 @@
       0.0
      ],
      "distance_to_ship_m": [
-      1911,
-      2970
+      2035,
+      3238
      ],
      "distance_to_home_m": [
       0,
       0
      ],
-     "min_hull_clearance_m": 1779.3,
+     "min_hull_clearance_m": 1875.7,
      "ship": {
-      "activity": "Under way, nearing Jardim do Tabaco (approach)",
-      "speed_ms": 2.24,
-      "speed_kn": 4.4,
-      "heading": 58.3
+      "activity": "Slowing to a stop off the berth",
+      "speed_ms": 1.36,
+      "speed_kn": 2.6,
+      "heading": 51.4
      },
      "camera": null,
      "focus_exposure": "Review Flight A clips on the RC Pro 2; re-check WB and focus settings.",
@@ -4182,11 +4078,11 @@
      "id": "B1",
      "type": "takeoff",
      "name": "Take-off and hover check",
-     "t_start": 1810.8,
-     "t_end": 1850.8,
+     "t_start": 2004.8,
+     "t_end": 2044.8,
      "duration_s": 40.0,
-     "clock_start": "07:50:10",
-     "clock_end": "07:50:50",
+     "clock_start": "07:53:24",
+     "clock_end": "07:54:04",
      "purpose": "Lift off and climb to 60 m.",
      "flight_mode": "N (Normal)",
      "drone_start": {
@@ -4204,12 +4100,12 @@
       "gimbal": -0.0
      },
      "drone_rel_start": {
-      "fwd": -2942,
-      "right": 410
+      "fwd": -3238,
+      "right": 34
      },
      "drone_rel_end": {
-      "fwd": -2998,
-      "right": 385
+      "fwd": -3291,
+      "right": -6
      },
      "altitude_range_m": [
       2.0,
@@ -4224,168 +4120,19 @@
       0.0
      ],
      "distance_to_ship_m": [
-      2970,
-      3023
+      3238,
+      3291
      ],
      "distance_to_home_m": [
       0,
       0
      ],
-     "min_hull_clearance_m": 2819.3,
+     "min_hull_clearance_m": 3065.7,
      "ship": {
       "activity": "Slowing to a stop off the berth",
-      "speed_ms": 1.31,
+      "speed_ms": 1.32,
       "speed_kn": 2.6,
-      "heading": 51.5
-     },
-     "camera": {
-      "lens": "wide",
-      "lens_label": "Wide \u2014 Hasselblad 28 mm eq., 4/3 CMOS",
-      "recording": false,
-      "stills": false,
-      "resolution": "standby (not recording)",
-      "fps": null,
-      "shutter": "1/120 s",
-      "shutter_angle_deg": 180,
-      "iso": 100,
-      "aperture": "f/2.8",
-      "nd": "ND8/PL",
-      "white_balance": "5600 K, fixed, identical on all three cameras",
-      "color_profile": "D-Log M, 10-bit 4:2:2, H.264 ALL-I (Creator Combo)",
-      "scene_ev100": 13.0,
-      "sun_elevation_deg": 6.4,
-      "sun_azimuth_deg": 116.9
-     },
-     "focus_exposure": "Not recording.",
-     "sticks": [
-      {
-       "t_from": 1810.8,
-       "t_to": 1824.1,
-       "mean": {
-        "throttle": 0.098,
-        "yaw": 0.0,
-        "pitch": 0.0,
-        "roll": 0.0
-       },
-       "peak": {
-        "throttle": 0.143,
-        "yaw": 0.0,
-        "pitch": 0.0,
-        "roll": 0.0
-       },
-       "left_stick": "up (climb) 10%",
-       "right_stick": "centred"
-      },
-      {
-       "t_from": 1824.1,
-       "t_to": 1837.5,
-       "mean": {
-        "throttle": 0.049,
-        "yaw": 0.0,
-        "pitch": 0.0,
-        "roll": 0.0
-       },
-       "peak": {
-        "throttle": 0.412,
-        "yaw": 0.0,
-        "pitch": 0.0,
-        "roll": 0.0
-       },
-       "left_stick": "up (climb) 5%",
-       "right_stick": "centred"
-      },
-      {
-       "t_from": 1837.5,
-       "t_to": 1850.8,
-       "mean": {
-        "throttle": 0.569,
-        "yaw": 0.0,
-        "pitch": 0.0,
-        "roll": 0.0
-       },
-       "peak": {
-        "throttle": 0.781,
-        "yaw": 0.0,
-        "pitch": 0.0,
-        "roll": 0.0
-       },
-       "left_stick": "up (climb) 57%",
-       "right_stick": "centred"
-      }
-     ],
-     "stick_peak": 0.781,
-     "safety": [
-      "Same as A1"
-     ],
-     "abort": [
-      "Any warning in the first 10 s",
-      "Sustained wind at height above 8 m/s, or gusts the aircraft cannot hold (wind warning in DJI Fly)",
-      "Battery below the planned return reserve for this phase (see phase card)",
-      "Video link weaker than 2 bars or any loss-of-signal warning",
-      "Compass or IMU warning, or ATTI mode",
-      "Any aircraft, helicopter or bird flock converging"
-     ],
-     "abort_action": "Flight Pause (brake and hover), then climb away from the ship and return at 120 m; land at Cacilhas."
-    },
-    {
-     "id": "B2",
-     "type": "transit",
-     "name": "Transit to the berth",
-     "t_start": 1850.8,
-     "t_end": 2190.8,
-     "duration_s": 340.0,
-     "clock_start": "07:50:50",
-     "clock_end": "07:56:30",
-     "purpose": "Transit north-east across the river to the berth.",
-     "flight_mode": "N (Normal)",
-     "drone_start": {
-      "x": 0.0,
-      "y": 0.0,
-      "z": 60.0,
-      "heading": 40.0,
-      "gimbal": -0.0
-     },
-     "drone_end": {
-      "x": 2292.3,
-      "y": 2312.0,
-      "z": 120.0,
-      "heading": 318.5,
-      "gimbal": -46.6
-     },
-     "drone_rel_start": {
-      "fwd": -2998,
-      "right": 385
-     },
-     "drone_rel_end": {
-      "fwd": 0,
-      "right": 85
-     },
-     "altitude_range_m": [
-      60.0,
-      120.0
-     ],
-     "speed_range_ms": [
-      0.0,
-      13.8
-     ],
-     "gimbal_range_deg": [
-      -46.6,
-      -0.0
-     ],
-     "distance_to_ship_m": [
-      85,
-      3025
-     ],
-     "distance_to_home_m": [
-      0,
-      3256
-     ],
-     "min_hull_clearance_m": 66.0,
-     "ship": {
-      "activity": "Slowing to a stop off the berth",
-      "speed_ms": 0.76,
-      "speed_kn": 1.5,
-      "heading": 49.2
+      "heading": 43.2
      },
      "camera": {
       "lens": "wide",
@@ -4405,64 +4152,213 @@
       "sun_elevation_deg": 7.0,
       "sun_azimuth_deg": 117.4
      },
+     "focus_exposure": "Not recording.",
+     "sticks": [
+      {
+       "t_from": 2004.8,
+       "t_to": 2018.1,
+       "mean": {
+        "throttle": 0.099,
+        "yaw": 0.0,
+        "pitch": 0.0,
+        "roll": 0.0
+       },
+       "peak": {
+        "throttle": 0.179,
+        "yaw": 0.0,
+        "pitch": 0.0,
+        "roll": 0.0
+       },
+       "left_stick": "up (climb) 10%",
+       "right_stick": "centred"
+      },
+      {
+       "t_from": 2018.1,
+       "t_to": 2031.5,
+       "mean": {
+        "throttle": 0.024,
+        "yaw": 0.0,
+        "pitch": 0.0,
+        "roll": 0.0
+       },
+       "peak": {
+        "throttle": 0.272,
+        "yaw": 0.0,
+        "pitch": 0.0,
+        "roll": 0.0
+       },
+       "left_stick": "centred",
+       "right_stick": "centred"
+      },
+      {
+       "t_from": 2031.5,
+       "t_to": 2044.8,
+       "mean": {
+        "throttle": 0.594,
+        "yaw": 0.0,
+        "pitch": 0.0,
+        "roll": 0.0
+       },
+       "peak": {
+        "throttle": 0.977,
+        "yaw": 0.0,
+        "pitch": 0.0,
+        "roll": 0.0
+       },
+       "left_stick": "up (climb) 59%",
+       "right_stick": "centred"
+      }
+     ],
+     "stick_peak": 0.977,
+     "safety": [
+      "Same as A1"
+     ],
+     "abort": [
+      "Any warning in the first 10 s",
+      "Sustained wind at height above 8 m/s, or gusts the aircraft cannot hold (wind warning in DJI Fly)",
+      "Battery below the planned return reserve for this phase (see phase card)",
+      "Video link weaker than 2 bars or any loss-of-signal warning",
+      "Compass or IMU warning, or ATTI mode",
+      "Any aircraft, helicopter or bird flock converging"
+     ],
+     "abort_action": "Flight Pause (brake and hover), then climb away from the ship and return at 120 m; land at Cacilhas."
+    },
+    {
+     "id": "B2",
+     "type": "transit",
+     "name": "Transit to the berth",
+     "t_start": 2044.8,
+     "t_end": 2414.1,
+     "duration_s": 369.3,
+     "clock_start": "07:54:04",
+     "clock_end": "08:00:14",
+     "purpose": "Transit north-east across the river to the berth.",
+     "flight_mode": "N (Normal)",
+     "drone_start": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 60.0,
+      "heading": 40.0,
+      "gimbal": -0.0
+     },
+     "drone_end": {
+      "x": 2438.1,
+      "y": 2516.9,
+      "z": 120.0,
+      "heading": 309.6,
+      "gimbal": -43.3
+     },
+     "drone_rel_start": {
+      "fwd": -3291,
+      "right": -6
+     },
+     "drone_rel_end": {
+      "fwd": 0,
+      "right": 103
+     },
+     "altitude_range_m": [
+      60.0,
+      120.0
+     ],
+     "speed_range_ms": [
+      0.0,
+      13.9
+     ],
+     "gimbal_range_deg": [
+      -43.3,
+      -0.0
+     ],
+     "distance_to_ship_m": [
+      103,
+      3296
+     ],
+     "distance_to_home_m": [
+      0,
+      3504
+     ],
+     "min_hull_clearance_m": 75.9,
+     "ship": {
+      "activity": "Slowing to a stop off the berth",
+      "speed_ms": 0.54,
+      "speed_kn": 1.0,
+      "heading": 40.1
+     },
+     "camera": {
+      "lens": "wide",
+      "lens_label": "Wide \u2014 Hasselblad 28 mm eq., 4/3 CMOS",
+      "recording": false,
+      "stills": false,
+      "resolution": "standby (not recording)",
+      "fps": null,
+      "shutter": "1/120 s",
+      "shutter_angle_deg": 180,
+      "iso": 100,
+      "aperture": "f/2.8",
+      "nd": "ND8/PL",
+      "white_balance": "5600 K, fixed, identical on all three cameras",
+      "color_profile": "D-Log M, 10-bit 4:2:2, H.264 ALL-I (Creator Combo)",
+      "scene_ev100": 13.0,
+      "sun_elevation_deg": 7.6,
+      "sun_azimuth_deg": 118.0
+     },
      "focus_exposure": "Not recording; wide camera ready.",
      "sticks": [
       {
-       "t_from": 1850.8,
-       "t_to": 1964.1,
-       "mean": {
-        "throttle": 0.026,
-        "yaw": 0.0,
-        "pitch": 0.666,
-        "roll": 0.079
-       },
-       "peak": {
-        "throttle": 0.036,
-        "yaw": 0.0,
-        "pitch": 0.912,
-        "roll": 0.108
-       },
-       "left_stick": "centred",
-       "right_stick": "forward 67%, right (slide right) 8%"
-      },
-      {
-       "t_from": 1964.1,
-       "t_to": 2077.5,
-       "mean": {
-        "throttle": 0.033,
-        "yaw": 0.0,
-        "pitch": 0.836,
-        "roll": 0.099
-       },
-       "peak": {
-        "throttle": 0.035,
-        "yaw": 0.002,
-        "pitch": 0.897,
-        "roll": 0.102
-       },
-       "left_stick": "up (climb) 3%",
-       "right_stick": "forward 84%, right (slide right) 10%"
-      },
-      {
-       "t_from": 2077.5,
-       "t_to": 2190.8,
+       "t_from": 2044.8,
+       "t_to": 2167.8,
        "mean": {
         "throttle": 0.029,
-        "yaw": -0.012,
-        "pitch": 0.43,
-        "roll": 0.065
+        "yaw": 0.0,
+        "pitch": 0.656,
+        "roll": 0.073
        },
        "peak": {
-        "throttle": 0.062,
-        "yaw": -0.032,
-        "pitch": 0.913,
-        "roll": 0.195
+        "throttle": 0.04,
+        "yaw": 0.0,
+        "pitch": 0.923,
+        "roll": 0.102
+       },
+       "left_stick": "centred",
+       "right_stick": "forward 66%, right (slide right) 7%"
+      },
+      {
+       "t_from": 2167.8,
+       "t_to": 2290.8,
+       "mean": {
+        "throttle": 0.036,
+        "yaw": 0.0,
+        "pitch": 0.822,
+        "roll": 0.091
+       },
+       "peak": {
+        "throttle": 0.037,
+        "yaw": 0.001,
+        "pitch": 0.845,
+        "roll": 0.093
+       },
+       "left_stick": "up (climb) 4%",
+       "right_stick": "forward 82%, right (slide right) 9%"
+      },
+      {
+       "t_from": 2290.8,
+       "t_to": 2413.8,
+       "mean": {
+        "throttle": 0.017,
+        "yaw": -0.012,
+        "pitch": 0.453,
+        "roll": 0.058
+       },
+       "peak": {
+        "throttle": 0.04,
+        "yaw": -0.047,
+        "pitch": 0.925,
+        "roll": 0.221
        },
        "left_stick": "left (yaw left) 1.2% (\u22480.7\u00b0/s)",
-       "right_stick": "forward 43%, right (slide right) 7%"
+       "right_stick": "forward 45%, right (slide right) 6%"
       }
      ],
-     "stick_peak": 0.913,
+     "stick_peak": 0.925,
      "safety": [
       "Cross the ferry route at 60 m or higher",
       "Watch for cranes and masts near the quay"
@@ -4481,34 +4377,34 @@
      "id": "B3",
      "type": "shot",
      "name": "Near-vertical \u2014 tugs push the ship alongside",
-     "t_start": 2190.8,
-     "t_end": 2280.8,
+     "t_start": 2414.1,
+     "t_end": 2504.1,
      "duration_s": 90.0,
-     "clock_start": "07:56:30",
-     "clock_end": "07:58:00",
+     "clock_start": "08:00:14",
+     "clock_end": "08:01:44",
      "purpose": "High, steep view from outboard of the starboard rail: tugs, the closing gap and the quay. Drone stays over water, never over the decks.",
      "flight_mode": "N (Normal)",
      "drone_start": {
-      "x": 2292.3,
-      "y": 2312.0,
+      "x": 2438.1,
+      "y": 2516.9,
       "z": 120.0,
-      "heading": 318.5,
-      "gimbal": -46.6
+      "heading": 309.6,
+      "gimbal": -43.3
      },
      "drone_end": {
-      "x": 2285.7,
-      "y": 2319.4,
+      "x": 2433.7,
+      "y": 2520.6,
       "z": 120.0,
-      "heading": 318.5,
-      "gimbal": -46.6
+      "heading": 309.6,
+      "gimbal": -43.3
      },
      "drone_rel_start": {
       "fwd": 0,
-      "right": 85
+      "right": 103
      },
      "drone_rel_end": {
       "fwd": 0,
-      "right": 85
+      "right": 103
      },
      "altitude_range_m": [
       120.0,
@@ -4516,26 +4412,26 @@
      ],
      "speed_range_ms": [
       0.0,
-      0.2
+      0.1
      ],
      "gimbal_range_deg": [
-      -46.6,
-      -46.6
+      -43.3,
+      -43.3
      ],
      "distance_to_ship_m": [
-      83,
-      85
+      101,
+      103
      ],
      "distance_to_home_m": [
-      3256,
-      3256
+      3504,
+      3504
      ],
-     "min_hull_clearance_m": 63.7,
+     "min_hull_clearance_m": 73.5,
      "ship": {
       "activity": "Tugs pushing it sideways onto the quay",
-      "speed_ms": 0.11,
-      "speed_kn": 0.2,
-      "heading": 48.5
+      "speed_ms": 0.06,
+      "speed_kn": 0.1,
+      "heading": 39.6
      },
      "camera": {
       "lens": "wide",
@@ -4552,69 +4448,69 @@
       "white_balance": "5600 K, fixed, identical on all three cameras",
       "color_profile": "D-Log M, 10-bit 4:2:2, H.264 ALL-I (Creator Combo)",
       "scene_ev100": 13.0,
-      "sun_elevation_deg": 7.6,
-      "sun_azimuth_deg": 118.0
+      "sun_elevation_deg": 8.2,
+      "sun_azimuth_deg": 118.7
      },
      "focus_exposure": "Exposure locked; AF on the deck edge; record video, add 100 MP stills at the end.",
      "sticks": [
       {
-       "t_from": 2190.8,
-       "t_to": 2220.8,
+       "t_from": 2414.1,
+       "t_to": 2444.1,
        "mean": {
         "throttle": 0.0,
         "yaw": 0.0,
-        "pitch": 0.006,
+        "pitch": 0.003,
         "roll": -0.0
        },
        "peak": {
         "throttle": 0.0,
         "yaw": 0.0,
-        "pitch": 0.01,
+        "pitch": 0.006,
         "roll": -0.0
        },
        "left_stick": "centred",
        "right_stick": "centred"
       },
       {
-       "t_from": 2220.8,
-       "t_to": 2250.8,
+       "t_from": 2444.1,
+       "t_to": 2474.1,
        "mean": {
         "throttle": 0.0,
         "yaw": 0.0,
-        "pitch": 0.011,
+        "pitch": 0.007,
         "roll": -0.0
        },
        "peak": {
         "throttle": 0.0,
         "yaw": 0.0,
-        "pitch": 0.011,
+        "pitch": 0.008,
         "roll": -0.0
        },
        "left_stick": "centred",
        "right_stick": "centred"
       },
       {
-       "t_from": 2250.8,
-       "t_to": 2280.8,
+       "t_from": 2474.1,
+       "t_to": 2504.1,
        "mean": {
         "throttle": 0.0,
         "yaw": 0.0,
-        "pitch": 0.006,
+        "pitch": 0.003,
         "roll": -0.0
        },
        "peak": {
         "throttle": 0.0,
         "yaw": 0.0,
-        "pitch": 0.01,
+        "pitch": 0.006,
         "roll": -0.0
        },
        "left_stick": "centred",
        "right_stick": "centred"
       }
      ],
-     "stick_peak": 0.011,
+     "stick_peak": 0.008,
      "safety": [
-      "Hold 85 m outboard of the ship's centreline (about 65 m from the rail): the aircraft is over water, not over the decks",
+      "Hold 103 m outboard of the ship's centreline (about 76 m from the rail): the aircraft is over water, not over the decks",
       "Tugs manoeuvre fast: stay at 120 m, above their masts"
      ],
      "abort": [
@@ -4631,61 +4527,61 @@
      "id": "B4",
      "type": "reposition",
      "name": "Drop to the arc start off the bow",
-     "t_start": 2280.8,
-     "t_end": 2320.8,
+     "t_start": 2504.1,
+     "t_end": 2544.1,
      "duration_s": 40.0,
-     "clock_start": "07:58:00",
-     "clock_end": "07:58:40",
-     "purpose": "Descend to 55 m and move to the arc start off the bow.",
+     "clock_start": "08:01:44",
+     "clock_end": "08:02:24",
+     "purpose": "Descend to 63 m and move to the arc start off the bow.",
      "flight_mode": "N (Normal)",
      "drone_start": {
-      "x": 2285.7,
-      "y": 2319.4,
+      "x": 2433.7,
+      "y": 2520.6,
       "z": 120.0,
-      "heading": 318.5,
-      "gimbal": -46.6
+      "heading": 309.6,
+      "gimbal": -43.3
      },
      "drone_end": {
-      "x": 2437.7,
-      "y": 2473.7,
-      "z": 55.0,
-      "heading": 248.5,
-      "gimbal": -6.2
+      "x": 2580.3,
+      "y": 2721.8,
+      "z": 63.2,
+      "heading": 240.6,
+      "gimbal": -8.6
      },
      "drone_rel_start": {
       "fwd": 0,
-      "right": 85
+      "right": 103
      },
      "drone_rel_end": {
-      "fwd": 216,
-      "right": 79
+      "fwd": 249,
+      "right": 96
      },
      "altitude_range_m": [
-      55.0,
+      63.2,
       120.0
      ],
      "speed_range_ms": [
       0.0,
-      7.7
+      10.6
      ],
      "gimbal_range_deg": [
-      -46.6,
-      -6.2
+      -43.3,
+      -8.6
      ],
      "distance_to_ship_m": [
-      85,
-      230
+      103,
+      266
      ],
      "distance_to_home_m": [
-      3256,
-      3473
+      3504,
+      3751
      ],
-     "min_hull_clearance_m": 53.6,
+     "min_hull_clearance_m": 60.7,
      "ship": {
       "activity": "Tugs pushing it sideways onto the quay",
-      "speed_ms": 0.21,
+      "speed_ms": 0.2,
       "speed_kn": 0.4,
-      "heading": 48.5
+      "heading": 39.6
      },
      "camera": {
       "lens": "wide",
@@ -4702,67 +4598,67 @@
       "white_balance": "5600 K, fixed, identical on all three cameras",
       "color_profile": "D-Log M, 10-bit 4:2:2, H.264 ALL-I (Creator Combo)",
       "scene_ev100": 13.0,
-      "sun_elevation_deg": 7.8,
-      "sun_azimuth_deg": 118.2
+      "sun_elevation_deg": 8.4,
+      "sun_azimuth_deg": 118.8
      },
      "focus_exposure": "Wide camera.",
      "sticks": [
       {
-       "t_from": 2280.8,
-       "t_to": 2294.1,
+       "t_from": 2504.1,
+       "t_to": 2517.4,
        "mean": {
-        "throttle": -0.174,
-        "yaw": -0.02,
-        "pitch": -0.001,
-        "roll": 0.25
+        "throttle": -0.111,
+        "yaw": -0.015,
+        "pitch": 0.007,
+        "roll": 0.211
        },
        "peak": {
-        "throttle": -0.308,
+        "throttle": -0.269,
         "yaw": -0.036,
-        "pitch": -0.064,
-        "roll": 0.434
+        "pitch": -0.035,
+        "roll": 0.506
        },
-       "left_stick": "down (descend) 17%, left (yaw left) 2.0% (\u22481.2\u00b0/s)",
-       "right_stick": "right (slide right) 25%"
+       "left_stick": "down (descend) 11%, left (yaw left) 1.5% (\u22480.9\u00b0/s)",
+       "right_stick": "right (slide right) 21%"
       },
       {
-       "t_from": 2294.1,
-       "t_to": 2307.5,
+       "t_from": 2517.4,
+       "t_to": 2530.8,
        "mean": {
-        "throttle": -0.359,
-        "yaw": -0.04,
-        "pitch": -0.221,
-        "roll": 0.436
+        "throttle": -0.358,
+        "yaw": -0.046,
+        "pitch": -0.267,
+        "roll": 0.587
        },
        "peak": {
-        "throttle": -0.375,
-        "yaw": -0.042,
-        "pitch": -0.34,
-        "roll": 0.471
+        "throttle": -0.387,
+        "yaw": -0.049,
+        "pitch": -0.445,
+        "roll": 0.648
        },
-       "left_stick": "down (descend) 36%, left (yaw left) 4.0% (\u22482.4\u00b0/s)",
-       "right_stick": "back (fly backwards) 22%, right (slide right) 44%"
+       "left_stick": "down (descend) 36%, left (yaw left) 4.6% (\u22482.8\u00b0/s)",
+       "right_stick": "back (fly backwards) 27%, right (slide right) 59%"
       },
       {
-       "t_from": 2307.5,
-       "t_to": 2320.8,
+       "t_from": 2530.8,
+       "t_to": 2544.1,
        "mean": {
-        "throttle": -0.272,
-        "yaw": -0.026,
-        "pitch": -0.286,
-        "roll": 0.147
+        "throttle": -0.233,
+        "yaw": -0.025,
+        "pitch": -0.322,
+        "roll": 0.161
        },
        "peak": {
-        "throttle": -0.359,
-        "yaw": -0.039,
-        "pitch": -0.351,
-        "roll": 0.331
+        "throttle": -0.352,
+        "yaw": -0.043,
+        "pitch": -0.447,
+        "roll": 0.431
        },
-       "left_stick": "down (descend) 27%, left (yaw left) 2.6% (\u22481.5\u00b0/s)",
-       "right_stick": "back (fly backwards) 29%, right (slide right) 15%"
+       "left_stick": "down (descend) 23%, left (yaw left) 2.5% (\u22481.5\u00b0/s)",
+       "right_stick": "back (fly backwards) 32%, right (slide right) 16%"
       }
      ],
-     "stick_peak": 0.471,
+     "stick_peak": 0.648,
      "safety": [
       "Stay over water"
      ],
@@ -4779,61 +4675,61 @@
      "id": "B5",
      "type": "shot",
      "name": "River-side arc, bow to stern",
-     "t_start": 2320.8,
-     "t_end": 2460.8,
+     "t_start": 2544.1,
+     "t_end": 2684.1,
      "duration_s": 140.0,
-     "clock_start": "07:58:40",
-     "clock_end": "08:01:00",
-     "purpose": "140\u00b0 arc at 230 m radius around the ship on the river side, camera on the ship's centre; background turns from Alfama to the Baixa.",
+     "clock_start": "08:02:24",
+     "clock_end": "08:04:44",
+     "purpose": "140\u00b0 arc about 270 m from the ship's centre on the river side, camera on the ship's centre; background turns from Alfama to the Baixa.",
      "flight_mode": "N (Normal)",
      "drone_start": {
-      "x": 2437.7,
-      "y": 2473.7,
-      "z": 55.0,
-      "heading": 248.5,
-      "gimbal": -6.2
+      "x": 2580.3,
+      "y": 2721.8,
+      "z": 63.2,
+      "heading": 240.6,
+      "gimbal": -8.6
      },
      "drone_end": {
-      "x": 2087.7,
-      "y": 2216.6,
-      "z": 55.0,
-      "heading": 28.5,
-      "gimbal": -6.2
+      "x": 2227.0,
+      "y": 2369.0,
+      "z": 63.2,
+      "heading": 18.6,
+      "gimbal": -8.6
      },
      "drone_rel_start": {
-      "fwd": 216,
-      "right": 79
+      "fwd": 249,
+      "right": 96
      },
      "drone_rel_end": {
-      "fwd": -216,
-      "right": 79
+      "fwd": -249,
+      "right": 96
      },
      "altitude_range_m": [
-      50.5,
-      55.6
+      58.8,
+      64.0
      ],
      "speed_range_ms": [
-      0.4,
-      7.7
+      0.6,
+      10.0
      ],
      "gimbal_range_deg": [
-      -6.4,
-      -3.4
+      -8.9,
+      -5.8
      ],
      "distance_to_ship_m": [
-      225,
-      238
+      263,
+      278
      ],
      "distance_to_home_m": [
-      3035,
-      3476
+      3234,
+      3757
      ],
-     "min_hull_clearance_m": 88.6,
+     "min_hull_clearance_m": 102.3,
      "ship": {
       "activity": "Tugs pushing it sideways onto the quay",
-      "speed_ms": 0.29,
-      "speed_kn": 0.6,
-      "heading": 48.5
+      "speed_ms": 0.36,
+      "speed_kn": 0.7,
+      "heading": 39.6
      },
      "camera": {
       "lens": "wide",
@@ -4850,73 +4746,73 @@
       "white_balance": "5600 K, fixed, identical on all three cameras",
       "color_profile": "D-Log M, 10-bit 4:2:2, H.264 ALL-I (Creator Combo)",
       "scene_ev100": 13.0,
-      "sun_elevation_deg": 8.0,
-      "sun_azimuth_deg": 118.5
+      "sun_elevation_deg": 8.7,
+      "sun_azimuth_deg": 119.1
      },
      "focus_exposure": "AF on the ship's centre; exposure locked (the sun side changes along the arc).",
      "sticks": [
       {
-       "t_from": 2320.8,
-       "t_to": 2367.5,
+       "t_from": 2544.1,
+       "t_to": 2590.8,
        "mean": {
         "throttle": -0.001,
-        "yaw": 0.017,
-        "pitch": 0.017,
-        "roll": -0.256
+        "yaw": 0.016,
+        "pitch": 0.016,
+        "roll": -0.294
        },
        "peak": {
-        "throttle": -0.144,
-        "yaw": 0.025,
-        "pitch": -0.136,
-        "roll": -0.339
+        "throttle": -0.126,
+        "yaw": 0.027,
+        "pitch": -0.158,
+        "roll": -0.422
        },
-       "left_stick": "right (yaw right) 1.7% (\u22481.0\u00b0/s)",
-       "right_stick": "left (slide left) 26%"
+       "left_stick": "right (yaw right) 1.6% (\u22481.0\u00b0/s)",
+       "right_stick": "left (slide left) 29%"
       },
       {
-       "t_from": 2367.5,
-       "t_to": 2414.1,
+       "t_from": 2590.8,
+       "t_to": 2637.4,
        "mean": {
         "throttle": 0.0,
-        "yaw": 0.017,
-        "pitch": 0.019,
-        "roll": -0.269
+        "yaw": 0.016,
+        "pitch": 0.023,
+        "roll": -0.311
        },
        "peak": {
         "throttle": 0.0,
-        "yaw": 0.017,
-        "pitch": 0.023,
-        "roll": -0.282
+        "yaw": 0.016,
+        "pitch": 0.029,
+        "roll": -0.331
        },
-       "left_stick": "right (yaw right) 1.7% (\u22481.0\u00b0/s)",
-       "right_stick": "left (slide left) 27%"
+       "left_stick": "right (yaw right) 1.6% (\u22481.0\u00b0/s)",
+       "right_stick": "left (slide left) 31%"
       },
       {
-       "t_from": 2414.1,
-       "t_to": 2460.8,
+       "t_from": 2637.4,
+       "t_to": 2684.1,
        "mean": {
         "throttle": -0.0,
-        "yaw": 0.017,
-        "pitch": 0.023,
-        "roll": -0.276
+        "yaw": 0.016,
+        "pitch": 0.03,
+        "roll": -0.32
        },
        "peak": {
-        "throttle": -0.021,
-        "yaw": 0.025,
-        "pitch": 0.124,
-        "roll": -0.511
+        "throttle": -0.018,
+        "yaw": 0.027,
+        "pitch": 0.125,
+        "roll": -0.663
        },
-       "left_stick": "right (yaw right) 1.7% (\u22481.0\u00b0/s)",
-       "right_stick": "left (slide left) 28%"
+       "left_stick": "right (yaw right) 1.6% (\u22481.0\u00b0/s)",
+       "right_stick": "left (slide left) 32%"
       }
      ],
-     "stick_peak": 0.511,
+     "stick_peak": 0.663,
      "safety": [
       "Hold the radius: use roll and yaw together (the classic orbit input)",
       "Arc stays on the river side only"
      ],
      "abort": [
-      "Radius below 200 m",
+      "Distance to the ship's centre below 235 m",
       "Battery below 55 %: skip B6\u2013B7",
       "Sustained wind at height above 8 m/s, or gusts the aircraft cannot hold (wind warning in DJI Fly)",
       "Battery below the planned return reserve for this phase (see phase card)",
@@ -4930,61 +4826,61 @@
      "id": "B6",
      "type": "reposition",
      "name": "Run out to the tele position",
-     "t_start": 2460.8,
-     "t_end": 2545.8,
-     "duration_s": 85.0,
-     "clock_start": "08:01:00",
-     "clock_end": "08:02:25",
+     "t_start": 2684.1,
+     "t_end": 2810.6,
+     "duration_s": 126.5,
+     "clock_start": "08:04:44",
+     "clock_end": "08:06:50",
      "purpose": "Run out over the river to the tele position.",
      "flight_mode": "N (Normal)",
      "drone_start": {
-      "x": 2087.7,
-      "y": 2216.6,
-      "z": 55.0,
-      "heading": 28.5,
-      "gimbal": -6.2
+      "x": 2227.0,
+      "y": 2369.0,
+      "z": 63.2,
+      "heading": 18.6,
+      "gimbal": -8.6
      },
      "drone_end": {
-      "x": 2964.5,
-      "y": 2037.3,
-      "z": 40.0,
-      "heading": 297.0,
-      "gimbal": -0.7
+      "x": 3281.4,
+      "y": 2377.8,
+      "z": 46.0,
+      "heading": 284.9,
+      "gimbal": -1.3
      },
      "drone_rel_start": {
-      "fwd": -216,
-      "right": 79
+      "fwd": -249,
+      "right": 96
      },
      "drone_rel_end": {
-      "fwd": 322,
-      "right": 818
+      "fwd": 430,
+      "right": 936
      },
      "altitude_range_m": [
-      40.0,
-      55.0
+      46.0,
+      63.2
      ],
      "speed_range_ms": [
       0.0,
-      14.5
+      13.2
      ],
      "gimbal_range_deg": [
-      -6.2,
-      -0.7
+      -8.6,
+      -1.3
      ],
      "distance_to_ship_m": [
-      221,
-      879
+      254,
+      1031
      ],
      "distance_to_home_m": [
-      3045,
-      3597
+      3251,
+      4052
      ],
-     "min_hull_clearance_m": 89.1,
+     "min_hull_clearance_m": 102.4,
      "ship": {
       "activity": "Tugs pushing it sideways onto the quay",
       "speed_ms": 0.28,
-      "speed_kn": 0.6,
-      "heading": 48.5
+      "speed_kn": 0.5,
+      "heading": 39.6
      },
      "camera": {
       "lens": "tele",
@@ -5001,67 +4897,67 @@
       "white_balance": "5600 K, fixed, identical on all three cameras",
       "color_profile": "D-Log M, 10-bit 4:2:2, H.264 ALL-I (Creator Combo)",
       "scene_ev100": 13.0,
-      "sun_elevation_deg": 8.4,
-      "sun_azimuth_deg": 118.8
+      "sun_elevation_deg": 9.1,
+      "sun_azimuth_deg": 119.5
      },
      "focus_exposure": "Switch to the tele camera, manual focus at infinity.",
      "sticks": [
       {
-       "t_from": 2460.8,
-       "t_to": 2489.1,
+       "t_from": 2684.1,
+       "t_to": 2726.3,
        "mean": {
-        "throttle": -0.032,
-        "yaw": -0.017,
-        "pitch": 0.036,
-        "roll": 0.718
+        "throttle": -0.027,
+        "yaw": -0.014,
+        "pitch": 0.028,
+        "roll": 0.622
        },
        "peak": {
-        "throttle": -0.039,
-        "yaw": -0.024,
-        "pitch": -0.198,
-        "roll": 0.912
+        "throttle": -0.035,
+        "yaw": -0.019,
+        "pitch": -0.226,
+        "roll": 0.826
        },
-       "left_stick": "down (descend) 3%, left (yaw left) 1.7% (\u22481.0\u00b0/s)",
-       "right_stick": "forward 4%, right (slide right) 72%"
+       "left_stick": "left (yaw left) 1.4% (\u22480.8\u00b0/s)",
+       "right_stick": "right (slide right) 62%"
       },
       {
-       "t_from": 2489.1,
-       "t_to": 2517.5,
+       "t_from": 2726.3,
+       "t_to": 2768.4,
        "mean": {
-        "throttle": -0.038,
-        "yaw": -0.024,
-        "pitch": -0.493,
-        "roll": 0.755
+        "throttle": -0.032,
+        "yaw": -0.018,
+        "pitch": -0.483,
+        "roll": 0.609
        },
        "peak": {
-        "throttle": -0.04,
-        "yaw": -0.025,
-        "pitch": -0.646,
-        "roll": 0.914
+        "throttle": -0.035,
+        "yaw": -0.02,
+        "pitch": -0.579,
+        "roll": 0.826
        },
-       "left_stick": "down (descend) 4%, left (yaw left) 2.4% (\u22481.4\u00b0/s)",
-       "right_stick": "back (fly backwards) 49%, right (slide right) 75%"
+       "left_stick": "down (descend) 3%, left (yaw left) 1.8% (\u22481.1\u00b0/s)",
+       "right_stick": "back (fly backwards) 48%, right (slide right) 61%"
       },
       {
-       "t_from": 2517.5,
-       "t_to": 2545.8,
+       "t_from": 2768.4,
+       "t_to": 2810.6,
        "mean": {
-        "throttle": -0.018,
-        "yaw": -0.012,
-        "pitch": -0.402,
-        "roll": 0.194
+        "throttle": -0.009,
+        "yaw": -0.005,
+        "pitch": -0.216,
+        "roll": 0.088
        },
        "peak": {
-        "throttle": -0.032,
-        "yaw": -0.021,
-        "pitch": -0.643,
-        "roll": 0.462
+        "throttle": -0.023,
+        "yaw": -0.013,
+        "pitch": -0.506,
+        "roll": 0.276
        },
-       "left_stick": "left (yaw left) 1.2% (\u22480.7\u00b0/s)",
-       "right_stick": "back (fly backwards) 40%, right (slide right) 19%"
+       "left_stick": "left (yaw left) 0.5% (\u22480.3\u00b0/s)",
+       "right_stick": "back (fly backwards) 22%, right (slide right) 9%"
       }
      ],
-     "stick_peak": 0.914,
+     "stick_peak": 0.826,
      "safety": [
       "Ferry route crossing: keep 40 m or higher"
      ],
@@ -5078,61 +4974,61 @@
      "id": "B7",
      "type": "shot",
      "name": "Tele compression \u2014 ship stacked on Alfama and the castle",
-     "t_start": 2545.8,
-     "t_end": 2635.8,
+     "t_start": 2810.6,
+     "t_end": 2900.6,
      "duration_s": 90.0,
-     "clock_start": "08:02:25",
-     "clock_end": "08:03:55",
-     "purpose": "168 mm from 900 m: the ship's superstructure layered against Alfama with S\u00e3o Jorge castle above; video then 50 MP stills.",
+     "clock_start": "08:06:50",
+     "clock_end": "08:08:20",
+     "purpose": "168 mm from 1035 m: the ship's superstructure layered against Alfama with S\u00e3o Jorge castle above; video then 50 MP stills.",
      "flight_mode": "N (Normal)",
      "drone_start": {
-      "x": 2964.5,
-      "y": 2037.3,
-      "z": 40.0,
-      "heading": 297.0,
-      "gimbal": -0.7
+      "x": 3281.4,
+      "y": 2377.8,
+      "z": 46.0,
+      "heading": 284.9,
+      "gimbal": -1.3
      },
      "drone_end": {
-      "x": 2964.5,
-      "y": 2037.3,
-      "z": 40.0,
-      "heading": 297.4,
-      "gimbal": -0.6
+      "x": 3281.4,
+      "y": 2377.8,
+      "z": 46.0,
+      "heading": 285.0,
+      "gimbal": -1.3
      },
      "drone_rel_start": {
-      "fwd": 322,
-      "right": 818
+      "fwd": 430,
+      "right": 936
      },
      "drone_rel_end": {
-      "fwd": 322,
-      "right": 836
+      "fwd": 430,
+      "right": 941
      },
      "altitude_range_m": [
-      40.0,
-      40.0
+      46.0,
+      46.0
      ],
      "speed_range_ms": [
       0.0,
       0.0
      ],
      "gimbal_range_deg": [
-      -0.7,
-      -0.6
+      -1.3,
+      -1.3
      ],
      "distance_to_ship_m": [
-      879,
-      896
+      1031,
+      1035
      ],
      "distance_to_home_m": [
-      3597,
-      3597
+      4052,
+      4052
      ],
-     "min_hull_clearance_m": 817.1,
+     "min_hull_clearance_m": 945.3,
      "ship": {
       "activity": "Tugs pushing it sideways onto the quay",
-      "speed_ms": 0.2,
-      "speed_kn": 0.4,
-      "heading": 48.5
+      "speed_ms": 0.05,
+      "speed_kn": 0.1,
+      "heading": 39.6
      },
      "camera": {
       "lens": "tele",
@@ -5149,14 +5045,14 @@
       "white_balance": "5600 K, fixed, identical on all three cameras",
       "color_profile": "D-Log M, 10-bit 4:2:2, H.264 ALL-I (Creator Combo)",
       "scene_ev100": 13.0,
-      "sun_elevation_deg": 8.6,
-      "sun_azimuth_deg": 119.0
+      "sun_elevation_deg": 9.4,
+      "sun_azimuth_deg": 119.8
      },
      "focus_exposure": "Manual focus with peaking; 4K/60 video, then 50 MP stills from the same hover.",
      "sticks": [
       {
-       "t_from": 2545.8,
-       "t_to": 2575.8,
+       "t_from": 2810.6,
+       "t_to": 2840.6,
        "mean": {
         "throttle": 0.0,
         "yaw": 0.0,
@@ -5173,8 +5069,8 @@
        "right_stick": "centred"
       },
       {
-       "t_from": 2575.8,
-       "t_to": 2605.8,
+       "t_from": 2840.6,
+       "t_to": 2870.6,
        "mean": {
         "throttle": 0.0,
         "yaw": 0.0,
@@ -5191,8 +5087,8 @@
        "right_stick": "centred"
       },
       {
-       "t_from": 2605.8,
-       "t_to": 2635.8,
+       "t_from": 2870.6,
+       "t_to": 2900.6,
        "mean": {
         "throttle": 0.0,
         "yaw": 0.0,
@@ -5227,61 +5123,61 @@
      "id": "B8",
      "type": "reposition",
      "name": "Close in beside the berthed ship",
-     "t_start": 2635.8,
-     "t_end": 2735.8,
-     "duration_s": 100.0,
-     "clock_start": "08:03:55",
-     "clock_end": "08:05:35",
+     "t_start": 2900.6,
+     "t_end": 3050.1,
+     "duration_s": 149.5,
+     "clock_start": "08:08:20",
+     "clock_end": "08:10:50",
      "purpose": "Return to a low slot beside the hull for the reveal.",
      "flight_mode": "N (Normal)",
      "drone_start": {
-      "x": 2964.5,
-      "y": 2037.3,
-      "z": 40.0,
-      "heading": 297.4,
-      "gimbal": -0.6
+      "x": 3281.4,
+      "y": 2377.8,
+      "z": 46.0,
+      "heading": 285.0,
+      "gimbal": -1.3
      },
      "drone_end": {
-      "x": 2223.6,
-      "y": 2403.8,
-      "z": 20.0,
-      "heading": 298.6,
-      "gimbal": 4.1
+      "x": 2359.5,
+      "y": 2596.8,
+      "z": 23.0,
+      "heading": 286.5,
+      "gimbal": 3.6
      },
      "drone_rel_start": {
-      "fwd": 322,
-      "right": 836
+      "fwd": 430,
+      "right": 941
      },
      "drone_rel_end": {
-      "fwd": 10,
-      "right": 75
+      "fwd": 12,
+      "right": 91
      },
      "altitude_range_m": [
-      20.0,
-      40.0
+      23.0,
+      46.0
      ],
      "speed_range_ms": [
       0.0,
-      12.4
+      11.9
      ],
      "gimbal_range_deg": [
-      -0.6,
-      4.1
+      -1.3,
+      3.6
      ],
      "distance_to_ship_m": [
-      76,
-      896
+      92,
+      1035
      ],
      "distance_to_home_m": [
-      3275,
-      3597
+      3509,
+      4052
      ],
-     "min_hull_clearance_m": 56.0,
+     "min_hull_clearance_m": 64.4,
      "ship": {
-      "activity": "Tugs pushing it sideways onto the quay",
-      "speed_ms": 0.04,
-      "speed_kn": 0.1,
-      "heading": 48.5
+      "activity": "Alongside at Jardim do Tabaco",
+      "speed_ms": 0.0,
+      "speed_kn": 0.0,
+      "heading": 39.6
      },
      "camera": {
       "lens": "wide",
@@ -5298,69 +5194,69 @@
       "white_balance": "5600 K, fixed, identical on all three cameras",
       "color_profile": "D-Log M, 10-bit 4:2:2, H.264 ALL-I (Creator Combo)",
       "scene_ev100": 13.0,
-      "sun_elevation_deg": 8.9,
-      "sun_azimuth_deg": 119.3
+      "sun_elevation_deg": 9.7,
+      "sun_azimuth_deg": 120.1
      },
      "focus_exposure": "Wide camera.",
      "sticks": [
       {
-       "t_from": 2635.8,
-       "t_to": 2669.1,
+       "t_from": 2900.6,
+       "t_to": 2950.4,
        "mean": {
-        "throttle": -0.026,
+        "throttle": -0.016,
         "yaw": 0.0,
-        "pitch": 0.425,
-        "roll": -0.009
+        "pitch": 0.264,
+        "roll": -0.008
        },
        "peak": {
-        "throttle": -0.044,
+        "throttle": -0.038,
         "yaw": 0.0,
-        "pitch": 0.731,
-        "roll": -0.018
+        "pitch": 0.621,
+        "roll": -0.021
        },
        "left_stick": "centred",
-       "right_stick": "forward 42%"
+       "right_stick": "forward 26%"
       },
       {
-       "t_from": 2669.1,
-       "t_to": 2702.5,
+       "t_from": 2950.4,
+       "t_to": 3000.3,
        "mean": {
+        "throttle": -0.045,
+        "yaw": 0.0,
+        "pitch": 0.734,
+        "roll": -0.031
+       },
+       "peak": {
         "throttle": -0.048,
         "yaw": 0.0,
-        "pitch": 0.795,
-        "roll": -0.023
+        "pitch": 0.792,
+        "roll": -0.035
        },
-       "peak": {
-        "throttle": -0.05,
-        "yaw": 0.0,
-        "pitch": 0.826,
-        "roll": -0.025
-       },
-       "left_stick": "down (descend) 5%",
-       "right_stick": "forward 80%"
+       "left_stick": "down (descend) 4%",
+       "right_stick": "forward 73%, left (slide left) 3%"
       },
       {
-       "t_from": 2702.5,
-       "t_to": 2735.8,
+       "t_from": 3000.3,
+       "t_to": 3050.1,
        "mean": {
-        "throttle": -0.026,
+        "throttle": -0.016,
         "yaw": 0.0,
-        "pitch": 0.424,
-        "roll": -0.015
+        "pitch": 0.264,
+        "roll": -0.014
        },
        "peak": {
-        "throttle": -0.044,
+        "throttle": -0.038,
         "yaw": 0.0,
-        "pitch": 0.731,
-        "roll": -0.025
+        "pitch": 0.621,
+        "roll": -0.031
        },
        "left_stick": "centred",
-       "right_stick": "forward 42%"
+       "right_stick": "forward 26%"
       }
      ],
-     "stick_peak": 0.826,
+     "stick_peak": 0.792,
      "safety": [
-      "Final approach to 56 m off the hull at walking pace"
+      "Final approach to 64 m off the hull at walking pace"
      ],
      "abort": [
       "Clearance below 40 m",
@@ -5376,61 +5272,61 @@
      "id": "B9",
      "type": "shot",
      "name": "Pull-back reveal to S\u00e3o Jorge castle",
-     "t_start": 2735.8,
-     "t_end": 2810.8,
+     "t_start": 3050.1,
+     "t_end": 3125.1,
      "duration_s": 75.0,
-     "clock_start": "08:05:35",
-     "clock_end": "08:06:50",
+     "clock_start": "08:10:50",
+     "clock_end": "08:12:05",
      "purpose": "Start low beside the hull, pull back and climb away from the castle bearing: the ship, then Alfama, then the castle fill the frame.",
      "flight_mode": "N (Normal)",
      "drone_start": {
-      "x": 2223.6,
-      "y": 2403.8,
-      "z": 20.0,
-      "heading": 298.6,
-      "gimbal": 4.1
+      "x": 2359.5,
+      "y": 2596.8,
+      "z": 23.0,
+      "heading": 286.5,
+      "gimbal": 3.6
      },
      "drone_end": {
-      "x": 2574.3,
-      "y": 2240.7,
-      "z": 110.0,
-      "heading": 297.5,
-      "gimbal": -9.9
+      "x": 2792.7,
+      "y": 2509.0,
+      "z": 120.0,
+      "heading": 285.0,
+      "gimbal": -10.4
      },
      "drone_rel_start": {
-      "fwd": 10,
-      "right": 75
+      "fwd": 12,
+      "right": 91
      },
      "drone_rel_end": {
-      "fwd": 165,
-      "right": 430
+      "fwd": 220,
+      "right": 481
      },
      "altitude_range_m": [
-      20.0,
-      110.0
+      23.0,
+      120.0
      ],
      "speed_range_ms": [
       0.0,
-      7.4
+      9.6
      ],
      "gimbal_range_deg": [
-      -9.9,
-      4.1
+      -10.4,
+      3.6
      ],
      "distance_to_ship_m": [
-      76,
-      460
+      92,
+      529
      ],
      "distance_to_home_m": [
-      3275,
-      3413
+      3509,
+      3754
      ],
-     "min_hull_clearance_m": 56.0,
+     "min_hull_clearance_m": 64.4,
      "ship": {
       "activity": "Alongside at Jardim do Tabaco",
       "speed_ms": 0.0,
       "speed_kn": 0.0,
-      "heading": 48.5
+      "heading": 39.6
      },
      "camera": {
       "lens": "wide",
@@ -5442,72 +5338,72 @@
       "shutter": "1/120 s",
       "shutter_angle_deg": 180,
       "iso": 100,
-      "aperture": "f/2.8",
+      "aperture": "f/4.0",
       "nd": "ND8/PL",
       "white_balance": "5600 K, fixed, identical on all three cameras",
       "color_profile": "D-Log M, 10-bit 4:2:2, H.264 ALL-I (Creator Combo)",
-      "scene_ev100": 13.0,
-      "sun_elevation_deg": 9.1,
-      "sun_azimuth_deg": 119.6
+      "scene_ev100": 14.0,
+      "sun_elevation_deg": 10.0,
+      "sun_azimuth_deg": 120.5
      },
      "focus_exposure": "AF on the hull, then on the castle as it appears (or MF at infinity after 10 s); exposure locked.",
      "sticks": [
       {
-       "t_from": 2735.8,
-       "t_to": 2760.8,
+       "t_from": 3050.1,
+       "t_to": 3075.1,
        "mean": {
-        "throttle": 0.158,
+        "throttle": 0.138,
         "yaw": -0.0,
-        "pitch": -0.27,
-        "roll": 0.016
+        "pitch": -0.305,
+        "roll": 0.026
        },
        "peak": {
-        "throttle": 0.248,
-        "yaw": -0.0,
-        "pitch": -0.426,
-        "roll": 0.024
+        "throttle": 0.257,
+        "yaw": -0.001,
+        "pitch": -0.55,
+        "roll": 0.045
        },
-       "left_stick": "up (climb) 16%",
-       "right_stick": "back (fly backwards) 27%"
+       "left_stick": "up (climb) 14%",
+       "right_stick": "back (fly backwards) 30%"
       },
       {
-       "t_from": 2760.8,
-       "t_to": 2785.8,
+       "t_from": 3075.1,
+       "t_to": 3100.1,
        "mean": {
-        "throttle": 0.243,
+        "throttle": 0.256,
         "yaw": -0.0,
-        "pitch": -0.416,
-        "roll": 0.022
+        "pitch": -0.476,
+        "roll": 0.035
        },
        "peak": {
-        "throttle": 0.283,
-        "yaw": -0.0,
-        "pitch": -0.486,
-        "roll": 0.024
+        "throttle": 0.369,
+        "yaw": -0.001,
+        "pitch": -0.596,
+        "roll": 0.044
        },
-       "left_stick": "up (climb) 24%",
-       "right_stick": "back (fly backwards) 42%"
+       "left_stick": "up (climb) 26%",
+       "right_stick": "back (fly backwards) 48%, right (slide right) 4%"
       },
       {
-       "t_from": 2785.8,
-       "t_to": 2810.8,
+       "t_from": 3100.1,
+       "t_to": 3125.1,
        "mean": {
-        "throttle": 0.199,
+        "throttle": 0.252,
         "yaw": -0.0,
-        "pitch": -0.341,
-        "roll": 0.016
+        "pitch": -0.394,
+        "roll": 0.026
        },
        "peak": {
-        "throttle": 0.286,
+        "throttle": 0.407,
         "yaw": -0.0,
-        "pitch": -0.491,
-        "roll": 0.024
+        "pitch": -0.641,
+        "roll": 0.043
        },
-       "left_stick": "up (climb) 20%",
-       "right_stick": "back (fly backwards) 34%"
+       "left_stick": "up (climb) 25%",
+       "right_stick": "back (fly backwards) 39%"
       }
      ],
-     "stick_peak": 0.491,
+     "stick_peak": 0.641,
      "safety": [
       "Flying backwards and climbing: the spotter watches behind",
       "Pull-back stays over water"
@@ -5526,61 +5422,61 @@
      "id": "B10",
      "type": "stills",
      "name": "Stills \u2014 berthed ship, Alfama and castle",
-     "t_start": 2810.8,
-     "t_end": 2860.8,
+     "t_start": 3125.1,
+     "t_end": 3175.1,
      "duration_s": 50.0,
-     "clock_start": "08:06:50",
-     "clock_end": "08:07:40",
+     "clock_start": "08:12:05",
+     "clock_end": "08:12:55",
      "purpose": "100 MP DNG AEB 5 at 0.7 EV from the reveal's end point; then 48 MP on the 70 mm.",
      "flight_mode": "N (Normal)",
      "drone_start": {
-      "x": 2574.3,
-      "y": 2240.7,
-      "z": 110.0,
-      "heading": 297.5,
-      "gimbal": -9.9
+      "x": 2792.7,
+      "y": 2509.0,
+      "z": 120.0,
+      "heading": 285.0,
+      "gimbal": -10.4
      },
      "drone_end": {
-      "x": 2574.3,
-      "y": 2240.7,
-      "z": 110.0,
-      "heading": 297.5,
-      "gimbal": -9.9
+      "x": 2792.7,
+      "y": 2509.0,
+      "z": 120.0,
+      "heading": 285.0,
+      "gimbal": -10.4
      },
      "drone_rel_start": {
-      "fwd": 165,
-      "right": 430
+      "fwd": 220,
+      "right": 481
      },
      "drone_rel_end": {
-      "fwd": 165,
-      "right": 430
+      "fwd": 220,
+      "right": 481
      },
      "altitude_range_m": [
-      110.0,
-      110.0
+      120.0,
+      120.0
      ],
      "speed_range_ms": [
       0.0,
       0.0
      ],
      "gimbal_range_deg": [
-      -9.9,
-      -9.9
+      -10.4,
+      -10.4
      ],
      "distance_to_ship_m": [
-      460,
-      460
+      529,
+      529
      ],
      "distance_to_home_m": [
-      3413,
-      3413
+      3754,
+      3754
      ],
-     "min_hull_clearance_m": 410.8,
+     "min_hull_clearance_m": 456.6,
      "ship": {
       "activity": "Alongside at Jardim do Tabaco",
       "speed_ms": 0.0,
       "speed_kn": 0.0,
-      "heading": 48.5
+      "heading": 39.6
      },
      "camera": {
       "lens": "wide",
@@ -5592,19 +5488,19 @@
       "shutter": "1/120 s",
       "shutter_angle_deg": 180,
       "iso": 100,
-      "aperture": "f/2.8",
+      "aperture": "f/4.0",
       "nd": "ND8/PL",
       "white_balance": "5600 K, fixed, identical on all three cameras",
       "color_profile": "DNG (RAW)",
-      "scene_ev100": 13.0,
-      "sun_elevation_deg": 9.3,
-      "sun_azimuth_deg": 119.7
+      "scene_ev100": 14.0,
+      "sun_elevation_deg": 10.2,
+      "sun_azimuth_deg": 120.6
      },
      "focus_exposure": "Photo mode, 100 MP DNG AEB 5 \u00d7 0.7 EV; then 70 mm 48 MP singles.",
      "sticks": [
       {
-       "t_from": 2810.8,
-       "t_to": 2827.5,
+       "t_from": 3125.1,
+       "t_to": 3141.8,
        "mean": {
         "throttle": 0.0,
         "yaw": 0.0,
@@ -5621,8 +5517,8 @@
        "right_stick": "centred"
       },
       {
-       "t_from": 2827.5,
-       "t_to": 2844.1,
+       "t_from": 3141.8,
+       "t_to": 3158.4,
        "mean": {
         "throttle": 0.0,
         "yaw": 0.0,
@@ -5639,8 +5535,8 @@
        "right_stick": "centred"
       },
       {
-       "t_from": 2844.1,
-       "t_to": 2860.8,
+       "t_from": 3158.4,
+       "t_to": 3175.1,
        "mean": {
         "throttle": 0.0,
         "yaw": 0.0,
@@ -5675,19 +5571,19 @@
      "id": "B11",
      "type": "return",
      "name": "Return to Cacilhas",
-     "t_start": 2860.8,
-     "t_end": 3220.8,
-     "duration_s": 360.0,
-     "clock_start": "08:07:40",
-     "clock_end": "08:13:40",
+     "t_start": 3175.1,
+     "t_end": 3581.3,
+     "duration_s": 406.2,
+     "clock_start": "08:12:55",
+     "clock_end": "08:19:41",
      "purpose": "Return at 120 m across the river to Cacilhas.",
      "flight_mode": "N (Normal)",
      "drone_start": {
-      "x": 2574.3,
-      "y": 2240.7,
-      "z": 110.0,
-      "heading": 297.5,
-      "gimbal": -9.9
+      "x": 2792.7,
+      "y": 2509.0,
+      "z": 120.0,
+      "heading": 285.0,
+      "gimbal": -10.4
      },
      "drone_end": {
       "x": 0.0,
@@ -5697,12 +5593,12 @@
       "gimbal": -90.0
      },
      "drone_rel_start": {
-      "fwd": 165,
-      "right": 430
+      "fwd": 220,
+      "right": 481
      },
      "drone_rel_end": {
-      "fwd": -3248,
-      "right": 402
+      "fwd": -3493,
+      "right": -71
      },
      "altitude_range_m": [
       15.0,
@@ -5710,175 +5606,26 @@
      ],
      "speed_range_ms": [
       0.0,
-      14.3
+      14.0
      ],
      "gimbal_range_deg": [
       -90.0,
       0.0
      ],
      "distance_to_ship_m": [
-      434,
-      3273
+      448,
+      3494
      ],
      "distance_to_home_m": [
       0,
-      3413
+      3754
      ],
-     "min_hull_clearance_m": 410.8,
+     "min_hull_clearance_m": 395.5,
      "ship": {
       "activity": "Alongside at Jardim do Tabaco",
       "speed_ms": 0.0,
       "speed_kn": 0.0,
-      "heading": 48.5
-     },
-     "camera": {
-      "lens": "wide",
-      "lens_label": "Wide \u2014 Hasselblad 28 mm eq., 4/3 CMOS",
-      "recording": false,
-      "stills": false,
-      "resolution": "standby (not recording)",
-      "fps": null,
-      "shutter": "1/120 s",
-      "shutter_angle_deg": 180,
-      "iso": 100,
-      "aperture": "f/2.8",
-      "nd": "ND8/PL",
-      "white_balance": "5600 K, fixed, identical on all three cameras",
-      "color_profile": "D-Log M, 10-bit 4:2:2, H.264 ALL-I (Creator Combo)",
-      "scene_ev100": 13.0,
-      "sun_elevation_deg": 9.9,
-      "sun_azimuth_deg": 120.3
-     },
-     "focus_exposure": "Not recording.",
-     "sticks": [
-      {
-       "t_from": 2860.8,
-       "t_to": 2980.8,
-       "mean": {
-        "throttle": -0.016,
-        "yaw": -0.011,
-        "pitch": 0.519,
-        "roll": 0.053
-       },
-       "peak": {
-        "throttle": 0.083,
-        "yaw": -0.065,
-        "pitch": 0.94,
-        "roll": -0.199
-       },
-       "left_stick": "left (yaw left) 1.1% (\u22480.6\u00b0/s)",
-       "right_stick": "forward 52%, right (slide right) 5%"
-      },
-      {
-       "t_from": 2980.8,
-       "t_to": 3100.8,
-       "mean": {
-        "throttle": -0.052,
-        "yaw": 0.0,
-        "pitch": 0.859,
-        "roll": 0.137
-       },
-       "peak": {
-        "throttle": -0.052,
-        "yaw": 0.0,
-        "pitch": 0.859,
-        "roll": 0.137
-       },
-       "left_stick": "down (descend) 5%",
-       "right_stick": "forward 86%, right (slide right) 14%"
-      },
-      {
-       "t_from": 3100.8,
-       "t_to": 3220.8,
-       "mean": {
-        "throttle": -0.064,
-        "yaw": 0.0,
-        "pitch": 0.483,
-        "roll": 0.077
-       },
-       "peak": {
-        "throttle": -0.208,
-        "yaw": 0.0,
-        "pitch": 0.94,
-        "roll": 0.15
-       },
-       "left_stick": "down (descend) 6%",
-       "right_stick": "forward 48%, right (slide right) 8%"
-      }
-     ],
-     "stick_peak": 0.94,
-     "safety": [
-      "Longest leg of the mission (about 3 km): watch the headwind estimate in DJI Fly"
-     ],
-     "abort": [
-      "Battery projection below 20 % at landing: land at an alternate on the north bank only if it is safe and clear",
-      "Sustained wind at height above 8 m/s, or gusts the aircraft cannot hold (wind warning in DJI Fly)",
-      "Battery below the planned return reserve for this phase (see phase card)",
-      "Video link weaker than 2 bars or any loss-of-signal warning",
-      "Compass or IMU warning, or ATTI mode",
-      "Any aircraft, helicopter or bird flock converging"
-     ],
-     "abort_action": "Flight Pause (brake and hover), then climb away from the ship and return at 120 m; land at Cacilhas."
-    },
-    {
-     "id": "B12",
-     "type": "landing",
-     "name": "Landing",
-     "t_start": 3220.8,
-     "t_end": 3245.8,
-     "duration_s": 25.0,
-     "clock_start": "08:13:40",
-     "clock_end": "08:14:05",
-     "purpose": "Land on the take-off spot.",
-     "flight_mode": "N (Normal)",
-     "drone_start": {
-      "x": 0.0,
-      "y": 0.0,
-      "z": 15.0,
-      "heading": 220.0,
-      "gimbal": -90.0
-     },
-     "drone_end": {
-      "x": 0.0,
-      "y": 0.0,
-      "z": 2.0,
-      "heading": 220,
-      "gimbal": -90
-     },
-     "drone_rel_start": {
-      "fwd": -3248,
-      "right": 402
-     },
-     "drone_rel_end": {
-      "fwd": -3248,
-      "right": 402
-     },
-     "altitude_range_m": [
-      2.0,
-      15.0
-     ],
-     "speed_range_ms": [
-      0.0,
-      0.0
-     ],
-     "gimbal_range_deg": [
-      -90.0,
-      -90.0
-     ],
-     "distance_to_ship_m": [
-      3273,
-      3273
-     ],
-     "distance_to_home_m": [
-      0,
-      0
-     ],
-     "min_hull_clearance_m": 3121.8,
-     "ship": {
-      "activity": "Alongside at Jardim do Tabaco",
-      "speed_ms": 0.0,
-      "speed_kn": 0.0,
-      "heading": 48.5
+      "heading": 39.6
      },
      "camera": {
       "lens": "wide",
@@ -5895,67 +5642,216 @@
       "white_balance": "5600 K, fixed, identical on all three cameras",
       "color_profile": "D-Log M, 10-bit 4:2:2, H.264 ALL-I (Creator Combo)",
       "scene_ev100": 14.0,
-      "sun_elevation_deg": 10.4,
-      "sun_azimuth_deg": 120.9
+      "sun_elevation_deg": 10.8,
+      "sun_azimuth_deg": 121.3
      },
      "focus_exposure": "Not recording.",
      "sticks": [
       {
-       "t_from": 3220.8,
-       "t_to": 3229.1,
+       "t_from": 3175.1,
+       "t_to": 3310.4,
        "mean": {
-        "throttle": -0.065,
+        "throttle": -0.027,
+        "yaw": -0.008,
+        "pitch": 0.517,
+        "roll": 0.051
+       },
+       "peak": {
+        "throttle": -0.051,
+        "yaw": -0.068,
+        "pitch": 0.925,
+        "roll": -0.208
+       },
+       "left_stick": "left (yaw left) 0.8% (\u22480.5\u00b0/s)",
+       "right_stick": "forward 52%, right (slide right) 5%"
+      },
+      {
+       "t_from": 3310.4,
+       "t_to": 3445.8,
+       "mean": {
+        "throttle": -0.045,
+        "yaw": 0.0,
+        "pitch": 0.823,
+        "roll": 0.118
+       },
+       "peak": {
+        "throttle": -0.045,
+        "yaw": 0.0,
+        "pitch": 0.823,
+        "roll": 0.118
+       },
+       "left_stick": "down (descend) 5%",
+       "right_stick": "forward 82%, right (slide right) 12%"
+      },
+      {
+       "t_from": 3445.8,
+       "t_to": 3581.1,
+       "mean": {
+        "throttle": -0.057,
+        "yaw": 0.0,
+        "pitch": 0.483,
+        "roll": 0.069
+       },
+       "peak": {
+        "throttle": -0.26,
+        "yaw": 0.0,
+        "pitch": 0.924,
+        "roll": 0.132
+       },
+       "left_stick": "down (descend) 6%",
+       "right_stick": "forward 48%, right (slide right) 7%"
+      }
+     ],
+     "stick_peak": 0.925,
+     "safety": [
+      "Longest leg of the mission (about 3.8 km): watch the headwind estimate in DJI Fly"
+     ],
+     "abort": [
+      "Battery projection below 20 % at landing: land at an alternate on the north bank only if it is safe and clear",
+      "Sustained wind at height above 8 m/s, or gusts the aircraft cannot hold (wind warning in DJI Fly)",
+      "Battery below the planned return reserve for this phase (see phase card)",
+      "Video link weaker than 2 bars or any loss-of-signal warning",
+      "Compass or IMU warning, or ATTI mode",
+      "Any aircraft, helicopter or bird flock converging"
+     ],
+     "abort_action": "Flight Pause (brake and hover), then climb away from the ship and return at 120 m; land at Cacilhas."
+    },
+    {
+     "id": "B12",
+     "type": "landing",
+     "name": "Landing",
+     "t_start": 3581.3,
+     "t_end": 3606.3,
+     "duration_s": 25.0,
+     "clock_start": "08:19:41",
+     "clock_end": "08:20:06",
+     "purpose": "Land on the take-off spot.",
+     "flight_mode": "N (Normal)",
+     "drone_start": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 15.0,
+      "heading": 220.0,
+      "gimbal": -90.0
+     },
+     "drone_end": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 2.0,
+      "heading": 220.0,
+      "gimbal": -90.0
+     },
+     "drone_rel_start": {
+      "fwd": -3493,
+      "right": -71
+     },
+     "drone_rel_end": {
+      "fwd": -3493,
+      "right": -71
+     },
+     "altitude_range_m": [
+      2.0,
+      15.0
+     ],
+     "speed_range_ms": [
+      0.0,
+      0.0
+     ],
+     "gimbal_range_deg": [
+      -90.0,
+      -90.0
+     ],
+     "distance_to_ship_m": [
+      3494,
+      3494
+     ],
+     "distance_to_home_m": [
+      0,
+      0
+     ],
+     "min_hull_clearance_m": 3321.2,
+     "ship": {
+      "activity": "Alongside at Jardim do Tabaco",
+      "speed_ms": 0.0,
+      "speed_kn": 0.0,
+      "heading": 39.6
+     },
+     "camera": {
+      "lens": "wide",
+      "lens_label": "Wide \u2014 Hasselblad 28 mm eq., 4/3 CMOS",
+      "recording": false,
+      "stills": false,
+      "resolution": "standby (not recording)",
+      "fps": null,
+      "shutter": "1/120 s",
+      "shutter_angle_deg": 180,
+      "iso": 100,
+      "aperture": "f/4.0",
+      "nd": "ND8/PL",
+      "white_balance": "5600 K, fixed, identical on all three cameras",
+      "color_profile": "D-Log M, 10-bit 4:2:2, H.264 ALL-I (Creator Combo)",
+      "scene_ev100": 14.0,
+      "sun_elevation_deg": 11.4,
+      "sun_azimuth_deg": 121.9
+     },
+     "focus_exposure": "Not recording.",
+     "sticks": [
+      {
+       "t_from": 3581.3,
+       "t_to": 3589.6,
+       "mean": {
+        "throttle": -0.052,
         "yaw": 0.0,
         "pitch": 0.0,
         "roll": 0.0
        },
        "peak": {
-        "throttle": -0.113,
+        "throttle": -0.123,
         "yaw": 0.0,
         "pitch": -0.0,
         "roll": 0.0
        },
-       "left_stick": "down (descend) 6%",
+       "left_stick": "down (descend) 5%",
        "right_stick": "centred"
       },
       {
-       "t_from": 3229.1,
-       "t_to": 3237.5,
+       "t_from": 3589.6,
+       "t_to": 3597.9,
        "mean": {
-        "throttle": -0.125,
+        "throttle": -0.15,
         "yaw": 0.0,
         "pitch": 0.0,
         "roll": 0.0
        },
        "peak": {
-        "throttle": -0.13,
+        "throttle": -0.162,
         "yaw": 0.0,
         "pitch": -0.0,
         "roll": 0.0
        },
-       "left_stick": "down (descend) 13%",
+       "left_stick": "down (descend) 15%",
        "right_stick": "centred"
       },
       {
-       "t_from": 3237.5,
-       "t_to": 3245.8,
+       "t_from": 3597.9,
+       "t_to": 3606.3,
        "mean": {
-        "throttle": -0.065,
+        "throttle": -0.052,
         "yaw": 0.0,
         "pitch": 0.0,
         "roll": 0.0
        },
        "peak": {
-        "throttle": -0.113,
+        "throttle": -0.123,
         "yaw": 0.0,
         "pitch": -0.0,
         "roll": 0.0
        },
-       "left_stick": "down (descend) 6%",
+       "left_stick": "down (descend) 5%",
        "right_stick": "centred"
       }
      ],
-     "stick_peak": 0.13,
+     "stick_peak": 0.162,
      "safety": [
       "Same as A18"
      ],

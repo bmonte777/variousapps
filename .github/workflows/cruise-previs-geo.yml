@@ -1,0 +1,28 @@
+name: Cruise Pre-Vis geo data
+
+# Downloads OpenStreetMap + elevation data for the simulator's geography and commits the raw files
+# to this branch (tools/geo_raw). Runs only on the data branch or by hand.
+on:
+  push:
+    branches: ["data/cruise-previs-geo"]
+    paths: ["cruise-previs/tools/fetch_geo.py", ".github/workflows/cruise-previs-geo.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - run: pip install pillow
+      - run: python3 cruise-previs/tools/fetch_geo.py
+      - name: Commit raw data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f cruise-previs/tools/geo_raw
+          git commit -m "cruise-previs: raw geo data (OSM + terrain tiles)" || echo "nothing to commit"
+          git push
