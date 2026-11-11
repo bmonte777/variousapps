@@ -67,6 +67,8 @@ jobs:
     name: Reference screenshots
     needs: test
     runs-on: ubuntu-latest
+    timeout-minutes: 40
+    continue-on-error: true   # pictures for reference only: slow software rendering must not fail the build
     steps:
       - uses: actions/checkout@v5
       - uses: pnpm/action-setup@v4

@@ -40,7 +40,7 @@ for (const s of shots) {
   page.on('console', (m) => { if (m.type() === 'error') console.error('console', s.name, m.text()); });
   await page.goto(`http://localhost:${port}/index.html?${s.q}`);
   await page.waitForTimeout(s.wait ?? 6000);
-  await page.screenshot({ path: join(out, s.name + '.png') });
+  await page.screenshot({ path: join(out, s.name + '.png'), timeout: 240000 });   // software rendering on a build machine is slow
   console.log('shot', s.name);
   await page.close();
 }
