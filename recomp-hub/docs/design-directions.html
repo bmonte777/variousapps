@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recomp Hub design directions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Archivo+Narrow:wght@500;700&family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500..800&family=Fredoka:wght@500;600;700&family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Manrope:wght@400;500;600;700;800&family=Nunito+Sans:opsz,wght@6..12,400..800&family=Red+Hat+Display:wght@500;700;900&family=Red+Hat+Mono:wght@500;700&family=Red+Hat+Text:wght@400;500;700&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Page chrome. Layout idea: one band per direction — notes on the left, two live phone screens
+   (Today and Meals) on the right, each band with its own Day/Night switch. */
+:root {
+  --page-bg: #F3F2EF;
+  --page-ink: #1B1D21;
+  --page-muted: #5B6069;
+  --page-line: #DAD8D2;
+  --page-card: #FFFFFF;
+  --page-accent: #2F6E57;
+  --font-page: 'Figtree', system-ui, sans-serif;
+  color-scheme: light;
+}
+:root[data-mode="night"] {
+  --page-bg: #111317;
+  --page-ink: #ECEBE7;
+  --page-muted: #A3A8B1;
+  --page-line: #2A2E35;
+  --page-card: #191C21;
+  --page-accent: #7FD1AE;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--page-bg); color: var(--page-ink); font-family: var(--font-page); }
+body { padding: 28px 20px 60px; }
+.wrap { max-width: 1240px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px; }
+header.top { display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: flex-end; justify-content: space-between; }
+header.top h1 { font: 800 clamp(28px, 4vw, 40px)/1.05 'Manrope', sans-serif; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+header.top p { margin: 8px 0 0; color: var(--page-muted); max-width: 64ch; line-height: 1.5; }
+.ctrls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.seg { display: inline-flex; border: 1px solid var(--page-line); border-radius: 999px; overflow: hidden; background: var(--page-card); }
+.seg button { border: 0; background: transparent; color: var(--page-ink); padding: 9px 16px; font: 600 14px var(--font-page); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--page-ink); color: var(--page-bg); }
+.seg button:focus-visible, .pickbtn:focus-visible, .copy:focus-visible { outline: 3px solid var(--page-accent); outline-offset: 2px; }
+.picks { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; background: var(--page-card); border: 1px solid var(--page-line); border-radius: 14px; padding: 10px 14px; }
+.picks output { font-weight: 700; }
+.copy { border: 0; border-radius: 999px; padding: 9px 16px; background: var(--page-accent); color: var(--page-bg); font: 700 14px var(--font-page); cursor: pointer; }
+.band { background: var(--page-card); border: 1px solid var(--page-line); border-radius: 22px; padding: 22px; display: grid; grid-template-columns: minmax(260px, 340px) 1fr; gap: 24px; }
+@media (max-width: 900px) { .band { grid-template-columns: 1fr; } }
+.info { display: flex; flex-direction: column; gap: 12px; }
+.info .num { font: 700 13px var(--font-page); color: var(--page-muted); letter-spacing: 0.1em; }
+.info h2 { margin: 0; font-size: 34px; line-height: 1; }
+.info .tag { margin: 0; color: var(--page-muted); line-height: 1.45; }
+.info ul { margin: 0; padding-left: 18px; line-height: 1.5; font-size: 14.5px; display: flex; flex-direction: column; gap: 4px; }
+.info dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 13.5px; }
+.info dt { color: var(--page-muted); }
+.info dd { margin: 0; }
+.sw { display: flex; gap: 6px; flex-wrap: wrap; }
+.sw span { width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--page-line); }
+.sw small { align-self: center; color: var(--page-muted); font-size: 12px; margin-right: 4px; }
+.rowc { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.pickbtn { display: inline-flex; gap: 8px; align-items: center; border: 1.5px solid var(--page-ink); background: transparent; color: var(--page-ink); border-radius: 999px; padding: 8px 14px; font: 700 14px var(--font-page); cursor: pointer; }
+.pickbtn[aria-pressed="true"] { background: var(--page-accent); border-color: var(--page-accent); color: var(--page-bg); }
+.phones { display: flex; gap: 20px; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; scrollbar-color: var(--page-line) transparent; padding: 4px 4px 24px; }
+.foot { color: var(--page-muted); font-size: 13.5px; line-height: 1.5; }
+
+/* ---------------------------------------------------------------- the phone */
+.phone { flex: none; width: 300px; height: 660px; border-radius: 38px; padding: 9px; background: #0B0C0E; box-shadow: 0 18px 40px rgba(0,0,0,0.18); }
+.scr { position: relative; width: 100%; height: 100%; border-radius: 30px; overflow: hidden; background: var(--bg); color: var(--text); font-family: var(--fb); display: flex; flex-direction: column; }
+.sb { height: 26px; flex: none; display: flex; justify-content: space-between; align-items: center; padding: 0 18px; font: 600 11px var(--fb); color: var(--text); position: relative; z-index: 2; }
+.body { flex: 1; overflow: hidden; padding: 2px 12px 8px; display: flex; flex-direction: column; gap: 7px; position: relative; z-index: 1; }
+.tabs { flex: none; height: 54px; display: grid; grid-template-columns: repeat(6, 1fr); background: var(--surface); border-top: var(--bw) solid var(--line); position: relative; z-index: 2; }
+.tabs div { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 8.5px; font-weight: 600; color: var(--muted); }
+.tabs div.on { color: var(--accentText); font-weight: 800; }
+.tabs div.on svg { color: var(--tabOn, var(--accentText)); }
+.ic { width: 18px; height: 18px; }
+.hd { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.hd h3 { margin: 0; font-family: var(--fd); font-weight: var(--fdw); font-size: 23px; line-height: 1.02; letter-spacing: var(--fdt, 0); text-transform: var(--fdc, none); font-style: var(--fds, normal); }
+.hd .sub { font-size: 10.5px; color: var(--muted); margin-top: 3px; }
+.mt { width: 28px; height: 28px; border-radius: 50%; border: var(--bw) solid var(--line); display: grid; place-items: center; color: var(--text); background: var(--surface); flex: none; }
+.card { background: var(--surface); border: var(--bw) solid var(--line); border-radius: var(--r); padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; box-shadow: var(--shadow); }
+.lab { font-size: 8.5px; font-weight: 800; letter-spacing: var(--lt, 0.09em); text-transform: uppercase; color: var(--muted); display: flex; align-items: center; gap: 5px; }
+.lab i { width: 7px; height: 7px; border-radius: 50%; background: var(--c, var(--accent)); display: inline-block; }
+.big { font-family: var(--fn); font-weight: var(--fnw, 700); font-size: 20px; line-height: 1; font-variant-numeric: tabular-nums; }
+.t1 { font-size: 12.5px; font-weight: 700; line-height: 1.2; }
+.t2 { font-size: 10px; color: var(--muted); line-height: 1.3; }
+.btn { border-radius: var(--btnr); background: var(--accent); color: var(--onAccent); font-size: 10.5px; font-weight: 800; padding: 6px 11px; align-self: flex-start; display: inline-flex; gap: 5px; align-items: center; }
+.btn.ghost { background: transparent; color: var(--text); border: var(--bw) solid var(--line); }
+.row { display: flex; align-items: center; gap: 8px; }
+.row.sp { justify-content: space-between; }
+.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.meal { display: grid; grid-template-columns: 34px 1fr auto; gap: 7px; align-items: center; padding: 4px 0; border-top: 1px solid var(--line); }
+.meal:first-of-type { border-top: 0; }
+.meal .tm { font-family: var(--fn); font-size: 10px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+.meal .nm { font-size: 11px; font-weight: 700; line-height: 1.2; }
+.meal .kc { font-family: var(--fn); font-size: 9.5px; color: var(--muted); text-align: right; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.chip { font-size: 8.5px; font-weight: 800; border-radius: 999px; padding: 2px 7px; background: var(--surface2); color: var(--text); white-space: nowrap; }
+.banner { border-radius: var(--r); padding: 9px 10px; background: var(--bannerBg); color: var(--bannerInk); display: flex; flex-direction: column; gap: 2px; }
+.banner .t1 { font-size: 13px; }
+.banner .t2 { color: inherit; opacity: 0.85; }
+/* body clock: 24 h bar */
+.clock { position: relative; height: 22px; border-radius: var(--clockR, 6px); background: var(--surface2); overflow: hidden; display: flex; }
+.clock b { position: absolute; top: 0; bottom: 0; background: var(--c); }
+.clock .now { position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--text); }
+.ticks { display: flex; justify-content: space-between; font-family: var(--fn); font-size: 8px; color: var(--muted); margin-top: 3px; }
+.keys { display: flex; flex-wrap: wrap; gap: 4px 9px; font-size: 8.5px; color: var(--muted); }
+.keys span { display: inline-flex; align-items: center; gap: 4px; }
+.keys i { width: 8px; height: 8px; border-radius: 2px; background: var(--c); display: inline-block; }
+/* meals screen */
+.week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.week div { border-radius: var(--rs); background: var(--surface); border: var(--bw) solid var(--line); padding: 4px 0 5px; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 9px; font-weight: 700; color: var(--muted); }
+.week div b { font-family: var(--fn); font-size: 13px; color: var(--text); }
+.week div em { font-style: normal; font-size: 7.5px; font-weight: 800; border-radius: 4px; padding: 0 4px; color: var(--surface); background: var(--c); }
+.week div.on { background: var(--accent); border-color: var(--accent); color: var(--onAccent); }
+.week div.on b { color: var(--onAccent); }
+.bar { height: 7px; border-radius: 99px; background: var(--surface2); overflow: hidden; display: flex; }
+.bar span { background: var(--c); }
+.mcard { display: grid; grid-template-columns: 46px 1fr; gap: 8px; align-items: center; }
+.thumb { width: 46px; height: 46px; border-radius: var(--rs); background: var(--c); position: relative; overflow: hidden; }
+.thumb::after { content: ""; position: absolute; inset: 9px; border-radius: 50%; background: rgba(255,255,255,0.35); box-shadow: inset 0 0 0 5px rgba(255,255,255,0.2); }
+.macros { display: flex; gap: 6px; font-family: var(--fn); font-size: 9px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.macros b { color: var(--text); }
+.myst { border: 1.5px dashed var(--line); background: transparent; box-shadow: none; }
+.deco { position: absolute; pointer-events: none; z-index: 0; }
+
+/* ================================================================= directions */
+/* 01 Azulejo */
+[data-dir="azulejo"] { --fd: 'Fraunces', Georgia, serif; --fdw: 700; --fb: 'Figtree', system-ui, sans-serif; --fn: 'Figtree', system-ui, sans-serif; --fnw: 700; --r: 4px; --rs: 3px; --btnr: 3px; --bw: 1.5px; --clockR: 2px; --shadow: none; }
+[data-dir="azulejo"][data-mode="day"] { --bg: #F4F6F1; --surface: #FFFFFF; --surface2: #E6EDF8; --text: #12234A; --muted: #4A5878; --line: #C3D1EA; --accent: #1F4FA3; --onAccent: #FFFFFF; --accentText: #1F4FA3; --bannerBg: #1F4FA3; --bannerInk: #FFFFFF; --mS: #1F4FA3; --mW: #C8541B; --mR: #2C7A57; --mM: #A8730F; --mT: #6B4E9B; --tile: #1F4FA3; }
+[data-dir="azulejo"][data-mode="night"] { --bg: #0A1430; --surface: #101C40; --surface2: #172650; --text: #E8EEFA; --muted: #A3B2D6; --line: #2A3D6E; --accent: #8FB3FF; --onAccent: #0A1430; --accentText: #9DBDFF; --bannerBg: #17306E; --bannerInk: #E8EEFA; --mS: #8FB3FF; --mW: #FF9A6B; --mR: #6FD3A6; --mM: #F2C25B; --mT: #C2A8F0; --tile: #3E63B8; }
+[data-dir="azulejo"] .tilebar { height: 14px; flex: none; margin: 0 -12px; background:
+  radial-gradient(circle at 50% 50%, transparent 3px, var(--tile) 3.5px, var(--tile) 4.5px, transparent 5px) 0 0/14px 14px,
+  conic-gradient(from 45deg, var(--tile) 0 25%, transparent 0 50%, var(--tile) 0 75%, transparent 0) 0 0/14px 14px; opacity: 0.85; }
+[data-dir="azulejo"] .tabs { border-top: 0; box-shadow: inset 0 3px 0 var(--tile); }
+[data-dir="azulejo"] .card { border-left: 4px solid var(--c, var(--line)); }
+[data-dir="azulejo"] .clock { gap: 2px; background: transparent; }
+[data-dir="azulejo"] .clock .cell { flex: 1; background: var(--surface2); }
+
+/* 02 Bento */
+[data-dir="bento"] { --fd: 'M PLUS Rounded 1c', system-ui, sans-serif; --fdw: 800; --fb: 'M PLUS Rounded 1c', system-ui, sans-serif; --fn: 'M PLUS Rounded 1c', system-ui, sans-serif; --fnw: 800; --r: 14px; --rs: 10px; --btnr: 999px; --bw: 0px; --clockR: 4px; --shadow: none; }
+[data-dir="bento"][data-mode="day"] { --bg: #ECEFE7; --tray: #221F1C; --surface: #FFFDF8; --surface2: #F1EDE4; --text: #221F1C; --muted: #5E5850; --line: #E6E0D4; --accent: #D63A24; --onAccent: #FFFFFF; --accentText: #B8301C; --bannerBg: #221F1C; --bannerInk: #FFFDF8; --mS: #34449A; --mW: #D63A24; --mR: #4B8536; --mM: #D49A12; --mT: #6B8A38; }
+[data-dir="bento"][data-mode="night"] { --bg: #0E0D0C; --tray: #3A1B16; --surface: #1B1917; --surface2: #262320; --text: #F3EEE6; --muted: #B6ACA0; --line: #2F2B27; --accent: #FF6A4F; --onAccent: #170A07; --accentText: #FF8A73; --bannerBg: #3A1B16; --bannerInk: #F3EEE6; --mS: #8E9CF0; --mW: #FF6A4F; --mR: #8CCB6E; --mM: #F5C344; --mT: #B6CF7A; }
+[data-dir="bento"] .body { background: var(--tray); margin: 0 8px 8px; border-radius: 22px; padding: 7px; gap: 6px; }
+[data-dir="bento"] .hd { background: var(--surface); border-radius: 14px; padding: 9px 10px; }
+[data-dir="bento"] .card { position: relative; }
+[data-dir="bento"] .card::before { content: ""; position: absolute; top: 9px; right: 9px; width: 9px; height: 9px; border-radius: 50%; background: var(--c, var(--accent)); }
+[data-dir="bento"] .clock { background: transparent; gap: 2px; height: 18px; }
+[data-dir="bento"] .clock .cell { flex: 1; border-radius: 3px; background: var(--surface2); }
+[data-dir="bento"] .tabs { background: var(--bg); border-top: 0; }
+[data-dir="bento"] .myst { background: var(--surface); border: 0; }
+[data-dir="bento"] .body > .row { background: var(--surface); border-radius: 14px; padding: 6px 8px; }
+
+/* 03 Circadian */
+[data-dir="circadian"] { --fd: 'Unbounded', system-ui, sans-serif; --fdw: 600; --fdt: -0.01em; --fb: 'Manrope', system-ui, sans-serif; --fn: 'Manrope', system-ui, sans-serif; --fnw: 800; --r: 18px; --rs: 12px; --btnr: 999px; --bw: 1px; --clockR: 999px; }
+[data-dir="circadian"][data-mode="day"] { --bg: #EEF2F9; --surface: rgba(255,255,255,0.82); --surface2: #E2E8F4; --text: #18213D; --muted: #535E7E; --line: rgba(24,33,61,0.10); --accent: #18213D; --onAccent: #FFFFFF; --accentText: #3F4FC9; --bannerBg: rgba(255,255,255,0.6); --bannerInk: #18213D; --mS: #4F55CF; --mW: #E2572F; --mR: #12846E; --mM: #B47C00; --mT: #A3508D; --sky: linear-gradient(180deg, #FFCFA8 0%, #F6B6C4 45%, #C6D8F6 100%); --shadow: 0 6px 18px rgba(40,50,100,0.08); }
+[data-dir="circadian"][data-mode="night"] { --bg: #070B1C; --surface: rgba(24,30,62,0.78); --surface2: #1A2148; --text: #E9ECF8; --muted: #A6AECD; --line: rgba(233,236,248,0.10); --accent: #FFC857; --onAccent: #1A1300; --accentText: #FFD27A; --bannerBg: rgba(24,30,62,0.6); --bannerInk: #E9ECF8; --mS: #9AA2FF; --mW: #FF8A63; --mR: #4FD8B8; --mM: #FFC857; --mT: #E59AD2; --sky: radial-gradient(1px 1px at 20% 30%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 70% 18%, #fff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 45% 60%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 85% 55%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 10% 75%, #fff 50%, transparent 51%), linear-gradient(180deg, #23195C 0%, #121A44 60%, #070B1C 100%); --shadow: none; }
+[data-dir="circadian"].scr::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 230px; background: var(--sky); z-index: 0; }
+[data-dir="circadian"] .card { backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+[data-dir="circadian"] .sunpath { margin: -2px 0 -4px; }
+
+/* 04 Macro */
+[data-dir="macro"] { --fd: 'Archivo', system-ui, sans-serif; --fdw: 900; --fdc: uppercase; --fdt: -0.01em; --fb: 'Archivo', system-ui, sans-serif; --fn: 'Archivo Narrow', 'Archivo', sans-serif; --fnw: 700; --r: 0px; --rs: 0px; --btnr: 0px; --bw: 1.5px; --clockR: 0px; --shadow: none; --lt: 0.04em; }
+[data-dir="macro"][data-mode="day"] { --bg: #FFFFFF; --surface: #FFFFFF; --surface2: #EFEFEC; --text: #0B0B0B; --muted: #4A4A47; --line: #0B0B0B; --accent: #0B0B0B; --onAccent: #FFFFFF; --accentText: #0B0B0B; --bannerBg: #0B0B0B; --bannerInk: #FFFFFF; --mS: #383CB0; --mW: #D93A2B; --mR: #138A7C; --mM: #C98C00; --mT: #6E5236; --pro: #D93A2B; --carb: #E7A400; --fat: #138A7C; }
+[data-dir="macro"][data-mode="night"] { --bg: #0D0F10; --surface: #0D0F10; --surface2: #1D2022; --text: #F4F4F2; --muted: #B4B6B3; --line: #F4F4F2; --accent: #F4F4F2; --onAccent: #0D0F10; --accentText: #F4F4F2; --bannerBg: #F4F4F2; --bannerInk: #0D0F10; --mS: #8F93FF; --mW: #FF6B5A; --mR: #39C9B6; --mM: #FFC633; --mT: #D6B48C; --pro: #FF6B5A; --carb: #FFC633; --fat: #39C9B6; }
+[data-dir="macro"] .hd { border-bottom: 7px solid var(--line); padding-bottom: 5px; }
+[data-dir="macro"] .hd h3 { font-stretch: 70%; font-size: 26px; line-height: 0.9; }
+[data-dir="macro"] .card { border-width: 1.5px; }
+[data-dir="macro"] .card .lab { color: var(--text); border-bottom: 3px solid var(--line); padding-bottom: 3px; }
+[data-dir="macro"] .big { font-size: 24px; font-stretch: 75%; }
+[data-dir="macro"] .clock { border: 1.5px solid var(--line); background: repeating-linear-gradient(90deg, transparent 0 calc(100%/24 - 1px), var(--line) calc(100%/24 - 1px) calc(100%/24)); }
+[data-dir="macro"] .tabs { border-top-width: 4px; }
+
+/* 05 Pomar */
+[data-dir="pomar"] { --fd: 'Fredoka', system-ui, sans-serif; --fdw: 600; --fb: 'Nunito Sans', system-ui, sans-serif; --fn: 'Fredoka', system-ui, sans-serif; --fnw: 600; --r: 20px; --rs: 16px; --btnr: 999px; --bw: 0px; --clockR: 999px; --lt: 0.05em; }
+[data-dir="pomar"][data-mode="day"] { --bg: #F1F7EE; --surface: #FFFFFF; --surface2: #E3F0DC; --text: #1F2D22; --muted: #536456; --line: #E0EBDA; --accent: #FF7A2E; --onAccent: #2A1406; --accentText: #B4480C; --bannerBg: #2F8F4E; --bannerInk: #FFFFFF; --mS: #6A4C9C; --mW: #E8621A; --mR: #2F8F4E; --mM: #C99300; --mT: #C2456E; --blob1: #FFD7B8; --blob2: #CFE8C3; --shadow: 0 6px 0 rgba(47,143,78,0.10); }
+[data-dir="pomar"][data-mode="night"] { --bg: #0F1A13; --surface: #18261C; --surface2: #213326; --text: #ECF4E8; --muted: #A9BCAB; --line: #26392B; --accent: #FF9A57; --onAccent: #1B0E05; --accentText: #FFB27F; --bannerBg: #1F5E35; --bannerInk: #ECF4E8; --mS: #B79BEA; --mW: #FF9A57; --mR: #6FD08E; --mM: #F5CB45; --mT: #F07FA4; --blob1: #3A2A1C; --blob2: #1E3A26; --shadow: 0 5px 0 rgba(0,0,0,0.25); }
+[data-dir="pomar"].scr::before { content: ""; position: absolute; width: 220px; height: 220px; border-radius: 46% 54% 60% 40%; background: var(--blob1); top: -90px; right: -70px; z-index: 0; }
+[data-dir="pomar"].scr::after { content: ""; position: absolute; width: 160px; height: 160px; border-radius: 60% 40% 45% 55%; background: var(--blob2); top: 40px; left: -100px; z-index: 0; }
+[data-dir="pomar"] .kcal { width: 40px; height: 40px; border-radius: 50%; background: var(--c); color: #fff; display: grid; place-items: center; font: 600 10px/1 var(--fn); text-align: center; transform: rotate(-8deg); }
+[data-dir="pomar"] .clock { height: 18px; }
+[data-dir="pomar"] .clock b { border-radius: 999px; }
+
+/* 06 Atlântico */
+[data-dir="atlantico"] { --fd: 'Red Hat Display', system-ui, sans-serif; --fdw: 900; --fdt: -0.015em; --fb: 'Red Hat Text', system-ui, sans-serif; --fn: 'Red Hat Mono', ui-monospace, monospace; --fnw: 700; --r: 12px; --rs: 8px; --btnr: 8px; --bw: 1px; --clockR: 6px; --shadow: none; }
+[data-dir="atlantico"][data-mode="day"] { --bg: #E9F3F1; --surface: #FFFFFF; --surface2: #D9ECE8; --text: #0E2A30; --muted: #47646A; --line: #C2DCD6; --accent: #0F6E73; --onAccent: #FFFFFF; --accentText: #0C6267; --bannerBg: #0F6E73; --bannerInk: #FFFFFF; --mS: #2B5C8A; --mW: #D9582E; --mR: #0F8A6E; --mM: #B88A12; --mT: #6E5E96; --wave: #0F6E73; }
+[data-dir="atlantico"][data-mode="night"] { --bg: #031417; --surface: #072126; --surface2: #0B2D33; --text: #D8F1EE; --muted: #8FB6B2; --line: #12383E; --accent: #3EE6D3; --onAccent: #031417; --accentText: #5FF0DF; --bannerBg: #0B2D33; --bannerInk: #D8F1EE; --mS: #7FB2F0; --mW: #FF8A5C; --mR: #3EE6B0; --mM: #F2C94C; --mT: #B9A6F2; --wave: #3EE6D3; }
+[data-dir="atlantico"].scr { background-image: repeating-radial-gradient(ellipse 140% 60% at 50% 120%, transparent 0 18px, color-mix(in srgb, var(--wave) 9%, transparent) 18px 19px); }
+[data-dir="atlantico"] .banner { background-image: repeating-linear-gradient(170deg, transparent 0 9px, rgba(255,255,255,0.07) 9px 10px); }
+[data-dir="atlantico"][data-mode="night"] .banner { box-shadow: inset 0 0 0 1px var(--accent); }
+
+@media (prefers-reduced-motion: no-preference) { .pickbtn, .seg button { transition: background 0.15s; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Recomp Hub — new design directions</h1>
+      <p>Six new looks for the hub, each with a Day and a Night version. Every phone shows the same two screens (Today after a night shift, and the week's Meals) so you can compare them directly. Tick the ones you want: like your other apps, every picked direction becomes a switchable theme, alongside ShiftClock's, Kettle's, Steep's and Recomp's current themes.</p>
+    </div>
+    <div class="ctrls">
+      <div class="seg" role="group" aria-label="Day or Night for everything">
+        <button id="allDay" aria-pressed="true">All Day</button>
+        <button id="allNight" aria-pressed="false">All Night</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="picks" aria-live="polite">
+    <span>Your picks:</span>
+    <output id="pickOut">none yet</output>
+    <button class="copy" id="copyPicks" type="button">Copy my picks</button>
+    <span id="copyMsg" class="foot"></span>
+  </div>
+
+  <div id="bands" style="display:flex;flex-direction:column;gap:22px"></div>
+
+  <p class="foot">Mockups use English; the app switches to Portuguese in Settings. Fonts are the ones that would be bundled in the app (nothing loads from the web there). Meal names, numbers and the roster are examples. Steep's five themes and LucidField Recomp's Brutalist Mono join as extra options when those modules arrive.</p>
+</div>
+
+<script>
+const DIRS = [
+  { id: 'azulejo', name: 'Azulejo', fontName: 'Fraunces · Figtree',
+    tag: 'Portuguese tin-glazed tiles: cobalt on glaze white by day, deep navy with pale-blue glaze at night.',
+    sig: ['A strip of tile pattern under each header and above the tab bar', 'Body clock drawn as 24 hour tiles', 'Coloured left edge marks which module a card belongs to'],
+    sw: { day: ['#F4F6F1', '#1F4FA3', '#C8541B', '#2C7A57', '#A8730F'], night: ['#0A1430', '#8FB3FF', '#FF9A6B', '#6FD3A6', '#F2C25B'] } },
+  { id: 'bento', name: 'Bento', fontName: 'M PLUS Rounded 1c',
+    tag: 'A lacquered bento box: every module sits in its own compartment inside a dark tray, with a vermilion accent.',
+    sig: ['The whole screen is one tray with rounded compartments', 'A coloured dot in each compartment names the module', 'Body clock as a row of 24 hour squares'],
+    sw: { day: ['#ECEFE7', '#221F1C', '#D63A24', '#4B8536', '#D49A12'], night: ['#0E0D0C', '#3A1B16', '#FF6A4F', '#8CCB6E', '#F5C344'] } },
+  { id: 'circadian', name: 'Circadian', fontName: 'Unbounded · Manrope',
+    tag: 'The sky at your current hour: dawn colours, midday blue, dusk or a starry night behind frosted cards.',
+    sig: ['The sky behind the header follows the time of day', 'Body clock as a sun path: sleep, workout and meals placed along the arc', 'Frosted, soft cards; gold accent at night'],
+    sw: { day: ['#FFCFA8', '#F6B6C4', '#4F55CF', '#12846E', '#18213D'], night: ['#23195C', '#070B1C', '#FFC857', '#4FD8B8', '#9AA2FF'] } },
+  { id: 'macro', name: 'Macro', fontName: 'Archivo (condensed) · Archivo Narrow',
+    tag: 'A nutrition-facts label: heavy black rules, condensed capitals and the three macro colours.',
+    sig: ['Thick rules split sections, like the label on a food pack', 'Protein, carbs and fat always in red, yellow and teal', 'Body clock as a ruler with hour ticks'],
+    sw: { day: ['#FFFFFF', '#0B0B0B', '#D93A2B', '#E7A400', '#138A7C'], night: ['#0D0F10', '#F4F4F2', '#FF6B5A', '#FFC633', '#39C9B6'] } },
+  { id: 'pomar', name: 'Pomar', fontName: 'Fredoka · Nunito Sans',
+    tag: 'An orchard: fresh fruit colours, soft blobs and round sticker badges. Built to make the plan feel fun.',
+    sig: ['Calories shown on tilted fruit-sticker badges', 'Soft blob shapes behind the header', 'Pill-shaped body clock and buttons'],
+    sw: { day: ['#F1F7EE', '#FF7A2E', '#2F8F4E', '#6A4C9C', '#C2456E'], night: ['#0F1A13', '#FF9A57', '#6FD08E', '#B79BEA', '#F07FA4'] } },
+  { id: 'atlantico', name: 'Atlântico', fontName: 'Red Hat Display · Text · Mono',
+    tag: 'The Atlantic off Lisbon: sea-glass greens and tide lines by day, glowing bioluminescent cyan at night.',
+    sig: ['Faint swell lines across the background', 'Body clock as a tide curve: sleep sits in the troughs', 'Monospace times, like a tide table'],
+    sw: { day: ['#E9F3F1', '#0F6E73', '#D9582E', '#2B5C8A', '#B88A12'], night: ['#031417', '#3EE6D3', '#FF8A5C', '#7FB2F0', '#F2C94C'] } },
+];
+
+const I = {
+  today: 'M4 7h16v13H4zM4 11h16M8 3v4M16 3v4',
+  shifts: 'M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9zM16 4v4M14 6h4',
+  workouts: 'M9 6a3 3 0 0 1 6 0M7.5 9h9l1.5 3.5a6 6 0 1 1-12 0z',
+  recomp: 'M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM8 10a4 4 0 0 1 8 0M12 10l1.6-2.2',
+  meals: 'M3 11h18a9 9 0 0 1-18 0zM8 4c0 2 2 2 2 4M13 3c0 2 2 2 2 4',
+  tea: 'M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 10h1.5a2.5 2.5 0 0 1 0 5H16M8 3v3M12 3v3',
+  sun: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',
+  moon: 'M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z',
+  play: 'M7 4l13 8-13 8z',
+  dice: 'M5 5h14v14H5zM9 9h.01M15 9h.01M12 12h.01M9 15h.01M15 15h.01',
+  swap: 'M7 7h12l-3-3M17 17H5l3 3',
+  cart: 'M3 4h2l2 11h11l2-8H6M9 20h.01M17 20h.01',
+};
+const ic = (n, s = 18) => `<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${I[n]}"/></svg>`;
+
+const tabs = (on) => `<nav class="tabs">${[['today', 'Today', '--tabOn:var(--text)'], ['shifts', 'Shifts', '--tabOn:var(--mS)'], ['workouts', 'Workouts', '--tabOn:var(--mW)'], ['recomp', 'Recomp', '--tabOn:var(--mR)'], ['meals', 'Meals', '--tabOn:var(--mM)'], ['tea', 'Tea', '--tabOn:var(--mT)']]
+  .map(([k, l, v]) => `<div class="${k === on ? 'on' : ''}" style="${v}">${ic(k)}${l}</div>`).join('')}</nav>`;
+
+// Today after a night shift (ended 07:00): sleep 08:00–14:30, caffeine ok until 17:00, light workout 17:30, meals 15:00 / 19:30 / 22:00, sleep from 23:30. Now 15:10.
+const SEG = [[8, 14.5, 'var(--mS)'], [23.5, 24, 'var(--mS)'], [17.5, 18, 'var(--mW)'], [15, 15.5, 'var(--mM)'], [19.5, 20, 'var(--mM)'], [22, 22.3, 'var(--mM)']];
+const NOW = 15.17;
+function clock(dir) {
+  if (dir === 'circadian') {
+    // sun path: a semicircle from 06:00 to 21:00, plus the night arc below
+    const W = 252, H = 70, cx = W / 2, r = 104, cy = 76;
+    const pt = (h) => { const a = Math.PI * (1 - (h - 6) / 15); return [cx + r * Math.cos(a), cy - r * Math.sin(a) * 0.6]; };
+    const arc = (h0, h1, c, w) => { const [x0, y0] = pt(h0), [x1, y1] = pt(h1); return `<path d="M${x0.toFixed(1)} ${y0.toFixed(1)} A${r} ${r * 0.6} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`; };
+    const [nx, ny] = pt(NOW);
+    const dot = (h, c) => { const [x, y] = pt(h); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="${c}"/>`; };
+    return `<svg class="sunpath" viewBox="0 0 ${W} ${H}" width="100%" height="${H}" aria-label="Sun path body clock">${arc(6.2, 20.8, 'var(--surface2)', 6)}${arc(8, 14.5, 'var(--mS)', 6)}${arc(17.5, 18.1, 'var(--mW)', 6)}${dot(15, 'var(--mM)')}${dot(19.5, 'var(--mM)')}<circle cx="${nx.toFixed(1)}" cy="${ny.toFixed(1)}" r="7" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/><text x="6" y="${H - 2}" font-size="8" fill="var(--muted)" font-family="var(--fn)">06</text><text x="${W / 2 - 6}" y="9" font-size="8" fill="var(--muted)" font-family="var(--fn)">13:30</text><text x="${W - 16}" y="${H - 2}" font-size="8" fill="var(--muted)" font-family="var(--fn)">21</text></svg>`;
+  }
+  if (dir === 'atlantico') {
+    // tide curve: low (sleep) troughs, high when awake
+    const W = 252, H = 46, pts = [];
+    const lvl = (h) => SEG.some(([a, b, c]) => c === 'var(--mS)' && h >= a && h < b) || h < 0.5 ? 0.85 : 0.25;
+    for (let i = 0; i <= 96; i++) { const h = i / 4; pts.push([i / 96 * W, lvl(h) * (H - 8) + 4 + Math.sin(i / 3) * 1.5]); }
+    let d = `M0 ${H} `; for (const [x, y] of pts) d += `L${x.toFixed(1)} ${y.toFixed(1)} `; d += `L${W} ${H}Z`;
+    let line = 'M' + pts.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join(' L');
+    const nx = NOW / 24 * W;
+    return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" aria-label="Tide body clock"><path d="${d}" fill="color-mix(in srgb, var(--accent) 16%, transparent)"/><path d="${line}" stroke="var(--accent)" stroke-width="1.6" fill="none"/>${SEG.filter((s) => s[2] !== 'var(--mS)').map(([a, , c]) => `<circle cx="${(a / 24 * W).toFixed(1)}" cy="${(H * 0.2).toFixed(1)}" r="3.5" fill="${c}"/>`).join('')}<line x1="${nx}" x2="${nx}" y1="0" y2="${H}" stroke="var(--text)" stroke-width="1.5" stroke-dasharray="2 2"/></svg><div class="ticks"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>`;
+  }
+  if (dir === 'azulejo' || dir === 'bento') {
+    const cells = Array.from({ length: 24 }, (_, h) => { const s = SEG.find(([a, b]) => h + 0.5 >= a && h + 0.5 < b) || SEG.find(([a]) => Math.floor(a) === h); return `<span class="cell" style="${s ? 'background:' + s[2] : ''}${Math.floor(NOW) === h ? ';outline:2px solid var(--text);outline-offset:-2px' : ''}"></span>`; }).join('');
+    return `<div class="clock">${cells}</div><div class="ticks"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>`;
+  }
+  return `<div class="clock">${SEG.map(([a, b, c]) => `<b style="left:${a / 24 * 100}%;width:${(b - a) / 24 * 100}%;--c:${c}"></b>`).join('')}<span class="now" style="left:${NOW / 24 * 100}%"></span></div><div class="ticks"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>`;
+}
+
+function today(d, mode) {
+  const kc = (n, c) => d.id === 'pomar' ? `<span class="kcal" style="--c:${c}">${n}<br>kcal</span>` : `<span class="kc">${n} kcal</span>`;
+  return `<div class="sb"><span>15:10</span><span>5G ▮▮▮</span></div>
+  <div class="body">
+    <div class="hd"><div><h3>Good afternoon</h3><div class="sub">Mon 16 Nov · recovery after nights</div></div><span class="mt">${ic(mode === 'night' ? 'moon' : 'sun', 15)}</span></div>
+    ${d.id === 'azulejo' ? '<div class="tilebar"></div>' : ''}
+    <div class="banner"><span class="t1">Night shift ended 07:00</span><span class="t2">Slept 08:00–14:30 · caffeine OK until 17:00 · bed 23:30</span></div>
+    <div class="card" style="--c:var(--mS)"><div class="lab"><i></i>Body clock · ShiftClock</div>${clock(d.id)}<div class="keys"><span style="--c:var(--mS)"><i></i>Sleep</span><span style="--c:var(--mW)"><i></i>Workout</span><span style="--c:var(--mM)"><i></i>Meals</span></div></div>
+    <div class="card" style="--c:var(--mW)"><div class="lab"><i></i>Workout · 17:30</div><div class="row sp"><div><div class="t1">Mobility + light bands</div><div class="t2">25 min · lighter after nights</div></div><span class="btn">${ic('play', 11)}Start</span></div></div>
+    <div class="card" style="--c:var(--mM)"><div class="lab"><i></i>Meals · 1,850 kcal · 150 g protein</div>
+      <div class="meal"><span class="tm">15:00</span><span class="nm">Sardines, chickpeas, roast peppers</span>${kc(540, 'var(--mW)')}</div>
+      <div class="meal"><span class="tm">19:30</span><span class="nm">Miso cod, brown rice, greens</span>${kc(610, 'var(--mR)')}</div>
+      <div class="meal"><span class="tm">22:00</span><span class="nm">Apple + 20 g almonds</span>${kc(210, 'var(--mT)')}</div>
+    </div>
+    <div class="g2">
+      <div class="card" style="--c:var(--mR)"><div class="lab"><i></i>Weight</div><span class="big">86.4<small style="font-size:11px"> kg</small></span><span class="t2">−0.4 this week</span></div>
+      <div class="card" style="--c:var(--mT)"><div class="lab"><i></i>Tea</div><span class="t1">Rooibos</span><span class="t2">95 °C · 5 min</span><span class="btn ghost">${ic('play', 10)}Timer</span></div>
+    </div>
+  </div>${tabs('today')}`;
+}
+
+function meals(d) {
+  const days = [['M', 16, 'O', 'var(--mR)'], ['T', 17, 'D', 'var(--mM)'], ['W', 18, 'D', 'var(--mM)'], ['T', 19, 'N', 'var(--mS)'], ['F', 20, 'N', 'var(--mS)'], ['S', 21, 'O', 'var(--mR)'], ['S', 22, 'O', 'var(--mR)']];
+  const kc = (n, c) => d.id === 'pomar' ? `<span class="kcal" style="--c:${c}">${n}<br>kcal</span>` : '';
+  const m = (time, name, k, p, c, cls = '', badge = '') => `<div class="card ${cls}" style="--c:${c}"><div class="mcard"><span class="thumb" style="--c:${c}"></span><div style="display:flex;flex-direction:column;gap:3px"><div class="row sp"><span class="lab" style="margin:0">${time}</span>${badge}</div><span class="t1">${name}</span><div class="row sp"><span class="macros"><span><b>${k}</b> kcal</span><span style="color:var(--pro,inherit)"><b>${p}</b> g P</span></span>${kc(k, c) ? '' : `<span class="t2">${ic('swap', 11)}</span>`}</div></div></div></div>`;
+  return `<div class="sb"><span>15:10</span><span>5G ▮▮▮</span></div>
+  <div class="body">
+    <div class="hd"><div><h3>Meals</h3><div class="sub">Week 47 · Portuguese week</div></div><span class="chip">New dishes: 4</span></div>
+    ${d.id === 'azulejo' ? '<div class="tilebar"></div>' : ''}
+    <div class="week">${days.map(([l, n, s, c], i) => `<div class="${i === 0 ? 'on' : ''}" style="--c:${c}">${l}<b>${n}</b><em>${s}</em></div>`).join('')}</div>
+    <div class="card" style="--c:var(--accent)"><div class="row sp"><span class="lab">Today · planned 1,840 / 1,850 kcal</span></div>
+      <div class="bar"><span style="width:37%;--c:var(--pro, var(--mW))"></span><span style="width:41%;--c:var(--carb, var(--mM))"></span><span style="width:20%;--c:var(--fat, var(--mR))"></span></div>
+      <div class="macros"><span><b>152</b> g protein</span><span><b>178</b> g carbs</span><span><b>58</b> g fat</span></div></div>
+    ${m('Lunch · 15:00', 'Bacalhau à Brás, lighter (baked potato straws)', 520, 41, 'var(--mM)', '', '<span class="chip">New</span>')}
+    ${m('Dinner · 19:30', 'Piri-piri chicken, baked potato, salad', 640, 52, 'var(--mW)')}
+    <div class="card myst" style="--c:var(--mT)"><div class="row sp"><div class="row">${ic('dice', 22)}<div><div class="t1">Mystery meal · snack</div><div class="t2">Tap to reveal · about 200 kcal</div></div></div><span class="btn ghost">Reveal</span></div></div>
+    <div class="row sp"><span class="btn">${ic('cart', 12)}Shopping list · 23</span><span class="t2">After dinner: lemon verbena</span></div>
+  </div>${tabs('meals')}`;
+}
+
+const state = { modes: {}, picks: new Set() };
+try { const s = JSON.parse(localStorage.getItem('rh-dd') || '{}'); (s.picks || []).forEach((p) => state.picks.add(p)); } catch (e) { /* storage unavailable */ }
+
+function band(d, i) {
+  const mode = state.modes[d.id] || 'day';
+  const sw = (arr) => arr.map((c) => `<span style="background:${c}" title="${c}"></span>`).join('');
+  return `<section class="band" id="${d.id}">
+    <div class="info">
+      <span class="num">DIRECTION ${String(i + 1).padStart(2, '0')}</span>
+      <h2 style="font-family:${getComputedStyleFont(d.id)}">${d.name}</h2>
+      <p class="tag">${d.tag}</p>
+      <ul>${d.sig.map((s) => `<li>${s}</li>`).join('')}</ul>
+      <dl><dt>Type</dt><dd>${d.fontName}</dd></dl>
+      <div class="sw"><small>Day</small>${sw(d.sw.day)}</div>
+      <div class="sw"><small>Night</small>${sw(d.sw.night)}</div>
+      <div class="rowc">
+        <div class="seg" role="group" aria-label="${d.name}: Day or Night">
+          <button data-band="${d.id}" data-m="day" aria-pressed="${mode === 'day'}">Day</button>
+          <button data-band="${d.id}" data-m="night" aria-pressed="${mode === 'night'}">Night</button>
+        </div>
+        <button class="pickbtn" data-pick="${d.id}" aria-pressed="${state.picks.has(d.id)}">${state.picks.has(d.id) ? '✓ Picked' : 'Pick this'}</button>
+      </div>
+    </div>
+    <div class="phones">
+      <div class="phone"><div class="scr" data-dir="${d.id}" data-mode="${mode}" aria-label="${d.name} ${mode} — Today screen">${today(d, mode)}</div></div>
+      <div class="phone"><div class="scr" data-dir="${d.id}" data-mode="${mode}" aria-label="${d.name} ${mode} — Meals screen">${meals(d)}</div></div>
+    </div>
+  </section>`;
+}
+function getComputedStyleFont(id) {
+  return { azulejo: "'Fraunces', serif", bento: "'M PLUS Rounded 1c', sans-serif", circadian: "'Unbounded', sans-serif", macro: "'Archivo', sans-serif; font-weight:900; font-stretch:70%; text-transform:uppercase", pomar: "'Fredoka', sans-serif", atlantico: "'Red Hat Display', sans-serif; font-weight:900" }[id];
+}
+
+function render() {
+  document.getElementById('bands').innerHTML = DIRS.map(band).join('');
+  const names = DIRS.filter((d) => state.picks.has(d.id)).map((d) => d.name);
+  document.getElementById('pickOut').textContent = names.length ? names.join(', ') : 'none yet';
+  try { localStorage.setItem('rh-dd', JSON.stringify({ picks: [...state.picks] })); } catch (e) { /* storage unavailable */ }
+}
+function setAll(m) {
+  DIRS.forEach((d) => (state.modes[d.id] = m));
+  document.documentElement.dataset.mode = m;
+  document.getElementById('allDay').setAttribute('aria-pressed', m === 'day');
+  document.getElementById('allNight').setAttribute('aria-pressed', m === 'night');
+  render();
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.id === 'allDay') return setAll('day');
+  if (b.id === 'allNight') return setAll('night');
+  if (b.dataset.band) { state.modes[b.dataset.band] = b.dataset.m; return render(); }
+  if (b.dataset.pick) { state.picks.has(b.dataset.pick) ? state.picks.delete(b.dataset.pick) : state.picks.add(b.dataset.pick); return render(); }
+  if (b.id === 'copyPicks') {
+    const names = DIRS.filter((d) => state.picks.has(d.id)).map((d) => d.name);
+    const text = names.length ? `Recomp Hub design directions — my picks: ${names.join(', ')}` : 'Recomp Hub design directions — no picks yet';
+    const msg = document.getElementById('copyMsg');
+    navigator.clipboard.writeText(text).then(() => (msg.textContent = 'Copied. Paste it into the chat.'), () => (msg.textContent = text));
+  }
+});
+render();
+</script>
+</body>
+</html>

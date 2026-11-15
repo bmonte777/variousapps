@@ -1,0 +1,68 @@
+// Device-local settings. The GitHub token stays on this device only and is never in the code.
+
+export type Mode = 'auto' | 'day' | 'night';
+export type Lang = 'en' | 'pt';
+import type { GistKind } from './gistcheck';
+export type { GistKind };
+
+export interface Settings {
+  theme: string;
+  mode: Mode;
+  lang: Lang;
+  githubToken: string;
+  /** One Gist ID per app that already syncs. Same Gists as the standalone apps. */
+  gists: Record<GistKind, string>;
+  deviceName: string;
+}
+
+const KEY = 'recomphub.settings.v1';
+
+function deviceLang(): Lang {
+  try {
+    return (navigator.language || '').toLowerCase().startsWith('pt') ? 'pt' : 'en';
+  } catch {
+    return 'en';
+  }
+}
+
+const defaults: Settings = {
+  theme: 'hub',
+  mode: 'auto',
+  lang: 'en',
+  githubToken: '',
+  gists: { shiftclock: '', kettle: '', lucidfield: '' },
+  deviceName: '',
+};
+
+function load(): Settings {
+  try {
+    const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(KEY) : null;
+    if (raw) {
+      const s = JSON.parse(raw);
+      return { ...defaults, ...s, gists: { ...defaults.gists, ...(s.gists || {}) } };
+    }
+  } catch {
+    /* ignore */
+  }
+  return { ...defaults, gists: { ...defaults.gists }, lang: deviceLang() };
+}
+
+export const settings: Settings = $state(load());
+
+export function saveSettings() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify($state.snapshot(settings)));
+  } catch {
+    /* ignore */
+  }
+}
+
+export function patchSettings(p: Partial<Settings>) {
+  Object.assign(settings, p);
+  saveSettings();
+}
+
+export function setGist(kind: GistKind, id: string) {
+  settings.gists[kind] = id.trim();
+  saveSettings();
+}

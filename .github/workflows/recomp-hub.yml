@@ -1,0 +1,132 @@
+name: Recomp Hub — Android + Windows
+
+on:
+  push:
+    branches: [main]
+    paths: ["recomp-hub/**", ".github/workflows/recomp-hub.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: recomp-hub-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  RECOMP_HUB_VERSION: 1.0.${{ github.run_number }}
+  RELEASE_TAG: recomp-hub-latest
+
+defaults:
+  run:
+    shell: bash
+    working-directory: recomp-hub
+
+# Files go straight to the release (gh release upload --clobber): no upload-artifact steps,
+# so nothing uses the account's small Actions artifact storage. If one is ever added, give it
+# retention-days: 1.
+
+jobs:
+  test:
+    name: Tests (Gist check, read-only guard, EN/PT, themes)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm, cache-dependency-path: recomp-hub/package-lock.json }
+      - name: Install
+        run: npm ci --no-audit --no-fund
+      - name: Tests
+        run: bash scripts/run.sh "Tests" npm test
+      - name: Type check
+        run: bash scripts/run.sh "Type check" npx svelte-check --tsconfig ./tsconfig.json --threshold error
+
+  release:
+    name: Prepare the download page
+    runs-on: ubuntu-latest
+    env: { GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - name: Make sure the recomp-hub-latest release exists
+        working-directory: .
+        run: |
+          gh release view "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+          gh release create "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" --title "Recomp Hub — latest build" --latest=false \
+            --notes "**Android** (phone and Xiaomi Pad 7): download **RecompHub.apk** on the device and open it. **Windows 11**: download **RecompHub-Setup.exe** (or RecompHub.msi) and run it. Every new build replaces these files. Your standalone Steep, Kettle, ShiftClock and LucidField apps stay installed alongside."
+
+  android:
+    name: Android APK
+    needs: [test, release]
+    runs-on: ubuntu-24.04
+    env: { GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm, cache-dependency-path: recomp-hub/package-lock.json }
+      - name: Install
+        run: bash scripts/run.sh "npm ci" npm ci --no-audit --no-fund
+      - name: Build the app
+        run: bash scripts/run.sh "Web build" npm run build
+      - name: Copy into the Android project
+        run: bash scripts/run.sh "Capacitor sync" npx cap sync android
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 21 }
+      - name: Point Gradle at the Android SDK
+        run: |
+          echo "sdk.dir=${ANDROID_HOME:-$ANDROID_SDK_ROOT}" > android/local.properties
+          yes | "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+      - name: Signing key (Recomp Hub's own)
+        env:
+          KS: ${{ secrets.RECOMP_HUB_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.RECOMP_HUB_KEYSTORE_PASSWORD }}
+        run: |
+          # No fallback to a debug key: an APK signed with another key would not install over
+          # the next one, so without the secrets the Android build stops here.
+          if [ -z "$KS" ] || [ -z "$KS_PASS" ]; then
+            echo "::error title=Signing key missing::Add the repository secrets RECOMP_HUB_KEYSTORE_B64 and RECOMP_HUB_KEYSTORE_PASSWORD (Settings › Secrets and variables › Actions), then run the workflow again."
+            exit 1
+          fi
+          echo "$KS" | tr -d ' \r\n' | base64 -d > android/app/release.jks
+          alias=$(keytool -list -keystore android/app/release.jks -storepass "$KS_PASS" 2>/dev/null | grep -i -E "PrivateKeyEntry" | head -1 | cut -d, -f1)
+          if [ -z "$alias" ]; then
+            echo "::error title=Signing key unreadable::RECOMP_HUB_KEYSTORE_B64 or RECOMP_HUB_KEYSTORE_PASSWORD is not right. Paste both again from RecompHub-signing-secrets.txt."
+            exit 1
+          fi
+          echo "ANDROID_KEY_ALIAS=$alias" >> "$GITHUB_ENV"
+          echo "Signing with alias $alias"
+      - name: Build APK
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.RECOMP_HUB_KEYSTORE_PASSWORD }}
+        run: |
+          chmod +x android/gradlew
+          cd android
+          bash ../scripts/run.sh "Gradle" ./gradlew assembleRelease --no-daemon --console=plain
+      - name: Name and publish the APK
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk RecompHub.apk
+          gh release upload "$RELEASE_TAG" RecompHub.apk --clobber -R "$GITHUB_REPOSITORY"
+
+  windows:
+    name: Windows installer
+    needs: [test, release]
+    runs-on: windows-latest
+    env: { GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm, cache-dependency-path: recomp-hub/package-lock.json }
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+        with: { workspaces: recomp-hub/src-tauri }
+      - name: Install
+        run: bash scripts/run.sh "npm ci" npm ci --no-audit --no-fund
+      - name: Build the app
+        run: bash scripts/run.sh "Web build" npm run build
+      - name: Set version
+        run: node -e "const f='src-tauri/tauri.conf.json';const fs=require('fs');const j=JSON.parse(fs.readFileSync(f));j.version=process.env.RECOMP_HUB_VERSION;fs.writeFileSync(f,JSON.stringify(j,null,2))"
+      - name: Build Windows installer
+        run: bash scripts/run.sh "Tauri build" npx tauri build
+      - name: Name and publish the installers
+        run: |
+          cp src-tauri/target/release/bundle/nsis/*.exe RecompHub-Setup.exe
+          cp src-tauri/target/release/bundle/msi/*.msi RecompHub.msi
+          gh release upload "$RELEASE_TAG" RecompHub-Setup.exe RecompHub.msi --clobber -R "$GITHUB_REPOSITORY"
