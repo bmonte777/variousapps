@@ -1,0 +1,69 @@
+name: Recomp Hub — Refresh recipe library
+
+# Run by hand (Actions › "Recomp Hub — Refresh recipe library" › Run workflow). Downloads TheMealDB,
+# USDA FoodData Central (bulk files) and Open Food Facts — none needs a key — applies the food rules,
+# works out the nutrition, fetches the small photos, runs the tests and commits the result
+# (recomp-hub/src/modules/meals/data/recipes.json, public/meals/img, scripts/recipes/cache and the
+# report). Then it starts the app build. The normal app build never calls these sites.
+
+on:
+  workflow_dispatch:
+    inputs:
+      fetch_only:
+        description: "Only download the sources (no library build)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: recomp-hub-recipes
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+    working-directory: recomp-hub
+
+# No upload-artifact steps: the result is committed. If one is ever added, give it retention-days: 1.
+
+jobs:
+  refresh:
+    name: Refresh the recipe library
+    runs-on: ubuntu-latest
+    env: { GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm, cache-dependency-path: recomp-hub/package-lock.json }
+      - name: Install
+        run: npm ci --no-audit --no-fund
+      - name: Download TheMealDB, USDA and Open Food Facts
+        run: bash scripts/run.sh "Download the sources" node --experimental-strip-types --no-warnings scripts/recipes/fetch.ts
+      - name: Build the library (food rules, swaps, nutrition, English + Portuguese)
+        if: ${{ !inputs.fetch_only }}
+        run: bash scripts/run.sh "Build the library" node --experimental-strip-types --no-warnings scripts/recipes/build.ts
+      - name: Small photos (TheMealDB, at most 25 KB each)
+        if: ${{ !inputs.fetch_only }}
+        run: |
+          npm install --no-save --no-audit --no-fund sharp
+          bash scripts/run.sh "Photos" node --experimental-strip-types --no-warnings scripts/recipes/photos.ts
+          node --experimental-strip-types --no-warnings scripts/recipes/build.ts
+      - name: Tests
+        if: ${{ !inputs.fetch_only }}
+        run: bash scripts/run.sh "Tests" npm test
+      - name: Commit the refreshed library
+        run: |
+          git config user.name "recomp-hub-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add scripts/recipes/cache scripts/recipes/report.md src/modules/meals/data public/meals 2>/dev/null || true
+          if git diff --cached --quiet; then echo "Nothing changed."; exit 0; fi
+          git commit -m "Recomp Hub: refresh the recipe library"
+          for i in 1 2 3; do git pull --rebase --autostash && git push && break; sleep 5; done
+          echo "CHANGED=1" >> "$GITHUB_ENV"
+      - name: Start the app build
+        if: ${{ env.CHANGED == '1' && !inputs.fetch_only }}
+        working-directory: .
+        run: gh workflow run recomp-hub.yml -R "$GITHUB_REPOSITORY" --ref main
