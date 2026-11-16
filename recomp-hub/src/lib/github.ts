@@ -1,6 +1,7 @@
-// GitHub access for Recomp Hub — READ-ONLY in Phase 0.
-// Every request here is a GET. There is deliberately no write function: Phase 0 must not change
-// any Gist (scripts/test.ts fails the build if a write method appears in this file).
+// GitHub access for Recomp Hub (Phase 0).
+// Reads are GETs. The one write is createGist(): it makes a NEW, empty Gist for an app that has
+// none yet (in that app's own format). Nothing here edits or deletes an existing Gist
+// (scripts/test.ts fails the build if PATCH, PUT or DELETE appears in this file).
 // The writers (same files, same formats, same merge logic as the standalone apps) arrive in
 // Phase 1 (ShiftClock, Kettle) and Phase 2 (LucidField / Recomp).
 
@@ -44,7 +45,10 @@ function headers(token: string): Record<string, string> {
 }
 
 async function get(path: string, token: string) {
-  const res = await http(path.startsWith('http') ? path : API + path, { headers: headers(token) });
+  return check(await http(path.startsWith('http') ? path : API + path, { headers: headers(token) }));
+}
+
+async function check(res: Awaited<ReturnType<typeof http>>) {
   if (!res.ok) {
     let msg = `HTTP ${res.status}`;
     try {
@@ -84,4 +88,11 @@ export async function listMyGists(token: string): Promise<Gist[]> {
     if (list.length < 100) break;
   }
   return out;
+}
+
+/** Creates a new secret Gist. Used only for an app that has no Gist yet. */
+export async function createGist(description: string, files: Record<string, string>, token: string): Promise<Gist> {
+  const body = { description, public: false, files: Object.fromEntries(Object.entries(files).map(([n, content]) => [n, { content }])) };
+  const res = await check(await http(API + '/gists', { method: 'POST', headers: { ...headers(token), 'Content-Type': 'application/json' }, body: JSON.stringify(body) }));
+  return res.json<Gist>();
 }

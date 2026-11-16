@@ -11,7 +11,7 @@ The standalone apps stay installed and keep working: Recomp Hub uses the **same 
 - App shell: Today, Shifts, Workouts, Recomp, Meals, Tea (placeholder screens saying what each becomes, where it comes from, when it arrives and how it syncs). Tabs on the phone, a side panel on the tablet and Windows.
 - Day / Night toggle in the header of every screen (Auto → Day → Night). Settings › Look has the hub's starter theme plus ShiftClock's five and Kettle's five themes as extra options. The new design directions are chosen from [`docs/design-directions.html`](docs/design-directions.html) and added in Phase 1.
 - Settings › Language: English / Português.
-- Settings › Sync: one GitHub token and the Gist IDs for ShiftClock, Kettle and LucidField (or **Find my Gists**). **Read-only in this phase:** it lists each Gist's files and confirms the expected ones exist — nothing is written to any Gist.
+- Settings › Sync: paste one GitHub token and tap **Connect**. Recomp Hub finds the ShiftClock, Kettle and LucidField Gists by their files (LucidField also by its "LucidField sync" description) and creates any that don't exist yet, empty and in that app's own format (the LucidField one is exactly what LucidField itself creates, so LucidField finds it too). Existing Gists are only read: it lists their files and confirms the expected ones — nothing inside a Gist is changed in this phase. Gist IDs, Find my Gists and the per-Gist checks are under **Advanced**.
 
 | Gist | Files checked |
 |---|---|

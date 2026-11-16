@@ -1,8 +1,8 @@
-// Runs the read-only Gist checks for Settings › Sync and keeps the last results (on this device).
-// Nothing here writes to GitHub.
+// Settings › Sync: Connect (find the three Gists, create any that are missing), the Gist checks,
+// and the last results (on this device). The only write is creating a missing, empty Gist.
 
-import { analyseGist, cleanId, findGists, GIST_KINDS, idProblem, statusKey, tokenProblem, type CheckResult, type GistKind, type Msg } from './gistcheck';
-import { getGist, GitHubError, listMyGists, rawFile, whoAmI } from './github';
+import { analyseGist, APP_NAME, cleanId, findGists, GIST_KINDS, idProblem, newGistFor, statusKey, tokenProblem, type CheckResult, type GistKind, type Msg } from './gistcheck';
+import { createGist, getGist, GitHubError, listMyGists, rawFile, whoAmI } from './github';
 import { isOnline } from './platform';
 import { saveSettings, settings } from './settings.svelte';
 
@@ -29,6 +29,54 @@ function load(): Record<GistKind, GistState> {
 export const gistState: Record<GistKind, GistState> = $state(load());
 export const tokenState = $state<{ busy: boolean; msgs: Msg[]; ok: boolean | null }>({ busy: false, msgs: [], ok: null });
 export const findState = $state<{ busy: boolean; msgs: Msg[] }>({ busy: false, msgs: [] });
+export const connectState = $state<{ busy: boolean; msgs: Msg[]; ok: boolean | null }>({ busy: false, msgs: [], ok: null });
+
+/**
+ * One tap: checks the token, finds the ShiftClock, Kettle and LucidField Gists on the account
+ * (by their files; LucidField by its "LucidField sync" description too), creates any app's Gist
+ * that does not exist yet, fills in the IDs and checks all three. Existing Gists are only read.
+ */
+export async function connect() {
+  const prob = tokenProblem(settings.githubToken);
+  if (prob) {
+    connectState.msgs = [{ key: prob }];
+    connectState.ok = false;
+    return;
+  }
+  connectState.busy = true;
+  connectState.msgs = [];
+  connectState.ok = null;
+  try {
+    const token = settings.githubToken.trim();
+    const me = await whoAmI(token);
+    const msgs: Msg[] = [{ key: 'ok.signedIn', vars: { login: me.login } }];
+    if (me.scopes && token.startsWith('ghp_') && !me.scopes.includes('gist')) {
+      connectState.msgs = [...msgs, { key: 'warn.noGistScope' }];
+      connectState.ok = false;
+      return;
+    }
+    const found = findGists(await listMyGists(token));
+    for (const k of GIST_KINDS) {
+      let id = found[k];
+      if (!id) {
+        const g = newGistFor(k);
+        id = (await createGist(g.description, g.files, token)).id;
+        msgs.push({ key: 'connect.created', vars: { app: APP_NAME[k] } });
+      }
+      settings.gists[k] = id;
+    }
+    saveSettings();
+    await Promise.all(GIST_KINDS.map((k) => checkGist(k)));
+    msgs.push({ key: 'connect.done' });
+    connectState.msgs = msgs;
+    connectState.ok = GIST_KINDS.every((k) => gistState[k].result && gistState[k].result!.state !== 'error');
+  } catch (e) {
+    connectState.msgs = [errMsg(e)];
+    connectState.ok = false;
+  } finally {
+    connectState.busy = false;
+  }
+}
 
 function persist() {
   try {
@@ -127,7 +175,7 @@ export async function findMine() {
       const id = found[k];
       if (!id) continue;
       if (!settings.gists[k].trim()) settings.gists[k] = id;
-      else if (settings.gists[k].trim() !== id) msgs.push({ key: 'find.differs', vars: { app: k === 'shiftclock' ? 'ShiftClock' : k === 'kettle' ? 'Kettle' : 'LucidField', id } });
+      else if (settings.gists[k].trim() !== id) msgs.push({ key: 'find.differs', vars: { app: APP_NAME[k], id } });
     }
     saveSettings();
     findState.msgs = msgs;

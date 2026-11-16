@@ -38,6 +38,17 @@ export const EXPECTED: Record<GistKind, Expected[]> = {
 
 /** The only two LucidField keys Recomp Hub will ever touch (from Phase 2). */
 export const RECOMP_KEYS = ['recomp-log-v1', 'recomp7-shop'];
+/**
+ * A new, empty Gist for an app that has none yet, in that app's own format. The LucidField one
+ * is byte-for-byte what www/shared/sync.js creates (same description, so LucidField finds it).
+ */
+export function newGistFor(kind: GistKind, now = new Date()): { description: string; files: Record<string, string> } {
+  const note = (app: string) => JSON.stringify({ app, v: 1, updated: now.toISOString(), device: 'Recomp Hub' }, null, 1);
+  if (kind === 'shiftclock') return { description: 'ShiftClock sync', files: { 'shiftclock.json': note('ShiftClock') } };
+  if (kind === 'kettle') return { description: 'Kettle sync', files: { 'kettle.json': note('Kettle') } };
+  return { description: 'LucidField sync', files: { 'lucidfield-sync.json': JSON.stringify({ version: 1, keys: {} }) } };
+}
+
 /** The app's name for each Gist, as shown to the user. */
 export const APP_NAME: Record<GistKind, string> = { shiftclock: 'ShiftClock', kettle: 'Kettle', lucidfield: 'LucidField' };
 
@@ -123,12 +134,15 @@ export function analyseGist(kind: GistKind, gist: GistLike, fullText: Record<str
     if (s === 'error' || (s === 'warn' && state === 'ok')) state = s;
   };
 
+  // a ShiftClock Gist that holds only shiftclock.json is new and empty: ready, not broken
+  const emptySc = kind === 'shiftclock' && !!gist.files['shiftclock.json'] && !gist.files['shiftclock-sync.json'] && !gist.files['shiftclock-roster.json'];
+
   for (const e of EXPECTED[kind]) {
     const f = gist.files[e.name];
     const row: FileRow = { name: e.name, need: e.need, present: !!f, size: f?.size ?? null, remark: null };
     if (!f) {
-      row.remark = e.need === 'perKind' ? 'file.none' : 'file.missing';
-      if (e.need === 'required') worse('error');
+      row.remark = e.need === 'perKind' || emptySc ? 'file.none' : 'file.missing';
+      if (e.need === 'required' && !emptySc) worse('error');
     } else {
       const text = fullText[e.name] ?? (f.truncated ? null : f.content);
       if (text == null && f.truncated) row.remark = 'file.large';
@@ -166,10 +180,7 @@ export function analyseGist(kind: GistKind, gist: GistLike, fullText: Record<str
       const recomp = RECOMP_KEYS.filter((k) => keys.includes(k));
       const others = keys.filter((k) => !RECOMP_KEYS.includes(k));
       if (recomp.length) notes.push({ key: 'note.recompKeys', vars: { keys: recomp.join(', ') } });
-      else {
-        notes.push({ key: 'note.recompMissing', vars: { keys: RECOMP_KEYS.join(', ') } });
-        worse('warn');
-      }
+      else notes.push({ key: 'note.recompMissing', vars: { keys: RECOMP_KEYS.join(', ') } });
       if (others.length) notes.push({ key: 'note.otherKeys', vars: { keys: others.join(', ') } });
     }
   }
@@ -180,10 +191,7 @@ export function analyseGist(kind: GistKind, gist: GistLike, fullText: Record<str
     notes.unshift({ key: 'note.wrongApp', vars: { app: APP_NAME[owner], box: APP_NAME[kind] } });
     state = 'error';
   }
-  // ShiftClock Gist made but never synced into
-  if (kind === 'shiftclock' && gist.files['shiftclock.json'] && !gist.files['shiftclock-sync.json'] && !gist.files['shiftclock-roster.json']) {
-    notes.push({ key: 'note.scNeverSynced' });
-  }
+  if (emptySc) notes.push({ key: 'note.scEmpty' });
 
   const known = new Set(EXPECTED[kind].map((e) => e.name));
   return { kind, state, files, other: names.filter((n) => !known.has(n)).sort(), notes, at };

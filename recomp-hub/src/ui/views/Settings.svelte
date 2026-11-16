@@ -3,7 +3,7 @@
   import { fmtDateTime, t } from '../../lib/i18n.svelte';
   import { platformName } from '../../lib/platform';
   import { patchSettings, saveSettings, settings, type Lang, type Mode } from '../../lib/settings.svelte';
-  import { checkAll, checkGist, checkToken, findMine, findState, gistState, tokenState } from '../../lib/synccheck.svelte';
+  import { checkAll, checkGist, checkToken, connect, connectState, findMine, findState, gistState, tokenState } from '../../lib/synccheck.svelte';
   import { GROUPS, THEMES } from '../../lib/themes';
   import { ui } from '../../lib/ui.svelte';
   import Icon from '../Icon.svelte';
@@ -17,7 +17,7 @@
     ['en', 'English'],
     ['pt', 'Português'],
   ];
-  const anyBusy = $derived(tokenState.busy || findState.busy || GIST_KINDS.some((k) => gistState[k].busy));
+  const anyBusy = $derived(connectState.busy || tokenState.busy || findState.busy || GIST_KINDS.some((k) => gistState[k].busy));
   const msgText = (m: { key: string; vars?: Record<string, string | number> }) => t(m.key, m.vars);
   const gistLabel = (k: GistKind) => t(`gist.${k}`);
 </script>
@@ -74,10 +74,24 @@
       </div>
     </label>
     <span class="tiny muted">{t('settings.tokenHint')}</span>
+    <button class="btn primary" onclick={connect} disabled={anyBusy}><Icon name="sync" size={18} /> {connectState.busy ? t('status.checking') : t('settings.connect')}</button>
+    <span class="tiny muted">{t('settings.connectHint')}</span>
+    {#each connectState.msgs as m, i (i)}<span class="small" style={`color:${m.key.startsWith('err.') || m.key.startsWith('warn.') ? 'var(--danger)' : m.key === 'connect.done' ? 'var(--ok)' : 'inherit'}`}>{msgText(m)}</span>{/each}
+
+    <div class="col" style="gap:6px">
+      {#each GIST_KINDS as k (k)}
+        <div class="row between"><span>{APP_NAME[k]}</span>{#if settings.gists[k].trim() || gistState[k].result || gistState[k].error}<SyncPill state={gistState[k]} />{:else}<span class="pill">{t('status.notSet')}</span>{/if}</div>
+      {/each}
+    </div>
+    <span class="tiny muted">{t('settings.tokenHow')}</span>
+
+    <details>
+    <summary class="small" style="cursor:pointer;font-weight:700;padding:6px 0">{t('settings.advanced')}</summary>
+    <div class="col" style="gap:10px;margin-top:8px">
     <div class="row wrap">
       <button class="btn" onclick={checkToken} disabled={tokenState.busy}><Icon name="key" size={18} /> {t('settings.checkToken')}</button>
       <button class="btn" onclick={findMine} disabled={findState.busy}><Icon name="search" size={18} /> {t('settings.find')}</button>
-      <button class="btn primary" onclick={checkAll} disabled={anyBusy}><Icon name="sync" size={18} /> {t('settings.checkAll')}</button>
+      <button class="btn" onclick={checkAll} disabled={anyBusy}><Icon name="sync" size={18} /> {t('settings.checkAll')}</button>
     </div>
     {#if tokenState.busy}<span class="small muted">{t('status.checking')}</span>{/if}
     {#each tokenState.msgs as m, i (i)}<span class="small" style={`color:${m.key.startsWith('ok.') ? 'var(--ok)' : m.key.startsWith('warn.') ? 'var(--warn)' : 'var(--danger)'}`}>{msgText(m)}</span>{/each}
@@ -118,6 +132,8 @@
         </div>
       {/each}
     </div>
+    </div>
+    </details>
   </section>
 
   <!-- ------------------------------------------------------------ about -->

@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { analyseGist, cleanId, EXPECTED, findGists, gistKindOf, idProblem, RECOMP_KEYS, tokenProblem } from '../src/lib/gistcheck.ts';
+import { analyseGist, cleanId, EXPECTED, findGists, gistKindOf, idProblem, newGistFor, RECOMP_KEYS, tokenProblem } from '../src/lib/gistcheck.ts';
 import { contrast, GROUPS, MODULES, THEMES } from '../src/lib/themes.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -67,9 +67,9 @@ test('LucidField Gist: Recomp keys found, Notebook and Navios listed as untouche
   assert.deepEqual(r.notes[0], { key: 'note.recompKeys', vars: { keys: 'recomp-log-v1, recomp7-shop' } });
   assert.deepEqual(r.notes[1], { key: 'note.otherKeys', vars: { keys: 'bruno-notebook-v2, navios-para-fotografar:data' } });
 });
-test('LucidField Gist without Recomp data is a warning', () => {
+test('LucidField Gist without Recomp data yet is ready', () => {
   const r = analyseGist('lucidfield', { files: { 'lucidfield-sync.json': file('{"version":1,"keys":{"bruno-notebook-v2":{"value":"[]"}}}') } });
-  assert.equal(r.state, 'warn');
+  assert.equal(r.state, 'ok');
   assert.equal(r.notes[0].key, 'note.recompMissing');
 });
 test('A truncated file is read from the separately fetched full text', () => {
@@ -92,11 +92,21 @@ test('ShiftClock Gist ID typed in the Kettle box is called out', () => {
   assert.equal(r.state, 'error');
   assert.deepEqual(r.notes[0], { key: 'note.wrongApp', vars: { app: 'ShiftClock', box: 'Kettle' } });
 });
-test('A ShiftClock Gist that never synced says how to fix it', () => {
+test('A new, empty ShiftClock Gist is ready (not a problem)', () => {
   const r = analyseGist('shiftclock', { files: { 'shiftclock.json': file('{}') } });
-  assert.equal(r.state, 'error');
-  assert.ok(r.notes.some((n) => n.key === 'note.scNeverSynced'));
+  assert.equal(r.state, 'ok');
+  assert.ok(r.notes.some((n) => n.key === 'note.scEmpty'));
   assert.ok(!r.notes.some((n) => n.key === 'note.wrongApp'));
+});
+test('Gists Connect creates are recognised and pass the check', () => {
+  for (const k of ['shiftclock', 'kettle', 'lucidfield'] as const) {
+    const g = newGistFor(k);
+    const files = Object.fromEntries(Object.entries(g.files).map(([n, c]) => [n, file(c)]));
+    assert.equal(gistKindOf({ files }), k, `${k} new Gist recognised`);
+    assert.equal(analyseGist(k, { files }).state, 'ok', `${k} new Gist passes`);
+  }
+  assert.equal(newGistFor('lucidfield').description, 'LucidField sync');
+  assert.equal(newGistFor('lucidfield').files['lucidfield-sync.json'], JSON.stringify({ version: 1, keys: {} }));
 });
 test('Only the two Recomp keys are ever Recomp Hub’s', () => assert.deepEqual(RECOMP_KEYS, ['recomp-log-v1', 'recomp7-shop']));
 
@@ -146,22 +156,30 @@ test('ShiftClock files match shiftclock/src/lib/sync.svelte.ts', () => {
 });
 test('LucidField file name is lucidfield-sync.json (www/shared/sync.js)', () => assert.deepEqual(EXPECTED.lucidfield.map((e) => e.name), ['lucidfield-sync.json']));
 
-console.log('Phase 0 writes nothing to GitHub');
+console.log('Phase 0 never edits or deletes a Gist');
 function walk(dir: string): string[] {
   return readdirSync(dir).flatMap((n) => {
     const p = join(dir, n);
     return statSync(p).isDirectory() ? walk(p) : [p];
   });
 }
-test('github.ts has only GET requests', () => {
+test('github.ts only reads, plus creating a new Gist', () => {
   const src = read('src/lib/github.ts').replace(/\/\/.*$/gm, '');
-  for (const w of ['method', "'PATCH'", "'POST'", "'PUT'", "'DELETE'", 'body:']) assert.ok(!src.includes(w), `github.ts contains ${w}`);
+  for (const w of ["'PATCH'", "'PUT'", "'DELETE'"]) assert.ok(!src.includes(w), `github.ts contains ${w}`);
+  const posts = [...src.matchAll(/method: '(\w+)'/g)].map((m) => m[1]);
+  assert.deepEqual(posts, ['POST'], 'the only write is one POST');
+  assert.ok(/http\(API \+ '\/gists', \{ method: 'POST'/.test(src), 'and it creates a Gist (POST /gists), nothing else');
 });
-test('No screen or module sends a write request', () => {
-  for (const f of walk(join(root, 'src')).filter((p) => /\.(ts|svelte)$/.test(p) && !p.endsWith('platform.ts'))) {
+test('A Gist is only created for an app that has none', () => {
+  const src = read('src/lib/synccheck.svelte.ts');
+  assert.equal((src.match(/createGist\(/g) || []).length, 1);
+  assert.ok(/if \(!id\) \{\s*const g = newGistFor\(k\);\s*id = \(await createGist\(/.test(src));
+});
+test('No screen or module sends a write request (except creating a Gist in github.ts)', () => {
+  for (const f of walk(join(root, 'src')).filter((p) => /\.(ts|svelte)$/.test(p) && !p.endsWith('platform.ts') && !p.endsWith('github.ts'))) {
     const src = readFileSync(f, 'utf8').replace(/\/\/.*$/gm, '');
     assert.ok(!/method:\s*['"](PATCH|POST|PUT|DELETE)/.test(src), `${f} sends a write request`);
-    assert.ok(!/writeGist|createGist/.test(src), `${f} mentions a Gist writer`);
+    assert.ok(!/writeGist|updateGist|deleteGist/.test(src), `${f} mentions a Gist editor`);
   }
 });
 
