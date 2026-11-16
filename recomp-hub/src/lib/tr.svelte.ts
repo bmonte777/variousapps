@@ -1,4 +1,4 @@
-// Portuguese for the modules moved in from the standalone apps (ShiftClock, Kettle, Recomp).
+// Portuguese for the modules moved in from the standalone apps (ShiftClock, Kettle, Recomp, Steep).
 // The English text is the key: L('Day sleep') shows "Sono de dia" in Portuguese. Placeholders are
 // positional, {0} {1}…, or named, {n}. The tests check every L('…') used in the modules has a
 // Portuguese line and that no Portuguese line is left over.
@@ -10,6 +10,7 @@
 import { PT_ENGINE } from '../i18n/pt-engine';
 import { PT_PHRASES } from '../i18n/pt-phrases';
 import { PT_RECOMP } from '../i18n/pt-recomp';
+import { PT_TEA } from '../i18n/pt-tea';
 import { settings } from './settings.svelte';
 import { makeTx } from './txcore';
 
@@ -27,7 +28,7 @@ function fill(s: string, vars: Vars): string {
 
 /** Translate a module phrase (reactive: re-runs in templates when the language changes). */
 export function L(en: string, ...vars: Vars): string {
-  const s = settings.lang === 'pt' ? (PT_PHRASES[en] ?? PT_RECOMP[en] ?? en) : en;
+  const s = settings.lang === 'pt' ? (PT_PHRASES[en] ?? PT_RECOMP[en] ?? PT_TEA[en] ?? en) : en;
   return fill(s, vars);
 }
 

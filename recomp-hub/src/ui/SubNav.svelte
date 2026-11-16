@@ -9,10 +9,22 @@
   import KtIcon from '../modules/kettle/ui/Icon.svelte';
 
   import { ui as rc, type View as RcView } from '../modules/recomp/lib/ui.svelte';
+  import { ui as tt, type View as TtView } from '../modules/tea/lib/ui.svelte';
   import Icon from './Icon.svelte';
 
-  let { side = false, module }: { side?: boolean; module?: 'shifts' | 'workouts' | 'recomp' } = $props();
-  const mod = $derived(module ?? (ui.route.view === 'shifts' || ui.route.view === 'workouts' || ui.route.view === 'recomp' ? ui.route.view : null));
+  let { side = false, module }: { side?: boolean; module?: 'shifts' | 'workouts' | 'recomp' | 'tea' } = $props();
+  const mod = $derived(module ?? (ui.route.view === 'shifts' || ui.route.view === 'workouts' || ui.route.view === 'recomp' || ui.route.view === 'tea' ? ui.route.view : null));
+  const TT: [TtView, string, string][] = [
+    ['list', 'Teas', 'tea'],
+    ['timer', 'Timer', 'timer'],
+    ['settings', 'Settings', 'settings'],
+  ];
+  const ttParent: Partial<Record<TtView, TtView>> = { detail: 'list', credits: 'settings' };
+  const ttCur = $derived(ttParent[tt.view] ?? tt.view);
+  function goTt(v: TtView) {
+    if (ui.route.view !== 'tea') ui.go('tea');
+    tt.go(v);
+  }
   const RC: [RcView, string, string][] = [
     ['log', 'Daily log', 'log'],
     ['targets', 'Targets', 'targets'],
@@ -66,6 +78,12 @@
   <div class={side ? 'sub' : 'subnav'} role="navigation" aria-label={L('Recomp screens')} style="--mod:var(--m-recomp)">
     {#each RC as [v, l, ic] (v)}
       <button aria-current={ui.route.view === 'recomp' && rc.view === v ? 'page' : undefined} onclick={() => goRc(v)}>{#if !side}<Icon name={ic} size={18} />{/if}{L(l)}</button>
+    {/each}
+  </div>
+{:else if mod === 'tea'}
+  <div class={side ? 'sub' : 'subnav'} role="navigation" aria-label={L('Tea screens')} style="--mod:var(--m-tea)">
+    {#each TT as [v, l, ic] (v)}
+      <button aria-current={ui.route.view === 'tea' && ttCur === v ? 'page' : undefined} onclick={() => goTt(v)}>{#if !side}<Icon name={ic} size={18} />{/if}{L(l)}</button>
     {/each}
   </div>
 {:else if mod === 'workouts'}

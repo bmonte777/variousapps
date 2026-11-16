@@ -1,13 +1,63 @@
 //! Recomp Hub's Windows side: plugins, the tray (from ShiftClock: closing the window keeps the app
 //! running in the tray so shift alarms and workout reminders still fire; a second launch just shows
 //! the window; optional start with Windows), keep-awake for the workout player (from Kettle), and a
-//! check for the standalone ShiftClock / Kettle so only one app rings while both are installed.
+//! check for the standalone ShiftClock / Kettle so only one app rings while both are installed,
+//! and the tea timer's alert (from Steep): a native timer that shows the "tea is ready"
+//! notification even with the window closed to the tray, and the tray tooltip while it brews.
 
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use tauri::{
     menu::{Menu, MenuItem},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
     AppHandle, Manager, WindowEvent,
 };
+use tauri_plugin_notification::NotificationExt;
+
+/// Bumped by every new or cancelled tea timer, so only the latest one rings.
+static TEA_TIMER: AtomicU64 = AtomicU64::new(0);
+
+fn now_ms() -> u64 {
+    SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_millis() as u64).unwrap_or(0)
+}
+
+/// The tea timer (Tea module): shows `title` / `body` at `at_ms` (epoch ms) with Windows'
+/// notifications, from the app process, so it rings with the window hidden in the tray and the
+/// page asleep. A new call replaces the previous timer.
+#[tauri::command]
+fn tea_timer_set(app: AppHandle, at_ms: u64, title: String, body: String) {
+    let gen = TEA_TIMER.fetch_add(1, Ordering::SeqCst) + 1;
+    std::thread::spawn(move || {
+        loop {
+            if TEA_TIMER.load(Ordering::SeqCst) != gen {
+                return;
+            }
+            let now = now_ms();
+            if now >= at_ms {
+                break;
+            }
+            // short naps, checked against the wall clock, so a cancel or a PC that slept is noticed
+            std::thread::sleep(Duration::from_millis((at_ms - now).min(500)));
+        }
+        if TEA_TIMER.load(Ordering::SeqCst) == gen {
+            let _ = app.notification().builder().title(title).body(body).show();
+        }
+    });
+}
+
+/// Cancels the pending tea timer (pause, reset, another tea).
+#[tauri::command]
+fn tea_timer_cancel() {
+    TEA_TIMER.fetch_add(1, Ordering::SeqCst);
+}
+
+/// The tray icon's tooltip ("Recomp Hub · Sencha · 14:32" while a tea brews).
+#[tauri::command]
+fn set_tray_tooltip(app: AppHandle, text: String) {
+    if let Some(tray) = app.tray_by_id("main") {
+        let _ = tray.set_tooltip(Some(text));
+    }
+}
 
 #[cfg(windows)]
 #[link(name = "kernel32")]
@@ -106,7 +156,7 @@ pub fn run() {
             tauri_plugin_autostart::MacosLauncher::LaunchAgent,
             Some(vec!["--minimized"]),
         ))
-        .invoke_handler(tauri::generate_handler![keep_awake, standalone_installed, set_tray_labels])
+        .invoke_handler(tauri::generate_handler![keep_awake, standalone_installed, set_tray_labels, tea_timer_set, tea_timer_cancel, set_tray_tooltip])
         .setup(|app| {
             let menu = tray_menu(app.handle(), "Open Recomp Hub", "Quit Recomp Hub")?;
             let mut tray = TrayIconBuilder::with_id("main")
@@ -141,7 +191,8 @@ pub fn run() {
             Ok(())
         })
         .on_window_event(|window, event| {
-            // closing the window keeps Recomp Hub running in the tray so alarms and reminders still fire
+            // closing the window keeps Recomp Hub running in the tray so alarms, reminders and the
+            // tea timer still fire
             if let WindowEvent::CloseRequested { api, .. } = event {
                 let _ = window.hide();
                 api.prevent_close();

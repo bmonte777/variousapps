@@ -17,3 +17,4 @@ android/app/release.jks
 android/app/keystore.properties
 *.jks
 *.keystore
+public/tea/

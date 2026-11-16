@@ -10,14 +10,17 @@
 //  - kettle     : Kettle's five themes (colours unchanged).
 //  - recomp     : LucidField Recomp's look (colours unchanged from recomp.html / recomp-plan.html):
 //                 "Recomp" uses LucidField's Day and Std palettes, "Recomp Night shift" its Day and
-//                 dimmed Night palettes. Steep's looks join in Phase 3.
+//                 dimmed Night palettes.
+//  - steep      : Steep's five skins (tea/web/app.css, colours unchanged): Chashitsu, Assay Lab,
+//                 Liquor, Tea Tin, Hourglass. The Tea module draws each skin's own touches.
 
 import { THEMES as KETTLE, type Theme as KettleTheme } from '../modules/kettle/lib/themes.ts';
 import { THEMES as SHIFTCLOCK, type ClockStyle as ScClock, type Theme as ShiftTheme } from '../modules/shiftclock/lib/themes.ts';
+import { SKINS, STEEP_ACCENTS, type Skin, type SkinPal } from '../modules/tea/lib/skins.ts';
 
 export type ModuleId = 'today' | 'shifts' | 'workouts' | 'recomp' | 'meals' | 'tea';
 export const MODULES: ModuleId[] = ['today', 'shifts', 'workouts', 'recomp', 'meals', 'tea'];
-export type ThemeGroup = 'hub' | 'shiftclock' | 'kettle' | 'recomp';
+export type ThemeGroup = 'hub' | 'shiftclock' | 'kettle' | 'recomp' | 'steep';
 export type ClockStyle = ScClock | 'sunpath';
 export type Pattern = 'push' | 'pull' | 'hinge' | 'squat' | 'lunge' | 'carry' | 'core' | 'conditioning';
 
@@ -314,8 +317,53 @@ function recompTheme(id: string, name: string, tagline: string, night: LfPal): T
 const RECOMP_STD = recompTheme('rc-std', 'Recomp', 'LucidField’s Recomp: cyan, orange and lime on deep navy, Fraunces and Syne', LF.std);
 const RECOMP_NIGHT = recompTheme('rc-night', 'Recomp Night shift', 'LucidField’s dimmed Night palette for night shifts, its Day palette by day', LF.night);
 
-export const THEMES: Theme[] = [CIRCADIAN, HUB, ...SHIFTCLOCK.map(fromShiftClock), ...KETTLE.map(fromKettle), RECOMP_STD, RECOMP_NIGHT];
-export const GROUPS: ThemeGroup[] = ['hub', 'shiftclock', 'kettle', 'recomp'];
+// ---------------------------------------------------------------- Steep
+// Each skin's own tokens, unchanged. What the hub needs beyond them (module and plan colours) comes
+// from Steep's other accents (STEEP_ACCENTS), so nothing new is invented.
+function fromSteep(k: Skin): Theme {
+  const pal = (p: SkinPal, night: boolean): Palette => {
+    const a = night ? STEEP_ACCENTS.night : STEEP_ACCENTS.day;
+    const tin = k.id === 'D'; // Tea Tin's "line" is its ink: double rules and framed plates
+    return {
+      bg: p.bg, surface: p.surf, surface2: tin ? p.bg : p.line, text: p.fg, muted: p.muted, line: p.line, lineStrong: tin ? p.line : p.muted,
+      accent: p.accent, onAccent: p.on, accentText: p.accent, accent2: p.surf, onAccent2: p.fg,
+      ok: a.green, warn: a.amber, danger: p.seal ?? a.red, scrim: night ? 'rgba(0,0,0,0.6)' : 'rgba(0,0,0,0.35)', shadow: 'none', texture: 'none',
+      mod: { today: p.fg, shifts: a.blue, workouts: a.red, recomp: a.green, meals: a.amber, tea: p.accent },
+      track: tin ? p.surf : p.line, sleep: a.blue, nap: p.muted, shift: p.fg, standby: p.muted, light: a.amber, walk: a.green, meal: a.amber, caf: a.red, sun: p.surf,
+      figProp: p.accent, pBg: p.bg, pText: p.fg, pMuted: p.muted, pAccent: p.accent, pOnAccent: p.on, pTrack: tin ? p.surf : p.line, pRest: a.green,
+      pats: pats([a.red, a.blue, a.amber, a.green, p.accent, p.muted, p.fg, p.seal ?? a.red]),
+    };
+  };
+  return {
+    id: 'st-' + k.id.toLowerCase(),
+    group: 'steep',
+    name: k.name,
+    tagline: `Steep’s ${k.name}: ${k.note.toLowerCase()}`,
+    clock: 'rings',
+    fontUi: k.body,
+    fontNum: k.mono,
+    fontDisplay: k.disp,
+    displayWeight: k.titleWeight,
+    displayStyle: 'normal',
+    displayTracking: k.titleTrack,
+    numWeight: k.id === 'E' ? 300 : 700,
+    numStretch: 'normal',
+    displayCase: k.titleCase,
+    radius: k.r,
+    radiusLg: k.r,
+    pill: false,
+    border: k.id === 'D' ? 2 : 1,
+    labelCase: 'upper',
+    labelTracking: '0.12em',
+    deco: 'none',
+    day: pal(k.day, false),
+    night: pal(k.night, true),
+  };
+}
+export const STEEP_THEMES = SKINS.map(fromSteep);
+
+export const THEMES: Theme[] = [CIRCADIAN, HUB, ...SHIFTCLOCK.map(fromShiftClock), ...KETTLE.map(fromKettle), RECOMP_STD, RECOMP_NIGHT, ...STEEP_THEMES];
+export const GROUPS: ThemeGroup[] = ['hub', 'shiftclock', 'kettle', 'recomp', 'steep'];
 export const DEFAULT_THEME = 'circadian';
 
 export function themeById(id: string): Theme {

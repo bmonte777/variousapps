@@ -3,8 +3,9 @@ name: Recomp Hub — Android + Windows
 on:
   push:
     branches: [main]
-    # the compatibility tests also read the standalone apps' own code, so a change there runs them too
-    paths: ["recomp-hub/**", "shiftclock/src/**", "kettle/src/**", ".github/workflows/recomp-hub.yml"]
+    # the compatibility tests also read the standalone apps' own code, so a change there runs them
+    # too; the Tea module reads Steep's tea/web (teas.json, and app.js in the tests)
+    paths: ["recomp-hub/**", "shiftclock/src/**", "kettle/src/**", "tea/web/**", ".github/workflows/recomp-hub.yml"]
   workflow_dispatch:
 
 permissions:
@@ -29,7 +30,7 @@ defaults:
 
 jobs:
   test:
-    name: Tests (Gist formats round trip incl. LucidField, write guard, fresh install, engines, EN/PT, themes)
+    name: Tests (Gist formats round trip incl. LucidField, write guard, fresh install, engines, Steep, EN/PT, themes)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -65,6 +66,14 @@ jobs:
         with: { node-version: 22, cache: npm, cache-dependency-path: recomp-hub/package-lock.json }
       - name: Install
         run: bash scripts/run.sh "npm ci" npm ci --no-audit --no-fund
+      - name: Tea photos (cached)
+        uses: actions/cache@v4
+        with:
+          path: recomp-hub/public/tea/img
+          key: tea-photos-${{ hashFiles('tea/web/teas.json') }}
+          restore-keys: tea-photos-
+      - name: Download the tea photos (Wikimedia Commons, as Steep does)
+        run: npm run photos
       - name: Build the app
         run: bash scripts/run.sh "Web build" npm run build
       - name: Copy into the Android project
@@ -120,6 +129,14 @@ jobs:
         with: { workspaces: recomp-hub/src-tauri }
       - name: Install
         run: bash scripts/run.sh "npm ci" npm ci --no-audit --no-fund
+      - name: Tea photos (cached)
+        uses: actions/cache@v4
+        with:
+          path: recomp-hub/public/tea/img
+          key: tea-photos-${{ hashFiles('tea/web/teas.json') }}
+          restore-keys: tea-photos-
+      - name: Download the tea photos (Wikimedia Commons, as Steep does)
+        run: npm run photos
       - name: Build the app
         run: bash scripts/run.sh "Web build" npm run build
       - name: Set version

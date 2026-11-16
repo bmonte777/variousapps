@@ -17,10 +17,15 @@
   import ShopList from '../ShopList.svelte';
   import TodayMeals from '../TodayMeals.svelte';
   import TodayTargets from '../TodayTargets.svelte';
+  import { ui as hub } from '../../../../lib/ui.svelte';
+  import { linkPlanTeas, teaLink } from '../../../tea/lib/planlinks';
+  import { tea } from '../../../tea/lib/store.svelte';
+  import { ui as tt } from '../../../tea/lib/ui.svelte';
 
   let { id }: { id: string } = $props();
   const sec = $derived(sectionById(id)!);
-  const parts = $derived(splitSlots(sectionHtml(id)));
+  // section 07's tea table links to the matching teas in the Tea module
+  const parts = $derived(splitSlots(id === 'supps' ? linkPlanTeas(sectionHtml(id)) : sectionHtml(id)));
   const idx = $derived(SECTIONS.findIndex((s) => s.id === id));
   const fromPlan = $derived(ui.view === 'plan');
   let root: HTMLElement | undefined = $state();
@@ -43,6 +48,16 @@
     }
     if (!href.startsWith('#')) return;
     e.preventDefault();
+    const tl = teaLink(href);
+    if (tl) {
+      hub.go('tea');
+      if ('id' in tl) tt.open(tl.id);
+      else {
+        tea.patch({ filter: tl.cat });
+        tt.go('list');
+      }
+      return;
+    }
     const target = sectionOfAnchor(href);
     if (!target) return;
     if (target === id) scrollTo(href.slice(1));

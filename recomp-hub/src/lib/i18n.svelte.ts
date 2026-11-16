@@ -67,6 +67,7 @@ const en = {
   'settings.group.shiftclock': 'From ShiftClock',
   'settings.group.kettle': 'From Kettle',
   'settings.group.recomp': 'From Recomp (LucidField)',
+  'settings.group.steep': 'From Steep',
   'settings.lang': 'Language',
   'settings.langHint': 'Language of the app. Recipes will come in both languages later.',
   'settings.sync': 'Sync',
@@ -186,7 +187,6 @@ const en = {
   'today.workoutSuggest': 'Suggested: {what}',
   'today.openWorkouts': 'Open Workouts',
   'today.clock': 'Body clock',
-  'today.teaSoon': 'Arrives with the Steep module (Phase 3).',
 };
 
 type Key = keyof typeof en;
@@ -255,6 +255,7 @@ const pt: Record<Key, string> = {
   'settings.group.shiftclock': 'Do ShiftClock',
   'settings.group.kettle': 'Do Kettle',
   'settings.group.recomp': 'Do Recomp (LucidField)',
+  'settings.group.steep': 'Do Steep',
   'settings.lang': 'Idioma',
   'settings.langHint': 'Idioma da app. As receitas virão nos dois idiomas mais tarde.',
   'settings.sync': 'Sincronização',
@@ -374,7 +375,6 @@ const pt: Record<Key, string> = {
   'today.workoutSuggest': 'Sugestão: {what}',
   'today.openWorkouts': 'Abrir Treinos',
   'today.clock': 'Relógio do corpo',
-  'today.teaSoon': 'Chega com o módulo Steep (Fase 3).',
 };
 
 export const DICT: Record<Lang, Record<Key, string>> = { en, pt };

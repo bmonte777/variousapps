@@ -1,0 +1,681 @@
+/* Tea module (Steep inside Recomp Hub).
+   Steep's layout (tea/web/app.css) drawn with the hub's theme tokens, so it sits in Circadian's
+   frosted cards by default. With one of Steep's own themes picked (html[data-theme='st-a'…'st-e'])
+   each skin's touches come back: A Chashitsu hairline rows, round thumbs and the hanko seal;
+   B Assay Lab outlined rows and spec-sheet numbers; C Liquor brew-tinted rows, liquor wash and the
+   ring timer; D Tea Tin label plate, double rules and framed thumbs; E Hourglass timer first. */
+
+.tea {
+  --st-r: var(--radius);
+}
+
+/* ---------------------------------------------------------------- thumbs and photos */
+.tea .thumb,
+.today-tea .thumb,
+.tea-now .thumb {
+  width: 56px;
+  height: 56px;
+  border-radius: calc(var(--st-r, var(--radius)) * 0.8);
+  flex: none;
+  overflow: hidden;
+  background: radial-gradient(circle at 35% 35%, var(--lq2), var(--lq) 72%);
+  display: block;
+  padding: 0;
+}
+.tea .thumb img,
+.today-tea .thumb img,
+.tea-now .thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* ---------------------------------------------------------------- list */
+.tea .tools {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.tea .search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface);
+  border: var(--border) solid var(--line-strong);
+  border-radius: var(--radius);
+  padding: 0 12px;
+  color: var(--muted);
+}
+.tea .search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  outline: none;
+  min-height: 46px;
+  padding: 0;
+  color: var(--text);
+}
+.tea .tchips {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin: 0 -16px;
+  padding: 2px 16px;
+}
+.tea .tchips::-webkit-scrollbar {
+  display: none;
+}
+.tea .tchips .chip {
+  flex: none;
+  white-space: nowrap;
+  min-height: 40px;
+}
+.tea .tchips .chip[aria-selected='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
+}
+.tea .tchips .chip .n {
+  opacity: 0.65;
+  margin-left: 2px;
+  font-variant-numeric: tabular-nums;
+}
+.tea .sortrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.tea .sortrow select {
+  width: auto;
+  min-height: 40px;
+  padding: 6px 10px;
+  color: var(--text);
+}
+.tea .tlist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+  gap: 8px;
+}
+.tea .group {
+  grid-column: 1 / -1;
+  font-size: 12px;
+  text-transform: var(--label-case);
+  letter-spacing: var(--label-tracking);
+  color: var(--muted);
+  padding: 12px 4px 2px;
+  font-weight: 800;
+}
+.tea .item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: var(--border) solid var(--line);
+  cursor: pointer;
+  width: 100%;
+  text-align: left;
+  min-width: 0;
+  color: var(--text);
+}
+html[data-deco='circadian'] .tea .item {
+  backdrop-filter: blur(14px) saturate(1.25);
+  -webkit-backdrop-filter: blur(14px) saturate(1.25);
+}
+.tea .item:hover {
+  border-color: var(--line-strong);
+}
+.tea .item .txt {
+  flex: 1;
+  min-width: 0;
+}
+.tea .item .nm,
+.tea .item .mt {
+  display: block;
+}
+.tea .item .nm {
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tea .item .mt {
+  font-size: 13px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tea .temp {
+  flex: none;
+  font: 600 12.5px var(--font-num);
+  padding: 4px 7px;
+  border-radius: 5px;
+  background: var(--bg);
+  font-variant-numeric: tabular-nums;
+}
+.tea .fav-dot {
+  color: var(--accent-text);
+  font-size: 13px;
+  margin-left: 4px;
+}
+.tea .empty {
+  text-align: center;
+  color: var(--muted);
+  padding: 40px 16px;
+}
+.tea .brewing {
+  cursor: pointer;
+  text-align: left;
+  color: var(--text);
+  font: inherit;
+}
+.tea .brewing .big {
+  font-size: 30px;
+}
+
+/* ---------------------------------------------------------------- detail */
+.tea .iconbtn.fav.on svg {
+  fill: currentColor;
+}
+.tea .iconbtn.fav.on {
+  color: var(--accent-text);
+}
+.tea .hero {
+  position: relative;
+  height: min(42vh, 360px);
+  border-radius: var(--radius-lg);
+  background: radial-gradient(circle at 30% 30%, var(--lq2), var(--lq) 78%);
+  overflow: hidden;
+}
+.tea .hero .heroimg {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+.tea .hero .heroimg img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.tea .credit {
+  position: absolute;
+  left: 10px;
+  bottom: 8px;
+  right: 10px;
+  font-size: 11px;
+  color: #fffd;
+  text-shadow: 0 1px 2px #000;
+}
+.tea .credit a {
+  color: inherit;
+}
+.tea .seal {
+  display: none;
+}
+.tea .dbody {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.tea .dhead {
+  display: none;
+}
+.tea .dname {
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: var(--display-weight);
+  text-transform: var(--display-case);
+  letter-spacing: var(--display-tracking);
+  margin: 0;
+  line-height: 1.05;
+}
+.tea .aka {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 4px;
+}
+.tea .stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+@media (min-width: 520px) {
+  .tea .stats {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+.tea .stat {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 12px 10px;
+  text-align: center;
+  border: var(--border) solid var(--line);
+}
+html[data-deco='circadian'] .tea .stat,
+html[data-deco='circadian'] .tea .benefits,
+html[data-deco='circadian'] .tea .timer {
+  backdrop-filter: blur(14px) saturate(1.25);
+  -webkit-backdrop-filter: blur(14px) saturate(1.25);
+}
+.tea .stat b {
+  display: block;
+  font: var(--num-weight) 22px var(--font-num);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+.tea .stat span {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-top: 4px;
+}
+.tea .stat small {
+  display: block;
+  font-size: 12.5px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.tea .thermo .track {
+  height: 12px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #7fc6e8 0%, #9bd37b 33%, #f2c94c 66%, #e2683c 100%);
+  position: relative;
+}
+.tea .thermo .win {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  border: 2px solid var(--text);
+  border-radius: 4px;
+  min-width: 6px;
+}
+.tea .thermo .scale {
+  display: flex;
+  justify-content: space-between;
+  font: 11.5px var(--font-num);
+  color: var(--muted);
+  margin-top: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.tea .notes {
+  margin: 0;
+  line-height: 1.55;
+  max-width: 62ch;
+}
+.tea .benefits {
+  background: var(--surface);
+  border: var(--border) solid var(--line);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  border-left: 4px solid var(--tea-accent, var(--m-tea));
+}
+.tea .benefits p {
+  margin: 0;
+  line-height: 1.5;
+  font-size: 15.5px;
+}
+.tea .dbody .label {
+  margin: 0 0 4px;
+}
+
+/* ---------------------------------------------------------------- timer (shared) */
+.timer {
+  background: var(--surface);
+  border: var(--border) solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: stretch;
+}
+.tea-now .timer {
+  border: 0;
+  padding: 0;
+  background: transparent;
+}
+.timer .head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+.timer .other {
+  border: var(--border) dashed var(--line-strong);
+  background: transparent;
+  color: var(--text);
+  border-radius: var(--radius);
+  padding: 8px 10px;
+  cursor: pointer;
+  text-align: left;
+}
+.timer .clock {
+  font-family: var(--font-num);
+  font-weight: 300;
+  font-size: 64px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+.timer .ring {
+  display: none;
+  width: 200px;
+  height: 200px;
+  margin: 0 auto;
+  border-radius: 50%;
+  place-items: center;
+  background: conic-gradient(var(--accent) calc(var(--p, 0) * 1%), var(--bg) 0);
+}
+.timer .ring > div {
+  width: 172px;
+  height: 172px;
+  border-radius: 50%;
+  background: var(--surface-solid);
+  display: grid;
+  place-items: center;
+}
+.timer .progress {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--surface2);
+  overflow: hidden;
+}
+.timer .progress i {
+  display: block;
+  height: 100%;
+  width: calc(var(--p, 0) * 1%);
+  background: var(--tea-accent, var(--m-tea));
+  transition: width 0.3s linear;
+}
+.timer .ctrls {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.timer .btn.primary {
+  flex: 1;
+  min-width: 150px;
+  font-size: 16px;
+}
+.timer.done .clock {
+  color: var(--accent-text);
+}
+.timer.compact .clock.main {
+  font-size: 48px;
+}
+.tea-now .now-head {
+  background: none;
+  border: 0;
+  color: inherit;
+  padding: 0;
+  cursor: pointer;
+  gap: 12px;
+  text-align: left;
+}
+
+/* ---------------------------------------------------------------- settings and credits */
+.tea .seg.cups {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(3, 1fr);
+}
+.tea .seg.cups button {
+  border-left: 0;
+  border-top: var(--border) solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+.tea .credits {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.tea .credits li {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+}
+.tea .credits .thumb {
+  width: 44px;
+  height: 44px;
+}
+.tea .credits .ct {
+  min-width: 0;
+  font-size: 13px;
+}
+.tea .credits .ct b {
+  display: block;
+  font-size: 14px;
+}
+.tea .pd {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: var(--accent);
+  color: var(--on-accent);
+  margin-left: 4px;
+}
+.recomp-tea-link,
+.prose a.tea-link {
+  font-weight: 700;
+}
+
+/* ================================================================ Steep's own skins */
+/* A · Chashitsu: hairline rows, round leaf thumbs, hanko seal */
+html[data-theme='st-a'] .tea {
+  --seal: #a8322a;
+}
+html[data-theme='st-a'][data-mode='night'] .tea {
+  --seal: #d9574d;
+}
+html[data-theme='st-a'] .tea .tlist {
+  gap: 0;
+}
+html[data-theme='st-a'] .tea .item {
+  background: transparent;
+  border-radius: 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+}
+html[data-theme='st-a'] .tea .thumb,
+html[data-theme='st-a'] .today-tea .thumb {
+  border-radius: 50%;
+}
+html[data-theme='st-a'] .tea .tea-list > header h1.display::after {
+  content: '茶';
+  margin-left: 10px;
+  color: var(--accent);
+}
+html[data-theme='st-a'] .tea .hero {
+  overflow: visible;
+  margin-bottom: 18px;
+}
+html[data-theme='st-a'] .tea .hero .heroimg {
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+html[data-theme='st-a'] .tea .seal {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  right: 16px;
+  bottom: -26px;
+  width: 56px;
+  height: 56px;
+  border: 2px solid var(--seal);
+  color: var(--seal);
+  background: var(--bg);
+  font: 700 15px var(--font-display);
+  transform: rotate(-6deg);
+  writing-mode: vertical-rl;
+  z-index: 2;
+}
+
+/* B · Assay Lab: outlined rows, square thumbs, mono numbers */
+html[data-theme='st-b'] .tea .item {
+  background: transparent;
+  border: 1px solid var(--line);
+}
+html[data-theme='st-b'] .tea .thumb {
+  border-radius: 0;
+}
+html[data-theme='st-b'] .tea .stat {
+  text-align: left;
+}
+html[data-theme='st-b'] .tea .aka,
+html[data-theme='st-b'] .tea .page > header .muted {
+  font-family: var(--font-num);
+  text-transform: uppercase;
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+}
+html[data-theme='st-b'] .tea .thermo .track {
+  height: 16px;
+  border-radius: 2px;
+}
+
+/* C · Liquor: rows tinted with the brew colour, ring timer, liquor wash on the tea */
+html[data-theme='st-c'] .tea .item {
+  background: linear-gradient(90deg, var(--lq) 0 6px, var(--surface) 6px);
+}
+html[data-theme='st-c'] .tea .thumb,
+html[data-theme='st-c'] .today-tea .thumb {
+  border-radius: 50%;
+}
+html[data-theme='st-c'] .tea .tea-detail {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--lq) 55%, var(--bg)) 0, var(--bg) 520px);
+}
+html[data-theme='st-c'] .timer .ring {
+  display: grid;
+}
+html[data-theme='st-c'] .timer .ring .clock {
+  font-size: 46px;
+  font-weight: 800;
+  font-family: var(--font-display);
+}
+html[data-theme='st-c'] .timer > .clock,
+html[data-theme='st-c'] .timer .progress {
+  display: none;
+}
+html[data-theme='st-c'] .tea .timer {
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+html[data-theme='st-c'] .tea .stat {
+  border: 0;
+}
+html[data-theme='st-c'] .tea .benefits {
+  border: 0;
+  border-left: 4px solid var(--lq);
+}
+
+/* D · Tea Tin: framed label plate, double rules, red caddy band */
+html[data-theme='st-d'] .tea .tea-list > header {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-bottom: 4px double var(--on-accent);
+  margin: -14px -16px 0;
+  padding: 14px 16px 10px;
+}
+html[data-theme='st-d'] .tea .tea-list > header .muted,
+html[data-theme='st-d'] .tea .tea-list > header .label {
+  color: var(--on-accent);
+  opacity: 0.85;
+  letter-spacing: 0.18em;
+}
+html[data-theme='st-d'] .tea .tea-list > header .iconbtn {
+  color: var(--on-accent);
+}
+html[data-theme='st-d'] .tea .item,
+html[data-theme='st-d'] .tea .thumb {
+  border: 2px solid var(--line);
+}
+html[data-theme='st-d'] .tea .thumb {
+  border-radius: 0;
+}
+html[data-theme='st-d'] .tea .stat,
+html[data-theme='st-d'] .tea .timer,
+html[data-theme='st-d'] .tea .benefits {
+  border: 2px solid var(--line);
+}
+html[data-theme='st-d'] .tea .dhead.plate {
+  display: block;
+  border: 3px double var(--line);
+  padding: 14px;
+  text-align: center;
+  background: var(--surface);
+}
+html[data-theme='st-d'] .tea .plate .aka {
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-size: 11px;
+}
+html[data-theme='st-d'] .tea .group {
+  text-align: center;
+  letter-spacing: 0.3em;
+}
+
+/* E · Hourglass: minimal, timer first, the tea's colour as the only accent */
+html[data-theme='st-e'] .tea .item {
+  border-radius: 20px;
+}
+html[data-theme='st-e'] .tea .thumb,
+html[data-theme='st-e'] .today-tea .thumb {
+  border-radius: 50%;
+}
+html[data-theme='st-e'] .tea .tea-detail {
+  --tea-accent: var(--lq);
+}
+html[data-theme='st-e'] .timer .progress {
+  height: 6px;
+}
+html[data-theme='st-e'] .tea .timer.done .clock {
+  color: var(--lq);
+}
+html[data-theme='st-e'] .timer .clock {
+  font-size: 92px;
+  font-weight: 200;
+}
+html[data-theme='st-e'] .tea .dbody .timer {
+  background: transparent;
+  border: 0;
+  padding: 8px 0;
+  order: -1;
+}
+html[data-theme='st-e'] .tea .dhead {
+  display: block;
+  text-align: center;
+  order: -2;
+}
+html[data-theme='st-e'] .tea .stat {
+  background: transparent;
+}
+html[data-theme='st-e'] .tea .benefits {
+  background: transparent;
+  border: 0;
+  border-left: 3px solid var(--lq);
+  border-radius: 0;
+}

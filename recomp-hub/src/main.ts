@@ -38,9 +38,26 @@ import '@fontsource-variable/chivo-mono';
 // Recomp's own look (LucidField): Fraunces titles, Syne text, JetBrains Mono numbers
 import '@fontsource-variable/fraunces';
 import '@fontsource-variable/jetbrains-mono';
+// Steep's five skins (latin subsets, as Steep ships them): Shippori Mincho + Zen Kaku Gothic New
+// (Chashitsu), IBM Plex Sans + Mono (Assay Lab), Bricolage Grotesque (Liquor, above), Rozha One +
+// Karla (Tea Tin), Outfit (Hourglass)
+import '@fontsource/shippori-mincho/latin-500.css';
+import '@fontsource/shippori-mincho/latin-ext-500.css';
+import '@fontsource/shippori-mincho/latin-700.css';
+import '@fontsource/shippori-mincho/latin-ext-700.css';
+import '@fontsource/zen-kaku-gothic-new/latin-400.css';
+import '@fontsource/zen-kaku-gothic-new/latin-ext-400.css';
+import '@fontsource/zen-kaku-gothic-new/latin-700.css';
+import '@fontsource/zen-kaku-gothic-new/latin-ext-700.css';
+import '@fontsource/ibm-plex-sans/400.css';
+import '@fontsource/ibm-plex-sans/600.css';
+import '@fontsource/rozha-one/400.css';
+import '@fontsource-variable/karla';
+import '@fontsource-variable/outfit';
 import './app.css';
 import './modules/shiftclock/shiftclock.css';
 import './modules/recomp/recomp.css';
+import './modules/tea/tea.css';
 import { mount } from 'svelte';
 import App from './App.svelte';
 

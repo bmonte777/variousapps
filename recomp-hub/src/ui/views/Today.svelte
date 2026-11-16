@@ -1,7 +1,8 @@
 <script lang="ts">
   // Today: the real day from Shifts (sleep and nap windows, caffeine cut-off, meal times, the shift)
   // and Workouts (today's session), drawn on the body clock; Recomp's weight + walk quick-log, today's
-  // targets and today's Plan v7 meals at the meal times from Shifts. Meals and Tea grow in later phases.
+  // targets and today's Plan v7 meals at the meal times from Shifts; Tea's one-tap timer for a tea that
+  // fits now. Meals grow in later phases.
   import { clock, daySummary } from '../../lib/clock.svelte';
   import { dayMarks, workoutsOn } from '../../lib/daymarks';
   import { fmtDate, fmtDateTime, t } from '../../lib/i18n.svelte';
@@ -9,6 +10,7 @@
   import QuickLog from '../../modules/recomp/ui/QuickLog.svelte';
   import TodayMeals from '../../modules/recomp/ui/TodayMeals.svelte';
   import TodayTargets from '../../modules/recomp/ui/TodayTargets.svelte';
+  import TodayTea from '../../modules/tea/ui/TodayTea.svelte';
   import { L, tx } from '../../lib/tr.svelte';
   import { ui } from '../../lib/ui.svelte';
   import { store } from '../../modules/shiftclock/lib/data.svelte';
@@ -175,7 +177,7 @@
       </div>
       <div class="rc-x"><TodayMeals compact /></div>
 
-      <section class="card mod-bar" style="--mod:var(--m-tea)"><span class="label"><i class="dotc"></i>{t('today.tea')}</span><span class="tiny muted">{t('today.teaSoon')}</span></section>
+      <TodayTea />
 
       <section class="card">
         <div class="row between"><b>{t('today.syncTitle')}</b><Icon name="sync" /></div>

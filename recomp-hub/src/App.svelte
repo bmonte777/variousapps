@@ -32,6 +32,11 @@
   import { ui as rc } from './modules/recomp/lib/ui.svelte';
   import { recomp } from './modules/recomp/lib/store.svelte';
   import { startRecompSync } from './modules/recomp/lib/sync.svelte';
+  // Tea (Steep: 94 teas, photos, the brewing timer; on the device only)
+  import Tea from './modules/tea/Tea.svelte';
+  import { ui as tt } from './modules/tea/lib/ui.svelte';
+  import { brew, resumeBrew } from './modules/tea/lib/brew.svelte';
+  import { tea } from './modules/tea/lib/store.svelte';
 
   // demo mode for screenshots (local only): ?demo=1&now=2026-11-16T15:10&lang=pt&mod=shifts&view=week
   const demo = demoActive();
@@ -41,6 +46,8 @@
     if (q.get('lang')) patchSettings({ lang: q.get('lang') as 'en' | 'pt' });
     if (q.get('hubtheme')) patchSettings({ theme: q.get('hubtheme')! });
     if (q.get('mod')) ui.go(q.get('mod') as 'shifts');
+    if (q.get('tea')) tt.open(q.get('tea')!);
+    else if (q.get('teaview')) tt.go(q.get('teaview') as 'timer');
     sky.now = nowMs();
     void import('./modules/kettle/lib/data.svelte').then(({ data }) => data.load());
   }
@@ -74,7 +81,7 @@
   });
 
   // hook for automated screenshots and tests (local only)
-  (window as unknown as { recompHub: unknown }).recompHub = { ui, settings, gistState, sc, kt, rc, recomp, sky, player, ktData, startKt: () => import('./modules/kettle/lib/start') };
+  (window as unknown as { recompHub: unknown }).recompHub = { ui, settings, gistState, sc, kt, rc, recomp, tt, tea, brew, sky, player, ktData, startKt: () => import('./modules/kettle/lib/start') };
 
   onMount(() => {
     if (demo) return;
@@ -87,6 +94,7 @@
       });
       bootShifts();
       startRecompSync();
+      resumeBrew();
       await bootWorkouts();
     })();
 
@@ -110,6 +118,7 @@
           }
           if (ui.route.view === 'shifts' && sc.back()) return;
           if (ui.route.view === 'recomp' && rc.back()) return;
+          if (ui.route.view === 'tea' && tt.back()) return;
           if (!ui.back()) App.minimizeApp();
         });
       });
@@ -128,6 +137,7 @@
       {:else if ui.route.view === 'shifts'}<Shifts />
       {:else if ui.route.view === 'workouts'}<Workouts />
       {:else if ui.route.view === 'recomp'}<Recomp />
+      {:else if ui.route.view === 'tea'}<Tea />
       {:else}<ModuleView id={ui.route.view} />
       {/if}
     {/key}
