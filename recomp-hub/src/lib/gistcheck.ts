@@ -174,6 +174,17 @@ export function analyseGist(kind: GistKind, gist: GistLike, fullText: Record<str
     }
   }
 
+  // the ID of another app's Gist typed in this box
+  const owner = gistKindOf(gist);
+  if (owner && owner !== kind) {
+    notes.unshift({ key: 'note.wrongApp', vars: { app: APP_NAME[owner], box: APP_NAME[kind] } });
+    state = 'error';
+  }
+  // ShiftClock Gist made but never synced into
+  if (kind === 'shiftclock' && gist.files['shiftclock.json'] && !gist.files['shiftclock-sync.json'] && !gist.files['shiftclock-roster.json']) {
+    notes.push({ key: 'note.scNeverSynced' });
+  }
+
   const known = new Set(EXPECTED[kind].map((e) => e.name));
   return { kind, state, files, other: names.filter((n) => !known.has(n)).sort(), notes, at };
 }
@@ -182,7 +193,8 @@ export function analyseGist(kind: GistKind, gist: GistLike, fullText: Record<str
 export function gistKindOf(gist: GistLike): GistKind | null {
   const n = new Set(Object.keys(gist.files || {}));
   if (n.has('lucidfield-sync.json')) return 'lucidfield';
-  if (n.has('shiftclock-sync.json') || n.has('shiftclock-roster.json')) return 'shiftclock';
+  // a new ShiftClock Gist holds only shiftclock.json until ShiftClock's first sync
+  if (n.has('shiftclock-sync.json') || n.has('shiftclock-roster.json') || n.has('shiftclock.json')) return 'shiftclock';
   if (n.has('kettle.json') || EXPECTED.kettle.filter((e) => e.need === 'perKind').filter((e) => n.has(e.name)).length >= 2) return 'kettle';
   return null;
 }

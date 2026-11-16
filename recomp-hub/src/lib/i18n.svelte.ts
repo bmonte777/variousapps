@@ -124,6 +124,8 @@ const en = {
   'note.otherKeys': 'Other LucidField data, always left untouched: {keys}.',
   'note.lfVersion': 'Unexpected lucidfield-sync.json format (version {v}).',
   'note.rosterDays': 'Roster covers {n} days.',
+  'note.wrongApp': 'This is your {app} Gist, not the {box} one. Put this ID in the {app} box, and give {box} its own Gist.',
+  'note.scNeverSynced': 'ShiftClock has not synced into this Gist yet. In ShiftClock › Settings › Sync, enter the token and this Gist ID and tap Sync now; the two missing files then appear.',
 
   'err.noToken': 'Add a GitHub token first.',
   'err.tokenIsId': 'The token box holds a Gist ID. The token starts with ghp_ or github_pat_.',
@@ -265,6 +267,8 @@ const pt: Record<Key, string> = {
   'note.otherKeys': 'Outros dados do LucidField, sempre deixados intactos: {keys}.',
   'note.lfVersion': 'Formato inesperado no lucidfield-sync.json (versão {v}).',
   'note.rosterDays': 'A escala cobre {n} dias.',
+  'note.wrongApp': 'Este é o Gist do {app}, não o do {box}. Ponha este ID na caixa do {app} e dê ao {box} um Gist próprio.',
+  'note.scNeverSynced': 'O ShiftClock ainda não sincronizou para este Gist. No ShiftClock › Definições › Sincronização, introduza o token e este ID de Gist e toque em Sincronizar agora; os dois ficheiros em falta aparecem depois.',
 
   'err.noToken': 'Primeiro adicione um token do GitHub.',
   'err.tokenIsId': 'A caixa do token tem um ID de Gist. O token começa por ghp_ ou github_pat_.',

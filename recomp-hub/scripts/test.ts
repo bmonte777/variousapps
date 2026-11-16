@@ -87,6 +87,17 @@ test('Unknown extra files are listed separately', () => {
   const r = analyseGist('kettle', { files: { 'kettle.json': file('{}'), 'notes.txt': file('x') } });
   assert.deepEqual(r.other, ['notes.txt']);
 });
+test('ShiftClock Gist ID typed in the Kettle box is called out', () => {
+  const r = analyseGist('kettle', { files: { 'shiftclock.json': file('{}') } });
+  assert.equal(r.state, 'error');
+  assert.deepEqual(r.notes[0], { key: 'note.wrongApp', vars: { app: 'ShiftClock', box: 'Kettle' } });
+});
+test('A ShiftClock Gist that never synced says how to fix it', () => {
+  const r = analyseGist('shiftclock', { files: { 'shiftclock.json': file('{}') } });
+  assert.equal(r.state, 'error');
+  assert.ok(r.notes.some((n) => n.key === 'note.scNeverSynced'));
+  assert.ok(!r.notes.some((n) => n.key === 'note.wrongApp'));
+});
 test('Only the two Recomp keys are ever Recomp Hub’s', () => assert.deepEqual(RECOMP_KEYS, ['recomp-log-v1', 'recomp7-shop']));
 
 console.log('IDs, links and tokens');
@@ -114,6 +125,7 @@ test('Find my Gists recognises each app by its files', () => {
   ];
   assert.deepEqual(findGists(list), { kettle: 'aaa1', shiftclock: 'bbb2', lucidfield: 'ccc3' });
   assert.equal(gistKindOf({ files: { 'readme.md': {} } }), null);
+  assert.equal(gistKindOf({ files: { 'shiftclock.json': {} } }), 'shiftclock');
 });
 
 console.log('Same files as the standalone apps');
