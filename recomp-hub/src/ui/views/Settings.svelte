@@ -12,6 +12,7 @@
   import Icon from '../Icon.svelte';
   import PageHead from '../PageHead.svelte';
   import SyncPill from '../SyncPill.svelte';
+  import MealsSettings from '../../modules/meals/ui/MealsSettings.svelte';
 
   let showToken = $state(false);
   const version = __APP_VERSION__;
@@ -179,6 +180,9 @@
   </section>
 
   <!-- ------------------------------------------------------------ who rings -->
+  <!-- ------------------------------------------------------------ meals (Discover's key) -->
+  <MealsSettings />
+
   <section class="card">
     <h2 class="display">{t('alarms.title')}</h2>
     <p class="small muted" style="margin:0">{t('alarms.intro')}</p>

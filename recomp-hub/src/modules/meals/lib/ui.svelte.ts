@@ -1,12 +1,12 @@
 // Where you are inside the Meals module: the week (the generator), the library, the Plan v7 recipes,
-// your favourites, the week's shopping list, one recipe, a dish to swap into a slot, or the photo
-// and nutrition credits. Search, filters and the servings you picked last for each recipe live here
+// your favourites, your own recipes, Discover, the week's shopping list, one recipe, a dish to swap
+// into a slot, the Add recipe form, Paste a recipe link, or the photo and nutrition credits. Search, filters and the servings you picked last for each recipe live here
 // while the app is open.
 
 import { NO_FILTERS, type Filters } from './library';
 
-export type View = 'week' | 'library' | 'plan' | 'favs' | 'shop' | 'recipe' | 'credits' | 'swap';
-export type ListView = 'week' | 'library' | 'plan' | 'favs' | 'shop';
+export type View = 'week' | 'library' | 'plan' | 'favs' | 'mine' | 'discover' | 'shop' | 'recipe' | 'credits' | 'swap' | 'edit' | 'link';
+export type ListView = 'week' | 'library' | 'plan' | 'favs' | 'mine' | 'discover' | 'shop';
 
 class MealsUI {
   view: View = $state('week');
@@ -22,9 +22,9 @@ class MealsUI {
 
   go(view: View, id: string | null = null) {
     if (view === this.view && id === this.id) return;
-    if (view === 'recipe' || view === 'credits' || view === 'swap') this.stack.push({ view: this.view, id: this.id });
+    if (view === 'recipe' || view === 'credits' || view === 'swap' || view === 'edit' || view === 'link') this.stack.push({ view: this.view, id: this.id });
     else this.stack = [];
-    if (view === 'week' || view === 'library' || view === 'plan' || view === 'favs' || view === 'shop') this.from = view;
+    if (view === 'week' || view === 'library' || view === 'plan' || view === 'favs' || view === 'mine' || view === 'discover' || view === 'shop') this.from = view;
     this.view = view;
     this.id = id;
     if (typeof document !== 'undefined') document.querySelector('.content')?.scrollTo?.(0, 0);

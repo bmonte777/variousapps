@@ -1,0 +1,1005 @@
+{
+ "results": [
+  {
+   "vegetarian": false,
+   "vegan": false,
+   "glutenFree": true,
+   "dairyFree": false,
+   "veryHealthy": true,
+   "cheap": false,
+   "veryPopular": false,
+   "sustainable": false,
+   "lowFodmap": false,
+   "weightWatcherSmartPoints": 6,
+   "gaps": "no",
+   "preparationMinutes": null,
+   "cookingMinutes": null,
+   "aggregateLikes": 12,
+   "healthScore": 61,
+   "creditsText": "Foodista",
+   "sourceName": "Foodista",
+   "pricePerServing": 312.5,
+   "id": 640001,
+   "title": "Grilled Salmon with Lemon and Dill",
+   "readyInMinutes": 25,
+   "servings": 4,
+   "sourceUrl": "https://www.example-recipes.com/640001",
+   "image": "https://img.spoonacular.com/recipes/640001-312x231.jpg",
+   "imageType": "jpg",
+   "summary": "<b>Grilled Salmon with Lemon and Dill</b> is a <b>healthy</b> recipe.",
+   "cuisines": [
+    "Mediterranean",
+    "European"
+   ],
+   "dishTypes": [
+    "lunch",
+    "main course",
+    "main dish",
+    "dinner"
+   ],
+   "diets": [],
+   "occasions": [],
+   "spoonacularSourceUrl": "https://spoonacular.com/640001",
+   "usedIngredientCount": 0,
+   "missedIngredientCount": 8,
+   "likes": 0,
+   "analyzedInstructions": [
+    {
+     "name": "",
+     "steps": [
+      {
+       "number": 1,
+       "step": "Heat the grill. Rub the salmon with oil, garlic, salt and pepper.",
+       "ingredients": [],
+       "equipment": []
+      },
+      {
+       "number": 2,
+       "step": "Boil the potatoes for 15 minutes and steam the green beans for the last 5.",
+       "ingredients": [],
+       "equipment": []
+      },
+      {
+       "number": 3,
+       "step": "Grill the salmon for 4 minutes a side, finish with lemon juice and dill.",
+       "ingredients": [],
+       "equipment": []
+      }
+     ]
+    }
+   ],
+   "nutrition": {
+    "nutrients": [
+     {
+      "name": "Calories",
+      "amount": 455,
+      "unit": "kcal"
+     },
+     {
+      "name": "Fat",
+      "amount": 20,
+      "unit": "g"
+     },
+     {
+      "name": "Saturated Fat",
+      "amount": 3.4,
+      "unit": "g"
+     },
+     {
+      "name": "Carbohydrates",
+      "amount": 30,
+      "unit": "g"
+     },
+     {
+      "name": "Fiber",
+      "amount": 6,
+      "unit": "g"
+     },
+     {
+      "name": "Sugar",
+      "amount": 3.1,
+      "unit": "g"
+     },
+     {
+      "name": "Protein",
+      "amount": 38,
+      "unit": "g"
+     },
+     {
+      "name": "Sodium",
+      "amount": 420,
+      "unit": "mg"
+     }
+    ],
+    "properties": [],
+    "flavonoids": [],
+    "ingredients": [
+     {
+      "id": 2045,
+      "name": "fresh dill",
+      "amount": 0.5,
+      "unit": "tablespoons",
+      "nutrients": [
+       {
+        "name": "Calories",
+        "amount": 1,
+        "unit": "kcal",
+        "percentOfDailyNeeds": 1
+       },
+       {
+        "name": "Protein",
+        "amount": 0.1,
+        "unit": "g"
+       },
+       {
+        "name": "Fat",
+        "amount": 0,
+        "unit": "g"
+       },
+       {
+        "name": "Carbohydrates",
+        "amount": 0.2,
+        "unit": "g"
+       },
+       {
+        "name": "Fiber",
+        "amount": 0.1,
+        "unit": "g"
+       },
+       {
+        "name": "Saturated Fat",
+        "amount": 0,
+        "unit": "g"
+       }
+      ]
+     }
+    ],
+    "caloricBreakdown": {
+     "percentProtein": 30,
+     "percentFat": 40,
+     "percentCarbs": 30
+    },
+    "weightPerServing": {
+     "amount": 350,
+     "unit": "g"
+    }
+   },
+   "missedIngredients": [
+    {
+     "id": 15076,
+     "amount": 4,
+     "unit": "",
+     "unitLong": "",
+     "unitShort": "",
+     "aisle": "Produce",
+     "name": "salmon fillets",
+     "original": "4 salmon fillets (about 150 g each)",
+     "originalName": "salmon fillets",
+     "meta": [],
+     "image": "https://img.spoonacular.com/ingredients_100x100/salmon-fillets.jpg"
+    },
+    {
+     "id": 4053,
+     "amount": 2,
+     "unit": "tablespoons",
+     "unitLong": "tablespoons",
+     "unitShort": "tablespoons",
+     "aisle": "Produce",
+     "name": "olive oil",
+     "original": "2 tablespoons olive oil",
+     "originalName": "olive oil",
+     "meta": [],
+     "image": "https://img.spoonacular.com/ingredients_100x100/olive-oil.jpg"
+    },
+    {
+     "id": 9152,
+     "amount": 1,
+     "unit": "",
+     "unitLong": "",
+     "unitShort": "",
+     "aisle": "Produce",
+     "name": "lemon juice",
+     "original": "juice of 1 lemon",
+     "originalName": "lemon juice",
+     "meta": [],
+     "image": "https://img.spoonacular.com/ingredients_100x100/lemon-juice.jpg"
+    },
+    {
+     "id": 2045,
+     "amount": 2,
+     "unit": "tablespoons",
+     "unitLong": "tablespoons",
+     "unitShort": "tablespoons",
+     "aisle": "Produce",
+     "name": "fresh dill",
+     "original": "2 tablespoons fresh dill, chopped",
+     "originalName": "fresh dill",
+     "meta": [],
+     "image": "https://img.spoonacular.com/ingredients_100x100/fresh-dill.jpg"
+    },
+    {
+     "id": 11215,
+     "amount": 2,
+     "unit": "cloves",
+     "unitLong": "cloves",
+     "unitShort": "cloves",
+     "aisle": "Produce",
+     "name": "garlic",
+     "original": "2 cloves garlic, minced",
+     "originalName": "garlic",
+     "meta": [],
+     "image": "https://img.spoonacular.com/ingredients_100x100/garlic.jpg"
+    },
+    {
+     "id": 11352,
+     "amount": 500,
+     "unit": "g",
+     "unitLong": "g",
+     "unitShort": "g",
+     "aisle": "Produce",
+     "name": "new potatoes",
+     "original": "500 g new potatoes",
+     "originalName": "new potatoes",
+     "meta": [],
+     "image": "https://img.spoonacular.com/ingredients_100x100/new-potatoes.jpg"
+    },
+    {
+     "id": 11052,
+     "amount": 200,
+     "unit": "g",
+     "unitLong": "g",
+     "unitShort": "g",
+     "aisle": "Produce",
+     "name": "green beans",
+     "original": "200 g green beans, trimmed",
+     "originalName": "green beans",
+     "meta": [],
+     "image": "https://img.spoonacular.com/ingredients_100x100/green-beans.jpg"
+    },
+    {
+     "id": 1102047,
+     "amount": 4,
+     "unit": "servings",
+     "unitLong": "servings",
+     "unitShort": "servings",
+     "aisle": "Produce",
+     "name": "salt and pepper",
+     "original": "salt and pepper to taste",
+     "originalName": "salt and pepper",
+     "meta": [],
+     "image": "https://img.spoonacular.com/ingredients_100x100/salt-and-pepper.jpg"
+    }
+   ],
+   "usedIngredients": [],
+   "unusedIngredients": []
+  },
+  {
+   "vegetarian": false,
+   "vegan": false,
+   "glutenFree": true,
+   "dairyFree": false,
+   "veryHealthy": true,
+   "cheap": false,
+   "veryPopular": false,
+   "sustainable": false,
+   "lowFodmap": false,
+   "weightWatcherSmartPoints": 6,
+   "gaps": "no",
+   "preparationMinutes": null,
+   "cookingMinutes": null,
+   "aggregateLikes": 12,
+   "healthScore": 61,
+   "creditsText": "Foodista",
+   "sourceName": "Foodista",
+   "pricePerServing": 312.5,
+   "id": 640002,
+   "title": "Creamy Garlic Shrimp Pasta",
+   "readyInMinutes": 30,
+   "servings": 4,
+   "sourceUrl": "https://www.example-recipes.com/640002",
+   "image": "https://img.spoonacular.com/recipes/640002-312x231.jpg",
+   "imageType": "jpg",
+   "summary": "<b>Creamy Garlic Shrimp Pasta</b> is a <b>healthy</b> recipe.",
+   "cuisines": [
+    "Italian",
+    "Mediterranean",
+    "European"
+   ],
+   "dishTypes": [
+    "lunch",
+    "main course",
+    "main dish",
+    "dinner"
+   ],
+   "diets": [],
+   "occasions": [],
+   "spoonacularSourceUrl": "https://spoonacular.com/640002",
+   "usedIngredientCount": 0,
+   "missedIngredientCount": 8,
+   "likes": 0,
+   "analyzedInstructions": [
+    {
+     "name": "",
+     "steps": [
+      {
+       "number": 1,
+       "step": "Cook the spaghetti in salted water.",
+       "ingredients": [],
+       "equipment": []
+      },
+      {
+       "number": 2,
+       "step": "Melt the butter, fry the garlic and the shrimp for 3 minutes.",
+       "ingredients": [],
+       "equipment": []
+      },
+      {
+       "number": 3,
+       "step": "Add the cream and parmesan, then the spinach, and toss with the pasta.",
+       "ingredients": [],
+       "equipment": []
+      }
+     ]
+    }
+   ],
+   "nutrition": {
+    "nutrients": [
+     {
+      "name": "Calories",
+      "amount": 690,
+      "unit": "kcal"
+     },
+     {
+      "name": "Fat",
+      "amount": 38,
+      "unit": "g"
+     },
+     {
+      "name": "Saturated Fat",
+      "amount": 21,
+      "unit": "g"
+     },
+     {
+      "name": "Carbohydrates",
+      "amount": 52,
+      "unit": "g"
+     },
+     {
+      "name": "Fiber",
+      "amount": 3,
+      "unit": "g"
+     },
+     {
+      "name": "Sugar",
+      "amount": 3.1,
+      "unit": "g"
+     },
+     {
+      "name": "Protein",
+      "amount": 34,
+      "unit": "g"
+     },
+     {
+      "name": "Sodium",
+      "amount": 420,
+      "unit": "mg"
+     }
+    ],
+    "properties": [],
+    "flavonoids": [],
+    "ingredients": [],
+    "caloricBreakdown": {
+     "percentProtein": 30,
+     "percentFat": 40,
+     "percentCarbs": 30
+    },
+    "weightPerServing": {
+     "amount": 350,
+     "unit": "g"
+    }
+   },
+   "missedIngredients": [
+    {
+     "id": 20420,
+     "amount": 8,
+     "unit": "oz",
+     "unitLong": "oz",
+     "unitShort": "oz",
+     "aisle": "Produce",
+     "name": "spaghetti",
+     "original": "8 oz spaghetti",
+     "originalName": "spaghetti",
+     "meta": [],
+     "image": "https://img.spoonacular.com/ingredients_100x100/spaghetti.jpg"
+    },
+    {
+     "id": 15152,
+     "amount": 1,
+     "unit": "lb",
+     "unitLong": "lb",
+     "unitShort": "lb",
+     "aisle": "Produce",
+     "name": "shrimp",
+     "original": "1 lb shrimp, peeled and deveined",
+     "originalName": "shrimp",
+     "meta": [],
+     "image": "https://img.spoonacular.com/ingredients_100x100/shrimp.jpg"
+    },
+    {
+     "id": 1001,
+     "amount": 2,
+     "unit": "tablespoons",
+     "unitLong": "tablespoons",
+     "unitShort": "tablespoons",
+     "aisle": "Produce",
+     "name": "butter",
+     "original": "2 tablespoons butter",
+     "originalName": "butter",
+     "meta": [],
+     "image": "https://img.spoonacular.com/ingredients_100x100/butter.jpg"
+    },
+    {
+     "id": 11215,
+     "amount": 4,
+     "unit": "cloves",
+     "unitLong": "cloves",
+     "unitShort": "cloves",
+     "aisle": "Produce",
+     "name": "garlic",
+     "original": "4 cloves garlic, minced",
+     "originalName": "garlic",
+     "meta": [],
+     "image": "https://img.spoonacular.com/ingredients_100x100/garlic.jpg"
+    },
+    {
+     "id": 1053,
+     "amount": 1,
+     "unit": "cup",
+     "unitLong": "cup",
+     "unitShort": "cup",
+     "aisle": "Produce",
+     "name": "heavy cream",
+     "original": "1 cup heavy cream",
+     "originalName": "heavy cream",
+     "meta": [],
+     "image": "https://img.spoonacular.com/ingredients_100x100/heavy-cream.jpg"
+    },
+    {
+     "id": 1033,
+     "amount": 0.5,
+     "unit": "cup",
+     "unitLong": "cup",
+     "unitShort": "cup",
+     "aisle": "Produce",
+     "name": "parmesan cheese",
+     "original": "1/2 cup grated parmesan cheese",
+     "originalName": "parmesan cheese",
+     "meta": [],
+     "image": "https://img.spoonacular.com/ingredients_100x100/parmesan-cheese.jpg"
+    },
+    {
+     "id": 10011457,
+     "amount": 2,
+     "unit": "cups",
+     "unitLong": "cups",
+     "unitShort": "cups",
+     "aisle": "Produce",
+     "name": "baby spinach",
+     "original": "2 cups baby spinach",
+     "originalName": "baby spinach",
+     "meta": [],
+     "image": "https://img.spoonacular.com/ingredients_100x100/baby-spinach.jpg"
+    },
+    {
+     "id": 2047,
+     "amount": 4,
+     "unit": "servings",
+     "unitLong": "servings",
+     "unitShort": "servings",
+     "aisle": "Produce",
+     "name": "salt",
+     "original": "salt to taste",
+     "originalName": "salt",
+     "meta": [],
+     "image": "https://img.spoonacular.com/ingredients_100x100/salt.jpg"
+    }
+   ],
+   "usedIngredients": [],
+   "unusedIngredients": []
+  },
+  {
+   "vegetarian": false,
+   "vegan": false,
+   "glutenFree": true,
+   "dairyFree": false,
+   "veryHealthy": true,
+   "cheap": false,
+   "veryPopular": false,
+   "sustainable": false,
+   "lowFodmap": false,
+   "weightWatcherSmartPoints": 6,
+   "gaps": "no",
+   "preparationMinutes": null,
+   "cookingMinutes": null,
+   "aggregateLikes": 12,
+   "healthScore": 61,
+   "creditsText": "Foodista",
+   "sourceName": "Foodista",
+   "pricePerServing": 312.5,
+   "id": 640003,
+   "title": "Pork and White Bean Stew",
+   "readyInMinutes": 40,
+   "servings": 6,
+   "sourceUrl": "https://www.example-recipes.com/640003",
+   "image": "https://img.spoonacular.com/recipes/640003-312x231.jpg",
+   "imageType": "jpg",
+   "summary": "<b>Pork and White Bean Stew</b> is a <b>healthy</b> recipe.",
+   "cuisines": [
+    "European"
+   ],
+   "dishTypes": [
+    "lunch",
+    "main course",
+    "main dish",
+    "dinner"
+   ],
+   "diets": [],
+   "occasions": [],
+   "spoonacularSourceUrl": "https://spoonacular.com/640003",
+   "usedIngredientCount": 0,
+   "missedIngredientCount": 4,
+   "likes": 0,
+   "analyzedInstructions": [
+    {
+     "name": "",
+     "steps": [
+      {
+       "number": 1,
+       "step": "Brown the pork.",
+       "ingredients": [],
+       "equipment": []
+      },
+      {
+       "number": 2,
+       "step": "Add the onion, beans and broth and simmer for 30 minutes.",
+       "ingredients": [],
+       "equipment": []
+      }
+     ]
+    }
+   ],
+   "nutrition": {
+    "nutrients": [
+     {
+      "name": "Calories",
+      "amount": 420,
+      "unit": "kcal"
+     },
+     {
+      "name": "Fat",
+      "amount": 16,
+      "unit": "g"
+     },
+     {
+      "name": "Saturated Fat",
+      "amount": 5,
+      "unit": "g"
+     },
+     {
+      "name": "Carbohydrates",
+      "amount": 30,
+      "unit": "g"
+     },
+     {
+      "name": "Fiber",
+      "amount": 9,
+      "unit": "g"
+     },
+     {
+      "name": "Sugar",
+      "amount": 3.1,
+      "unit": "g"
+     },
+     {
+      "name": "Protein",
+      "amount": 36,
+      "unit": "g"
+     },
+     {
+      "name": "Sodium",
+      "amount": 420,
+      "unit": "mg"
+     }
+    ],
+    "properties": [],
+    "flavonoids": [],
+    "ingredients": [],
+    "caloricBreakdown": {
+     "percentProtein": 30,
+     "percentFat": 40,
+     "percentCarbs": 30
+    },
+    "weightPerServing": {
+     "amount": 350,
+     "unit": "g"
+    }
+   },
+   "missedIngredients": [
+    {
+     "id": 10010219,
+     "amount": 600,
+     "unit": "g",
+     "unitLong": "g",
+     "unitShort": "g",
+     "aisle": "Produce",
+     "name": "pork shoulder",
+     "original": "600 g pork shoulder, cubed",
+     "originalName": "pork shoulder",
+     "meta": [],
+     "image": "https://img.spoonacular.com/ingredients_100x100/pork-shoulder.jpg"
+    },
+    {
+     "id": 16051,
+     "amount": 2,
+     "unit": "cans",
+     "unitLong": "cans",
+     "unitShort": "cans",
+     "aisle": "Produce",
+     "name": "white beans",
+     "original": "2 cans white beans, drained",
+     "originalName": "white beans",
+     "meta": [],
+     "image": "https://img.spoonacular.com/ingredients_100x100/white-beans.jpg"
+    },
+    {
+     "id": 11282,
+     "amount": 1,
+     "unit": "",
+     "unitLong": "",
+     "unitShort": "",
+     "aisle": "Produce",
+     "name": "onion",
+     "original": "1 onion, chopped",
+     "originalName": "onion",
+     "meta": [],
+     "image": "https://img.spoonacular.com/ingredients_100x100/onion.jpg"
+    },
+    {
+     "id": 6194,
+     "amount": 2,
+     "unit": "cups",
+     "unitLong": "cups",
+     "unitShort": "cups",
+     "aisle": "Produce",
+     "name": "chicken broth",
+     "original": "2 cups chicken broth",
+     "originalName": "chicken broth",
+     "meta": [],
+     "image": "https://img.spoonacular.com/ingredients_100x100/chicken-broth.jpg"
+    }
+   ],
+   "usedIngredients": [],
+   "unusedIngredients": []
+  },
+  {
+   "vegetarian": false,
+   "vegan": false,
+   "glutenFree": true,
+   "dairyFree": false,
+   "veryHealthy": true,
+   "cheap": false,
+   "veryPopular": false,
+   "sustainable": false,
+   "lowFodmap": false,
+   "weightWatcherSmartPoints": 6,
+   "gaps": "no",
+   "preparationMinutes": null,
+   "cookingMinutes": null,
+   "aggregateLikes": 12,
+   "healthScore": 61,
+   "creditsText": "Foodista",
+   "sourceName": "Foodista",
+   "pricePerServing": 312.5,
+   "id": 640004,
+   "title": "Slow Roasted Cod with Tomatoes",
+   "readyInMinutes": 75,
+   "servings": 4,
+   "sourceUrl": "https://www.example-recipes.com/640004",
+   "image": "https://img.spoonacular.com/recipes/640004-312x231.jpg",
+   "imageType": "jpg",
+   "summary": "<b>Slow Roasted Cod with Tomatoes</b> is a <b>healthy</b> recipe.",
+   "cuisines": [
+    "Mediterranean"
+   ],
+   "dishTypes": [
+    "lunch",
+    "main course",
+    "dinner"
+   ],
+   "diets": [],
+   "occasions": [],
+   "spoonacularSourceUrl": "https://spoonacular.com/640004",
+   "usedIngredientCount": 0,
+   "missedIngredientCount": 3,
+   "likes": 0,
+   "analyzedInstructions": [
+    {
+     "name": "",
+     "steps": [
+      {
+       "number": 1,
+       "step": "Roast the cod and tomatoes at 140 °C for an hour.",
+       "ingredients": [],
+       "equipment": []
+      }
+     ]
+    }
+   ],
+   "nutrition": {
+    "nutrients": [
+     {
+      "name": "Calories",
+      "amount": 260,
+      "unit": "kcal"
+     },
+     {
+      "name": "Fat",
+      "amount": 11,
+      "unit": "g"
+     },
+     {
+      "name": "Saturated Fat",
+      "amount": 1.6,
+      "unit": "g"
+     },
+     {
+      "name": "Carbohydrates",
+      "amount": 6,
+      "unit": "g"
+     },
+     {
+      "name": "Fiber",
+      "amount": 2,
+      "unit": "g"
+     },
+     {
+      "name": "Sugar",
+      "amount": 3.1,
+      "unit": "g"
+     },
+     {
+      "name": "Protein",
+      "amount": 32,
+      "unit": "g"
+     },
+     {
+      "name": "Sodium",
+      "amount": 420,
+      "unit": "mg"
+     }
+    ],
+    "properties": [],
+    "flavonoids": [],
+    "ingredients": [],
+    "caloricBreakdown": {
+     "percentProtein": 30,
+     "percentFat": 40,
+     "percentCarbs": 30
+    },
+    "weightPerServing": {
+     "amount": 350,
+     "unit": "g"
+    }
+   },
+   "missedIngredients": [
+    {
+     "id": 15015,
+     "amount": 4,
+     "unit": "",
+     "unitLong": "",
+     "unitShort": "",
+     "aisle": "Produce",
+     "name": "cod fillets",
+     "original": "4 cod fillets",
+     "originalName": "cod fillets",
+     "meta": [],
+     "image": "https://img.spoonacular.com/ingredients_100x100/cod-fillets.jpg"
+    },
+    {
+     "id": 10311529,
+     "amount": 2,
+     "unit": "cups",
+     "unitLong": "cups",
+     "unitShort": "cups",
+     "aisle": "Produce",
+     "name": "cherry tomatoes",
+     "original": "2 cups cherry tomatoes",
+     "originalName": "cherry tomatoes",
+     "meta": [],
+     "image": "https://img.spoonacular.com/ingredients_100x100/cherry-tomatoes.jpg"
+    },
+    {
+     "id": 4053,
+     "amount": 3,
+     "unit": "tablespoons",
+     "unitLong": "tablespoons",
+     "unitShort": "tablespoons",
+     "aisle": "Produce",
+     "name": "olive oil",
+     "original": "3 tablespoons olive oil",
+     "originalName": "olive oil",
+     "meta": [],
+     "image": "https://img.spoonacular.com/ingredients_100x100/olive-oil.jpg"
+    }
+   ],
+   "usedIngredients": [],
+   "unusedIngredients": []
+  },
+  {
+   "vegetarian": false,
+   "vegan": false,
+   "glutenFree": true,
+   "dairyFree": false,
+   "veryHealthy": true,
+   "cheap": false,
+   "veryPopular": false,
+   "sustainable": false,
+   "lowFodmap": false,
+   "weightWatcherSmartPoints": 6,
+   "gaps": "no",
+   "preparationMinutes": null,
+   "cookingMinutes": null,
+   "aggregateLikes": 12,
+   "healthScore": 61,
+   "creditsText": "Foodista",
+   "sourceName": "Foodista",
+   "pricePerServing": 312.5,
+   "id": 640005,
+   "title": "Chocolate Avocado Mousse",
+   "readyInMinutes": 10,
+   "servings": 4,
+   "sourceUrl": "https://www.example-recipes.com/640005",
+   "image": "https://img.spoonacular.com/recipes/640005-312x231.jpg",
+   "imageType": "jpg",
+   "summary": "<b>Chocolate Avocado Mousse</b> is a <b>healthy</b> recipe.",
+   "cuisines": [],
+   "dishTypes": [
+    "dessert"
+   ],
+   "diets": [],
+   "occasions": [],
+   "spoonacularSourceUrl": "https://spoonacular.com/640005",
+   "usedIngredientCount": 0,
+   "missedIngredientCount": 4,
+   "likes": 0,
+   "analyzedInstructions": [
+    {
+     "name": "",
+     "steps": [
+      {
+       "number": 1,
+       "step": "Blend everything until smooth and chill.",
+       "ingredients": [],
+       "equipment": []
+      }
+     ]
+    }
+   ],
+   "nutrition": {
+    "nutrients": [
+     {
+      "name": "Calories",
+      "amount": 240,
+      "unit": "kcal"
+     },
+     {
+      "name": "Fat",
+      "amount": 15,
+      "unit": "g"
+     },
+     {
+      "name": "Saturated Fat",
+      "amount": 3,
+      "unit": "g"
+     },
+     {
+      "name": "Carbohydrates",
+      "amount": 28,
+      "unit": "g"
+     },
+     {
+      "name": "Fiber",
+      "amount": 8,
+      "unit": "g"
+     },
+     {
+      "name": "Sugar",
+      "amount": 3.1,
+      "unit": "g"
+     },
+     {
+      "name": "Protein",
+      "amount": 4,
+      "unit": "g"
+     },
+     {
+      "name": "Sodium",
+      "amount": 420,
+      "unit": "mg"
+     }
+    ],
+    "properties": [],
+    "flavonoids": [],
+    "ingredients": [],
+    "caloricBreakdown": {
+     "percentProtein": 30,
+     "percentFat": 40,
+     "percentCarbs": 30
+    },
+    "weightPerServing": {
+     "amount": 350,
+     "unit": "g"
+    }
+   },
+   "missedIngredients": [
+    {
+     "id": 9037,
+     "amount": 2,
+     "unit": "",
+     "unitLong": "",
+     "unitShort": "",
+     "aisle": "Produce",
+     "name": "avocados",
+     "original": "2 ripe avocados",
+     "originalName": "avocados",
+     "meta": [],
+     "image": "https://img.spoonacular.com/ingredients_100x100/avocados.jpg"
+    },
+    {
+     "id": 19165,
+     "amount": 0.25,
+     "unit": "cup",
+     "unitLong": "cup",
+     "unitShort": "cup",
+     "aisle": "Produce",
+     "name": "cocoa powder",
+     "original": "1/4 cup cocoa powder",
+     "originalName": "cocoa powder",
+     "meta": [],
+     "image": "https://img.spoonacular.com/ingredients_100x100/cocoa-powder.jpg"
+    },
+    {
+     "id": 19296,
+     "amount": 3,
+     "unit": "tablespoons",
+     "unitLong": "tablespoons",
+     "unitShort": "tablespoons",
+     "aisle": "Produce",
+     "name": "honey",
+     "original": "3 tablespoons honey",
+     "originalName": "honey",
+     "meta": [],
+     "image": "https://img.spoonacular.com/ingredients_100x100/honey.jpg"
+    },
+    {
+     "id": 1001,
+     "amount": 1,
+     "unit": "",
+     "unitLong": "",
+     "unitShort": "",
+     "aisle": "Produce",
+     "name": "egg",
+     "original": "1 egg",
+     "originalName": "egg",
+     "meta": [],
+     "image": "https://img.spoonacular.com/ingredients_100x100/egg.jpg"
+    }
+   ],
+   "usedIngredients": [],
+   "unusedIngredients": []
+  }
+ ],
+ "offset": 0,
+ "number": 10,
+ "totalResults": 12
+}

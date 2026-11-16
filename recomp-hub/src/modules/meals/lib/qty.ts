@@ -67,6 +67,7 @@ function prepText(ing: Ing, lang: Lang, g: 'm' | 'f', plural: boolean): string {
 
 /** One ingredient line, for `factor` × the recipe's servings. */
 export function ingText(ing: Ing, food: FoodName, lang: Lang, factor = 1): string {
+  if (ing.raw != null) return ing.raw;
   const names = lang === 'en' ? food.en : food.pt;
   const massPl = lang === 'en' ? food.mass === 'pl' : food.ptMass === 'pl';
   const mass = names[massPl ? 1 : 0];

@@ -20,9 +20,11 @@
     ['library', 'Library', 'library'],
     ['plan', 'Plan v7', 'book'],
     ['favs', 'Favourites', 'star'],
+    ['mine', 'Your recipes', 'edit'],
+    ['discover', 'Discover', 'search'],
     ['shop', 'Shopping', 'shop'],
   ];
-  const mlCur = $derived(ml.view === 'recipe' ? ml.from : ml.view === 'credits' ? 'library' : ml.view === 'swap' ? 'week' : ml.view);
+  const mlCur = $derived(ml.view === 'recipe' ? ml.from : ml.view === 'credits' ? 'library' : ml.view === 'swap' ? 'week' : ml.view === 'edit' || ml.view === 'link' ? 'mine' : ml.view);
   function goMl(v: MlView) {
     if (ui.route.view !== 'meals') ui.go('meals');
     ml.go(v);

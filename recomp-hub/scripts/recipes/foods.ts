@@ -9,6 +9,7 @@
 //  - the TheMealDB ingredient names that mean it.
 
 import type { FoodWeights } from './measure.ts';
+import { foodForIn } from '../../src/modules/meals/lib/foodtable.ts';
 
 export type Kind =
   | 'milk' | 'cream' | 'sour-cream' | 'butter' | 'ghee' | 'yoghurt' | 'hard-cheese' | 'soft-cheese' | 'feta' | 'mozzarella' | 'cream-cheese' | 'light-cheese'
@@ -324,22 +325,35 @@ export const FOODS: Food[] = [
   f('allspice', 'ground allspice|ground allspice', 'pimenta-da-jamaica em pó|pimenta-da-jamaica em pó', 171315, { g: 'f', a: ['allspice', 'ground allspice'] }),
   f('nutmeg', 'ground nutmeg|ground nutmeg', 'noz-moscada|noz-moscada', 171326, { g: 'f', a: ['nutmeg', 'ground nutmeg'] }),
   f('five-spice', 'Chinese five-spice powder|Chinese five-spice powder', 'cinco especiarias chinesas|cinco especiarias chinesas', 171320, { g: 'f', ptMass: 'pl', proxy: 'ground cinnamon (a spice blend; half a teaspoon: negligible)', a: ['chinese five spice powder', 'five spice'] }),
+  // ---------------------------------------------------------------- Plan v7's own foods, for your own recipes and Discover (Phase 6)
+  // (named as blocks.ts › PLAN_FOODS names them, so the shopping list reads the same)
+  f('turkey-breast', 'turkey breast|turkey breasts', 'peito de peru|peitos de peru', 171098, { protein: 'poultry', w: { pieceG: 300 }, a: ['turkey breast', 'turkey breasts', 'turkey breast steaks', 'turkey steaks', 'turkey'] }),
+  f('mackerel', 'mackerel fillet|mackerel fillets', 'filete de cavala|filetes de cavala', 175119, { mass: 'pl', ptMass: 'pl', protein: 'fish', w: { pieceG: 110 }, a: ['mackerel', 'mackerel fillets', 'mackerel fillet', 'fresh mackerel'] }),
+  f('horse-mackerel', 'horse mackerel (carapau)|horse mackerel (carapau)', 'carapau|carapaus', 173673, { ptMass: 'pl', proxy: 'Spanish mackerel, raw (USDA has no horse mackerel; a lean mackerel)', protein: 'fish', w: { pieceG: 150 }, yield: 0.6, a: ['horse mackerel', 'scad'] }),
+  f('octopus', 'octopus|octopus', 'polvo|polvo', 174218, { protein: 'seafood', a: ['octopus', 'frozen octopus'] }),
+  f('egg-whites', 'liquid egg whites|liquid egg whites', 'claras pasteurizadas|claras pasteurizadas', 172183, { g: 'f', mass: 'pl', ptMass: 'pl', protein: 'eggs', w: { pieceG: 33, density: 1.03 }, liquid: true, a: ['egg whites', 'egg white', 'liquid egg whites'] }),
+  f('cottage-cheese', 'cottage cheese|cottage cheese', 'queijo cottage|queijo cottage', 172182, { kind: ['light-cheese'], w: { packG: 200 }, a: ['cottage cheese', 'low fat cottage cheese'] }),
+  f('edamame', 'frozen edamame|frozen edamame', 'edamame congelado|edamame congelado', 168410, { protein: 'pulses', a: ['edamame', 'edamame beans', 'soybeans'] }),
+  f('black-eyed-beans', 'cooked black-eyed beans|cooked black-eyed beans', 'feijão-frade cozido|feijão-frade cozido', 173759, { mass: 'pl', protein: 'pulses', drainedCan: 240, a: ['black-eyed beans', 'black eyed beans', 'black-eyed peas', 'black eyed peas'] }),
+  f('oats', 'rolled oats|rolled oats', 'flocos de aveia|flocos de aveia', 173904, { mass: 'pl', ptMass: 'pl', a: ['oats', 'rolled oats', 'porridge oats', 'oatmeal'] }),
+  f('rye-bread', 'rye bread|rye bread', 'pão de centeio|pão de centeio', 172684, { a: ['rye bread'] }),
+  f('apple', 'apple|apples', 'maçã|maçãs', 171688, { g: 'f', a: ['apple', 'apples'] }),
+  f('orange', 'orange|oranges', 'laranja|laranjas', 169097, { g: 'f', w: { juiceG: 85, zestG: 6 }, a: ['orange', 'oranges'] }),
+  f('banana', 'banana|bananas', 'banana|bananas', 173944, { g: 'f', a: ['banana', 'bananas'] }),
+  f('kiwi', 'kiwi|kiwis', 'kiwi|kiwis', 168153, { w: { pieceG: 75 }, a: ['kiwi', 'kiwis', 'kiwi fruit'] }),
+  f('pear', 'pear|pears', 'pera|peras', 167776, { g: 'f', w: { pieceG: 178 }, a: ['pear', 'pears'] }),
+  f('berries', 'frozen mixed berries|frozen mixed berries', 'frutos vermelhos congelados|frutos vermelhos congelados', 167762, { mass: 'pl', ptMass: 'pl', proxy: 'strawberries, raw', a: ['berries', 'mixed berries', 'strawberries', 'blueberries', 'raspberries'] }),
+  f('broccoli', 'broccoli|broccoli', 'brócolos|brócolos', 170379, { ptMass: 'pl', w: { pieceG: 300 }, a: ['broccoli', 'broccoli florets', 'tenderstem broccoli'] }),
+  f('cauliflower', 'cauliflower|cauliflower', 'couve-flor|couve-flor', 169986, { g: 'f', a: ['cauliflower', 'cauliflower florets'] }),
+  f('grelos', 'turnip greens (grelos) or broccoli|turnip greens (grelos) or broccoli', 'grelos ou brócolos|grelos ou brócolos', 170061, { mass: 'pl', ptMass: 'pl', a: ['turnip greens', 'grelos'] }),
+  f('salad-leaves', 'lettuce or rocket|lettuce or rocket', 'alface ou rúcula|alface ou rúcula', 169249, { g: 'f', a: ['salad leaves', 'mixed salad leaves', 'rocket', 'arugula', 'mixed greens'] }),
+  f('chia', 'chia seeds|chia seeds', 'sementes de chia|sementes de chia', 170554, { g: 'f', mass: 'pl', ptMass: 'pl', a: ['chia seeds', 'chia'] }),
+  f('pumpkin-seeds', 'pumpkin seeds|pumpkin seeds', 'sementes de abóbora|sementes de abóbora', 170556, { g: 'f', mass: 'pl', ptMass: 'pl', a: ['pumpkin seeds'] }),
 ];
 
 export const FOOD: Record<string, Food> = Object.fromEntries(FOODS.map((x) => [x.key, x]));
 
-/** TheMealDB's ingredient name (+ its measure, for the ambiguous ones) → food key. */
+/** TheMealDB's ingredient name (+ its measure, for the ambiguous ones) → food key (the matcher the device uses too). */
 export function foodFor(name: string, measure = ''): string | null {
-  const n = name.toLowerCase().trim();
-  const m = measure.toLowerCase();
-  const spoon = /\b(tsp|teaspoons?|tbsp|tbs|tblsp|tablespoons?|pinch|sprinkling|sprinking)\b/.test(m) && !/chopped|handful|bunch|leaves/.test(m);
-  // the same word for a fresh herb and a ground spice: a teaspoon of it is the spice
-  if (n === 'coriander' && (spoon || /ground/.test(m))) return 'coriander-ground';
-  if (n === 'ginger' && /\btsp|teaspoon|ground/.test(m) && !/shredded|grated|minced|chopped/.test(m)) return 'ginger-ground';
-  if (n === 'thyme' && /sprig|handful|bunch|fresh/.test(m)) return 'thyme';
-  if (n === 'red pepper' && spoon) return 'cayenne';
-  if (n === 'mint' && /\btsp\b|teaspoon/.test(m) && !/chopped/.test(m)) return 'dried-mint';
-  if (n === 'cumin' && /seed/.test(m)) return 'cumin-seeds';
-  for (const fd of FOODS) if (fd.aliases.includes(n)) return fd.key;
-  return null;
+  return foodForIn(FOODS, name, measure);
 }

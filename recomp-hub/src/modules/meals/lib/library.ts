@@ -1,9 +1,9 @@
 // The recipe library's search, filters and sorts, and what a recipe shows in each language.
 // Pure code (the recipes are passed in), so the tests run exactly what the app runs.
 
-import type { Lang, LibRecipe, Library, Protein, Rule } from './types.ts';
+import type { Lang, LibRecipe, Library, Protein, RecipeSrc, Rule } from './types.ts';
 import { ingText, scaleLine } from './qty.ts';
-import { CUISINES, MEALS, PROTEINS, RULES, TAGS } from './words.ts';
+import { CUISINES, MEALS, PROTEINS, RULES, SOURCES, TAGS } from './words.ts';
 
 export type Sort = 'name' | 'quick' | 'kcal' | 'protein' | 'ratio' | 'rating';
 export const SORTS: [Sort, string][] = [
@@ -26,8 +26,10 @@ export interface Filters {
   meal: string; // 'all' or a meal slot
   /** 'all', 'swapped' (the rules changed something), 'none' (fits as written), or one rule */
   swap: 'all' | 'swapped' | 'none' | Rule;
+  /** where it comes from: 'all', or Plan v7, TheMealDB, Spoonacular (saved from Discover), yours */
+  src: 'all' | RecipeSrc;
 }
-export const NO_FILTERS: Filters = { protein: 'all', time: 0, kcal: 0, prot: 0, cuisine: 'all', meal: 'all', swap: 'all' };
+export const NO_FILTERS: Filters = { protein: 'all', time: 0, kcal: 0, prot: 0, cuisine: 'all', meal: 'all', swap: 'all', src: 'all' };
 export const TIME_STEPS = [0, 20, 30, 45];
 export const KCAL_STEPS = [0, 400, 500, 600];
 export const PROT_STEPS = [0, 25, 35, 45];
@@ -39,6 +41,7 @@ export const tagName = (k: string, lang: Lang) => TAGS[k]?.[lang] ?? k;
 export const proteinName = (k: Protein, lang: Lang) => PROTEINS[k]?.[lang] ?? k;
 export const mealName = (k: keyof typeof MEALS, lang: Lang) => MEALS[k]?.[lang] ?? k;
 export const ruleName = (k: Rule, lang: Lang) => RULES[k]?.[lang] ?? k;
+export const sourceName = (k: RecipeSrc, lang: Lang) => SOURCES[k]?.[lang] ?? k;
 
 /** Lower case, no accents: "Camarão" and "camarao" match. */
 export const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -74,6 +77,7 @@ export function passes(r: LibRecipe, f: Filters): boolean {
   if (f.swap === 'swapped' && !r.swaps.length) return false;
   if (f.swap === 'none' && r.swaps.length) return false;
   if (f.swap !== 'all' && f.swap !== 'swapped' && f.swap !== 'none' && !r.swaps.some((s) => s.rule === f.swap)) return false;
+  if (f.src && f.src !== 'all' && r.src !== f.src) return false;
   return true;
 }
 
@@ -91,7 +95,7 @@ export function sortRecipes(list: LibRecipe[], sort: Sort, lang: Lang, ratings: 
 }
 
 export interface Query {
-  scope: 'library' | 'plan' | 'favs';
+  scope: 'library' | 'plan' | 'favs' | 'mine';
   query: string;
   filters: Filters;
   sort: Sort;
@@ -100,7 +104,7 @@ export interface Query {
   ratings?: Record<string, number>;
 }
 export function visible(lib: Library, q: Query): LibRecipe[] {
-  const inScope = lib.recipes.filter((r) => (q.scope === 'plan' ? r.src === 'v7' : q.scope === 'favs' ? q.favs.includes(r.id) : true));
+  const inScope = lib.recipes.filter((r) => (q.scope === 'plan' ? r.src === 'v7' : q.scope === 'favs' ? q.favs.includes(r.id) : q.scope === 'mine' ? r.src === 'own' || r.src === 'spoon' : true));
   return sortRecipes(inScope.filter((r) => passes(r, q.filters) && matches(lib, r, q.query, q.lang)), q.sort, q.lang, q.ratings);
 }
 

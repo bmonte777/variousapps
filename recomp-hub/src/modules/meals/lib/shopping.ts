@@ -40,9 +40,12 @@ export interface Contribution {
   q: number | null;
   u: DUnit;
   g: number;
+  /** a line of your own or a Discover recipe the food table doesn't know: bought as written */
+  raw?: string;
 }
 export interface ShopFood {
   f: string;
+  raw?: string;
   /** what to buy, in one unit (the unit every use shares, or grams) */
   q: number | null;
   u: DUnit;
@@ -73,7 +76,7 @@ function dishItems(lib: Library, kind: 'recipe' | 'block', id: string, servings:
 }
 function recipeItems(r: LibRecipe, servings: number): Contribution[] {
   const k = servings / r.serves;
-  if (r.ing) return lineItems(r.ing.map((i) => ({ f: i.f, q: i.q, u: i.u, g: i.g })), k);
+  if (r.ing) return lineItems(r.ing.map((i) => ({ f: i.f, q: i.q, u: i.u, g: i.g, ...(i.raw ? { raw: i.raw } : {}) })), k);
   return lineItems(V7_LINES[r.id] ?? [], k);
 }
 function itemContrib(lib: Library, it: Item, k: number): Contribution[] {
@@ -98,6 +101,7 @@ export function weekItems(w: WeekOut, lib: Library): Contribution[] {
 
 /** Adds up one food's uses: in their shared unit, or in grams when the units differ. */
 export function sumFood(f: string, cs: Contribution[]): ShopFood {
+  if (cs[0]?.raw) return { f, raw: cs[0].raw, q: null, u: 'taste', g: 0 };
   const real = cs.filter((c) => c.q != null && c.u !== 'taste');
   if (!real.length) return { f, q: null, u: 'taste', g: 0 };
   const units = new Set(real.map((c) => c.u));
@@ -131,7 +135,7 @@ export function foodName(lib: Pick<Library, 'foods'>, f: string): FoodName {
 
 /** One food of the list in the language: "480 g de grão-de-bico cozido", "3 garlic cloves", "salt, to taste". */
 export function foodLine(lib: Pick<Library, 'foods'>, s: ShopFood, lang: Lang): string {
-  return ingText({ f: s.f, q: s.q, u: s.u, g: s.g }, foodName(lib, s.f), lang);
+  return ingText({ f: s.f, q: s.q, u: s.u, g: s.g, ...(s.raw ? { raw: s.raw } : {}) }, foodName(lib, s.f), lang);
 }
 
 /** The plan item's product names, from its {…} markup: "{Cebola} 2 kg · {cebola roxa} 2" → "Cebola · cebola roxa". */

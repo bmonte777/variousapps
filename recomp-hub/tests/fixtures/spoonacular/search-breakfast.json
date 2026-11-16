@@ -1,0 +1,506 @@
+{
+ "results": [
+  {
+   "vegetarian": false,
+   "vegan": false,
+   "glutenFree": true,
+   "dairyFree": false,
+   "veryHealthy": true,
+   "cheap": false,
+   "veryPopular": false,
+   "sustainable": false,
+   "lowFodmap": false,
+   "weightWatcherSmartPoints": 6,
+   "gaps": "no",
+   "preparationMinutes": null,
+   "cookingMinutes": null,
+   "aggregateLikes": 12,
+   "healthScore": 61,
+   "creditsText": "Foodista",
+   "sourceName": "Foodista",
+   "pricePerServing": 312.5,
+   "id": 640101,
+   "title": "Spinach and Feta Egg Muffins",
+   "readyInMinutes": 30,
+   "servings": 6,
+   "sourceUrl": "https://www.example-recipes.com/640101",
+   "image": "https://img.spoonacular.com/recipes/640101-312x231.jpg",
+   "imageType": "jpg",
+   "summary": "<b>Spinach and Feta Egg Muffins</b> is a <b>healthy</b> recipe.",
+   "cuisines": [],
+   "dishTypes": [
+    "morning meal",
+    "brunch",
+    "breakfast"
+   ],
+   "diets": [],
+   "occasions": [],
+   "spoonacularSourceUrl": "https://spoonacular.com/640101",
+   "usedIngredientCount": 0,
+   "missedIngredientCount": 6,
+   "likes": 0,
+   "analyzedInstructions": [
+    {
+     "name": "",
+     "steps": [
+      {
+       "number": 1,
+       "step": "Heat the oven to 180 °C and oil a 12-hole muffin tin.",
+       "ingredients": [],
+       "equipment": []
+      },
+      {
+       "number": 2,
+       "step": "Whisk the eggs and milk, stir in the spinach, pepper and feta.",
+       "ingredients": [],
+       "equipment": []
+      },
+      {
+       "number": 3,
+       "step": "Fill the tin and bake for 20 minutes.",
+       "ingredients": [],
+       "equipment": []
+      }
+     ]
+    }
+   ],
+   "nutrition": {
+    "nutrients": [
+     {
+      "name": "Calories",
+      "amount": 150,
+      "unit": "kcal"
+     },
+     {
+      "name": "Fat",
+      "amount": 10,
+      "unit": "g"
+     },
+     {
+      "name": "Saturated Fat",
+      "amount": 4.6,
+      "unit": "g"
+     },
+     {
+      "name": "Carbohydrates",
+      "amount": 3,
+      "unit": "g"
+     },
+     {
+      "name": "Fiber",
+      "amount": 1,
+      "unit": "g"
+     },
+     {
+      "name": "Sugar",
+      "amount": 3.1,
+      "unit": "g"
+     },
+     {
+      "name": "Protein",
+      "amount": 11,
+      "unit": "g"
+     },
+     {
+      "name": "Sodium",
+      "amount": 420,
+      "unit": "mg"
+     }
+    ],
+    "properties": [],
+    "flavonoids": [],
+    "ingredients": [],
+    "caloricBreakdown": {
+     "percentProtein": 30,
+     "percentFat": 40,
+     "percentCarbs": 30
+    },
+    "weightPerServing": {
+     "amount": 350,
+     "unit": "g"
+    }
+   },
+   "missedIngredients": [
+    {
+     "id": 1123,
+     "amount": 8,
+     "unit": "large",
+     "unitLong": "large",
+     "unitShort": "large",
+     "aisle": "Produce",
+     "name": "eggs",
+     "original": "8 large eggs",
+     "originalName": "eggs",
+     "meta": [],
+     "image": "https://img.spoonacular.com/ingredients_100x100/eggs.jpg"
+    },
+    {
+     "id": 1077,
+     "amount": 0.25,
+     "unit": "cup",
+     "unitLong": "cup",
+     "unitShort": "cup",
+     "aisle": "Produce",
+     "name": "milk",
+     "original": "1/4 cup milk",
+     "originalName": "milk",
+     "meta": [],
+     "image": "https://img.spoonacular.com/ingredients_100x100/milk.jpg"
+    },
+    {
+     "id": 10011457,
+     "amount": 2,
+     "unit": "cups",
+     "unitLong": "cups",
+     "unitShort": "cups",
+     "aisle": "Produce",
+     "name": "baby spinach",
+     "original": "2 cups baby spinach, chopped",
+     "originalName": "baby spinach",
+     "meta": [],
+     "image": "https://img.spoonacular.com/ingredients_100x100/baby-spinach.jpg"
+    },
+    {
+     "id": 1019,
+     "amount": 0.5,
+     "unit": "cup",
+     "unitLong": "cup",
+     "unitShort": "cup",
+     "aisle": "Produce",
+     "name": "feta cheese",
+     "original": "1/2 cup crumbled feta cheese",
+     "originalName": "feta cheese",
+     "meta": [],
+     "image": "https://img.spoonacular.com/ingredients_100x100/feta-cheese.jpg"
+    },
+    {
+     "id": 10111821,
+     "amount": 1,
+     "unit": "",
+     "unitLong": "",
+     "unitShort": "",
+     "aisle": "Produce",
+     "name": "red bell pepper",
+     "original": "1 red bell pepper, diced",
+     "originalName": "red bell pepper",
+     "meta": [],
+     "image": "https://img.spoonacular.com/ingredients_100x100/red-bell-pepper.jpg"
+    },
+    {
+     "id": 1102047,
+     "amount": 6,
+     "unit": "servings",
+     "unitLong": "servings",
+     "unitShort": "servings",
+     "aisle": "Produce",
+     "name": "salt and pepper",
+     "original": "salt and pepper",
+     "originalName": "salt and pepper",
+     "meta": [],
+     "image": "https://img.spoonacular.com/ingredients_100x100/salt-and-pepper.jpg"
+    }
+   ],
+   "usedIngredients": [],
+   "unusedIngredients": []
+  },
+  {
+   "vegetarian": false,
+   "vegan": false,
+   "glutenFree": true,
+   "dairyFree": false,
+   "veryHealthy": true,
+   "cheap": false,
+   "veryPopular": false,
+   "sustainable": false,
+   "lowFodmap": false,
+   "weightWatcherSmartPoints": 6,
+   "gaps": "no",
+   "preparationMinutes": null,
+   "cookingMinutes": null,
+   "aggregateLikes": 12,
+   "healthScore": 61,
+   "creditsText": "Foodista",
+   "sourceName": "Foodista",
+   "pricePerServing": 312.5,
+   "id": 640102,
+   "title": "Overnight Oats with Berries",
+   "readyInMinutes": 10,
+   "servings": 2,
+   "sourceUrl": "https://www.example-recipes.com/640102",
+   "image": "https://img.spoonacular.com/recipes/640102-312x231.jpg",
+   "imageType": "jpg",
+   "summary": "<b>Overnight Oats with Berries</b> is a <b>healthy</b> recipe.",
+   "cuisines": [],
+   "dishTypes": [
+    "morning meal",
+    "brunch",
+    "breakfast"
+   ],
+   "diets": [],
+   "occasions": [],
+   "spoonacularSourceUrl": "https://spoonacular.com/640102",
+   "usedIngredientCount": 0,
+   "missedIngredientCount": 6,
+   "likes": 0,
+   "analyzedInstructions": [
+    {
+     "name": "",
+     "steps": [
+      {
+       "number": 1,
+       "step": "Stir everything together in two jars.",
+       "ingredients": [],
+       "equipment": []
+      },
+      {
+       "number": 2,
+       "step": "Leave in the fridge overnight.",
+       "ingredients": [],
+       "equipment": []
+      }
+     ]
+    }
+   ],
+   "nutrition": {
+    "nutrients": [
+     {
+      "name": "Calories",
+      "amount": 380,
+      "unit": "kcal"
+     },
+     {
+      "name": "Fat",
+      "amount": 11,
+      "unit": "g"
+     },
+     {
+      "name": "Saturated Fat",
+      "amount": 4.2,
+      "unit": "g"
+     },
+     {
+      "name": "Carbohydrates",
+      "amount": 52,
+      "unit": "g"
+     },
+     {
+      "name": "Fiber",
+      "amount": 8,
+      "unit": "g"
+     },
+     {
+      "name": "Sugar",
+      "amount": 3.1,
+      "unit": "g"
+     },
+     {
+      "name": "Protein",
+      "amount": 17,
+      "unit": "g"
+     },
+     {
+      "name": "Sodium",
+      "amount": 420,
+      "unit": "mg"
+     }
+    ],
+    "properties": [],
+    "flavonoids": [],
+    "ingredients": [],
+    "caloricBreakdown": {
+     "percentProtein": 30,
+     "percentFat": 40,
+     "percentCarbs": 30
+    },
+    "weightPerServing": {
+     "amount": 350,
+     "unit": "g"
+    }
+   },
+   "missedIngredients": [
+    {
+     "id": 8120,
+     "amount": 1,
+     "unit": "cup",
+     "unitLong": "cup",
+     "unitShort": "cup",
+     "aisle": "Produce",
+     "name": "rolled oats",
+     "original": "1 cup rolled oats",
+     "originalName": "rolled oats",
+     "meta": [],
+     "image": "https://img.spoonacular.com/ingredients_100x100/rolled-oats.jpg"
+    },
+    {
+     "id": 1077,
+     "amount": 1,
+     "unit": "cup",
+     "unitLong": "cup",
+     "unitShort": "cup",
+     "aisle": "Produce",
+     "name": "milk",
+     "original": "1 cup milk",
+     "originalName": "milk",
+     "meta": [],
+     "image": "https://img.spoonacular.com/ingredients_100x100/milk.jpg"
+    },
+    {
+     "id": 1256,
+     "amount": 0.5,
+     "unit": "cup",
+     "unitLong": "cup",
+     "unitShort": "cup",
+     "aisle": "Produce",
+     "name": "greek yogurt",
+     "original": "1/2 cup plain greek yogurt",
+     "originalName": "greek yogurt",
+     "meta": [],
+     "image": "https://img.spoonacular.com/ingredients_100x100/greek-yogurt.jpg"
+    },
+    {
+     "id": 12006,
+     "amount": 1,
+     "unit": "tablespoon",
+     "unitLong": "tablespoon",
+     "unitShort": "tablespoon",
+     "aisle": "Produce",
+     "name": "chia seeds",
+     "original": "1 tablespoon chia seeds",
+     "originalName": "chia seeds",
+     "meta": [],
+     "image": "https://img.spoonacular.com/ingredients_100x100/chia-seeds.jpg"
+    },
+    {
+     "id": 9054,
+     "amount": 1,
+     "unit": "cup",
+     "unitLong": "cup",
+     "unitShort": "cup",
+     "aisle": "Produce",
+     "name": "mixed berries",
+     "original": "1 cup mixed berries",
+     "originalName": "mixed berries",
+     "meta": [],
+     "image": "https://img.spoonacular.com/ingredients_100x100/mixed-berries.jpg"
+    },
+    {
+     "id": 19296,
+     "amount": 1,
+     "unit": "teaspoon",
+     "unitLong": "teaspoon",
+     "unitShort": "teaspoon",
+     "aisle": "Produce",
+     "name": "honey",
+     "original": "1 teaspoon honey",
+     "originalName": "honey",
+     "meta": [],
+     "image": "https://img.spoonacular.com/ingredients_100x100/honey.jpg"
+    }
+   ],
+   "usedIngredients": [],
+   "unusedIngredients": []
+  },
+  {
+   "vegetarian": false,
+   "vegan": false,
+   "glutenFree": true,
+   "dairyFree": false,
+   "veryHealthy": true,
+   "cheap": false,
+   "veryPopular": false,
+   "sustainable": false,
+   "lowFodmap": false,
+   "weightWatcherSmartPoints": 6,
+   "gaps": "no",
+   "preparationMinutes": null,
+   "cookingMinutes": null,
+   "aggregateLikes": 12,
+   "healthScore": 61,
+   "creditsText": "Foodista",
+   "sourceName": "Foodista",
+   "pricePerServing": 312.5,
+   "id": 640103,
+   "title": "Smoked Salmon Scramble",
+   "readyInMinutes": 15,
+   "servings": 2,
+   "sourceUrl": "https://www.example-recipes.com/640103",
+   "image": "https://img.spoonacular.com/recipes/640103-312x231.jpg",
+   "imageType": "jpg",
+   "summary": "<b>Smoked Salmon Scramble</b> is a <b>healthy</b> recipe.",
+   "cuisines": [],
+   "dishTypes": [
+    "breakfast",
+    "brunch"
+   ],
+   "diets": [],
+   "occasions": [],
+   "spoonacularSourceUrl": "https://spoonacular.com/640103",
+   "usedIngredientCount": 0,
+   "missedIngredientCount": 0,
+   "likes": 0,
+   "analyzedInstructions": [],
+   "nutrition": {
+    "nutrients": [
+     {
+      "name": "Calories",
+      "amount": 320,
+      "unit": "kcal"
+     },
+     {
+      "name": "Fat",
+      "amount": 22,
+      "unit": "g"
+     },
+     {
+      "name": "Saturated Fat",
+      "amount": 6,
+      "unit": "g"
+     },
+     {
+      "name": "Carbohydrates",
+      "amount": 4,
+      "unit": "g"
+     },
+     {
+      "name": "Fiber",
+      "amount": 1,
+      "unit": "g"
+     },
+     {
+      "name": "Sugar",
+      "amount": 3.1,
+      "unit": "g"
+     },
+     {
+      "name": "Protein",
+      "amount": 26,
+      "unit": "g"
+     },
+     {
+      "name": "Sodium",
+      "amount": 420,
+      "unit": "mg"
+     }
+    ],
+    "properties": [],
+    "flavonoids": [],
+    "ingredients": [],
+    "caloricBreakdown": {
+     "percentProtein": 30,
+     "percentFat": 40,
+     "percentCarbs": 30
+    },
+    "weightPerServing": {
+     "amount": 350,
+     "unit": "g"
+    }
+   },
+   "usedIngredients": [],
+   "unusedIngredients": [],
+   "missedIngredients": []
+  }
+ ],
+ "offset": 0,
+ "number": 10,
+ "totalResults": 10
+}

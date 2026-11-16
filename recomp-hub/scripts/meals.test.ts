@@ -210,7 +210,7 @@ await test('Nutrition per 100 g is USDA’s own (and Open Food Facts’ median),
   assert.equal(kcalOf({ kcal: 0, p: 10, c: 10, f: 10, fib: 5, sat: 0, alc: 2 }), 40 + 40 + 90 + 10 + 14);
 });
 await test('Every food in the table has its nutrition in the snapshot and its own Portuguese name', () => {
-  const SAME = new Set(['courgette', 'courgettes', 'quinoa', 'pak choi', 'jalapeño', 'jalapeños', 'ghee', 'garam masala', 'tahini (pasta de sésamo)', 'mozzarella light', 'gruyère', 'Gruyère']);
+  const SAME = new Set(['courgette', 'courgettes', 'quinoa', 'pak choi', 'jalapeño', 'jalapeños', 'ghee', 'garam masala', 'tahini (pasta de sésamo)', 'mozzarella light', 'gruyère', 'Gruyère', 'banana', 'kiwi']);
   for (const fd of FOODS) {
     if ('usda' in fd.src) assert.ok(SRC.usda[String(fd.src.usda)], `${fd.key}: USDA ${fd.src.usda}`);
     assert.ok(fd.pt[0] && fd.pt[1] && fd.en[0] && fd.en[1], fd.key);
@@ -373,9 +373,10 @@ await test('Portuguese ingredient lines agree in gender and number ("2 cebolas, 
 const files = (dir: string): string[] => readdirSync(dir).flatMap((n) => (statSync(join(dir, n)).isDirectory() ? files(join(dir, n)) : [join(dir, n)]));
 const mlFiles = files(join(root, 'src/modules/meals')).filter((p) => /\.(ts|svelte)$/.test(p));
 const literals = new Set<string>();
-for (const f of mlFiles) for (const m of readFileSync(f, 'utf8').matchAll(/\bL\(\s*'((?:\\.|[^'\\])*)'/g)) literals.add(m[1].replace(/\\'/g, "'"));
+// L('…') on the screens, and Ph('…') for phrases picked from a list and shown through L() later (reasons, messages)
+for (const f of mlFiles) for (const m of readFileSync(f, 'utf8').matchAll(/\b(?:L|Ph)\(\s*'((?:\\.|[^'\\])*)'/g)) literals.add(m[1].replace(/\\'/g, "'"));
 const sub = read('src/ui/SubNav.svelte');
-for (const m of sub.matchAll(/\['(?:week|library|plan|favs|shop)', '([^']+)', '[\w-]+'\]/g)) literals.add(m[1]);
+for (const m of sub.matchAll(/\['(?:week|library|plan|favs|mine|discover|shop)', '([^']+)', '[\w-]+'\]/g)) literals.add(m[1]);
 if (sub.includes("L('Meals screens')")) literals.add('Meals screens');
 const lists = new Set<string>([...SORTS.map((s) => s[1]), ...[...read('src/modules/meals/ui/views/Library.svelte').matchAll(/\['[\w-]+', '([^']+)'\]/g)].map((m) => m[1])]);
 await test('Every phrase on the Meals screens has Portuguese', () => {
@@ -400,7 +401,8 @@ await test('Vocabularies: every cuisine, tag, prep word, protein and meal a reci
   for (const t of used.tag) assert.ok(TAGS[t]?.en && TAGS[t]?.pt, `tag ${t}`);
   for (const p of used.prep) assert.ok(PREP[p], `prep ${p}`);
   for (const d of [CUISINES, TAGS, RULES, MEALS, PROTEINS]) for (const [k, v] of Object.entries(d)) assert.ok(v.en && v.pt && (v.en !== v.pt || ['Tofu'].includes(v.en)), k);
-  assert.deepEqual(Object.keys(CUISINES).filter((c) => !used.cuisine.has(c)).length <= 3, true, 'at most a few cuisines waiting for Phase 4b');
+  // 'world' ("Other") is for Discover and your own recipes, whose cuisine the library has no name for
+  assert.deepEqual(Object.keys(CUISINES).filter((c) => !used.cuisine.has(c) && c !== 'world').length <= 3, true, 'at most a few cuisines waiting for Phase 4b');
 });
 
 // ---------------------------------------------------------------- 6. browsing

@@ -3,7 +3,7 @@ name: Recomp Hub — Refresh recipe library
 # Run by hand (Actions › "Recomp Hub — Refresh recipe library" › Run workflow). Downloads TheMealDB,
 # USDA FoodData Central (bulk files) and Open Food Facts — none needs a key — applies the food rules,
 # works out the nutrition, fetches the small photos, runs the tests and commits the result
-# (recomp-hub/src/modules/meals/data/recipes.json, public/meals/img, scripts/recipes/cache and the
+# (recomp-hub/src/modules/meals/data/recipes.json and foods.json — the food table the app uses for Discover and your own recipes —, public/meals/img, scripts/recipes/cache and the
 # report). Then it starts the app build. The normal app build never calls these sites.
 
 on:

@@ -150,6 +150,22 @@ class WeekStore {
     for (const d of st.plan.days) for (const sl of d.slots) if (sl.main && sl.key !== key) keep[sl.key] = { kind: sl.main.kind, id: sl.main.id };
     this.run(ws, swapIn(st, key, pick), keep);
   }
+  /**
+   * One of your own (or saved Discover) recipes changed or was deleted: the weeks from this one on
+   * that plan it are fitted again — every other meal stays; a deleted dish gives its slots new ones.
+   */
+  recipeChanged(id: string, removed: boolean) {
+    const tw = this.thisWeek();
+    for (const [ws, st] of Object.entries(this.s.weeks)) {
+      if (ws < tw || !st.plan) continue;
+      const slots = st.plan.days.flatMap((d) => d.slots).filter((sl) => sl.main?.kind === 'recipe' && sl.main.id === id);
+      if (!slots.length) continue;
+      const keep: Record<string, PickRef> = {};
+      for (const d of st.plan.days) for (const sl of d.slots) if (sl.main && !(removed && sl.main.id === id)) keep[sl.key] = { kind: sl.main.kind, id: sl.main.id };
+      const locks = removed ? Object.fromEntries(Object.entries(st.locks).filter(([, p]) => p.id !== id)) : st.locks;
+      this.run(ws, { ...st, locks }, keep);
+    }
+  }
   setTheme(ws: string, t: ThemeChoice) {
     const st = this.s.weeks[ws] ?? newWeek(ws);
     // a new theme draws the week again; your locks stay

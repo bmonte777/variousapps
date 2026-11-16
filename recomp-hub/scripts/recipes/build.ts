@@ -4,20 +4,22 @@
 //   → nutrition per serving from USDA SR Legacy / Open Food Facts
 //   → English + Portuguese from the curated texts (curation/*.ts)
 //   + the 19 Plan v7 recipes (src/modules/recomp/lib/plandata.ts + src/i18n/pt-recomp.ts), as they are
-//   → src/modules/meals/data/recipes.json and scripts/recipes/report.md.
+//   → src/modules/meals/data/recipes.json and scripts/recipes/report.md,
+//   and the ingredient table for the device (Discover, your own recipes) → src/modules/meals/data/foods.json.
 // Usage: node --experimental-strip-types scripts/recipes/build.ts [--dump id,id…]
 
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FOOD, FOODS, foodFor, type Food, type Nutr } from './foods.ts';
-import { grams, parseMeasure, usdaWeights, type FoodWeights, type Measure } from './measure.ts';
+import { parseMeasure, usdaWeights, type FoodWeights } from './measure.ts';
 import { guessMinutes, judge, proteinOf, type Verdict } from './rules.ts';
 import { CURATED } from './curation/index.ts';
 import type { Curated, IngFix } from './curation/types.ts';
 import { MENU, RECIPES } from '../../src/modules/recomp/lib/plandata.ts';
 import { PT_RECIPES } from '../../src/i18n/pt-recomp.ts';
-import type { DUnit, FoodName, Ing, LibRecipe, Library, Macros, MealSlot, Protein } from '../../src/modules/meals/lib/types.ts';
+import type { FoodName, Ing, LibRecipe, Library, Macros, MealSlot, Protein } from '../../src/modules/meals/lib/types.ts';
+import { breaksRules, gramsFor, kcalOf, macrosIn, makeLineIn, nameOf, proteinsIn, swapsIn, tableOf, type FoodsFile, type Line, type Table, type TFood } from '../../src/modules/meals/lib/foodtable.ts';
 import { ingText } from '../../src/modules/meals/lib/qty.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -64,153 +66,45 @@ export function weightsOf(fd: Food, src: Sources): FoodWeights {
   return w;
 }
 
-// ---------------------------------------------------------------- one ingredient line
-const fd0 = (k: string) => FOOD[k];
-const SPOON: Record<string, DUnit> = { tsp: 'tsp', tbsp: 'tbsp' };
-export interface Line extends Ing {
-  name: string; // TheMealDB's name ('' for added lines)
-  measure: string;
+// ---------------------------------------------------------------- the table the app ships
+/** One food as the app's table carries it (src/modules/meals/data/foods.json). */
+export function tfood(fd: Food, src: Sources): TFood {
+  const { from: _from, ...n } = per100(fd, src);
+  const o: TFood = { key: fd.key, en: fd.en, pt: fd.pt, g: fd.g, n: { kcal: n.kcal, p: n.p, f: n.f, c: n.c, fib: n.fib, sat: n.sat ?? 0 }, w: weightsOf(fd, src), aliases: fd.aliases };
+  if (fd.mass) o.mass = fd.mass;
+  if (fd.ptMass) o.ptMass = fd.ptMass;
+  if (fd.piece) o.piece = fd.piece;
+  if (fd.yield != null) o.yield = fd.yield;
+  if (fd.drainedCan != null) o.drainedCan = fd.drainedCan;
+  if (fd.liquid) o.liquid = true;
+  if (fd.alc != null) o.alc = fd.alc;
+  if (fd.kind?.length) o.kind = fd.kind;
+  if (fd.protein) o.protein = fd.protein;
+  return o;
 }
-/** TheMealDB name + measure (+ fix) → a structured line with its grams. */
-export function makeLine(name: string, measure: string, verdict: Verdict | null, fix: IngFix | undefined, src: Sources): Line | { error: string } {
-  const swap = verdict?.swaps.find((s) => s.from === name);
-  const origKey = fix?.food ?? foodFor(name, measure) ?? swap?.to ?? null;
-  if (!origKey) return { error: `no food in the table for "${name}"` };
-  const orig = FOOD[origKey];
-  if (!orig) return { error: `unknown food key "${origKey}"` };
-  const m: Measure = parseMeasure(measure, name);
-  const key = swap && !fix?.food ? swap.to : origKey;
-  const fd = FOOD[key];
-  if (!fd) return { error: `swap target "${key}" missing from the table` };
-  const ow = weightsOf(orig, src);
-  const w = weightsOf(fd, src);
-  const line: Line = { name, measure, f: key, q: null, u: 'taste', g: 0 };
-  // prep words that are part of the food's own name ("chopped tomatoes") are not prep
-  if (m.prep.length) line.prep = m.prep.filter((p) => p !== 'skinless' && p !== 'boneless' && !(fd0(origKey).en[0].includes(p) || (origKey === 'tomato-canned' && p === 'diced')));
-  if (m.part) line.part = m.part;
-  if (m.size) line.size = m.size;
-  if (swap) line.swap = { from: origKey, rule: swap.rule };
-  if (swap?.prep && swap.rule !== 'potato') line.prep = [...(line.prep || []).filter((p) => p !== 'chopped'), swap.prep];
+const tables = new WeakMap<Sources, Table>();
+/** The build's table: foods.ts with the snapshot's nutrition (the same as the app's foods.json). */
+export function tableFor(src: Sources): Table {
+  let t = tables.get(src);
+  if (!t) tables.set(src, (t = tableOf(FOODS.map((fd) => tfood(fd, src)))));
+  return t;
+}
+/** src/modules/meals/data/foods.json: the whole table, for Discover and your own recipes on the device. */
+export function foodsFile(src = loadSources()): FoodsFile {
+  return { version: 1, sources: { usda: cache('usda-sr.json').fetched, off: cache('off.json').fetched }, foods: tableFor(src).list };
+}
 
-  // amount and unit, as the line will read
-  let q = m.qty;
-  let u: DUnit = 'taste';
-  let gOrig = grams(m, ow); // grams of what TheMealDB lists
-  if (m.unit === 'can' && orig.drainedCan) gOrig = (m.qty ?? 1) * orig.drainedCan;
-  if (q == null || m.unit === 'taste') {
-    q = null;
-    u = 'taste';
-    gOrig = 0;
-  } else if (m.unit === 'g' || m.unit === 'kg' || m.unit === 'oz' || m.unit === 'lb' || m.unit === 'can' || m.unit === 'pack' || m.unit === 'knob' || m.unit === 'cm' || (m.unit === 'cup' && !fd.liquid)) {
-    u = 'g';
-    q = gOrig;
-  } else if (m.unit === 'ml' || m.unit === 'l' || m.unit === 'floz' || m.unit === 'pint' || m.unit === 'cup') {
-    u = fd.liquid ? 'ml' : 'g';
-    q = fd.liquid ? (gOrig ?? 0) / (ow.density ?? 1) : gOrig;
-  } else if (m.unit && SPOON[m.unit]) {
-    u = SPOON[m.unit];
-  } else if (m.unit === 'dsp') {
-    u = 'tsp';
-    q = q * 2;
-  } else if (m.unit === 'dash') {
-    u = 'tsp';
-    q = Math.max(0.5, q * 0.25);
-  } else if (m.unit === 'pinch' || m.unit === 'handful' || m.unit === 'bunch' || m.unit === 'slice') {
-    u = m.unit;
-  } else if (m.unit === 'sprig' || m.unit === 'leaf') {
-    u = fd.piece || /leaf|leaves/.test(fd.en[0]) ? 'piece' : m.unit;
-  } else if (m.unit === 'stalk' || m.unit === 'stick') {
-    u = fd.piece ? 'piece' : 'g';
-    if (u === 'g') q = gOrig;
-  } else {
-    u = 'piece';
-  }
-  // canned pulses: a 400 g can is one drained can
-  if (orig.drainedCan && (m.unit === 'can' || (m.unit === 'g' && m.qty && Math.abs(m.qty / 400 - Math.round(m.qty / 400)) < 0.08 && m.qty >= 380))) {
-    const cans = m.unit === 'can' ? m.qty ?? 1 : Math.round(m.qty! / 400);
-    line.cans = cans;
-    gOrig = cans * orig.drainedCan;
-    q = gOrig;
-    u = 'g';
-  }
-  // the swap changes the food and the amount (by weight); the line reads in the new food's units
-  let g = gOrig;
-  if (swap && gOrig != null && swap.rule !== 'potato') {
-    g = gOrig * swap.ratio;
-    if (u === 'piece' || u === 'g' || u === 'ml' || u === 'tsp' || u === 'tbsp') {
-      if (fd.liquid && (u === 'g' || u === 'ml')) {
-        u = 'ml';
-        q = g / (w.density ?? 1);
-      } else if (u === 'tsp' || u === 'tbsp') {
-        // spoons stay spoons (the same volume of the new food)
-        q = (q ?? 0) * swap.ratio;
-        const per = u === 'tsp' ? w.tspG ?? (w.tbspG ? w.tbspG / 3 : 5 * (w.density ?? 1)) : w.tbspG ?? 15 * (w.density ?? 1);
-        g = q * per;
-      } else {
-        u = 'g';
-        q = g;
-      }
-    }
-  }
-  // the fix wins
-  if (fix) {
-    if (fix.q !== undefined) q = fix.q;
-    if (fix.u !== undefined) u = fix.u as DUnit;
-    if (fix.size !== undefined) fix.size ? (line.size = fix.size) : delete line.size;
-    if (fix.prep !== undefined) fix.prep.length ? (line.prep = fix.prep) : delete line.prep;
-    if (fix.part !== undefined) fix.part ? (line.part = fix.part) : delete line.part;
-    if (fix.opt) line.opt = true;
-    if (fix.cans !== undefined) fix.cans ? (line.cans = fix.cans) : delete line.cans;
-    if (fix.q !== undefined || fix.u !== undefined || fix.size !== undefined || fix.part !== undefined) {
-      g = q == null || u === 'taste' ? 0 : gramsFor(q, u, line.size, line.part, w);
-      if (g == null) return { error: `${name}: no weight for ${q} ${u} of ${fd.key}` };
-      if (line.cans && fix.q !== undefined && fix.cans === undefined && fd.drainedCan) line.cans = Math.round((q ?? 0) / fd.drainedCan * 4) / 4 || undefined;
-    }
-  }
-  if (q != null && u !== 'taste' && g == null) {
-    // TheMealDB's measure gave no weight (e.g. "1" of a food without a piece weight)
-    return { error: `${name}: no weight for "${measure}" of ${fd.key}` };
-  }
-  // small amounts of a liquid read better in spoons ("1½ tbsp olive oil", not "22 ml")
-  if (u === 'ml' && q != null && q < 50 && !fix?.u) {
-    if (q >= 15) {
-      q = Math.round((q / 15) * 2) / 2;
-      u = 'tbsp';
-    } else {
-      q = Math.max(0.25, Math.round((q / 5) * 4) / 4);
-      u = 'tsp';
-    }
-  }
-  if (line.prep?.some((p) => p === 'to serve' || p === 'to garnish') && q == null) line.opt = true;
-  line.q = q == null ? null : Math.round(q * 1000) / 1000;
-  line.u = u;
-  line.g = Math.round((g ?? 0) * (fd.yield ?? 1) * 10) / 10;
-  if (!line.prep?.length) delete line.prep;
-  return line;
+// ---------------------------------------------------------------- one ingredient line
+/** TheMealDB name + measure (+ fix) → a structured line with its grams (foodtable.ts › makeLineIn on the build's table). */
+export function makeLine(name: string, measure: string, verdict: Verdict | null, fix: IngFix | undefined, src: Sources): Line | { error: string } {
+  return makeLineIn(tableFor(src), name, measure, verdict, fix);
 }
-export function gramsFor(q: number, u: string, size: string | undefined, part: string | undefined, w: FoodWeights): number | null {
-  if (u === 'piece') return grams({ qty: q, unit: 'piece', size: size as Measure['size'], part: part as Measure['part'] }, w);
-  if (u === 'g') return q;
-  if (u === 'ml') return q * (w.density ?? 1);
-  return grams({ qty: q, unit: u as Measure['unit'], part: part as Measure['part'] }, w);
-}
+export { gramsFor, kcalOf };
+export type { Line };
 
 // ---------------------------------------------------------------- nutrition of a recipe
-/** Energy from the macros: 4 kcal per g of protein and carbs, 9 of fat, 2 of fibre, 7 of alcohol. */
-export const kcalOf = (m: Macros) => 4 * m.p + 4 * m.c + 9 * m.f + 2 * m.fib + 7 * (m.alc ?? 0);
 export function macros(lines: Ing[], serves: number, src: Sources): Macros & { kcalCalc: number } {
-  const t = { kcal: 0, p: 0, f: 0, c: 0, fib: 0, sat: 0, alc: 0 };
-  for (const l of lines) {
-    if (!l.g) continue;
-    const n = per100(FOOD[l.f], src);
-    for (const k of ['kcal', 'p', 'f', 'c', 'fib', 'sat'] as const) t[k] += ((n[k] as number) ?? 0) * l.g / 100;
-    t.alc += (FOOD[l.f].alc ?? 0) * l.g / 100;
-  }
-  const s = (x: number) => x / serves;
-  const avail = Math.max(0, t.c - t.fib); // carbs as on a Portuguese label: without the fibre
-  const out: Macros = { kcal: Math.round(s(t.kcal)), p: Math.round(s(t.p)), c: Math.round(s(avail)), f: Math.round(s(t.f)), fib: Math.round(s(t.fib)), sat: Math.round(s(t.sat) * 10) / 10 };
-  if (t.alc) out.alc = Math.round(s(t.alc));
-  return { ...out, kcalCalc: kcalOf(out) };
+  return macrosIn(tableFor(src), lines, serves);
 }
 
 // ---------------------------------------------------------------- the build
@@ -227,13 +121,7 @@ export interface Built {
   errors: string[];
 }
 
-function foodName(fd: Food): FoodName {
-  const o: FoodName = { en: fd.en, pt: fd.pt, g: fd.g };
-  if (fd.mass) o.mass = fd.mass;
-  if (fd.ptMass) o.ptMass = fd.ptMass;
-  if (fd.piece) o.piece = fd.piece;
-  return o;
-}
+const foodName = (fd: Food): FoodName => nameOf(fd);
 const minutesOf = (s: string) => Number((/(\d+)\s*min/.exec(s) || [])[1] || 0);
 
 export function v7Recipes(): LibRecipe[] {
@@ -326,20 +214,12 @@ export function build(meals = loadMeals(), src = loadSources(), curated: Curated
       else lines.push({ ...l, name: '' });
     }
     // fixes may not bring back what a rule swapped or forbids
-    for (const l of lines) {
-      const k = FOOD[l.f].kind || [];
-      if (k.some((x) => x !== 'light-cheese' && x !== 'potato' && x !== 'processed-meat' && x !== 'sugar')) errors.push(`${c.id} ${m.name}: ${l.f} is against the rules (${k.join(', ')})`);
-    }
+    for (const l of lines) if (breaksRules(tableFor(src).food[l.f])) errors.push(`${c.id} ${m.name}: ${l.f} is against the rules (${(FOOD[l.f].kind || []).join(', ')})`);
     const mac = macros(lines, c.serves, src);
     if (Math.abs(mac.kcal - mac.kcalCalc) > Math.max(25, mac.kcal * 0.1)) kcalCheck.push(`${c.id} ${m.name}: ${mac.kcal} kcal vs 4/4/9 ${mac.kcalCalc}`);
-    const prot = new Map<Protein, number>();
-    for (const l of lines) {
-      const p = FOOD[l.f].protein;
-      if (p && l.g) prot.set(p, (prot.get(p) || 0) + (per100(FOOD[l.f], src).p * l.g) / 100 / c.serves);
-    }
-    const protein = [...prot.entries()].filter(([, g]) => g >= 4).sort((a, b) => b[1] - a[1]).map(([p]) => p);
+    const protein = proteinsIn(tableFor(src), lines, c.serves);
     lines.forEach((l) => usedFoods.add(l.f));
-    const swaps = v.swaps.filter((s) => s.rule === 'potato' || lines.some((l) => l.swap?.from === FOOD[l.f]?.key || l.name === s.from)).map((s) => ({ from: s.rule === 'potato' ? 'fried-potato' : foodFor(s.from) || s.from, to: s.to, rule: s.rule }));
+    const swaps = swapsIn(tableFor(src), v, lines);
     for (const s of c.swaps || []) if (!swaps.some((x) => x.rule === s.rule && x.to === s.to)) swaps.push(s);
     // the swap badges name both foods, in both languages
     for (const s of swaps) for (const k of [s.from, s.to]) if (FOOD[k]) usedFoods.add(k);
@@ -447,8 +327,9 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     const b = build();
     mkdirSync(join(root, 'src/modules/meals/data'), { recursive: true });
     writeFileSync(join(root, 'src/modules/meals/data/recipes.json'), JSON.stringify(b.lib) + '\n');
+    writeFileSync(join(root, 'src/modules/meals/data/foods.json'), JSON.stringify(foodsFile()) + '\n');
     writeFileSync(join(here, 'report.md'), b.report);
-    console.log(`library: ${b.lib.recipes.length} recipes (${b.lib.recipes.filter((r) => r.src === 'v7').length} Plan v7), ${Object.keys(b.lib.foods).length} foods`);
+    console.log(`library: ${b.lib.recipes.length} recipes (${b.lib.recipes.filter((r) => r.src === 'v7').length} Plan v7), ${Object.keys(b.lib.foods).length} foods; table for the device: ${FOODS.length} foods`);
     if (b.errors.length) {
       console.error(b.errors.join('\n'));
       process.exit(1);

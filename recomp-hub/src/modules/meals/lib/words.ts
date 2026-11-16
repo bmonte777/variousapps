@@ -1,7 +1,7 @@
 // The recipe library's small vocabularies, in English and Portuguese: prep words (which agree with
 // the food in Portuguese), cuisines, tags, proteins, meals and the food-rule badges.
 
-import type { MealSlot, Protein, Rule, Tx } from './types.ts';
+import type { MealSlot, Protein, RecipeSrc, Rule, Tx } from './types.ts';
 
 /** Portuguese: one word for all, or [masc. sing., fem. sing., masc. pl., fem. pl.]. */
 export type PtWord = string | [string, string, string, string];
@@ -81,6 +81,16 @@ export const CUISINES: Record<string, Tx> = {
   'latin-american': { en: 'Latin American', pt: 'Latino-americana' },
   nordic: { en: 'Nordic', pt: 'Nórdica' },
   'eastern-european': { en: 'Eastern European', pt: 'Europa de Leste' },
+  // Discover and your own recipes: a cuisine the library has no name for
+  world: { en: 'Other', pt: 'Outra' },
+};
+
+/** Where a recipe comes from (the badge on its card and the Library's source filter). */
+export const SOURCES: Record<RecipeSrc, Tx> = {
+  v7: { en: 'Plan v7', pt: 'Plano v7' },
+  mealdb: { en: 'TheMealDB', pt: 'TheMealDB' },
+  spoon: { en: 'Spoonacular', pt: 'Spoonacular' },
+  own: { en: 'Yours', pt: 'Sua' },
 };
 
 export const TAGS: Record<string, Tx> = {

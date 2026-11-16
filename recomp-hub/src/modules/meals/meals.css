@@ -700,3 +700,95 @@ html[data-deco='circadian'] .meals .mshop-card {
     min-height: 84px;
   }
 }
+
+/* ---------------------------------------------------------------- Phase 6: Discover, your recipes, the Add recipe form */
+.meals .tag.src {
+  border-color: color-mix(in srgb, var(--m-meals) 60%, var(--line-strong));
+  color: var(--text);
+}
+.meals .tag.warn {
+  border-color: color-mix(in srgb, var(--danger) 55%, var(--line-strong));
+}
+.meals .dcard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.meals .dcard .txt {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.meals .dcard .mt {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.meals .dcard .nm {
+  font-weight: 700;
+  line-height: 1.25;
+}
+.meals .reasons {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.meals .reasons li {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+}
+.meals .lcheck {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.meals .lcheck li {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px 10px;
+  border-radius: calc(var(--radius) * 0.7);
+  background: color-mix(in srgb, var(--m-meals) 8%, transparent);
+  border: var(--border) solid var(--line);
+}
+.meals .lcheck li.miss {
+  background: color-mix(in srgb, var(--danger) 8%, transparent);
+}
+.meals .lcheck .src {
+  font-size: 13px;
+  color: var(--muted);
+}
+.meals .lcheck .out {
+  font-size: 15px;
+}
+.meals .lcheck select {
+  min-height: 40px;
+  font-size: 14px;
+}
+.meals-edit .chips .chip[aria-pressed='true'],
+.meals .chips .chip[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
+}
+.meals .quota {
+  flex-direction: column;
+  align-items: stretch;
+}
+.meals .quota .fill {
+  background: var(--danger);
+}
+.meals .quota .fill.p {
+  background: var(--m-meals);
+}
+.meals-settings .label {
+  margin-top: 2px;
+}

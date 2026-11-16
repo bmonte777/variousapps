@@ -42,6 +42,8 @@ export interface Ing {
   swap?: { from: string; rule: Rule };
   /** grams in the whole recipe (what the nutrition counts; edible part) */
   g: number;
+  /** a line of your own or a Discover recipe that matched no food of the table: shown as written, not counted unless the source gave its nutrition */
+  raw?: string;
 }
 
 export interface Macros {
@@ -55,9 +57,12 @@ export interface Macros {
   alc?: number;
 }
 
+/** Where a recipe comes from: Plan v7, the TheMealDB library, Discover (Spoonacular) or your own (typed or from a link). */
+export type RecipeSrc = 'v7' | 'mealdb' | 'spoon' | 'own';
+
 export interface LibRecipe {
-  id: string; // "v7-r1", "mdb-53041"
-  src: 'v7' | 'mealdb';
+  id: string; // "v7-r1", "mdb-53041", "sp-715538", "own-…"
+  src: RecipeSrc;
   /** TheMealDB id */
   ref?: string;
   name: Tx;
@@ -83,6 +88,14 @@ export interface LibRecipe {
   img?: string;
   photo?: { by: string; url: string };
   plan?: { code: string; ptName: string; short: Tx };
+  /** on-device recipes: the source's own nutrition per serving (Spoonacular, or the page's), shown next to ours */
+  srcM?: Partial<Macros>;
+  /** on-device recipes: the method is only in this language (as the source gives it) */
+  stepsLang?: Lang;
+  /** on-device recipes: ingredient lines the nutrition could not count */
+  uncounted?: string[];
+  /** on-device recipes: the page it came from */
+  link?: string;
 }
 
 export interface Library {

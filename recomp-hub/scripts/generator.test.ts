@@ -33,11 +33,12 @@ import { BATCH_SERVES, BLOCKS, PLAN_FOODS, SIDES, SOUP_ID, V7_LINES } from '../s
 import { dayIn, trainOf, type Session } from '../src/modules/meals/lib/dayin.ts';
 import { allowed, autoTheme, BAND, candidates, FACTORS, fitsTheme, generateWeek, NIGHT_BOX_MAX, PROT_MIN, signature, slotRole, SMALL_PLATE_MAX, THEMES, weekIds, type DayIn, type GenIn, type HistoryWeek, type Prefs, type WeekOut } from '../src/modules/meals/lib/generator.ts';
 import { pairTea } from '../src/modules/meals/lib/pairing.ts';
-import { FOOD_ITEM, foodLine, GROUP_STARTS, productNames, sumFood, tickedCount, tickShop, weekShopping } from '../src/modules/meals/lib/shopping.ts';
+import { FOOD_ITEM, foodLine, GROUP_STARTS, productNames, SAME_FOOD, sumFood, tickedCount, tickShop, weekShopping } from '../src/modules/meals/lib/shopping.ts';
 import { emptyWeeks, loadWeeks, markEaten, newWeek, onPlan, picksOf, prune, rerollDay, rerollSlot, rerollWeek, streak, swapIn, toggleLock, WEEK_KEY } from '../src/modules/meals/lib/weekdata.ts';
 import { fitsCaffeine, NIGHT_TEAS, CRAVING_TEAS, type Moment } from '../src/modules/tea/lib/suggest.ts';
 import { caffeineFree, teaById } from '../src/modules/tea/lib/teas.ts';
 import type { Library } from '../src/modules/meals/lib/types.ts';
+import { extraRecipes } from './discover-fixtures.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..');
@@ -349,6 +350,64 @@ await test(`${N} seeded weeks (${N * 7} days): every rule holds on every day; kc
   assert.ok(tot.samePair / tot.pairs <= 0.01, `lunch and dinner shared a protein on ${tot.samePair} of ${tot.pairs} days`);
   assert.ok(tot.blockOver <= N * 0.05, `a snack or box three times in ${tot.blockOver} weeks`);
   console.log(`       (${tot.days - tot.notOk}/${tot.days} days on target, ${tot.full} at the full protein target; ${Math.round(ms / N)} ms a week)`);
+});
+// ---------------------------------------------------------------- with your own and saved Discover recipes (Phase 6)
+// Recipes made the app's way (scripts/discover-fixtures.ts: Spoonacular answers and recipe pages
+// saved in tests/fixtures, and your own typed in Portuguese and English, through lib/draft.ts).
+const EXTRA = extraRecipes();
+const ALL = [...LIB.recipes, ...EXTRA.recipes];
+const MERGED: Library = { ...LIB, foods: { ...EXTRA.foods, ...LIB.foods }, recipes: ALL };
+for (const r of EXTRA.recipes) byId.set(r.id, r);
+for (const c of candidates(EXTRA.recipes)) if (c.kind === 'recipe') CANDS.set(c.id, c);
+const isExtra = (id: string) => /^(?:own|sp)-/.test(id);
+function weekCaseAll(seed: number) {
+  const r = rngOf(9000 + seed);
+  const ws = addDays('2026-11-16', 7 * Math.floor(r() * 30));
+  const days = rosterWeek(r, ws);
+  const targets = targetsOf(r);
+  const ratings: Record<string, number> = {};
+  for (const x of ALL) if (r() < 0.15) ratings[x.id] = 1 + Math.floor(r() * 5);
+  const prefs: Prefs = { ratings, favs: ALL.filter(() => r() < 0.06).map((x) => x.id), tried: ALL.filter(() => r() < 0.2).map((x) => x.id) };
+  const theme = pickOf(r)([null, ...THEMES.map((t) => t.id)]);
+  const history: HistoryWeek[] = r() < 0.5 ? [{ week: addDays(ws, -7), ids: ALL.filter(() => r() < 0.15).map((x) => x.id) }] : [];
+  const inp: GenIn = { weekStart: ws, seed, days, targets, recipes: ALL, prefs, history, theme };
+  return { inp, out: generateWeek(inp) };
+}
+const N6 = 120;
+await test(`${N6} seeded weeks with your own and saved Discover recipes (${EXTRA.recipes.length} more): every rule still holds, they are planned, shopped and paired with tea`, () => {
+  assert.ok(EXTRA.recipes.length >= 12, `${EXTRA.recipes.length} extra recipes`);
+  const tot = { days: 0, notOk: 0, full: 0 };
+  const used = new Set<string>();
+  for (let i = 0; i < N6; i++) {
+    const c = weekCaseAll(i);
+    try {
+      const st = check(c.inp, c.out);
+      tot.days += st.days;
+      tot.notOk += st.notOk;
+      tot.full += st.full;
+    } catch (e) {
+      throw new Error(`week seed ${i} with extras (${c.inp.weekStart}): ${(e as Error).message}`);
+    }
+    const rows = weekShopping(c.out, MERGED);
+    const listed = new Set(rows.flatMap((r) => r.foods.map((f) => f.f)));
+    for (const d of c.out.days) for (const s of d.slots) {
+      if (!s.main || !isExtra(s.main.id)) continue;
+      used.add(s.main.id);
+      const r = byId.get(s.main.id)!;
+      // every food of theirs is on the week's list (a line the table lacks, as written), and plan foods tick the plan's item
+      for (const l of r.ing!) if (l.f !== 'water') assert.ok(listed.has(SAME_FOOD[l.f] ?? l.f), `${r.id}: ${l.f} not on the list`);
+      for (const l of r.ing!) if (FOOD_ITEM[l.f] != null) assert.ok(rows.some((x) => x.item === FOOD_ITEM[l.f]), `${r.id}: ${l.f} → item ${FOOD_ITEM[l.f]}`);
+      // their tea respects the caffeine cut-off like any other dish
+      const at = s.at!;
+      const p = pairTea({ now: at, cutoff: at - 3600_000, dinner: null, bed: null, nightShift: false, favs: [] }, r.cuisine, r.tags, []);
+      assert.ok(caffeineFree(teaById(p.id)!), `${r.id}: a caffeine-free tea after the cut-off`);
+    }
+    for (const r of rows) for (const f of r.foods) assert.ok(!/^x-|undefined/.test(foodLine(MERGED, f, 'pt')) && !/^x-|undefined/.test(foodLine(MERGED, f, 'en')), foodLine(MERGED, f, 'en'));
+  }
+  assert.ok(tot.notOk <= tot.days * 0.0025, `${tot.notOk} of ${tot.days} days could not be fitted`);
+  assert.ok(tot.full / tot.days >= 0.99, `full protein on ${tot.full} of ${tot.days} days`);
+  assert.ok(used.size >= Math.ceil(EXTRA.recipes.length / 2), `only ${used.size} of ${EXTRA.recipes.length} extra recipes were ever planned`);
+  console.log(`       (${tot.days - tot.notOk}/${tot.days} days on target; ${used.size} of ${EXTRA.recipes.length} of your recipes planned)`);
 });
 await test('The same seed and inputs give the same week; another seed gives another week', () => {
   for (const c of cases.slice(0, 12)) assert.equal(JSON.stringify(generateWeek(c.inp)), JSON.stringify(c.out));

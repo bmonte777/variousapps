@@ -29,6 +29,13 @@
     ['potato', 'Fried potatoes swapped'],
     ['protein', 'Meat swapped'],
   ];
+  const SOURCES: [Filters['src'], string][] = [
+    ['all', 'Any'],
+    ['v7', 'Plan v7'],
+    ['mealdb', 'TheMealDB'],
+    ['spoon', 'Saved from Discover'],
+    ['own', 'Your recipes'],
+  ];
   const MEAL_KEYS: MealSlot[] = ['breakfast', 'lunch', 'dinner', 'snack'];
   function set<K extends keyof Filters>(k: K, v: Filters[K]) {
     ui.filters = { ...ui.filters, [k]: v };
@@ -93,6 +100,11 @@
         <label><span class="label">{L('Food rules')}</span>
           <select value={ui.filters.swap} onchange={(e) => set('swap', strVal(e) as Filters['swap'])}>
             {#each SWAPS as [v, l] (v)}<option value={v}>{L(l)}</option>{/each}
+          </select>
+        </label>
+        <label><span class="label">{L('Source')}</span>
+          <select value={ui.filters.src} onchange={(e) => set('src', strVal(e) as Filters['src'])}>
+            {#each SOURCES as [v, l] (v)}<option value={v}>{L(l)}</option>{/each}
           </select>
         </label>
         <button class="btn small" type="button" disabled={!ui.filtered} onclick={() => ui.reset()}>{L('Clear filters')}</button>

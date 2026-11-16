@@ -824,9 +824,9 @@ Built by `scripts/recipes/build.ts` from the snapshot in `scripts/recipes/cache/
 - 52783 Rigatoni with fennel sausage sauce [Lamb / Italian] ~79 min — not in the ingredient table yet: Italian fennel sausages, fennel bulb, smoky paprika, red wine, pitted black olives, pecorino, anchovy fillet
 - 52794 Vegan Chocolate Cake [Vegan / United States] ~45 min — not in the ingredient table yet: Self-raising Flour, coco sugar, cacao, baking powder, flax eggs, vanilla
 - 52795 Chicken Handi [Chicken / India] ~20 min — not in the ingredient table yet: Ginger paste, Coriander seeds, Turmeric powder, fenugreek
-- 52796 Chicken Alfredo Primavera [Chicken / Italian] ~31 min — not in the ingredient table yet: Broccoli, bowtie pasta
+- 52796 Chicken Alfredo Primavera [Chicken / Italian] ~31 min — not in the ingredient table yet: bowtie pasta
 - 52802 Fish pie [Seafood / British] ~58 min — not in the ingredient table yet: Floury Potatoes, Jerusalem Artichokes, Dill
-- 52813 Kentucky Fried Chicken [Chicken / United States] ~19 min — not in the ingredient table yet: Egg White, onion salt, celery salt, sage, garlic powder, marjoram
+- 52813 Kentucky Fried Chicken [Chicken / United States] ~19 min — not in the ingredient table yet: onion salt, celery salt, sage, garlic powder, marjoram
 - 52816 Roasted Eggplant With Tahini, Pine Nuts, and Lentils [Vegetarian / United States] ~73 min — not in the ingredient table yet: Egg Plants
 - 52817 Stovetop Eggplant With Harissa, Chickpeas, and Cumin Yogurt [Vegetarian / United States] ~25 min — not in the ingredient table yet: Egg Plants
 - 52818 Chicken Fajita Mac and Cheese [Chicken / United States] ~20 min — not in the ingredient table yet: fajita seasoning
@@ -853,14 +853,14 @@ Built by `scripts/recipes/build.ts` from the snapshot in `scripts/recipes/cache/
 - 52911 Summer Pistou [Vegetarian / France] ~14 min
 - 52912 Three-cheese souffles [Miscellaneous / France] ~56 min — not in the ingredient table yet: Goats Cheese
 - 52913 Brie wrapped in prosciutto & brioche [Side / France] ~512 min — not in the ingredient table yet: Yeast, Brie, Prosciutto
-- 52918 Fish Stew with Rouille [Seafood / France] ~47 min — deep-fried: the curated method bakes or pan-fries with little oil — not in the ingredient table yet: Orange, Star Anise
-- 52921 Provençal Omelette Cake [Vegetarian / France] ~1450 min — not in the ingredient table yet: Cream Cheese, Rocket
+- 52918 Fish Stew with Rouille [Seafood / France] ~47 min — deep-fried: the curated method bakes or pan-fries with little oil — not in the ingredient table yet: Star Anise
+- 52921 Provençal Omelette Cake [Vegetarian / France] ~1450 min — not in the ingredient table yet: Cream Cheese
 - 52922 Prawn & Fennel Bisque [Side / France] ~56 min — not in the ingredient table yet: Brandy
 - 52925 Split Pea Soup [Side / Canadian] ~1 min — not in the ingredient table yet: Ham
 - 52930 Pate Chinois [Beef / Canadian] ~40 min — not in the ingredient table yet: Minced Beef, Creamed Corn
 - 52933 Rappie Pie [Chicken / Canadian] ~125 min
 - 52938 Jamaican Beef Patties [Beef / Jamaican] ~90 min — not in the ingredient table yet: Minced Beef, Tomato Ketchup
-- 52939 Callaloo Jamaican Style [Miscellaneous / Jamaican] ~18 min — not in the ingredient table yet: Bacon, Banana
+- 52939 Callaloo Jamaican Style [Miscellaneous / Jamaican] ~18 min — not in the ingredient table yet: Bacon
 - 52940 Brown Stew Chicken [Chicken / Jamaican] ~30 min
 - 52944 Escovitch Fish [Seafood / Jamaican] ~10 min — not in the ingredient table yet: Red Snapper, Scotch Bonnet, Malt Vinegar
 - 52946 Kung Po Prawns [Seafood / Chinese] ~14 min
@@ -876,7 +876,7 @@ Built by `scripts/recipes/build.ts` from the snapshot in `scripts/recipes/cache/
 - 52982 Spaghetti alla Carbonara [Pasta / Italian] ~15 min — not in the ingredient table yet: Bacon, Pecorino
 - 52987 Lasagna Sandwiches [Pasta / United States] ~? min — not in the ingredient table yet: Bacon, Mozzarella
 - 52992 Soy-Glazed Meatloaves with Wasabi Mashed Potatoes & Roasted Carrots [Beef / United States] ~60 min — not in the ingredient table yet: Garlic Powder, Ground Beef
-- 52993 Honey Balsamic Chicken with Crispy Broccoli & Potatoes [Chicken / United States] ~39 min — not in the ingredient table yet: Broccoli
+- 52993 Honey Balsamic Chicken with Crispy Broccoli & Potatoes [Chicken / United States] ~39 min
 - 52996 French Onion Chicken with Roasted Carrots & Mashed Potatoes [Chicken / United States] ~56 min — not in the ingredient table yet: Mozzarella
 - 52999 Crispy Sausages and Greens [Pork / Irish] ~52 min — not in the ingredient table yet: Italian Fennel Sausages, Shiitake Mushrooms
 - 53000 Vegetable Shepherds Pie [Beef / Irish] ~211 min — not in the ingredient table yet: Small Potatoes, Sage
@@ -888,7 +888,7 @@ Built by `scripts/recipes/build.ts` from the snapshot in `scripts/recipes/cache/
 - 53023 Sledz w Oleju (Polish Herrings) [Seafood / Polish] ~60 min — not in the ingredient table yet: Herring
 - 53026 Tamiya [Vegetarian / Egyptian] ~515 min — not in the ingredient table yet: Baking Powder
 - 53035 Ham hock colcannon [Pork / Irish] ~15 min — not in the ingredient table yet: Floury Potatoes, Ham
-- 53036 Boxty Breakfast [Pork / Irish] ~45 min — not in the ingredient table yet: Egg White, Bicarbonate Of Soda, Bacon
+- 53036 Boxty Breakfast [Pork / Irish] ~45 min — not in the ingredient table yet: Bicarbonate Of Soda, Bacon
 - 53040 Spring onion and prawn empanadas [Seafood / Portuguese] ~60 min
 - 53048 Mee goreng mamak [Seafood / Malaysian] ~1 min — not in the ingredient table yet: Chinese Broccoli
 - 53050 Ayam Percik [Chicken / Malaysian] ~550 min — not in the ingredient table yet: Challots
@@ -908,7 +908,7 @@ Built by `scripts/recipes/build.ts` from the snapshot in `scripts/recipes/cache/
 - 53085 15-minute chicken & halloumi burgers [Chicken / United States] ~36 min
 - 53094 Baba Ghanoush [Side / Syrian] ~60 min — not in the ingredient table yet: Egg Plants
 - 53097 Yorkshire Puddings [Miscellaneous / British] ~25 min
-- 53106 Warm roast asparagus salad [Pork / Australian] ~20 min — not in the ingredient table yet: Asparagus, Streaky Bacon, Clear Honey, Rocket
+- 53106 Warm roast asparagus salad [Pork / Australian] ~20 min — not in the ingredient table yet: Asparagus, Streaky Bacon, Clear Honey
 - 53108 Quick salt & pepper squid [Seafood / Australian] ~1 min
 - 53110 Sticky Chicken [Chicken / Australian] ~545 min — not in the ingredient table yet: Chicken drumsticks
 - 53134 Empanadas [Beef / Argentina] ~55 min — not in the ingredient table yet: Ground Beef
@@ -932,7 +932,7 @@ Built by `scripts/recipes/build.ts` from the snapshot in `scripts/recipes/cache/
 - 53195 Thai curry noodle soup [Seafood / Thai] ~9 min — not in the ingredient table yet: Stir-fry Vegetables
 - 53196 Tom yum (hot & sour) soup with prawns [Seafood / Thai] ~2 min
 - 53208 Thai coconut & veg broth [Vegetarian / Thai] ~10 min — not in the ingredient table yet: Chinese Leaf
-- 53212 Thai drumsticks [Chicken / Thai] ~40 min — not in the ingredient table yet: Orange, Orange, Chicken drumsticks
+- 53212 Thai drumsticks [Chicken / Thai] ~40 min — not in the ingredient table yet: Chicken drumsticks
 - 53215 Shakshouka [Miscellaneous / Saudi Arabian] ~12 min
 - 53218 Chicken Shawarma with homemade garlic herb yoghurt sauce [Chicken / Saudi Arabian] ~743 min
 - 53220 kabse [Chicken / Saudi Arabian] ~30 min — not in the ingredient table yet: Kabse Spice
@@ -942,13 +942,13 @@ Built by `scripts/recipes/build.ts` from the snapshot in `scripts/recipes/cache/
 - 53233 Salt & pepper squid [Seafood / Vietnamese] ~2 min — deep-fried: the curated method bakes or pan-fries with little oil — not in the ingredient table yet: Szechuan Peppercorns
 - 53234 Salmon noodle soup [Seafood / Vietnamese] ~13 min — not in the ingredient table yet: Shiitake Mushrooms
 - 53239 Bang bang prawn salad [Seafood / Vietnamese] ~? min
-- 53240 Tofu, greens & cashew stir-fry [Vegetarian / Vietnamese] ~9 min — not in the ingredient table yet: Broccoli, Soya Bean, Marinated Tofu, Hoisin Sauce
+- 53240 Tofu, greens & cashew stir-fry [Vegetarian / Vietnamese] ~9 min — not in the ingredient table yet: Soya Bean, Marinated Tofu, Hoisin Sauce
 - 53241 Vietnamese veg parcels [Vegetarian / Vietnamese] ~? min — not in the ingredient table yet: Rice Flour Pancakes
 - 53242 Barbecue pork buns [Pork / Vietnamese] ~61 min — not in the ingredient table yet: White Bread Mix, Bacon, Clear Honey
 - 53243 Vietnamese prawn spiralized rolls [Seafood / Vietnamese] ~? min — not in the ingredient table yet: Palm Sugar, Rice Paper Sheets
 - 53244 Prawn & noodle salad with crispy shallots [Seafood / Vietnamese] ~3 min — not in the ingredient table yet: Roasted Peanut
 - 53245 Noodle bowl salad [Seafood / Vietnamese] ~4 min — not in the ingredient table yet: Hot Smoked Flaked Salmon, Pretzels, Clear Honey
-- 53249 Turkey Bánh mì [Miscellaneous / Vietnamese] ~15 min — not in the ingredient table yet: Chicken Liver, Turkey, Red Cabbage
+- 53249 Turkey Bánh mì [Miscellaneous / Vietnamese] ~15 min — not in the ingredient table yet: Chicken Liver, Red Cabbage
 - 53250 Vegan banh mi [Vegan / Vietnamese] ~5 min — not in the ingredient table yet: Raw Vegetables, Vegan White Wine Vinegar, Hummus, Tempeh
 - 53251 Turkish lahmacun [Beef / Vietnamese] ~70 min — not in the ingredient table yet: Strong white bread flour, Fast action yeast, Ground Beef
 - 53261 Chicken wings with cumin, lemon & garlic [Chicken / Turkish] ~620 min — not in the ingredient table yet: Chicken Wings
@@ -961,13 +961,13 @@ Built by `scripts/recipes/build.ts` from the snapshot in `scripts/recipes/cache/
 - 53296 Sauerkraut pierogi [Vegetarian / Polish] ~533 min — deep-fried: the curated method bakes or pan-fries with little oil — not in the ingredient table yet: Sauerkraut, Hispi (sweetheart) Cabbage
 - 53299 Polish patties (kotlety) [Side / Polish] ~15 min — deep-fried: the curated method bakes or pan-fries with little oil — not in the ingredient table yet: Bread Rolls, Ground Beef, Marjoram
 - 53310 Challah [Side / Polish] ~165 min — not in the ingredient table yet: Strong white bread flour, Yeast, Poppy Seeds
-- 53313 Beetroot latkes [Vegetarian / Ukrainian] ~15 min — not in the ingredient table yet: Rocket, Caraway Seed
+- 53313 Beetroot latkes [Vegetarian / Ukrainian] ~15 min — not in the ingredient table yet: Caraway Seed
 - 53314 Sauerkraut pierogii [Vegetarian / Ukrainian] ~533 min — deep-fried: the curated method bakes or pan-fries with little oil — not in the ingredient table yet: Sauerkraut, Hispi (sweetheart) Cabbage
 - 53315 Rosemary braised red cabbage with kabanos [Pork / Ukrainian] ~30 min — not in the ingredient table yet: Red Cabbage, Bramley Apples, Kabanos Sausages
 - 53318 Torta de fiambre [Pork / Uruguayan] ~25 min — not in the ingredient table yet: Ham, Baking Powder
 - 53327 Venezuelan Coconut Chicken [Chicken / Venezuela] ~23 min — not in the ingredient table yet: Ginger Paste
 - 53330 Cassava pizza [Pork / Venezuela] ~10 min — not in the ingredient table yet: Casabe, Turkey Ham, Mozzarella
-- 53331 Oatmeal pancakes [Breakfast / Venezuela] ~10 min — not in the ingredient table yet: Baking Powder, Vanilla Extract, Ground Oats, Sugar Syrup, Strawberries
+- 53331 Oatmeal pancakes [Breakfast / Venezuela] ~10 min — not in the ingredient table yet: Baking Powder, Vanilla Extract, Ground Oats, Sugar Syrup
 - 53332 Venezuelan turnovers [Side / Venezuela] ~20 min — not in the ingredient table yet: Ground Beef, Garlic Powder, Sazon, Yellow Masarepa
 - 53334 Arepa Pabellón [Beef / Venezuela] ~? min — not in the ingredient table yet: Corn Arepa Filled With Mozarella Cheese, Fried Ripe Bananas, Pico De Gallo Sauce, Shredded Meat
 - 53336 Molasses Baked Beans [Vegetarian / Canadian] ~810 min — not in the ingredient table yet: Dried White Navy Beans, Bacon
@@ -978,22 +978,22 @@ Built by `scripts/recipes/build.ts` from the snapshot in `scripts/recipes/cache/
 - 53358 Chicken Mandi [Chicken / India] ~57 min — not in the ingredient table yet: Turmeric Powder
 - 53361 Callaloo and SaltFish [Side / Jamaican] ~484 min — not in the ingredient table yet: Bacon, Callaloo, Scotch Bonnet
 - 53362 Jamaican Curry Shrimp Recipe [Seafood / Jamaican] ~21 min — not in the ingredient table yet: Jumbo Shrimp, Jamaican Curry Powder, All-purpose Seasoning, Scotch Bonnet, Unsweetened Coconut Milk, Tomato Ketchup
-- 53365 Chinese Orange Chicken [Chicken / Chinese] ~12 min — not in the ingredient table yet: Orange, Orange Juice
+- 53365 Chinese Orange Chicken [Chicken / Chinese] ~12 min — not in the ingredient table yet: Orange Juice
 - 53368 Singapore Noodles with Shrimp [Seafood / Chinese] ~9 min — not in the ingredient table yet: Seasoned Rice Vinegar, Vermicelli Rice Noodles, Ham, Napa Cabbage, Cilantro Leaves
 - 53369 Silken Tofu with Sesame Soy Sauce [Vegetarian / Chinese] ~? min — not in the ingredient table yet: Silken Tofu, Chinese Sesame Sauce
 - 53370 Egg Foo Young [Seafood / Chinese] ~10 min — not in the ingredient table yet: Unsalted Beef Stock, Oyster Sauce, Mung Bean Sprouts
 - 53371 Sichuan Style Stir-Fried Chinese Long Beans [Vegetarian / Chinese] ~? min — not in the ingredient table yet: Chinese Long Beans, Dried Chillies, Sichuan Pepper
 - 53374 Sichuan Eggplant [Vegetarian / Chinese] ~? min — not in the ingredient table yet: Egg Plants, Chilli Bean Paste, Sichuan Pepper
-- 53376 Sweet and Sour Chicken [Chicken / Chinese] ~500 min — not in the ingredient table yet: Egg White, Pineapple Chunks, Pineapple Juice, Tomato Ketchup
+- 53376 Sweet and Sour Chicken [Chicken / Chinese] ~500 min — not in the ingredient table yet: Pineapple Chunks, Pineapple Juice, Tomato Ketchup
 - 53377 Napa Cabbage with Dried Shrimp [Seafood / Chinese] ~97 min — not in the ingredient table yet: Dried Shrimp, Napa Cabbage
 - 53379 Dutch poffertjes (mini pancakes) [Breakfast / Netherlands] ~45 min — not in the ingredient table yet: Buckwheat Flour, Yeast, vanilla sugar, Icing Sugar
 - 53383 Ramen Noodles with Boiled Egg [Miscellaneous / Chinese] ~732 min
 - 53388 Runner Bean Mash (Snijbonen Stamppot) [Side / Netherlands] ~10 min — not in the ingredient table yet: Runner Beans, Bacon
-- 53389 Apple Potato Mash (Hete bliksem) [Side / Netherlands] ~20 min — not in the ingredient table yet: Apples, Maple Syrup, Bacon
+- 53389 Apple Potato Mash (Hete bliksem) [Side / Netherlands] ~20 min — not in the ingredient table yet: Maple Syrup, Bacon
 - 53407 Lakror me Kungull Summer Squash Pie [Vegetarian] ~40 min — not in the ingredient table yet: Baking Powder
 - 53410 Presh me Oriz Leek and Rice Bake [Lamb] ~72 min — not in the ingredient table yet: Lamb Mince, Lamb Stock
 - 53411 Dolma Japrak Stuffed Vine Leaves [Side] ~105 min — deep-fried: the curated method bakes or pan-fries with little oil — not in the ingredient table yet: Pickled Grape Leaves, Lamb Mince
-- 53415 Torrijas [Breakfast] ~18 min — deep-fried: the curated method bakes or pan-fries with little oil — not in the ingredient table yet: Orange
+- 53415 Torrijas [Breakfast] ~18 min — deep-fried: the curated method bakes or pan-fries with little oil
 - 53416 Trinxat (Potato, Cabbage and Bacon Hash) [Pork] ~40 min — not in the ingredient table yet: Russet Potato, Bacon
 - 53418 Cambodian Stir-fried Morning Glory with Pork, Fermented Soybeans, and Garlic [Pork] ~6 min — not in the ingredient table yet: Morning Glory, Minced Pork, Soya Bean
 - 53419 Crispy fried fish with ginger and fermented soybeans (trey chien chuon) [Seafood] ~? min — deep-fried: the curated method bakes or pan-fries with little oil — not in the ingredient table yet: Tempura Flour, Soya Bean
@@ -1019,7 +1019,7 @@ Built by `scripts/recipes/build.ts` from the snapshot in `scripts/recipes/cache/
 - 53467 Liegeoise Salad [Vegetarian] ~? min — not in the ingredient table yet: Bacon
 - 53468 Belgian Stoemp [Pork] ~30 min — not in the ingredient table yet: Sausages, Beer
 - 53476 Brazilian cheese bread (pão de queijo) [Side] ~30 min — not in the ingredient table yet: Tapioca
-- 53483 Acaraje black-eyed pea fritters with shrimp filling [Seafood] ~13 min — not in the ingredient table yet: Black Eyed Peas, Baking Powder
+- 53483 Acaraje black-eyed pea fritters with shrimp filling [Seafood] ~13 min — not in the ingredient table yet: Baking Powder
 - 53489 Potato Moussaka Recipe [Beef] ~103 min — not in the ingredient table yet: Ground Beef
 - 53494 Keto Banitsa [Side] ~30 min — not in the ingredient table yet: Melted Butter, Mozzarella, Cream Cheese, Baking Powder
 - 53495 Amok Trey – Cambodian Fish Curry [Seafood] ~24 min — not in the ingredient table yet: Banana Leaves
@@ -1046,13 +1046,13 @@ Built by `scripts/recipes/build.ts` from the snapshot in `scripts/recipes/cache/
 - 53536 Black Beans Hotpot [Vegetarian] ~55 min
 - 53540 Pollo en Salsa [Chicken] ~34 min — not in the ingredient table yet: Achiote Paste
 - 53552 Hveder - Danish Wheat Buns [Side] ~131 min — not in the ingredient table yet: Yeast, Coarse Salt
-- 53553 Frikadeller - Danish Meatballs [Pork] ~30 min — not in the ingredient table yet: Minced Pork, Oats
-- 53554 Open-faced Sandwich With Potato [Pork] ~15 min — not in the ingredient table yet: Bacon, Rye Bread
+- 53553 Frikadeller - Danish Meatballs [Pork] ~30 min — not in the ingredient table yet: Minced Pork
+- 53554 Open-faced Sandwich With Potato [Pork] ~15 min — not in the ingredient table yet: Bacon
 - 53557 Extra crispy chicken wings [Chicken] ~40 min — not in the ingredient table yet: Chicken Wings, Garlic Powder, Cassava
 - 53560 Mini butter buns [Side] ~122 min — not in the ingredient table yet: Bread Flour, Instant Yeast
 - 53565 Chicken Lollipop [Chicken] ~? min — deep-fried: the curated method bakes or pan-fries with little oil — not in the ingredient table yet: Chicken Wings
 - 53576 Carrot and Bean Fritters [Vegetarian] ~10 min — not in the ingredient table yet: Canned Beans
-- 53577 Sauerkraut and Fish Salad [Seafood] ~? min — not in the ingredient table yet: Sauerkraut, Rye Bread
+- 53577 Sauerkraut and Fish Salad [Seafood] ~? min — not in the ingredient table yet: Sauerkraut
 
 ## Nutrition sources used
 

@@ -9,8 +9,12 @@
   import Icon from '../../../../ui/Icon.svelte';
   import { targets } from '../../../recomp/lib/targets.svelte';
   import { ui as rc } from '../../../recomp/lib/ui.svelte';
-  import { LIB, recipeById } from '../../lib/data';
-  import { againstTargets, cuisineName, ingredientLines, mealName, proteinName, ruleName, tagName } from '../../lib/library';
+  import { LIB, onDevice, recipeById } from '../../lib/data';
+  import { hostOf } from '../../lib/draft';
+  import { editor } from '../../lib/editor.svelte';
+  import { mine } from '../../lib/mine.svelte';
+  import { week } from '../../lib/week.svelte';
+  import { againstTargets, cuisineName, ingredientLines, mealName, proteinName, ruleName, sourceName, tagName } from '../../lib/library';
   import { fmtNum, frac } from '../../lib/qty';
   import { meals } from '../../lib/store.svelte';
   import type { Rule } from '../../lib/types';
@@ -37,6 +41,17 @@
     const on = meals.toggleFav(id);
     hub.say(on ? L('{0} added to favourites', r.name[lang]) : L('{0} removed from favourites', r.name[lang]));
   }
+  function edit() {
+    editor.start({ id });
+    ui.go('edit');
+  }
+  function remove() {
+    if (!confirm(L('Delete {0}? It leaves your library and your weeks.', r.name[lang]))) return;
+    mine.remove(id);
+    week.recipeChanged(id, true);
+    hub.say(L('Deleted'), 'ok');
+    ui.go('mine');
+  }
   function openPlan() {
     hub.go('recomp');
     rc.go('recipes', null, r.id.replace(/^v7-/, ''));
@@ -59,8 +74,12 @@
 
     <div class="hero">
       <Thumb recipe={r} cls="heroimg" />
-      {#if r.photo}
-        <div class="credit">{L('Photo and recipe: {0}', r.photo.by)} · <a href={r.photo.url} onclick={(e) => { e.preventDefault(); void openExternal(r.photo!.url); }}>themealdb.com</a></div>
+      {#if r.photo && r.photo.url}
+        <div class="credit">{L('Photo and recipe: {0}', r.photo.by)} · <a href={r.photo.url} onclick={(e) => { e.preventDefault(); void openExternal(r.photo!.url); }}>{hostOf(r.photo.url)}</a></div>
+      {:else if r.photo}
+        <div class="credit">{L('Photo and recipe: {0}', r.photo.by)}</div>
+      {:else if r.src === 'own'}
+        <div class="credit">{L('Your recipe')}</div>
       {:else if r.plan}
         <div class="credit">{L('Shift Recomp Plan v7 · {0}', r.plan.code)}{#if lang === 'en'} · {r.plan.ptName}{/if}</div>
       {/if}
@@ -70,6 +89,7 @@
       <span class="tag"><Icon name="timer" size={16} /> {r.timeText ? r.timeText[lang] : L('{0} min', r.time)}</span>
       <span class="tag">{r.serves === 1 ? L('Serves 1') : L('Serves {0}', r.serves)}</span>
       <span class="tag">{cuisineName(r.cuisine, lang)}</span>
+      {#if onDevice(r)}<span class="tag src">{sourceName(r.src, lang)}</span>{/if}
       {#each r.protein as p (p)}<span class="tag">{proteinName(p, lang)}</span>{/each}
       {#each r.meal as m (m)}<span class="tag soft">{mealName(m, lang)}</span>{/each}
       {#each r.tags as t (t)}<span class="tag soft">{tagName(t, lang)}</span>{/each}
@@ -86,6 +106,9 @@
         </ul>
       {:else}
         <span class="small muted">{r.src === 'v7' ? L('Written for the plan: nothing to swap.') : L('Fits as written: nothing to swap.')}</span>
+      {/if}
+      {#if r.uncounted?.length}
+        <span class="small muted">{L('Not in the food table, so not counted: {0}', r.uncounted.join(' · '))}</span>
       {/if}
     </section>
 
@@ -110,7 +133,10 @@
         <span class="bl">{L('{0} % of the protein for a meal', vs.protPct)}</span>
         <span class="track"><span class="fill p" style={`width:${Math.min(100, vs.protPct)}%`}></span></span>
       </div>
-      {#if r.src === 'mealdb'}<span class="small muted">{L('Worked out from USDA FoodData Central and Open Food Facts; carbs without fibre, as on Portuguese labels.')}</span>{/if}
+      {#if r.src === 'mealdb' || onDevice(r)}<span class="small muted">{L('Worked out from USDA FoodData Central and Open Food Facts; carbs without fibre, as on Portuguese labels.')}</span>{/if}
+      {#if r.srcM?.kcal}
+        <span class="small muted num">{r.src === 'spoon' ? L('Spoonacular’s own numbers: {0} kcal · {1} g protein · {2} g carbs · {3} g fat', r.srcM.kcal, r.srcM.p ?? '?', r.srcM.c ?? '?', r.srcM.f ?? '?') : L('The page’s own numbers: {0} kcal · {1} g protein · {2} g carbs · {3} g fat', r.srcM.kcal, r.srcM.p ?? '?', r.srcM.c ?? '?', r.srcM.f ?? '?')}</span>
+      {/if}
     </section>
 
     <section class="card">
@@ -128,6 +154,7 @@
 
     <section class="card">
       <h3 class="label" style="margin:0">{L('Method')}</h3>
+      {#if r.stepsLang && r.stepsLang !== lang}<span class="small muted">{r.stepsLang === 'en' ? (r.src === 'spoon' ? L('Method in English, as Spoonacular gives it.') : L('Method in English, as written.')) : L('Method in Portuguese, as written.')}</span>{/if}
       <ol class="steps">{#each r.steps[lang] as s, i (i)}<li>{s.replace(/[{}^]/g, '').replace(/\[[\w-]+\|([^\]]+)\]/g, '$1')}</li>{/each}</ol>
       {#if r.notes}<p class="note">{r.notes[lang]}</p>{/if}
     </section>
@@ -139,6 +166,13 @@
 
     {#if r.plan}
       <button class="btn block" type="button" onclick={openPlan}><Icon name="book" size={18} /> {L('Open in Plan v7')}</button>
+    {/if}
+    {#if onDevice(r)}
+      <div class="row wrap" style="gap:8px">
+        <button class="btn" type="button" onclick={edit}><Icon name="edit" size={18} /> {L('Edit')}</button>
+        <button class="btn danger" type="button" onclick={remove}><Icon name="trash" size={18} /> {L('Delete')}</button>
+      </div>
+      <span class="tiny muted">{L('On this device only. Export your recipes from Your recipes to keep a copy.')}</span>
     {/if}
   </div>
 {/if}
