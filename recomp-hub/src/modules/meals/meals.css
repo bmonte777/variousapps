@@ -1,0 +1,366 @@
+/* Meals module (the recipe library). Drawn only with the hub's theme tokens, so it sits in
+   Circadian's frosted cards by default and follows every theme and Day/Night. */
+
+.meals .thumb,
+.meals .heroimg {
+  display: block;
+  overflow: hidden;
+  flex: none;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--m-meals) 55%, var(--surface)), color-mix(in srgb, var(--m-meals) 20%, var(--surface)));
+  color: var(--text);
+}
+.meals .thumb {
+  width: 64px;
+  height: 64px;
+  border-radius: calc(var(--radius) * 0.8);
+}
+.meals .thumb img,
+.meals .heroimg img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.meals .ph {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 18px;
+  opacity: 0.85;
+}
+.meals .tools {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.meals .search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface);
+  border: var(--border) solid var(--line-strong);
+  border-radius: var(--radius);
+  padding: 0 12px;
+  color: var(--muted);
+}
+.meals .search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  outline: none;
+  min-height: 46px;
+  padding: 0;
+  color: var(--text);
+}
+.meals .mchips {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin: 0 -16px;
+  padding: 2px 16px;
+}
+.meals .mchips::-webkit-scrollbar {
+  display: none;
+}
+.meals .mchips .chip {
+  flex: none;
+  white-space: nowrap;
+  min-height: 40px;
+}
+.meals .mchips .chip[aria-selected='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
+}
+.meals .mchips .chip .n {
+  opacity: 0.65;
+  margin-left: 2px;
+  font-variant-numeric: tabular-nums;
+}
+.meals .tools-row {
+  justify-content: space-between;
+  gap: 8px;
+}
+.meals .sortrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.meals .sortrow select,
+.meals .filters select {
+  width: auto;
+  min-height: 40px;
+  padding: 6px 10px;
+  color: var(--text);
+}
+.meals .filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr));
+  gap: 10px;
+  align-items: end;
+}
+.meals .filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.meals .filters select {
+  width: 100%;
+}
+.meals .rlist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+  gap: 8px;
+}
+.meals .rcard {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px;
+  width: 100%;
+  min-width: 0;
+  text-align: left;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: var(--border) solid var(--line);
+  color: var(--text);
+  cursor: pointer;
+}
+html[data-deco='circadian'] .meals .rcard {
+  backdrop-filter: blur(14px) saturate(1.25);
+  -webkit-backdrop-filter: blur(14px) saturate(1.25);
+}
+.meals .rcard:hover {
+  border-color: var(--line-strong);
+}
+.meals .rcard .txt {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.meals .rcard .nm {
+  font-weight: 700;
+  line-height: 1.25;
+}
+.meals .rcard .mt {
+  font-size: 13.5px;
+  color: var(--muted);
+}
+.meals .badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+.meals .tag {
+  font-size: 12px;
+  padding: 2px 8px;
+}
+.meals .tag.plan {
+  border-color: var(--m-recomp);
+  color: var(--text);
+}
+.meals .tag.swap,
+.meals .tag.ok {
+  border-color: var(--m-meals);
+}
+.meals .tag.soft {
+  border-style: dashed;
+}
+.meals .fav-dot {
+  color: var(--accent);
+  margin-left: 6px;
+}
+.meals .stars {
+  display: inline-flex;
+  gap: 2px;
+}
+.meals .stars button {
+  border: 0;
+  background: transparent;
+  font-size: 28px;
+  line-height: 1;
+  min-width: 44px;
+  min-height: 44px;
+  color: var(--line-strong);
+  cursor: pointer;
+}
+.meals .stars button.on,
+.meals .stars.ro {
+  color: var(--accent);
+}
+.meals .stars.ro {
+  font-size: 13px;
+  letter-spacing: 1px;
+}
+.meals .stars.ro .off {
+  color: var(--line-strong);
+}
+.meals .empty {
+  color: var(--muted);
+  text-align: center;
+  padding: 24px 8px;
+}
+.meals .foot {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 8px 0 0;
+}
+.meals .linkbtn {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--accent-text, var(--accent));
+  text-decoration: underline;
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+  min-height: 44px;
+}
+
+/* ---------------------------------------------------------------- one recipe */
+.meals .hero {
+  position: relative;
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.meals .heroimg {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 340px;
+}
+.meals .heroimg .ph {
+  font-size: 54px;
+}
+.meals .credit {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 6px 10px;
+  font-size: 12px;
+  color: #fff;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.62));
+}
+.meals .credit a {
+  color: #fff;
+}
+.meals .meta {
+  gap: 6px;
+}
+.meals .rules .swaps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.meals .rules .swaps li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.meals .mgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+  gap: 8px;
+}
+.meals .mstat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: calc(var(--radius) * 0.7);
+  background: var(--surface2);
+}
+.meals .mstat b {
+  font-size: 20px;
+}
+.meals .mstat span {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.meals .bar {
+  display: grid;
+  gap: 4px;
+}
+.meals .bar .bl {
+  font-size: 13px;
+}
+.meals .bar .track {
+  height: 8px;
+  border-radius: 99px;
+  background: var(--surface2);
+  overflow: hidden;
+}
+.meals .bar .fill {
+  display: block;
+  height: 100%;
+  background: var(--m-meals);
+}
+.meals .bar .fill.p {
+  background: var(--m-recomp);
+}
+.meals .scaler {
+  align-items: center;
+  gap: 4px;
+}
+.meals .ings,
+.meals .steps {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  line-height: 1.45;
+}
+.meals .note {
+  margin: 4px 0 0;
+  padding: 10px 12px;
+  border-left: 3px solid var(--m-meals);
+  background: var(--surface2);
+  border-radius: 0 calc(var(--radius) * 0.6) calc(var(--radius) * 0.6) 0;
+  font-size: 14.5px;
+}
+.meals .fav.on {
+  color: var(--accent);
+}
+.meals .credits {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+  gap: 8px;
+}
+.meals .credits li {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.meals .credits .ct {
+  display: flex;
+  flex-direction: column;
+  font-size: 13px;
+}
+@media (min-width: 900px) {
+  .meals .hero {
+    max-width: 640px;
+  }
+}

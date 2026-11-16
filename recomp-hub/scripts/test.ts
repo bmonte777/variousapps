@@ -22,6 +22,7 @@ import { PT_ENGINE } from '../src/i18n/pt-engine.ts';
 import { LISTS, PT_PHRASES } from '../src/i18n/pt-phrases.ts';
 import { PT_RECOMP } from '../src/i18n/pt-recomp.ts';
 import { PT_TEA } from '../src/i18n/pt-tea.ts';
+import { PT_MEALS } from '../src/i18n/pt-meals.ts';
 import { PT_EXERCISES } from '../src/i18n/pt-exercises.ts';
 import { planSync as planScSync, hasOwnData as scHasOwn, ROSTER_FILE } from '../src/modules/shiftclock/lib/syncplan.ts';
 import { ALERT_LABELS, freshSynced, normaliseSynced } from '../src/modules/shiftclock/lib/syncedsettings.ts';
@@ -452,7 +453,7 @@ test('Every phrase on the Shifts and Workouts screens has Portuguese', () => {
   assert.ok(literal.size > 600, `only ${literal.size} phrases found`);
   // Recomp's phrases are in pt-recomp.ts and Tea's in pt-tea.ts (checked line by line in
   // scripts/recomp.test.ts and scripts/tea.test.ts)
-  const missing = [...literal, ...listLabels].filter((k) => !(k in PT_PHRASES) && !(k in PT_RECOMP) && !(k in PT_TEA));
+  const missing = [...literal, ...listLabels].filter((k) => !(k in PT_PHRASES) && !(k in PT_RECOMP) && !(k in PT_TEA) && !(k in PT_MEALS));
   assert.deepEqual(missing, []);
 });
 test('No Portuguese line is left over', () => {

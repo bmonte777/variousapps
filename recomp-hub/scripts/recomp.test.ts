@@ -31,6 +31,7 @@ import { GROUPS as SEC_GROUPS, SECTIONS, sectionOfAnchor, splitSlots } from '../
 import { PT_MENU, PT_RECIPES, PT_RECOMP, PT_SHOP } from '../src/i18n/pt-recomp.ts';
 import { PT_PHRASES } from '../src/i18n/pt-phrases.ts';
 import { PT_TEA } from '../src/i18n/pt-tea.ts';
+import { PT_MEALS } from '../src/i18n/pt-meals.ts';
 import { LF, THEMES, contrast, solid } from '../src/lib/themes.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -628,7 +629,7 @@ const rcLiteralsHub = new Set<string>(['Previous day', 'Next day', 'Remove {0}',
 await test('Every Recomp phrase has Portuguese', () => {
   assert.ok(rcLiterals.size > 120, `only ${rcLiterals.size} phrases found`);
   // SubNav.svelte also holds the Tea chips (their Portuguese is in pt-tea.ts, checked in tea.test.ts)
-  const missing = [...rcLiterals, ...rcLists].filter((k) => !(k in PT_PHRASES) && !(k in PT_RECOMP) && !(k in PT_TEA));
+  const missing = [...rcLiterals, ...rcLists].filter((k) => !(k in PT_PHRASES) && !(k in PT_RECOMP) && !(k in PT_TEA) && !(k in PT_MEALS));
   assert.deepEqual(missing, []);
 });
 await test('No Portuguese Recomp line is left over', () => {

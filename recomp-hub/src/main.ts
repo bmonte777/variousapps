@@ -58,6 +58,7 @@ import './app.css';
 import './modules/shiftclock/shiftclock.css';
 import './modules/recomp/recomp.css';
 import './modules/tea/tea.css';
+import './modules/meals/meals.css';
 import { mount } from 'svelte';
 import App from './App.svelte';
 

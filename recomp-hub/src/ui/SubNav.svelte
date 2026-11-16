@@ -10,10 +10,21 @@
 
   import { ui as rc, type View as RcView } from '../modules/recomp/lib/ui.svelte';
   import { ui as tt, type View as TtView } from '../modules/tea/lib/ui.svelte';
+  import { ui as ml, type View as MlView } from '../modules/meals/lib/ui.svelte';
   import Icon from './Icon.svelte';
 
-  let { side = false, module }: { side?: boolean; module?: 'shifts' | 'workouts' | 'recomp' | 'tea' } = $props();
-  const mod = $derived(module ?? (ui.route.view === 'shifts' || ui.route.view === 'workouts' || ui.route.view === 'recomp' || ui.route.view === 'tea' ? ui.route.view : null));
+  let { side = false, module }: { side?: boolean; module?: 'shifts' | 'workouts' | 'recomp' | 'tea' | 'meals' } = $props();
+  const mod = $derived(module ?? (ui.route.view === 'shifts' || ui.route.view === 'workouts' || ui.route.view === 'recomp' || ui.route.view === 'tea' || ui.route.view === 'meals' ? ui.route.view : null));
+  const ML: [MlView, string, string][] = [
+    ['library', 'Library', 'library'],
+    ['plan', 'Plan v7', 'book'],
+    ['favs', 'Favourites', 'star'],
+  ];
+  const mlCur = $derived(ml.view === 'recipe' ? ml.from : ml.view === 'credits' ? 'library' : ml.view);
+  function goMl(v: MlView) {
+    if (ui.route.view !== 'meals') ui.go('meals');
+    ml.go(v);
+  }
   const TT: [TtView, string, string][] = [
     ['list', 'Teas', 'tea'],
     ['timer', 'Timer', 'timer'],
@@ -84,6 +95,12 @@
   <div class={side ? 'sub' : 'subnav'} role="navigation" aria-label={L('Tea screens')} style="--mod:var(--m-tea)">
     {#each TT as [v, l, ic] (v)}
       <button aria-current={ui.route.view === 'tea' && ttCur === v ? 'page' : undefined} onclick={() => goTt(v)}>{#if !side}<Icon name={ic} size={18} />{/if}{L(l)}</button>
+    {/each}
+  </div>
+{:else if mod === 'meals'}
+  <div class={side ? 'sub' : 'subnav'} role="navigation" aria-label={L('Meals screens')} style="--mod:var(--m-meals)">
+    {#each ML as [v, l, ic] (v)}
+      <button aria-current={ui.route.view === 'meals' && mlCur === v ? 'page' : undefined} onclick={() => goMl(v)}>{#if !side}<Icon name={ic} size={18} />{/if}{L(l)}</button>
     {/each}
   </div>
 {:else if mod === 'workouts'}

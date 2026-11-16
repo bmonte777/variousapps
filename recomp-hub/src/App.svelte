@@ -37,6 +37,10 @@
   import { ui as tt } from './modules/tea/lib/ui.svelte';
   import { brew, resumeBrew } from './modules/tea/lib/brew.svelte';
   import { tea } from './modules/tea/lib/store.svelte';
+  // Meals (the recipe library: TheMealDB recipes made to fit the food rules + Plan v7; on the device only)
+  import Meals from './modules/meals/Meals.svelte';
+  import { ui as ml } from './modules/meals/lib/ui.svelte';
+  import { meals } from './modules/meals/lib/store.svelte';
 
   // demo mode for screenshots (local only): ?demo=1&now=2026-11-16T15:10&lang=pt&mod=shifts&view=week
   const demo = demoActive();
@@ -48,6 +52,8 @@
     if (q.get('mod')) ui.go(q.get('mod') as 'shifts');
     if (q.get('tea')) tt.open(q.get('tea')!);
     else if (q.get('teaview')) tt.go(q.get('teaview') as 'timer');
+    if (q.get('recipe')) ml.open(q.get('recipe')!);
+    else if (q.get('mealview')) ml.go(q.get('mealview') as 'plan');
     sky.now = nowMs();
     void import('./modules/kettle/lib/data.svelte').then(({ data }) => data.load());
   }
@@ -81,7 +87,7 @@
   });
 
   // hook for automated screenshots and tests (local only)
-  (window as unknown as { recompHub: unknown }).recompHub = { ui, settings, gistState, sc, kt, rc, recomp, tt, tea, brew, sky, player, ktData, startKt: () => import('./modules/kettle/lib/start') };
+  (window as unknown as { recompHub: unknown }).recompHub = { ui, settings, gistState, sc, kt, rc, recomp, tt, tea, brew, ml, meals, sky, player, ktData, startKt: () => import('./modules/kettle/lib/start') };
 
   onMount(() => {
     if (demo) return;
@@ -119,6 +125,7 @@
           if (ui.route.view === 'shifts' && sc.back()) return;
           if (ui.route.view === 'recomp' && rc.back()) return;
           if (ui.route.view === 'tea' && tt.back()) return;
+          if (ui.route.view === 'meals' && ml.back()) return;
           if (!ui.back()) App.minimizeApp();
         });
       });
@@ -138,6 +145,7 @@
       {:else if ui.route.view === 'workouts'}<Workouts />
       {:else if ui.route.view === 'recomp'}<Recomp />
       {:else if ui.route.view === 'tea'}<Tea />
+      {:else if ui.route.view === 'meals'}<Meals />
       {:else}<ModuleView id={ui.route.view} />
       {/if}
     {/key}
