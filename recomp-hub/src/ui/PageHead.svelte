@@ -13,7 +13,7 @@
     actions,
     kicker = '',
   }: { title: string; sub?: string; back?: boolean; onback?: () => void; actions?: Snippet; kicker?: string } = $props();
-  const inModule = $derived(ui.route.view === 'shifts' || ui.route.view === 'workouts');
+  const inModule = $derived(ui.route.view === 'shifts' || ui.route.view === 'workouts' || ui.route.view === 'recomp');
 </script>
 
 <header class="col" style="gap:6px">

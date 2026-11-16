@@ -3,7 +3,7 @@
   import { fmtDateTime, t } from '../../lib/i18n.svelte';
   import { isTauri, platformName } from '../../lib/platform';
   import { standalone } from '../../lib/standalone.svelte';
-  import { shiftsSync, syncAll, workoutsSync } from '../../lib/syncrun';
+  import { recompSync, shiftsSync, syncAll, workoutsSync } from '../../lib/syncrun';
   import { autostartEnabled, setAutostart } from '../../modules/shiftclock/lib/alarms.svelte';
   import { patchSettings, saveSettings, settings, type Lang, type Mode } from '../../lib/settings.svelte';
   import { checkAll, checkGist, checkToken, connect, connectState, findMine, findState, gistState, tokenState } from '../../lib/synccheck.svelte';
@@ -112,14 +112,14 @@
 
     <div class="card flat alt" style="gap:8px">
       <b style="font-size:17px">{t('sync.title')}</b>
-      {#each [[t('sync.shifts'), shiftsSync], [t('sync.workouts'), workoutsSync]] as [label, st] (label)}
+      {#each [[t('sync.shifts'), shiftsSync], [t('sync.workouts'), workoutsSync], [t('sync.recomp'), recompSync]] as [label, st] (label)}
         {@const s2 = st as typeof shiftsSync}
         <div class="col" style="gap:2px">
           <div class="row between wrap"><span>{label}</span><span class={`pill ${pillOf(s2)}`}>{s2.message || t('sync.never')}</span></div>
           <span class="tiny muted">{s2.lastSync ? t('sync.last', { when: fmtDateTime(s2.lastSync) }) : t('sync.never')}</span>
         </div>
       {/each}
-      <span class="tiny muted">{t('sync.recomp')}</span>
+      <span class="tiny muted">{t('sync.recompNote')}</span>
       <div class="row wrap">
         <button class="btn primary" onclick={syncEverything} disabled={syncing || !settings.githubToken.trim()}><Icon name="sync" size={18} /> {syncing ? t('status.checking') : t('sync.now')}</button>
       </div>

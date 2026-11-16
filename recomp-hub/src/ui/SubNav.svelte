@@ -8,8 +8,23 @@
   import ScIcon from '../modules/shiftclock/ui/Icon.svelte';
   import KtIcon from '../modules/kettle/ui/Icon.svelte';
 
-  let { side = false, module }: { side?: boolean; module?: 'shifts' | 'workouts' } = $props();
-  const mod = $derived(module ?? (ui.route.view === 'shifts' || ui.route.view === 'workouts' ? ui.route.view : null));
+  import { ui as rc, type View as RcView } from '../modules/recomp/lib/ui.svelte';
+  import Icon from './Icon.svelte';
+
+  let { side = false, module }: { side?: boolean; module?: 'shifts' | 'workouts' | 'recomp' } = $props();
+  const mod = $derived(module ?? (ui.route.view === 'shifts' || ui.route.view === 'workouts' || ui.route.view === 'recomp' ? ui.route.view : null));
+  const RC: [RcView, string, string][] = [
+    ['log', 'Daily log', 'log'],
+    ['targets', 'Targets', 'targets'],
+    ['menu', 'Menu', 'menu'],
+    ['recipes', 'Recipes', 'recipes'],
+    ['shop', 'Shopping', 'shop'],
+    ['plan', 'Plan v7', 'book'],
+  ];
+  function goRc(v: RcView) {
+    if (ui.route.view !== 'recomp') ui.go('recomp');
+    rc.go(v);
+  }
 
   const SC: [ScView, string][] = [
     ['today', 'Today'],
@@ -45,6 +60,12 @@
   <div class={side ? 'sub' : 'subnav'} role="navigation" aria-label={L('Shifts screens')} style="--mod:var(--m-shifts)">
     {#each SC as [v, l] (v)}
       <button aria-current={ui.route.view === 'shifts' && sc.view === v ? 'page' : undefined} onclick={() => goSc(v)}>{#if !side}<ScIcon name={v} size={18} />{/if}{L(l)}</button>
+    {/each}
+  </div>
+{:else if mod === 'recomp'}
+  <div class={side ? 'sub' : 'subnav'} role="navigation" aria-label={L('Recomp screens')} style="--mod:var(--m-recomp)">
+    {#each RC as [v, l, ic] (v)}
+      <button aria-current={ui.route.view === 'recomp' && rc.view === v ? 'page' : undefined} onclick={() => goRc(v)}>{#if !side}<Icon name={ic} size={18} />{/if}{L(l)}</button>
     {/each}
   </div>
 {:else if mod === 'workouts'}

@@ -14,7 +14,7 @@ export function readGist(): Promise<Record<string, GistFile>> {
 }
 
 export function writeGist(files: Record<string, string | null>): Promise<void> {
-  return writeShared('kettle', files);
+  return writeShared('kettle', files).then(() => undefined);
 }
 
 export function tokenProblem(): string | null {

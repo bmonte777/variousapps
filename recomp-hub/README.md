@@ -6,14 +6,16 @@ One app for my shift-worker recomp: **ShiftClock** (roster, sleep, naps, light, 
 
 The standalone apps stay installed and keep working: Recomp Hub uses the **same Gists, same files, same formats and same merge logic**, so a change in one shows up in the other.
 
-## Status — Phase 1 (Shifts + Workouts)
+## Status — Phase 2 (Shifts + Workouts + Recomp)
 
 - **Look: Circadian** (the default; Settings › Look). The sky behind each screen's header follows the real time of day at your place — dawn, daytime blue, dusk, or a starry night with the moon — with the sun or moon where it actually is. Frosted cards, Unbounded titles and Manrope text, a gold accent at night. The body clock is drawn as the sun's path: the upper arc from today's sunrise to sunset, the night under the horizon, with sleep, naps, the shift, the workout, walks, meals and the caffeine cut-off placed along it. The Hub starter, ShiftClock's 5 and Kettle's 5 themes stay as options.
 - **Shifts** = ShiftClock, every screen: Today (plan + body clock), Week, Month (paint days), Roster (Excel/CSV import wizard, paste cells, rotation pattern, .ics in and out, shift types), Settings (every plan number, alarms per kind, location). It is the hub's clock: Today and Workouts read the roster and plan straight from it, in memory.
 - **Workouts** = Kettle, every screen: Today, Week plan (around your shifts), Train (builder, programmes, templates), Library (95 exercises + your own), voice-cued player, Progress, Body log, Equipment, Settings. Lighter sessions after nights come from the roster in Shifts.
-- **Today**: the real day — sleep and nap windows, caffeine cut-off, the shift, meal times, today's workout (start it in one tap) — on the sun-path clock.
-- **Portuguese** for every screen of both modules, the exercise library, the plan lines and the spoken workout cues (Settings › Language).
-- **Sync** (Settings › Sync): the one **Connect** button, then status and **Sync now**. Shifts syncs the ShiftClock Gist and Workouts the Kettle Gist with the standalone apps' own files, formats and merge code. A new device always pulls first, and writes nothing until it has something of its own. Every write goes through a guard: only the app's own files, never shrinking or emptying one, never deleting anything, nothing to LucidField (Recomp comes in Phase 2).
+- **Recomp** = LucidField's Recomp, every screen: the **Daily log** (weight, waist, walks, workouts, the week's stats, the weight trend with its 7-day average, the month calendar, targets, back up / restore / CSV), **Targets** (v7's calculator, with today's calories adjusted by the scale from your 7-day average and the plan's adjustment table), the **7-day menu**, the **19 recipes**, the **shopping list** (58 items, ticks synced) and the whole **Plan v7** (all 18 sections). Same data as LucidField: `recomp-log-v1` and `recomp7-shop`, same shape. Sessions and walks from Workouts (Kettle) are shown next to the log, never copied into it, so nothing is counted twice.
+- **Today**: the real day — sleep and nap windows, caffeine cut-off, the shift, today's workout (start it in one tap) — on the sun-path clock; **weight and walk quick-log** straight into the Recomp log; **today's targets**; **today's Plan v7 meals at the meal times from Shifts** (the plan's own clock fills the slots Shifts has no time for).
+- **Portuguese** for every screen of the three modules, the exercise library, the plan lines, the spoken workout cues, the whole of Plan v7 and its 19 recipes, menu and shopping list (Settings › Language).
+- **Looks**: Circadian stays the default (Recomp's screens use its sky band, frosted cards and sun-path); **Recomp** and **Recomp Night shift** (LucidField's colours, Fraunces and Syne) are extra options under Settings › Look.
+- **Sync** (Settings › Sync): the one **Connect** button, then status and **Sync now**. Shifts syncs the ShiftClock Gist, Workouts the Kettle Gist and **Recomp the LucidField Gist**, each with the standalone app's own files, formats and merge code (for Recomp: LucidField's three-way merge from `www/shared/sync.js`, copied unchanged, including its re-merge when another device saves at the same moment). A new device always pulls first, and writes nothing until it has something of its own. Every write goes through a guard: only the app's own files, never shrinking or emptying one, never deleting anything. In the LucidField Gist only `recomp-log-v1` and `recomp7-shop` can change — **Notebook, Navios and every other entry stay byte-for-byte**; the log never loses a day or entry unless you deleted it on that device; the shopping list is never emptied unless you tapped *Clear all ticks* (which, unlike in LucidField, now reaches your other devices).
 - **Standalone ShiftClock and Kettle** got the same one-tap **Connect** (token, then Connect; the Gist ID is under Advanced). That brings their data, which was only on the devices, into the shared Gists — and into Recomp Hub.
 - **Alarms and reminders** (decided 16 Nov 2026): while the standalone ShiftClock (or Kettle) is installed on a device, it rings its alarms (reminders) there and Recomp Hub stays quiet. Uninstall it and Recomp Hub takes over by itself. Settings › Alarms and reminders shows which app rings on each device.
 - **Android**: ShiftClock's exact alarms, full-screen alarm over the lock screen, snooze/dismiss and restore after a restart, ported to `pt.brunomonte.recomphub`; Kettle's reminders, text-to-speech and keep-awake. **Windows**: tray icon (closing the window keeps reminders coming), start with Windows, a second launch just shows the window.
@@ -26,11 +28,13 @@ The standalone apps stay installed and keep working: Recomp Hub uses the **same 
 
 Do it first on the device that has your roster and workouts. After that, everything shows up in Recomp Hub on every device.
 
+**LucidField needs nothing new**: it already syncs through the LucidField Gist that Connect found. Update Recomp Hub and your Recomp log and shopping list appear by themselves (or tap **Sync now** in Settings › Sync).
+
 | Gist | Files (the standalone apps' own) | Written by Recomp Hub |
 |---|---|---|
 | ShiftClock | `shiftclock-sync.json` (roster, shift types, plan rules, alarm choices — merged per record), `shiftclock-roster.json` (public roster the standalone Kettle reads), `shiftclock.json` | Shifts |
 | Kettle | one file per kind — `equipment`, `exercises`, `templates`, `programmes`, `sessions`, `body`, `plans`, `walks` `.json` (newest change wins, deletions as tombstones) — and `kettle.json` | Workouts |
-| LucidField | `lucidfield-sync.json` | Not yet: only checked (Phase 2 touches only `recomp-log-v1` and `recomp7-shop`) |
+| LucidField | `lucidfield-sync.json` (`{ version: 1, keys: { <key>: { value, t, by } } }`: Notebook, Navios and Recomp) | Recomp — only the `recomp-log-v1` and `recomp7-shop` entries; everything else is passed through untouched |
 
 ## Phases
 
@@ -38,7 +42,7 @@ Do it first on the device that has your roster and workouts. After that, everyth
 |---|---|---|
 | 0 | Foundation: shell, themes, Day/Night, EN/PT, Sync check, signing key, build | ✅ |
 | 1 | ShiftClock + Kettle modules, Circadian look, one-tap Connect in the standalone apps | ✅ |
-| 2 | Recomp module (log, Plan v7, shopping list; LucidField three-way merge with Notebook/Navios pass-through tests) | |
+| 2 | Recomp module (log, Plan v7, shopping list; LucidField three-way merge with Notebook/Navios pass-through tests) | ✅ |
 | 3 | Steep module (94 teas, photos, timer, 5 themes; on the device only) | |
 | 4 | Recipe library pipeline (TheMealDB + nutrition table; English + Portuguese) | |
 | 5 | Weekly meal generator | |
@@ -51,7 +55,7 @@ Tea and recipes / meal plans never sync and no new Gist files are created.
 
 Built from `kettle/`: Svelte 5 + Vite + TypeScript, Capacitor 8 for the APK, Tauri 2 for the Windows installer. Workflow `.github/workflows/recomp-hub.yml` → release `recomp-hub-latest`. The APK is signed with Recomp Hub's own key from the repository secrets `RECOMP_HUB_KEYSTORE_B64` and `RECOMP_HUB_KEYSTORE_PASSWORD` (alias `recomphub`); without them the Android build stops rather than publishing an APK that would not install over the next one.
 
-Layout: `src/modules/shiftclock` and `src/modules/kettle` hold the two apps' code (lib + screens), moved in from `shiftclock/src` and `kettle/src`; `src/lib` is the hub (themes, sky, the shared clock store `clock.svelte.ts`, Gist access `gistio.ts` + `guard.ts`, Connect, translations). The sync decisions of both apps are pure code (`syncplan.ts` in each module), so the app and the tests run the same thing.
+Layout: `src/modules/shiftclock` and `src/modules/kettle` hold the two apps' code (lib + screens), moved in from `shiftclock/src` and `kettle/src`; `src/modules/recomp` is LucidField's Recomp rewritten in Svelte (`lib/log.ts` = recomp.html's rules, `lib/plan.ts` = v7's calculator and meal clock, `lib/plandata.ts` = recipes, menu, shopping list, `content/en|pt/*.html` = the plan's sections, `lib/syncplan.ts` = sync.js's merge and round); `src/lib` is the hub (themes, sky, the shared clock store `clock.svelte.ts`, Gist access `gistio.ts` + `guard.ts`, Connect, translations). The sync decisions of all three are pure code (`syncplan.ts` in each module), so the app and the tests run the same thing. `tests/lucidfield/` holds copies of LucidField's `sync.js`, `recomp.html`, `recomp-plan.html`, `notebook.html` and `navios.html` (field-suite-android `www/`, commit 1527302) so CI can run LucidField's own code.
 
 `npm test` runs, in CI before every build:
 - the Gist check (fixtures), and that the file names still match Kettle's and ShiftClock's own code;
@@ -59,8 +63,9 @@ Layout: `src/modules/shiftclock` and `src/modules/kettle` hold the two apps' cod
 - **a fresh install never empties or overwrites a file** (new device, empty Gist from Connect, customised shift types, unreadable files), and the write guard (no new files, no shrinking, no LucidField);
 - the **ShiftClock and Kettle engine tests** (`scripts/shiftclock-engine.test.ts`, `scripts/kettle-engine.test.ts`), run inside recomp-hub;
 - English and Portuguese: same keys, every phrase of both modules, every exercise and every line the planners write has Portuguese, nothing left over;
-- themes: Circadian's tokens and fonts, contrast in Day and Night, readable header text on every sky.
+- themes: Circadian's tokens and fonts, contrast in Day and Night, readable header text on every sky;
+- **Recomp and LucidField** (`scripts/recomp.test.ts`): a fixture made entirely by LucidField's own pages and `sync.js` (`scripts/make-lucid-fixtures.ts` → `tests/fixtures/lucidfield-sync.json`, with Recomp, Notebook and Navios data); the merge against `sync.js` (named cases and 3,000 random edits); round trips (read → edit → write → LucidField's `sync.js`, `recomp.html` and `recomp-plan.html` accept it, every non-Recomp entry byte-for-byte the same); a whole sync round against `sync.js`'s, including another device saving at the same moment; fresh installs never empty or overwrite; the guard refuses any other change; the log rules, calculator, recipes, menu and shopping list checked against LucidField's pages; EN/PT for every screen, section, recipe, menu day and item; LucidField's colours in the Recomp themes.
 
-Demo for screenshots (browser only): `?demo=1&now=2026-11-16T15:10&lang=pt&mod=shifts&view=week`.
+Demo for screenshots (browser only): `?demo=1&now=2026-11-16T15:10&lang=pt&mod=shifts&view=week` (`mod=recomp`, `hubtheme=rc-std` for Recomp).
 
 App IDs: Android `pt.brunomonte.recomphub`, Windows `pt.brunomonte.recomphub` ("Recomp Hub").

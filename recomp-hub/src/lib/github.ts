@@ -31,6 +31,8 @@ export interface Gist {
   updated_at: string;
   files: Record<string, GistFile>;
   owner?: { login: string };
+  /** newest first; GitHub returns it with a Gist and after an edit */
+  history?: { version: string }[];
 }
 
 function headers(token: string): Record<string, string> {
@@ -96,9 +98,14 @@ export async function createGist(description: string, files: Record<string, stri
   return res.json<Gist>();
 }
 
-/** Every file of a Gist with its full text (files GitHub truncated are fetched by GET). */
-export async function readGistTexts(id: string, token: string): Promise<{ gist: Gist; texts: Record<string, string> }> {
-  const gist = await getGist(id, token);
+/** One earlier version of a Gist (GET /gists/{id}/{sha}), as LucidField reads it after a clash. */
+export async function getGistVersion(id: string, sha: string, token: string): Promise<Gist> {
+  return (await get(`/gists/${encodeURIComponent(id.trim())}/${encodeURIComponent(sha)}`, token)).json<Gist>();
+}
+
+/** Every file of a Gist (or of one of its versions) with its full text (files GitHub truncated are fetched by GET). */
+export async function readGistTexts(id: string, token: string, sha?: string): Promise<{ gist: Gist; texts: Record<string, string> }> {
+  const gist = sha ? await getGistVersion(id, sha, token) : await getGist(id, token);
   const texts: Record<string, string> = {};
   for (const [name, f] of Object.entries(gist.files || {})) {
     const t = await rawFile(f, token);
@@ -107,8 +114,13 @@ export async function readGistTexts(id: string, token: string): Promise<{ gist: 
   return { gist, texts };
 }
 
-/** Replaces the content of the named files (never deletes one). Only gistio.ts calls this. */
-export async function updateGistFiles(id: string, files: Record<string, string>, token: string): Promise<void> {
+/** Replaces the content of the named files (never deletes one). Only gistio.ts calls this. Returns the Gist's history after the edit. */
+export async function updateGistFiles(id: string, files: Record<string, string>, token: string): Promise<{ version: string }[]> {
   const body = { files: Object.fromEntries(Object.entries(files).map(([n, content]) => [n, { content }])) };
-  await check(await http(API + '/gists/' + encodeURIComponent(id.trim()), { method: 'PATCH', headers: { ...headers(token), 'Content-Type': 'application/json' }, body: JSON.stringify(body) }));
+  const res = await check(await http(API + '/gists/' + encodeURIComponent(id.trim()), { method: 'PATCH', headers: { ...headers(token), 'Content-Type': 'application/json' }, body: JSON.stringify(body) }));
+  try {
+    return res.json<Gist>().history || [];
+  } catch {
+    return [];
+  }
 }

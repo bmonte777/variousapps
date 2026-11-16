@@ -2,7 +2,8 @@
 //  1. Gist check: expected files, analysis, link/ID/token handling, "Find my Gists".
 //  2. The Gist file names still match what the standalone apps write (ShiftClock, Kettle).
 //  3. Writes are guarded: only the app's own files, never shrinking or emptying one, read before
-//     write, nothing to LucidField, no file or Gist ever deleted.
+//     write, only lucidfield-sync.json in the LucidField Gist, no file or Gist ever deleted.
+//     (The Recomp module and LucidField: scripts/recomp.test.ts.)
 //  4. Round trips of every real Gist format (read → edit → write → the standalone app's own code
 //     still reads it), and a fresh install never empties or overwrites a file.
 //  5. English and Portuguese: same keys, every phrase of the Shifts and Workouts screens, every
@@ -19,6 +20,7 @@ import { checkWrite, guardWrite, GuardError, WRITABLE } from '../src/lib/guard.t
 import { makeTx } from '../src/lib/txcore.ts';
 import { PT_ENGINE } from '../src/i18n/pt-engine.ts';
 import { LISTS, PT_PHRASES } from '../src/i18n/pt-phrases.ts';
+import { PT_RECOMP } from '../src/i18n/pt-recomp.ts';
 import { PT_EXERCISES } from '../src/i18n/pt-exercises.ts';
 import { planSync as planScSync, hasOwnData as scHasOwn, ROSTER_FILE } from '../src/modules/shiftclock/lib/syncplan.ts';
 import { ALERT_LABELS, freshSynced, normaliseSynced } from '../src/modules/shiftclock/lib/syncedsettings.ts';
@@ -226,11 +228,13 @@ test('A Gist is only created for an app that has none (Connect)', () => {
   assert.equal((src.match(/createGist\(/g) || []).length, 1);
   assert.ok(/if \(!id\) \{\s*const g = newGistFor\(k\);\s*id = \(await createGist\(/.test(src));
 });
-test('The modules write through the hub: ShiftClock → its Gist, Kettle → its Gist, nothing to LucidField', () => {
+test('The modules write through the hub: ShiftClock → its Gist, Kettle → its Gist, Recomp → only lucidfield-sync.json', () => {
   assert.ok(read('src/modules/shiftclock/lib/github.ts').includes("writeShared('shiftclock', files)"));
   assert.ok(read('src/modules/kettle/lib/github.ts').includes("writeShared('kettle', files)"));
-  assert.deepEqual(WRITABLE.lucidfield, []);
-  assert.equal(checkWrite('lucidfield', 'lucidfield-sync.json', '{}', '{"version":1,"keys":{}}'), 'LucidField is not written until Phase 2');
+  assert.ok(read('src/modules/recomp/lib/sync.svelte.ts').includes("writeGist('lucidfield', { [FILE]: text }"));
+  assert.deepEqual(WRITABLE.lucidfield, ['lucidfield-sync.json']);
+  assert.ok(checkWrite('lucidfield', 'notebook.json', undefined, '{}'));
+  // the LucidField guard itself is tested in scripts/recomp.test.ts
 });
 test('No new Gist files: only the names the standalone apps write', () => {
   assert.deepEqual(WRITABLE.shiftclock, EXPECTED.shiftclock.map((e) => e.name));
@@ -445,7 +449,8 @@ for (const f of srcFiles.filter((p) => p.includes('/modules/'))) {
 for (const m of read('src/ui/SubNav.svelte').matchAll(/\['[\w-]+', '([^']+)'/g)) listLabels.add(m[1]);
 test('Every phrase on the Shifts and Workouts screens has Portuguese', () => {
   assert.ok(literal.size > 600, `only ${literal.size} phrases found`);
-  const missing = [...literal, ...listLabels].filter((k) => !(k in PT_PHRASES));
+  // Recomp's phrases are in pt-recomp.ts (checked line by line in scripts/recomp.test.ts)
+  const missing = [...literal, ...listLabels].filter((k) => !(k in PT_PHRASES) && !(k in PT_RECOMP));
   assert.deepEqual(missing, []);
 });
 test('No Portuguese line is left over', () => {

@@ -35,8 +35,12 @@ import '@fontsource-variable/anybody/standard.css';
 import '@fontsource-variable/hanken-grotesk';
 import '@fontsource-variable/chivo';
 import '@fontsource-variable/chivo-mono';
+// Recomp's own look (LucidField): Fraunces titles, Syne text, JetBrains Mono numbers
+import '@fontsource-variable/fraunces';
+import '@fontsource-variable/jetbrains-mono';
 import './app.css';
 import './modules/shiftclock/shiftclock.css';
+import './modules/recomp/recomp.css';
 import { mount } from 'svelte';
 import App from './App.svelte';
 

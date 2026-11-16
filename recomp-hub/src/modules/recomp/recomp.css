@@ -1,0 +1,990 @@
+/* Recomp module (LucidField's Recomp inside Recomp Hub).
+   The plan's own class names (recomp-plan.html) are kept so its text renders as written; here they
+   are drawn with the hub's theme tokens: frosted cards, the module colour, Day and Night.
+   --cyan, --orange… are the colour names the plan's text uses. In the Recomp themes they are
+   LucidField's own colours (--lf-*); in every other theme they map onto that theme's colours. */
+
+.rc,
+.rc-x {
+  --cyan: var(--lf-cyan, var(--m-shifts));
+  --orange: var(--lf-orange, var(--m-workouts));
+  --lime: var(--lf-lime, var(--m-recomp));
+  --pink: var(--lf-pink, var(--danger));
+  --yellow: var(--lf-yellow, var(--m-meals));
+  --purple: var(--lf-purple, var(--m-tea));
+  --blue: var(--lf-blue, var(--sleep));
+  --heading: var(--lf-heading, var(--text));
+  --rc-weight: var(--lf-cyan, var(--accent-text));
+  --rc-walk: var(--lf-lime, var(--walk));
+  --rc-work: var(--lf-orange, var(--m-workouts));
+  --rc-target: var(--lf-lime, var(--ok));
+}
+
+/* ------------------------------------------------------------------ log */
+.rc .daybar {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) 48px;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+}
+.rc .daylabel {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.rc .daylabel .rel {
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent-text);
+}
+.rc .daylabel .rel.past {
+  color: var(--orange);
+}
+.rc .dname {
+  font-size: 21px;
+  line-height: 1.15;
+}
+.linkbtn {
+  background: none;
+  border: 0;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 4px;
+}
+.rc .iconbtn:disabled {
+  opacity: 0.35;
+}
+.rc .dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 7px;
+  vertical-align: 1px;
+}
+.rc .dot.w,
+.rc .rcal i.w {
+  background: var(--rc-weight);
+}
+.rc .dot.walk,
+.rc .rcal i.walk {
+  background: var(--rc-walk);
+}
+.rc .dot.work,
+.rc .rcal i.work {
+  background: var(--rc-work);
+}
+.rc .big,
+.rq .big {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.rc .big input,
+.rq .big input {
+  font-family: var(--font-num);
+  font-weight: var(--num-weight);
+  font-size: 42px;
+  line-height: 1;
+  padding: 8px 14px;
+  min-height: 70px;
+  width: 100%;
+  max-width: 220px;
+  font-variant-numeric: tabular-nums;
+}
+.rc .big span,
+.rq .big span {
+  color: var(--muted);
+  font-weight: 700;
+}
+.rc .meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-size: 13.5px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.rc .meta b {
+  color: var(--text);
+}
+.rc .up {
+  color: var(--orange) !important;
+}
+.rc .down {
+  color: var(--lime) !important;
+}
+.rc .entry {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface2);
+  border-radius: var(--radius);
+  padding: 8px 6px 8px 12px;
+}
+.rc .entry b {
+  display: block;
+  font-size: 15px;
+}
+.rc .entry .grow {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.rc .btn.add {
+  border-style: dashed;
+}
+.rc .form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.rc .grid3.tight,
+.rc .grid2.tight {
+  gap: 10px;
+}
+.rc .stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+}
+.rc .stat {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.rc .stat:nth-child(2n) {
+  border-right: 0;
+}
+.rc .stat:last-child {
+  grid-column: span 2;
+  border-bottom: 0;
+}
+.rc .stat b {
+  font-size: 24px;
+  line-height: 1.15;
+  color: var(--rc-weight);
+}
+.rc .stat b small {
+  font-size: 13px;
+  color: var(--muted);
+}
+.rc .bar,
+.rq .bar {
+  height: 6px;
+  background: var(--surface2);
+  border-radius: 3px;
+  margin-top: 6px;
+  overflow: hidden;
+}
+.rc .bar i,
+.rq .bar i {
+  display: block;
+  height: 100%;
+  background: var(--rc-walk);
+  border-radius: 3px;
+}
+.rc .h2 {
+  font-size: 19px;
+  margin: 0;
+}
+.rc .seg.small button {
+  min-height: 38px;
+  padding: 4px 12px;
+  font-size: 13px;
+}
+.rc .mname {
+  font-size: 18px;
+}
+.rc .rcal {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+.rc .rcal .wd {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-align: center;
+  padding: 4px 0;
+}
+.rc .rcal button {
+  aspect-ratio: 1 / 1.05;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--surface2);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 2px 7px;
+  min-height: 44px;
+  color: var(--text);
+  font: inherit;
+}
+.rc .rcal .n {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.rc .rcal .mk {
+  display: flex;
+  gap: 3px;
+  height: 6px;
+}
+.rc .rcal .mk i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+.rc .rcal button.out {
+  opacity: 0.35;
+}
+.rc .rcal button.future {
+  opacity: 0.3;
+  cursor: default;
+}
+.rc .rcal button.today {
+  border-color: var(--accent-text);
+}
+.rc .rcal button.today .n {
+  color: var(--accent-text);
+  font-weight: 800;
+}
+.rc .rcal button.sel {
+  background: var(--accent2);
+  color: var(--on-accent2);
+  border-color: var(--text);
+}
+.rc .legend {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+@media (min-width: 760px) {
+  .rc .rc-today {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .rc .stats {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .rc .stat {
+    border-bottom: 0;
+  }
+  .rc .stat:last-child {
+    grid-column: auto;
+  }
+  .rc .stat:nth-child(2n) {
+    border-right: 1px solid var(--line);
+  }
+  .rc .stat:last-child {
+    border-right: 0;
+  }
+  .rc .two {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+}
+@media (max-width: 759px) {
+  .rc .rc-today {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ------------------------------------------------------------------ plan index */
+.rc .plan-index .li {
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  width: 100%;
+}
+.rc .secnum {
+  width: 30px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* ------------------------------------------------------------------ the plan's text */
+.rc .prose {
+  font-size: 15.5px;
+  line-height: 1.7;
+  gap: 0;
+  display: block;
+}
+.rc .prose > :first-child {
+  margin-top: 0;
+}
+.rc .prose p {
+  margin: 0 0 14px;
+}
+.rc .prose .lead {
+  font-size: 16.5px;
+}
+.rc .prose .note {
+  font-size: 13.5px;
+  color: var(--muted);
+}
+.rc .prose h3 {
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--accent-text);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin: 26px 0 10px;
+}
+.rc .prose h4 {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-size: 17px;
+  line-height: 1.25;
+}
+.rc .prose a {
+  color: var(--accent-text);
+  text-decoration: none;
+  border-bottom: 1px dotted currentColor;
+}
+.rc .prose strong {
+  color: var(--heading);
+}
+.rc .prose .kicker {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent-text);
+  margin-bottom: 10px;
+}
+.rc .prose .hero h1 {
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-size: clamp(28px, 5vw, 42px);
+  line-height: 1.08;
+  margin: 0 0 14px;
+}
+.rc .prose .hero h1 .hi {
+  color: var(--orange);
+}
+.rc .prose .hero h1 .hi2 {
+  color: var(--cyan);
+}
+.rc .prose .subtitle {
+  color: var(--muted);
+}
+.rc .prose .hero-stats,
+.rc .prose .macro-grid,
+.rc .prose .rules-grid,
+.rc .prose .lever-grid,
+.rc .prose .tracking-grid,
+.rc .prose .pantry-grid,
+.rc .prose .shift-grid,
+.rc .prose .kv,
+.rc .prose .lvl {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0;
+}
+.rc .prose .hero-stats {
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+}
+.rc .prose .stat,
+.rc .prose .macro-card,
+.rc .prose .rule-card,
+.rc .prose .lever-card,
+.rc .prose .track-card,
+.rc .prose .pantry-card,
+.rc .prose .shift-card,
+.rc .prose .kv > div,
+.rc .prose .lvl > div,
+.rc .prose .phase,
+.rc .prose .wk,
+.rc .prose .meal-day,
+.rc .prose .recipe-card,
+.rc .prose .calc {
+  background: var(--surface2);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+}
+.rc .prose .stat .val,
+.rc .prose .macro-card .mv {
+  font-family: var(--font-num);
+  font-weight: var(--num-weight);
+  font-size: 20px;
+  line-height: 1.15;
+  color: var(--cyan);
+}
+.rc .prose .stat .val.orange {
+  color: var(--orange);
+}
+.rc .prose .stat .val.lime {
+  color: var(--lime);
+}
+.rc .prose .stat .val.pink {
+  color: var(--pink);
+}
+.rc .prose .stat .val.yellow {
+  color: var(--yellow);
+}
+.rc .prose .stat .val.purple {
+  color: var(--purple);
+}
+.rc .prose .stat .lbl,
+.rc .prose .macro-card .ml,
+.rc .prose .track-card .tc-label,
+.rc .prose .lever-card .li-num,
+.rc .prose .kv .k,
+.rc .prose .pi-label {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.rc .prose .macro-card .md,
+.rc .prose .rule-body,
+.rc .prose .li-body,
+.rc .prose .tc-body {
+  font-size: 14px;
+  color: var(--text);
+}
+.rc .prose .macro-grid {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+.rc .prose .rules-grid,
+.rc .prose .lever-grid,
+.rc .prose .tracking-grid {
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+.rc .prose .rule-icon,
+.rc .prose .tc-icon {
+  font-size: 22px;
+}
+.rc .prose .rule-title,
+.rc .prose .li-title {
+  font-weight: 800;
+  margin: 4px 0;
+  color: var(--heading);
+}
+.rc .prose .callout {
+  display: block;
+  margin: 14px 0;
+  border-left: 4px solid var(--orange);
+  background: var(--surface2);
+  color: var(--text);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  font-size: 14.5px;
+}
+.rc .prose .callout.cyan {
+  border-left-color: var(--cyan);
+}
+.rc .prose .callout.lime {
+  border-left-color: var(--lime);
+}
+.rc .prose .callout.red {
+  border-left-color: var(--pink);
+}
+.rc .prose .callout.yellow {
+  border-left-color: var(--yellow);
+}
+.rc .prose .callout.purple {
+  border-left-color: var(--purple);
+}
+.rc .prose .formula {
+  background: var(--surface2);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  margin: 14px 0;
+  font-family: var(--font-num);
+  font-size: 13.5px;
+  line-height: 1.8;
+  color: var(--text);
+}
+.rc .prose .formula strong {
+  color: var(--lime);
+}
+.rc .prose .table-wrap {
+  overflow-x: auto;
+  margin: 12px 0;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+}
+.rc .prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.rc .prose th {
+  text-align: left;
+  padding: 9px 12px;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: var(--surface2);
+  white-space: nowrap;
+}
+.rc .prose td {
+  padding: 9px 12px;
+  border-top: 1px solid var(--line);
+  vertical-align: top;
+}
+.rc .prose td.rx,
+.rc .prose .timing td:first-child,
+.rc .prose .cal td:first-child {
+  font-family: var(--font-num);
+  font-weight: 700;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.rc .prose td em {
+  font-style: normal;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.rc .prose .supp-table td:first-child {
+  font-weight: 700;
+  color: var(--heading);
+}
+.rc .prose tr.light td {
+  background: color-mix(in srgb, var(--surface2) 70%, transparent);
+  color: var(--muted);
+}
+.rc .prose ul.styled,
+.rc .prose ol.styled {
+  margin: 10px 0 16px;
+  padding-left: 22px;
+}
+.rc .prose ul.styled li,
+.rc .prose ol.styled li {
+  margin-bottom: 6px;
+}
+.rc .prose .shift-grid {
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+}
+.rc .prose .shift-card {
+  padding: 0 0 4px;
+}
+.rc .prose .shift-card h4 {
+  padding: 0 14px;
+}
+.rc .prose .shift-type {
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 10px 14px 4px;
+}
+.rc .prose .shift-type.morning {
+  color: var(--yellow);
+}
+.rc .prose .shift-type.night {
+  color: var(--purple);
+}
+.rc .prose .shift-type.evening {
+  color: var(--cyan);
+}
+.rc .prose .kv {
+  grid-template-columns: 1fr;
+}
+.rc .prose .lvl {
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  font-size: 14px;
+}
+.rc .prose .lvl b {
+  display: block;
+  color: var(--accent-text);
+}
+.rc .prose .wk {
+  margin: 14px 0;
+}
+.rc .prose .wk-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  align-items: baseline;
+}
+.rc .prose .wk-head .t {
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-size: 17px;
+}
+.rc .prose .wk-head .m,
+.rc .prose .wk-sub,
+.rc .prose .wk-foot {
+  font-size: 13.5px;
+  color: var(--muted);
+}
+.rc .prose .wk .table-wrap {
+  background: var(--surface-solid);
+}
+.rc .prose .eq-nav,
+.rc .prose .recipe-index {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 16px;
+}
+.rc .prose .eq-nav a,
+.rc .prose .recipe-index a {
+  border: var(--border) solid var(--line-strong);
+  border-bottom-width: var(--border);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+}
+.rc .prose .phases {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 14px 0;
+}
+.rc .prose .phase {
+  display: grid;
+  grid-template-columns: 130px 1fr;
+  gap: 12px;
+}
+.rc .prose .phase-label .months {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 700;
+}
+.rc .prose .phase-label .name {
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-size: 17px;
+}
+.rc .prose .phase-body {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px 12px;
+}
+.rc .prose .phase-item.full {
+  grid-column: 1 / -1;
+}
+.rc .prose .pi-val {
+  font-weight: 700;
+  font-size: 14px;
+}
+.rc .prose .phase-bar {
+  grid-column: 1 / -1;
+  height: 5px;
+  background: var(--surface-solid);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.rc .prose .phase-bar-fill {
+  height: 100%;
+  background: var(--cyan);
+}
+.rc .prose .phase-bar-fill.green {
+  background: var(--lime);
+}
+.rc .prose .phase-bar-fill.blue {
+  background: var(--blue);
+}
+@media (max-width: 620px) {
+  .rc .prose .phase {
+    grid-template-columns: 1fr;
+  }
+  .rc .prose .phase-body {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.rc .prose .sources {
+  padding-left: 18px;
+  font-size: 14px;
+}
+.rc .prose .sources li {
+  margin-bottom: 6px;
+}
+.rc .prose .pill,
+.rc .prose .recipe-meta span {
+  display: inline-block;
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent2);
+  color: var(--on-accent2);
+  white-space: nowrap;
+}
+
+/* the 7 menu days */
+.rc .prose .meal-day {
+  margin: 12px 0;
+  padding: 0;
+  overflow: hidden;
+}
+.rc .prose .meal-day.today {
+  outline: 2px solid var(--accent-text);
+}
+.rc .prose .meal-day-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  align-items: baseline;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+}
+.rc .prose .day-name {
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-size: 18px;
+}
+.rc .prose .day-theme {
+  color: var(--orange);
+  font-weight: 700;
+  font-size: 14px;
+}
+.rc .prose .day-macros {
+  margin-left: auto;
+  font-family: var(--font-num);
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.rc .prose .meal-row {
+  display: grid;
+  grid-template-columns: 92px 1fr;
+  gap: 10px;
+  padding: 9px 14px;
+  border-top: 1px solid var(--line);
+}
+.rc .prose .meal-row:first-of-type {
+  border-top: 0;
+}
+.rc .prose .meal-type {
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding-top: 2px;
+}
+.rc .prose .meal-name {
+  font-weight: 700;
+}
+.rc .prose .meal-desc {
+  font-size: 14px;
+  color: var(--muted);
+}
+.rc .prose .meal-macro {
+  font-family: var(--font-num);
+  font-size: 12.5px;
+  color: var(--cyan);
+}
+
+/* recipes */
+.rc .prose .recipe-card {
+  margin: 14px 0;
+  scroll-margin-top: 12px;
+  transition: box-shadow 0.3s;
+}
+.rc .prose .recipe-card.flash {
+  box-shadow: 0 0 0 3px var(--accent-text);
+}
+.rc .prose .recipe-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+.rc .prose .recipe-pt {
+  color: var(--muted);
+  font-style: italic;
+  font-size: 14px;
+}
+.rc .prose .recipe-meta {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+.rc .prose .recipe-desc {
+  font-size: 13.5px;
+  color: var(--muted);
+  margin: 4px 0 8px;
+}
+.rc .prose .recipe-macros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 13.5px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.rc .prose .recipe-macros b {
+  font-family: var(--font-num);
+  color: var(--cyan);
+}
+.rc .prose .recipe-macros em {
+  color: var(--muted);
+  font-style: normal;
+}
+.rc .prose .recipe-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 16px;
+  margin-top: 10px;
+}
+@media (max-width: 680px) {
+  .rc .prose .recipe-cols {
+    grid-template-columns: 1fr;
+  }
+}
+.rc .prose .recipe-card h5 {
+  margin: 0 0 6px;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent-text);
+}
+.rc .prose .recipe-card ul,
+.rc .prose .recipe-card ol {
+  margin: 0;
+  padding-left: 20px;
+  font-size: 14.5px;
+}
+.rc .prose .recipe-card li {
+  margin-bottom: 4px;
+}
+.rc .prose .recipe-note {
+  margin-top: 10px;
+  font-size: 13.5px;
+  border-left: 3px solid var(--lime);
+  padding-left: 10px;
+}
+
+/* shopping */
+.rc .prose .shop-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin: 8px 0;
+}
+.rc .prose .pantry-grid {
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+}
+.rc .prose .pantry-card h4 {
+  font-size: 15px;
+}
+.rc .prose .pantry-card ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.rc .prose li.chk label {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 7px 0;
+  cursor: pointer;
+  font-size: 14.5px;
+  line-height: 1.45;
+  min-height: 44px;
+}
+.rc .prose li.chk input {
+  margin-top: 2px;
+  flex: none;
+}
+.rc .prose li.chk input:checked + span {
+  text-decoration: line-through;
+  opacity: 0.55;
+}
+.rc .prose .pt {
+  color: var(--heading);
+  font-weight: 800;
+}
+
+/* calculator */
+.rc .prose .calc {
+  margin: 16px 0;
+}
+.rc .prose .calc-head {
+  font-weight: 800;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent-text);
+  margin-bottom: 8px;
+}
+.rc .prose .calc-body {
+  display: grid;
+  gap: 16px;
+}
+@media (min-width: 900px) {
+  .rc .prose .calc-body {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.rc .prose .calc-in {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.rc .prose .calc-in .full {
+  grid-column: 1 / -1;
+}
+.rc .prose .calc-out {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.rc .prose .calc-out .o {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface-solid);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+}
+.rc .prose .calc-out .v {
+  font-family: var(--font-num);
+  font-weight: var(--num-weight);
+  font-size: 22px;
+}
+.rc .prose .calc-out .v.hl {
+  color: var(--accent-text);
+}
+.rc .prose .calc-out .s {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.rc .prose .calc-foot {
+  grid-column: 1 / -1;
+  font-size: 13.5px;
+}
+
+/* Today's quick log */
+.rq .chips .chip {
+  min-height: 40px;
+  padding: 6px 12px;
+}

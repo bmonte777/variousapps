@@ -27,6 +27,11 @@
   import { patchSettings } from './lib/settings.svelte';
   import { ui as kt } from './modules/kettle/lib/ui.svelte';
   import Player from './modules/kettle/ui/Player.svelte';
+  // Recomp (LucidField's daily log + Shift Recomp Plan v7)
+  import Recomp from './modules/recomp/Recomp.svelte';
+  import { ui as rc } from './modules/recomp/lib/ui.svelte';
+  import { recomp } from './modules/recomp/lib/store.svelte';
+  import { startRecompSync } from './modules/recomp/lib/sync.svelte';
 
   // demo mode for screenshots (local only): ?demo=1&now=2026-11-16T15:10&lang=pt&mod=shifts&view=week
   const demo = demoActive();
@@ -69,7 +74,7 @@
   });
 
   // hook for automated screenshots and tests (local only)
-  (window as unknown as { recompHub: unknown }).recompHub = { ui, settings, gistState, sc, kt, sky, player, ktData, startKt: () => import('./modules/kettle/lib/start') };
+  (window as unknown as { recompHub: unknown }).recompHub = { ui, settings, gistState, sc, kt, rc, recomp, sky, player, ktData, startKt: () => import('./modules/kettle/lib/start') };
 
   onMount(() => {
     if (demo) return;
@@ -81,6 +86,7 @@
         rescheduleWorkoutReminders();
       });
       bootShifts();
+      startRecompSync();
       await bootWorkouts();
     })();
 
@@ -103,6 +109,7 @@
             if (kt.back()) return;
           }
           if (ui.route.view === 'shifts' && sc.back()) return;
+          if (ui.route.view === 'recomp' && rc.back()) return;
           if (!ui.back()) App.minimizeApp();
         });
       });
@@ -120,6 +127,7 @@
       {:else if ui.route.view === 'settings'}<Settings />
       {:else if ui.route.view === 'shifts'}<Shifts />
       {:else if ui.route.view === 'workouts'}<Workouts />
+      {:else if ui.route.view === 'recomp'}<Recomp />
       {:else}<ModuleView id={ui.route.view} />
       {/if}
     {/key}

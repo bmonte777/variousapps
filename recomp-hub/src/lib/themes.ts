@@ -8,14 +8,16 @@
 //                 default; the neutral Hub starter stays as an option.
 //  - shiftclock : ShiftClock's five themes (colours unchanged).
 //  - kettle     : Kettle's five themes (colours unchanged).
-// Steep's and LucidField Recomp's looks join when those modules arrive (Phases 2–3).
+//  - recomp     : LucidField Recomp's look (colours unchanged from recomp.html / recomp-plan.html):
+//                 "Recomp" uses LucidField's Day and Std palettes, "Recomp Night shift" its Day and
+//                 dimmed Night palettes. Steep's looks join in Phase 3.
 
 import { THEMES as KETTLE, type Theme as KettleTheme } from '../modules/kettle/lib/themes.ts';
 import { THEMES as SHIFTCLOCK, type ClockStyle as ScClock, type Theme as ShiftTheme } from '../modules/shiftclock/lib/themes.ts';
 
 export type ModuleId = 'today' | 'shifts' | 'workouts' | 'recomp' | 'meals' | 'tea';
 export const MODULES: ModuleId[] = ['today', 'shifts', 'workouts', 'recomp', 'meals', 'tea'];
-export type ThemeGroup = 'hub' | 'shiftclock' | 'kettle';
+export type ThemeGroup = 'hub' | 'shiftclock' | 'kettle' | 'recomp';
 export type ClockStyle = ScClock | 'sunpath';
 export type Pattern = 'push' | 'pull' | 'hinge' | 'squat' | 'lunge' | 'carry' | 'core' | 'conditioning';
 
@@ -60,7 +62,12 @@ export interface Palette {
   pTrack: string;
   pRest: string;
   pats: Record<Pattern, string>;
+  /** LucidField's named colours (--lf-cyan …), only in the Recomp themes */
+  lf?: Record<LfKey, string>;
 }
+
+export const LF_KEYS = ['cyan', 'orange', 'lime', 'pink', 'yellow', 'purple', 'blue', 'heading'] as const;
+export type LfKey = (typeof LF_KEYS)[number];
 
 export interface Theme {
   id: string;
@@ -253,8 +260,62 @@ function fromKettle(t: KettleTheme): Theme {
   };
 }
 
-export const THEMES: Theme[] = [CIRCADIAN, HUB, ...SHIFTCLOCK.map(fromShiftClock), ...KETTLE.map(fromKettle)];
-export const GROUPS: ThemeGroup[] = ['hub', 'shiftclock', 'kettle'];
+// ---------------------------------------------------------------- LucidField Recomp
+// recomp.html / recomp-plan.html tokens, unchanged: Std (dark), Night (dimmed for night shifts), Day.
+interface LfPal {
+  bg: string; surface: string; surface2: string; surface3: string; border: string; border2: string;
+  cyan: string; cyanDim: string; orange: string; lime: string; pink: string; yellow: string; purple: string; blue: string;
+  text: string; muted: string; dim: string; heading: string;
+}
+export const LF: Record<'std' | 'night' | 'day', LfPal> = {
+  std: { bg: '#090b12', surface: '#101420', surface2: '#181d2e', surface3: '#1f2540', border: '#252b42', border2: '#2e3655', cyan: '#00e5ff', cyanDim: '#00b8cc', orange: '#ff6b35', lime: '#9aff4e', pink: '#ff4d9e', yellow: '#ffd60a', purple: '#b97bff', blue: '#4d79ff', text: '#c8cde6', muted: '#8a90ad', dim: '#5a6080', heading: '#ffffff' },
+  night: { bg: '#030405', surface: '#06080b', surface2: '#0a0d13', surface3: '#0e121b', border: '#14181f', border2: '#1a1f29', cyan: '#4d8a94', cyanDim: '#3d6e77', orange: '#8a4a30', lime: '#5d7a45', pink: '#8a4468', yellow: '#8a7830', purple: '#6a5580', blue: '#43598a', text: '#82869c', muted: '#5c5f72', dim: '#3a3d4a', heading: '#b8bccc' },
+  day: { bg: '#f5f3ec', surface: '#ffffff', surface2: '#efece2', surface3: '#e4e0d2', border: '#ddd8c8', border2: '#cdc7b3', cyan: '#00707d', cyanDim: '#005a64', orange: '#b2451f', lime: '#4d7a1f', pink: '#a3305f', yellow: '#7a6300', purple: '#61439e', blue: '#29459e', text: '#33362b', muted: '#5b5c48', dim: '#85826b', heading: '#17190f' },
+};
+function fromLucid(p: LfPal, night: boolean): Palette {
+  return {
+    bg: p.bg, surface: p.surface, surface2: p.surface2, text: p.text, muted: p.muted, line: p.border, lineStrong: p.border2,
+    accent: p.cyan, onAccent: p.bg, accentText: p.cyan, accent2: p.surface3, onAccent2: p.heading,
+    ok: p.lime, warn: p.yellow, danger: p.pink, scrim: night ? 'rgba(0,0,0,0.6)' : 'rgba(23,25,15,0.4)', shadow: night ? 'none' : '0 1px 2px rgba(23,25,15,0.06)', texture: 'none',
+    mod: { today: p.heading, shifts: p.blue, workouts: p.orange, recomp: p.cyan, meals: p.yellow, tea: p.purple },
+    track: p.surface2, sleep: p.blue, nap: p.purple, shift: p.text, standby: p.dim, light: p.yellow, walk: p.lime, meal: p.yellow, caf: p.pink, sun: p.surface3,
+    figProp: p.cyan, pBg: p.bg, pText: p.heading, pMuted: p.muted, pAccent: p.cyan, pOnAccent: p.bg, pTrack: p.surface2, pRest: p.lime,
+    pats: pats([p.orange, p.blue, p.yellow, p.lime, p.purple, p.cyanDim, p.cyan, p.pink]),
+    lf: { cyan: p.cyan, orange: p.orange, lime: p.lime, pink: p.pink, yellow: p.yellow, purple: p.purple, blue: p.blue, heading: p.heading },
+  };
+}
+function recompTheme(id: string, name: string, tagline: string, night: LfPal): Theme {
+  return {
+    id,
+    group: 'recomp',
+    name,
+    tagline,
+    clock: 'rings',
+    fontUi: "'Syne Variable', system-ui, sans-serif",
+    fontNum: "'JetBrains Mono Variable', ui-monospace, Consolas, monospace",
+    fontDisplay: "'Fraunces Variable', Georgia, serif",
+    displayWeight: 800,
+    displayStyle: 'normal',
+    displayTracking: '-0.01em',
+    numWeight: 600,
+    numStretch: 'normal',
+    displayCase: 'none',
+    radius: 10,
+    radiusLg: 10,
+    pill: false,
+    border: 1,
+    labelCase: 'upper',
+    labelTracking: '0.14em',
+    deco: 'none',
+    day: fromLucid(LF.day, false),
+    night: fromLucid(night, true),
+  };
+}
+const RECOMP_STD = recompTheme('rc-std', 'Recomp', 'LucidField’s Recomp: cyan, orange and lime on deep navy, Fraunces and Syne', LF.std);
+const RECOMP_NIGHT = recompTheme('rc-night', 'Recomp Night shift', 'LucidField’s dimmed Night palette for night shifts, its Day palette by day', LF.night);
+
+export const THEMES: Theme[] = [CIRCADIAN, HUB, ...SHIFTCLOCK.map(fromShiftClock), ...KETTLE.map(fromKettle), RECOMP_STD, RECOMP_NIGHT];
+export const GROUPS: ThemeGroup[] = ['hub', 'shiftclock', 'kettle', 'recomp'];
 export const DEFAULT_THEME = 'circadian';
 
 export function themeById(id: string): Theme {
@@ -289,6 +350,10 @@ export function applyTheme(t: Theme, night: boolean) {
   for (const k of PLAYER_KEYS) set(kebab(k), p[k]);
   for (const [m, c] of Object.entries(p.mod)) set(`--m-${m}`, c);
   for (const [pat, c] of Object.entries(p.pats)) set(`--pat-${pat}`, c);
+  for (const k of LF_KEYS) {
+    if (p.lf) set(`--lf-${k}`, p.lf[k]);
+    else r.style.removeProperty(`--lf-${k}`);
+  }
   r.style.colorScheme = night ? 'dark' : 'light';
   const meta = document.querySelector('meta[name="theme-color"]') || Object.assign(document.createElement('meta'), { name: 'theme-color' });
   meta.setAttribute('content', p.bg);

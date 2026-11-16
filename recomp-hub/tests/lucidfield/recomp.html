@@ -1,0 +1,633 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<script src="../shared/native.js" data-shell></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Recomp · Daily log</title>
+<link rel="stylesheet" href="../shared/fonts.css">
+<style>
+  :root {
+    color-scheme: dark;
+    --bg:#090b12; --surface:#101420; --surface2:#181d2e; --surface3:#1f2540; --border:#252b42; --border2:#2e3655;
+    --cyan:#00e5ff; --cyan-dim:#00b8cc; --orange:#ff6b35; --orange-dim:#cc5228; --lime:#9aff4e; --lime-dim:#6acc30;
+    --pink:#ff4d9e; --yellow:#ffd60a; --purple:#b97bff; --blue:#4d79ff;
+    --text:#c8cde6; --text-muted:#8a90ad; --text-dim:#5a6080; --heading:#ffffff;
+    --hover-row: rgba(255,255,255,0.02);
+  }
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+      color-scheme: light;
+      --bg:#f5f3ec; --surface:#ffffff; --surface2:#efece2; --surface3:#e4e0d2; --border:#ddd8c8; --border2:#cdc7b3;
+      --cyan:#00707d; --cyan-dim:#005a64; --orange:#b2451f; --orange-dim:#8f371a; --lime:#4d7a1f; --lime-dim:#3d6118;
+      --pink:#a3305f; --yellow:#7a6300; --purple:#61439e; --blue:#29459e;
+      --text:#33362b; --text-muted:#5b5c48; --text-dim:#85826b; --heading:#17190f; --hover-row: rgba(0,0,0,0.025);
+    }
+  }
+  :root[data-theme="light"] {
+    color-scheme: light;
+    --bg:#f5f3ec; --surface:#ffffff; --surface2:#efece2; --surface3:#e4e0d2; --border:#ddd8c8; --border2:#cdc7b3;
+    --cyan:#00707d; --cyan-dim:#005a64; --orange:#b2451f; --orange-dim:#8f371a; --lime:#4d7a1f; --lime-dim:#3d6118;
+    --pink:#a3305f; --yellow:#7a6300; --purple:#61439e; --blue:#29459e;
+    --text:#33362b; --text-muted:#5b5c48; --text-dim:#85826b; --heading:#17190f; --hover-row: rgba(0,0,0,0.025);
+  }
+  html:root[data-brightness="std"] {
+    color-scheme: dark;
+    --bg:#090b12; --surface:#101420; --surface2:#181d2e; --surface3:#1f2540; --border:#252b42; --border2:#2e3655;
+    --cyan:#00e5ff; --cyan-dim:#00b8cc; --orange:#ff6b35; --orange-dim:#cc5228; --lime:#9aff4e; --lime-dim:#6acc30;
+    --pink:#ff4d9e; --yellow:#ffd60a; --purple:#b97bff; --blue:#4d79ff;
+    --text:#c8cde6; --text-muted:#8a90ad; --text-dim:#5a6080; --heading:#ffffff; --hover-row: rgba(255,255,255,0.02);
+  }
+  html:root[data-brightness="night"] {
+    color-scheme: dark;
+    --bg:#030405; --surface:#06080b; --surface2:#0a0d13; --surface3:#0e121b; --border:#14181f; --border2:#1a1f29;
+    --cyan:#4d8a94; --cyan-dim:#3d6e77; --orange:#8a4a30; --orange-dim:#6e3a26; --lime:#5d7a45; --lime-dim:#4a6237;
+    --pink:#8a4468; --yellow:#8a7830; --purple:#6a5580; --blue:#43598a;
+    --text:#82869c; --text-muted:#5c5f72; --text-dim:#3a3d4a; --heading:#b8bccc; --hover-row: rgba(255,255,255,0.015);
+  }
+  html:root[data-brightness="day"] {
+    color-scheme: light;
+    --bg:#f5f3ec; --surface:#ffffff; --surface2:#efece2; --surface3:#e4e0d2; --border:#ddd8c8; --border2:#cdc7b3;
+    --cyan:#00707d; --cyan-dim:#005a64; --orange:#b2451f; --orange-dim:#8f371a; --lime:#4d7a1f; --lime-dim:#3d6118;
+    --pink:#a3305f; --yellow:#7a6300; --purple:#61439e; --blue:#29459e;
+    --text:#33362b; --text-muted:#5b5c48; --text-dim:#85826b; --heading:#17190f; --hover-row: rgba(0,0,0,0.025);
+  }
+
+
+  /* Tracker layout: today first (date bar, then weight, walking, workouts), then the week, the trend and the month calendar */
+  :root{ --radius:10px; --display:'Fraunces',Georgia,serif; --sans:'Syne',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,Consolas,monospace; }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.5;
+    padding:0 16px max(32px,env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent}
+  .wrap{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+  button,input,select{font:inherit;color:inherit}
+  :focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+
+  /* top bar */
+  .top{position:sticky;top:0;z-index:20;background:var(--bg);margin:0 -16px;padding:max(14px,env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid var(--border)}
+  .top .wrap{flex-direction:row;align-items:center;gap:12px;flex-wrap:wrap}
+  .brand{font-family:var(--display);font-weight:900;font-size:24px;color:var(--heading);letter-spacing:-.01em;line-height:1}
+  .brand small{display:block;font-family:var(--mono);font-weight:500;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--text-dim);margin-top:4px}
+  .clock{margin-left:auto;text-align:right;font-family:var(--mono);font-size:12px;color:var(--text-muted);line-height:1.3;font-variant-numeric:tabular-nums}
+  .clock b{display:block;font-size:17px;color:var(--heading);font-weight:600}
+  .tools{display:flex;gap:8px;width:100%;justify-content:space-between;align-items:center}
+  .seg{display:flex;gap:2px;background:var(--surface2);border:1px solid var(--border2);border-radius:8px;padding:3px}
+  .seg button{background:transparent;border:0;color:var(--text-muted);font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;padding:8px 10px;border-radius:6px;cursor:pointer;min-height:34px}
+  .seg button.on{background:var(--surface3);color:var(--heading)}
+  a.planlink{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--cyan-dim);color:var(--cyan);
+    text-decoration:none;font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+
+  /* day bar */
+  .daybar{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:8px}
+  .daybar button.arrow{height:48px;border-radius:8px;border:1px solid var(--border2);background:var(--surface2);cursor:pointer;font-size:18px;color:var(--heading)}
+  .daybar button.arrow:disabled{opacity:.35;cursor:default}
+  .daylabel{text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px}
+  .daylabel .rel{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--cyan)}
+  .daylabel .rel.past{color:var(--orange)}
+  .daylabel .d{font-family:var(--display);font-weight:700;font-size:22px;color:var(--heading);line-height:1.15}
+  .daylabel button{background:none;border:0;color:var(--text-muted);font-family:var(--mono);font-size:11px;text-decoration:underline;cursor:pointer;padding:4px}
+
+  /* cards */
+  .grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;display:flex;flex-direction:column;gap:14px;min-width:0}
+  .card h2{margin:0;font-family:var(--mono);font-weight:600;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--text-muted);display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .card h2 .sum{color:var(--heading);letter-spacing:.04em;font-size:12px}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;vertical-align:1px}
+  .c-w{background:var(--cyan)} .c-walk{background:var(--lime)} .c-work{background:var(--orange)}
+  label{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-dim);display:flex;flex-direction:column;gap:6px;min-width:0}
+  input,select{background:var(--surface2);border:1px solid var(--border2);border-radius:8px;padding:10px 12px;min-height:46px;width:100%;
+    font-family:var(--mono);font-size:16px;color:var(--heading);letter-spacing:0;text-transform:none}
+  input::placeholder{color:var(--text-dim)}
+  input:focus,select:focus{border-color:var(--cyan);outline:none}
+  .big{display:flex;align-items:baseline;gap:10px}
+  .big input{font-family:var(--display);font-weight:700;font-size:44px;line-height:1;padding:10px 14px;min-height:72px;width:100%;max-width:220px;font-variant-numeric:tabular-nums}
+  .big span{font-family:var(--mono);font-size:14px;color:var(--text-muted)}
+  .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .meta{font-family:var(--mono);font-size:12px;color:var(--text-muted);display:flex;flex-wrap:wrap;gap:4px 16px;font-variant-numeric:tabular-nums}
+  .meta b{color:var(--heading);font-weight:600}
+  .up{color:var(--orange)} .down{color:var(--lime)}
+  .add{min-height:46px;border-radius:8px;border:1px dashed var(--border2);background:transparent;color:var(--heading);cursor:pointer;font-family:var(--mono);font-size:12.5px;letter-spacing:.08em;text-transform:uppercase}
+  .add:hover{border-color:var(--cyan);color:var(--cyan)}
+  .add.solid{border-style:solid;border-color:var(--cyan-dim);color:var(--cyan)}
+  ul.entries{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+  ul.entries li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 12px}
+  ul.entries .t{color:var(--heading);font-weight:600;font-size:14.5px}
+  ul.entries .s{font-family:var(--mono);font-size:12px;color:var(--text-muted);font-variant-numeric:tabular-nums}
+  ul.entries button{background:none;border:0;color:var(--text-dim);font-size:20px;line-height:1;cursor:pointer;width:40px;height:40px;border-radius:6px}
+  ul.entries button:hover{color:var(--pink);background:var(--surface3)}
+  .empty{font-size:13.5px;color:var(--text-dim)}
+  .form{display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--border);padding-top:14px}
+  .form[hidden]{display:none}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chips button{background:var(--surface2);border:1px solid var(--border2);border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer;font-family:var(--mono);font-size:12px;color:var(--text)}
+  .chips button:hover{border-color:var(--lime-dim);color:var(--heading)}
+
+  /* week stats */
+  .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+  .stat{padding:14px 16px;border-right:1px solid var(--border);border-bottom:1px solid var(--border)}
+  .stat:nth-child(2n){border-right:0}
+  .stat:last-child{grid-column:span 2;border-bottom:0}
+  .stat .val{font-family:var(--display);font-weight:700;font-size:24px;line-height:1.1;color:var(--cyan);font-variant-numeric:tabular-nums}
+  .stat .val small{font-family:var(--mono);font-size:12px;font-weight:500;color:var(--text-muted)}
+  .stat .lbl{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-dim);margin-top:4px}
+  .bar{height:6px;background:var(--surface3);border-radius:3px;margin-top:8px;overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--lime);border-radius:3px}
+
+  /* chart */
+  .chart{position:relative}
+  .chart svg{display:block;width:100%;height:auto;overflow:visible}
+  .chart .tip{position:absolute;pointer-events:none;background:var(--surface3);border:1px solid var(--border2);border-radius:8px;padding:8px 10px;font-family:var(--mono);font-size:12px;color:var(--heading);white-space:nowrap;transform:translate(-50%,-110%);box-shadow:0 6px 18px rgba(0,0,0,.25)}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-family:var(--mono);font-size:11.5px;color:var(--text-muted)}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .legend i{display:inline-block}
+  .seg.small button{padding:6px 10px;min-height:32px}
+
+  /* calendar */
+  .calhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .calhead b{font-family:var(--display);font-weight:700;font-size:20px;color:var(--heading)}
+  .calhead button{width:44px;height:44px;border-radius:8px;border:1px solid var(--border2);background:var(--surface2);cursor:pointer;color:var(--heading);font-size:16px}
+  .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+  .cal .wd{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-dim);text-align:center;padding:4px 0}
+  .cal button{aspect-ratio:1/1.05;max-width:100%;border-radius:8px;border:1px solid var(--border);background:var(--surface2);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:6px 2px 7px;min-height:44px;color:var(--text)}
+  .cal button .n{font-family:var(--mono);font-size:13px;font-variant-numeric:tabular-nums}
+  .cal button .mk{display:flex;gap:3px;height:6px}
+  .cal button .mk i{width:6px;height:6px;border-radius:50%}
+  .cal button.out{opacity:.35}
+  .cal button.future{opacity:.3;cursor:default}
+  .cal button.today{border-color:var(--cyan)}
+  .cal button.today .n{color:var(--cyan);font-weight:600}
+  .cal button.sel{background:var(--surface3);border-color:var(--heading)}
+  .cal button.sel .n{color:var(--heading);font-weight:600}
+
+  .status{font-family:var(--mono);font-size:11px;color:var(--text-dim);text-align:center}
+  .toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--heading);color:var(--bg);padding:10px 16px;border-radius:8px;font-family:var(--mono);font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}
+  .toast.on{opacity:1}
+
+  @media (min-width:760px){
+    body{padding-left:24px;padding-right:24px}
+    .top{margin:0 -24px;padding-left:24px;padding-right:24px}
+    .tools{width:auto}
+    .grid.today{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .grid.two{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
+    .stats{grid-template-columns:repeat(5,minmax(0,1fr))}
+    .stat{border-bottom:0}
+    .stat:last-child{grid-column:auto}
+    .stat:nth-child(2n){border-right:1px solid var(--border)}
+    .stat:last-child{border-right:0}
+  }
+  @media (prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">Recomp<small>Daily log · 110 → 92 kg</small></div>
+    <div class="clock" aria-live="off"><b id="clockTime">--:--</b><span id="clockDate"></span></div>
+    <div class="tools">
+      <div class="seg" id="brightness" role="group" aria-label="Brightness">
+        <button type="button" data-level="auto">Auto</button>
+        <button type="button" data-level="night">Night</button>
+        <button type="button" data-level="std">Std</button>
+        <button type="button" data-level="day">Day</button>
+      </div>
+      <a class="planlink" href="recomp-plan.html">Plan →</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" style="padding-top:16px">
+  <div class="daybar">
+    <button type="button" class="arrow" id="prevDay" aria-label="Previous day">‹</button>
+    <div class="daylabel">
+      <span class="rel" id="dayRel">Today</span>
+      <span class="d" id="dayName">—</span>
+      <button type="button" id="goToday" hidden>Back to today</button>
+    </div>
+    <button type="button" class="arrow" id="nextDay" aria-label="Next day">›</button>
+  </div>
+
+  <div class="grid today">
+    <!-- Weight -->
+    <section class="card" aria-labelledby="h-weight">
+      <h2 id="h-weight"><span><span class="dot c-w"></span>Weight</span><span class="sum" id="wAt"></span></h2>
+      <div class="big">
+        <input id="weight" type="text" inputmode="decimal" autocomplete="off" placeholder="—" aria-label="Weight in kilograms">
+        <span>kg</span>
+      </div>
+      <div class="meta" id="wMeta"></div>
+      <label for="waist">Waist, cm · weekly, optional
+        <input id="waist" type="text" inputmode="decimal" autocomplete="off" placeholder="—">
+      </label>
+    </section>
+
+    <!-- Walking -->
+    <section class="card" aria-labelledby="h-walk">
+      <h2 id="h-walk"><span><span class="dot c-walk"></span>Walking</span><span class="sum" id="walkSum"></span></h2>
+      <ul class="entries" id="walkList"></ul>
+      <button type="button" class="add" id="walkOpen">+ Add walk</button>
+      <div class="form" id="walkForm" hidden>
+        <label for="walkType">Type
+          <select id="walkType">
+            <option>Zone 2 walk</option>
+            <option>Hill session (4×4)</option>
+            <option>After-meal walk</option>
+            <option>Other walk</option>
+          </select>
+        </label>
+        <div class="chips" id="walkQuick" aria-label="Quick minutes"></div>
+        <div class="row3">
+          <label for="walkMin">Minutes<input id="walkMin" type="text" inputmode="numeric" placeholder="90"></label>
+          <label for="walkKm">Km<input id="walkKm" type="text" inputmode="decimal" placeholder="—"></label>
+          <label for="walkHr">Avg bpm<input id="walkHr" type="text" inputmode="numeric" placeholder="—"></label>
+        </div>
+        <button type="button" class="add solid" id="walkSave">Save walk</button>
+      </div>
+    </section>
+
+    <!-- Workouts -->
+    <section class="card" aria-labelledby="h-work">
+      <h2 id="h-work"><span><span class="dot c-work"></span>Workouts</span><span class="sum" id="workSum"></span></h2>
+      <ul class="entries" id="workList"></ul>
+      <button type="button" class="add" id="workOpen">+ Add workout</button>
+      <div class="form" id="workForm" hidden>
+        <label for="workType">Session
+          <select id="workType">
+            <option>Session A · Hinge &amp; Push</option>
+            <option>Session B · Pull &amp; Legs</option>
+            <option>Session C · Mixed Density</option>
+            <option>Jump rope</option>
+            <option>Calf &amp; Achilles prep</option>
+            <option>Mobility</option>
+            <option>Other workout</option>
+          </select>
+        </label>
+        <div class="row">
+          <label for="workMin">Minutes<input id="workMin" type="text" inputmode="numeric" placeholder="50"></label>
+          <label for="workNote">Note<input id="workNote" type="text" placeholder="Loads, reps, how it felt"></label>
+        </div>
+        <button type="button" class="add solid" id="workSave">Save workout</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Week -->
+  <section class="stats" aria-label="This week and progress">
+    <div class="stat"><div class="val" id="sAvg">—</div><div class="lbl">7-day average</div></div>
+    <div class="stat"><div class="val" id="sLost">—</div><div class="lbl">Since start</div></div>
+    <div class="stat"><div class="val" id="sToGo">—</div><div class="lbl">To target</div></div>
+    <div class="stat"><div class="val" id="sWalk">—</div><div class="lbl">Walking this week · 6–8 h</div><div class="bar"><i id="sWalkBar" style="width:0"></i></div></div>
+    <div class="stat"><div class="val" id="sLift">—</div><div class="lbl">Strength this week · 3</div><div class="bar"><i id="sLiftBar" style="width:0"></i></div></div>
+  </section>
+
+  <div class="grid two">
+    <!-- Trend -->
+    <section class="card" aria-labelledby="h-trend">
+      <h2 id="h-trend"><span>Weight trend</span>
+        <span class="seg small" id="range" role="group" aria-label="Range">
+          <button type="button" data-days="28">4 wk</button><button type="button" data-days="84" class="on">12 wk</button><button type="button" data-days="365">1 yr</button>
+        </span>
+      </h2>
+      <div class="chart" id="chart"></div>
+      <div class="legend"><span><i class="dot c-w" style="margin:0;opacity:.55"></i>Daily weight</span><span><i style="width:18px;height:2px;background:var(--cyan)"></i>7-day average</span><span id="tgtLegend"><i style="width:18px;height:0;border-top:2px dashed var(--lime)"></i>Target</span><span id="tgtNote" hidden></span></div>
+    </section>
+
+    <!-- Calendar -->
+    <section class="card" aria-labelledby="h-cal">
+      <h2 id="h-cal"><span>Calendar</span><span class="sum" id="calCount"></span></h2>
+      <div class="calhead">
+        <button type="button" id="prevMonth" aria-label="Previous month">‹</button>
+        <b id="monthName">—</b>
+        <button type="button" id="nextMonth" aria-label="Next month">›</button>
+      </div>
+      <div class="cal" id="cal"></div>
+      <div class="legend"><span><i class="dot c-w" style="margin:0"></i>Weight</span><span><i class="dot c-walk" style="margin:0"></i>Walk</span><span><i class="dot c-work" style="margin:0"></i>Workout</span></div>
+    </section>
+  </div>
+
+  <!-- Data -->
+  <section class="card" aria-labelledby="h-data">
+    <h2 id="h-data"><span>Targets &amp; backup</span></h2>
+    <div class="row">
+      <label for="startW">Start weight, kg<input id="startW" type="text" inputmode="decimal"></label>
+      <label for="targetW">Target weight, kg<input id="targetW" type="text" inputmode="decimal"></label>
+    </div>
+    <div class="row3">
+      <button type="button" class="add" id="exportJson">Back up</button>
+      <button type="button" class="add" id="importJson">Restore</button>
+      <button type="button" class="add" id="exportCsv">Export CSV</button>
+    </div>
+    <input type="file" id="file" accept="application/json,.json" hidden>
+    <p class="empty" style="margin:0">Everything is saved on this device as you type. Back up to a file before uninstalling or moving to a new phone.</p>
+  </section>
+  <p class="status" id="status"></p>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function () {
+  "use strict";
+  var KEY = "recomp-log-v1", BKEY = "recomp7-brightness";
+  var $ = function (id) { return document.getElementById(id); };
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+
+  /* ---------- dates: everything keys on the local calendar day ---------- */
+  function pad(n) { return String(n).padStart(2, "0"); }
+  function keyOf(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function dateOf(k) { var p = k.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function addDays(k, n) { var d = dateOf(k); d.setDate(d.getDate() + n); return keyOf(d); }
+  function todayKey() { return keyOf(new Date()); }
+  function hhmm(d) { return pad(d.getHours()) + ":" + pad(d.getMinutes()); }
+  function diffDays(a, b) { return Math.round((dateOf(a) - dateOf(b)) / 86400000); }
+  function weekStart(k) { var d = dateOf(k); var wd = (d.getDay() + 6) % 7; d.setDate(d.getDate() - wd); return keyOf(d); }
+  var fmtLong = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short" });
+  var fmtClock = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  var fmtMonth = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric" });
+  var fmtShort = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" });
+
+  /* ---------- data ---------- */
+  var state = { settings: { start: 110, target: 92 }, days: {} };
+  try { var raw = JSON.parse(lsGet(KEY)); if (raw && raw.days) { state.days = raw.days; if (raw.settings) state.settings = raw.settings; } } catch (e) {}
+  function save() { lsSet(KEY, JSON.stringify({ v: 1, settings: state.settings, days: state.days })); $("status").textContent = "Saved on this device · " + hhmm(new Date()); }
+  function day(k, create) { if (!state.days[k] && create) state.days[k] = { walks: [], workouts: [] }; return state.days[k]; }
+  function clean(k) { var d = state.days[k]; if (d && d.w == null && d.waist == null && !d.walks.length && !d.workouts.length) delete state.days[k]; }
+  function num(s) { if (s == null) return null; s = String(s).trim().replace(",", "."); if (s === "") return null; var v = parseFloat(s); return isFinite(v) ? v : NaN; }
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function toast(m) { var t = $("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(function () { t.classList.remove("on"); }, 2200); }
+  function fmtKg(v) { return v.toFixed(1); }
+  function fmtMin(m) { var h = Math.floor(m / 60), mm = Math.round(m % 60); return h ? h + " h " + pad(mm) : mm + " min"; }
+
+  function weightsUpTo(k) { return Object.keys(state.days).filter(function (x) { return x <= k && state.days[x].w != null; }).sort(); }
+  function avg7(k) { // mean of weights logged in the 7 days ending on k
+    var from = addDays(k, -6), s = 0, n = 0;
+    for (var x in state.days) if (x >= from && x <= k && state.days[x].w != null) { s += state.days[x].w; n++; }
+    return n ? s / n : null;
+  }
+
+  /* ---------- selected day, live clock and midnight rollover ---------- */
+  var sel = todayKey(), lastToday = todayKey();
+  function tick() {
+    var now = new Date(), t = keyOf(now);
+    $("clockTime").textContent = hhmm(now);
+    $("clockDate").textContent = fmtClock.format(now);
+    if (t !== lastToday) { // a new day started while the app was open
+      var wasToday = sel === lastToday; lastToday = t;
+      if (wasToday) { sel = t; calMonth = monthOf(t); }
+      render();
+    }
+  }
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) tick(); });
+  window.addEventListener("focus", tick);
+
+  /* ---------- render: the selected day ---------- */
+  function renderDay() {
+    var t = todayKey(), dd = diffDays(t, sel), d = day(sel) || { walks: [], workouts: [] };
+    $("dayName").textContent = fmtLong.format(dateOf(sel));
+    var rel = $("dayRel");
+    rel.textContent = dd === 0 ? "Today" : dd === 1 ? "Yesterday" : dd + " days ago";
+    rel.classList.toggle("past", dd !== 0);
+    $("goToday").hidden = dd === 0;
+    $("nextDay").disabled = sel >= t;
+
+    var wi = $("weight"); if (document.activeElement !== wi) wi.value = d.w != null ? fmtKg(d.w) : "";
+    var wa = $("waist"); if (document.activeElement !== wa) wa.value = d.waist != null ? String(d.waist) : "";
+    $("wAt").textContent = d.w != null && d.wAt ? "logged " + d.wAt : "";
+    var prevKeys = weightsUpTo(addDays(sel, -1)), meta = [];
+    if (d.w != null && prevKeys.length) {
+      var pk = prevKeys[prevKeys.length - 1], ch = d.w - state.days[pk].w;
+      meta.push('<span>vs ' + fmtShort.format(dateOf(pk)) + ' <b class="' + (ch > 0 ? "up" : ch < 0 ? "down" : "") + '">' + (ch > 0 ? "+" : "") + ch.toFixed(1) + " kg</b></span>");
+    }
+    var a = avg7(sel); if (a != null) meta.push("<span>7-day avg <b>" + fmtKg(a) + " kg</b></span>");
+    if (d.w == null) meta.unshift('<span>' + (dd === 0 ? "Not weighed yet today" : "No weight for this day") + "</span>");
+    $("wMeta").innerHTML = meta.join("");
+
+    // walks
+    var wl = $("walkList"), wm = 0;
+    wl.innerHTML = d.walks.length ? "" : '<li class="empty" style="background:none;border:0;padding:0">No walks logged</li>';
+    d.walks.forEach(function (w) {
+      wm += w.min || 0;
+      var bits = [w.min + " min"]; if (w.km != null) bits.push(w.km + " km"); if (w.hr != null) bits.push(w.hr + " bpm"); if (w.at) bits.push(w.at);
+      wl.appendChild(entry(w.type, bits.join(" · "), function () { d.walks = d.walks.filter(function (x) { return x.id !== w.id; }); clean(sel); save(); render(); toast("Walk removed"); }));
+    });
+    $("walkSum").textContent = wm ? fmtMin(wm) : "";
+
+    // workouts
+    var ol = $("workList"), om = 0;
+    ol.innerHTML = d.workouts.length ? "" : '<li class="empty" style="background:none;border:0;padding:0">No workouts logged</li>';
+    d.workouts.forEach(function (w) {
+      om += w.min || 0;
+      var bits = []; if (w.min != null) bits.push(w.min + " min"); if (w.note) bits.push(w.note); if (w.at) bits.push(w.at);
+      ol.appendChild(entry(w.type, bits.join(" · "), function () { d.workouts = d.workouts.filter(function (x) { return x.id !== w.id; }); clean(sel); save(); render(); toast("Workout removed"); }));
+    });
+    $("workSum").textContent = om ? fmtMin(om) : "";
+  }
+  function entry(title, sub, onDel) {
+    var li = document.createElement("li");
+    var box = document.createElement("div");
+    var t = document.createElement("div"); t.className = "t"; t.textContent = title;
+    var s = document.createElement("div"); s.className = "s"; s.textContent = sub;
+    box.appendChild(t); box.appendChild(s);
+    var b = document.createElement("button"); b.type = "button"; b.textContent = "×"; b.setAttribute("aria-label", "Remove " + title);
+    b.addEventListener("click", onDel);
+    li.appendChild(box); li.appendChild(b); return li;
+  }
+
+  /* ---------- render: week and progress ---------- */
+  function renderStats() {
+    var a = avg7(sel), st = state.settings;
+    $("sAvg").innerHTML = a != null ? fmtKg(a) + " <small>kg</small>" : "—";
+    var ref = a != null ? a : null;
+    if (ref != null && st.start) { var l = st.start - ref; $("sLost").innerHTML = (l >= 0 ? "−" : "+") + Math.abs(l).toFixed(1) + " <small>kg</small>"; } else $("sLost").textContent = "—";
+    if (ref != null && st.target) { var g = ref - st.target; $("sToGo").innerHTML = Math.max(0, g).toFixed(1) + " <small>kg</small>"; } else $("sToGo").textContent = "—";
+    var ws = weekStart(sel), we = addDays(ws, 6), walk = 0, lifts = 0;
+    for (var k in state.days) if (k >= ws && k <= we) {
+      state.days[k].walks.forEach(function (w) { walk += w.min || 0; });
+      state.days[k].workouts.forEach(function (w) { if (/^Session [ABC]/.test(w.type)) lifts++; });
+    }
+    $("sWalk").innerHTML = walk ? fmtMin(walk).replace(/(h|min)/g, "<small>$1</small>") : "0 <small>h</small>";
+    $("sWalkBar").style.width = Math.min(100, walk / 480 * 100) + "%";
+    $("sLift").innerHTML = lifts + " <small>of 3</small>";
+    $("sLiftBar").style.width = Math.min(100, lifts / 3 * 100) + "%";
+  }
+
+  /* ---------- render: weight trend (SVG) ---------- */
+  var rangeDays = 84;
+  function renderChart() {
+    var box = $("chart"), end = todayKey(), start = addDays(end, -(rangeDays - 1));
+    var pts = Object.keys(state.days).filter(function (k) { return k >= start && k <= end && state.days[k].w != null; }).sort()
+      .map(function (k) { return { k: k, w: state.days[k].w, a: avg7(k), x: diffDays(k, start) }; });
+    if (!pts.length) { box.innerHTML = '<p class="empty" style="margin:0;padding:28px 0;text-align:center">Log a weight and the trend starts here. The 7-day average is the number to watch, not the daily reading.</p>'; return; }
+    var W = 600, H = 240, L = 44, R = 12, T = 12, B = 26;
+    var vals = pts.map(function (p) { return p.w; }), tgt = state.settings.target;
+    var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
+    var showT = tgt && tgt >= lo - 4; if (showT) lo = Math.min(lo, tgt);
+    $("tgtLegend").hidden = !showT; $("tgtNote").hidden = !(tgt && !showT);
+    $("tgtNote").textContent = tgt && !showT ? "Target " + tgt + " kg is below this range" : "";
+    var span = Math.max(2, hi - lo); lo = Math.floor(lo - span * 0.1); hi = Math.ceil(hi + span * 0.1);
+    var step = (hi - lo) > 12 ? 4 : (hi - lo) > 6 ? 2 : 1;
+    function X(x) { return L + (W - L - R) * (rangeDays === 1 ? 0 : x / (rangeDays - 1)); }
+    function Y(v) { return T + (H - T - B) * (1 - (v - lo) / (hi - lo)); }
+    var g = [];
+    for (var v = Math.ceil(lo / step) * step; v <= hi; v += step)
+      g.push('<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="var(--border)" stroke-width="1"/><text x="' + (L - 8) + '" y="' + (Y(v) + 4) + '" text-anchor="end" font-family="JetBrains Mono,monospace" font-size="11" fill="var(--text-dim)">' + v + '</text>');
+    var ticks = [], every = rangeDays <= 28 ? 7 : rangeDays <= 84 ? 14 : 60;
+    for (var x = rangeDays - 1; x >= 0; x -= every) ticks.push('<text x="' + X(x) + '" y="' + (H - 6) + '" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="11" fill="var(--text-dim)">' + fmtShort.format(dateOf(addDays(start, x))) + '</text>');
+    var tl = showT ? '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(tgt) + '" y2="' + Y(tgt) + '" stroke="var(--lime)" stroke-width="2" stroke-dasharray="6 5"/><text x="' + (W - R) + '" y="' + (Y(tgt) - 6) + '" text-anchor="end" font-family="JetBrains Mono,monospace" font-size="11" fill="var(--text-muted)">target ' + tgt + ' kg</text>' : "";
+    var line = pts.map(function (p, i) { return (i ? "L" : "M") + X(p.x).toFixed(1) + " " + Y(p.a).toFixed(1); }).join(" ");
+    var dots = pts.map(function (p) { return '<circle cx="' + X(p.x).toFixed(1) + '" cy="' + Y(p.w).toFixed(1) + '" r="' + (p.k === sel ? 5.5 : 4) + '" fill="var(--cyan)" fill-opacity="' + (p.k === sel ? 1 : .45) + '" stroke="var(--surface)" stroke-width="2"/>'; }).join("");
+    var last = pts[pts.length - 1];
+    var endLbl = '<text x="' + Math.min(W - R, X(last.x) + 2) + '" y="' + (Y(last.a) - 10) + '" text-anchor="end" font-family="JetBrains Mono,monospace" font-size="12" font-weight="600" fill="var(--heading)">' + fmtKg(last.a) + '</text>';
+    box.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Weight over the last ' + rangeDays + ' days: latest 7-day average ' + fmtKg(last.a) + ' kg">' + g.join("") + ticks.join("") + tl +
+      '<path d="' + line + '" fill="none" stroke="var(--cyan)" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round"/>' + dots + endLbl +
+      '<line id="xh" y1="' + T + '" y2="' + (H - B) + '" stroke="var(--text-dim)" stroke-width="1" visibility="hidden"/>' +
+      '<rect x="' + L + '" y="' + T + '" width="' + (W - L - R) + '" height="' + (H - T - B) + '" fill="transparent" id="hit"/></svg><div class="tip" id="tip" hidden></div>';
+    var svg = box.querySelector("svg"), tip = $("tip"), xh = svg.querySelector("#xh");
+    function near(ev) {
+      var r = svg.getBoundingClientRect(), sx = (ev.clientX - r.left) / r.width * W, best = null, bd = 1e9;
+      pts.forEach(function (p) { var dx = Math.abs(X(p.x) - sx); if (dx < bd) { bd = dx; best = p; } });
+      if (!best) return;
+      xh.setAttribute("x1", X(best.x)); xh.setAttribute("x2", X(best.x)); xh.setAttribute("visibility", "visible");
+      tip.hidden = false; tip.style.left = (X(best.x) / W * r.width) + "px"; tip.style.top = (Y(best.w) / H * r.height) + "px";
+      tip.textContent = fmtLong.format(dateOf(best.k)) + " · " + fmtKg(best.w) + " kg · avg " + fmtKg(best.a);
+    }
+    var hit = svg.querySelector("#hit");
+    hit.addEventListener("pointermove", near); hit.addEventListener("pointerdown", near);
+    hit.addEventListener("pointerleave", function () { tip.hidden = true; xh.setAttribute("visibility", "hidden"); });
+  }
+
+  /* ---------- render: month calendar ---------- */
+  function monthOf(k) { return k.slice(0, 7); }
+  var calMonth = monthOf(sel);
+  function renderCal() {
+    var p = calMonth.split("-"), y = +p[0], m = +p[1] - 1, first = new Date(y, m, 1), t = todayKey();
+    $("monthName").textContent = fmtMonth.format(first);
+    $("nextMonth").disabled = calMonth >= monthOf(t);
+    var startK = weekStart(keyOf(first)), html = "", logged = 0;
+    ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].forEach(function (w) { html += '<div class="wd" aria-hidden="true">' + w.slice(0, 2) + "</div>"; });
+    for (var i = 0; i < 42; i++) {
+      var k = addDays(startK, i), d = state.days[k], inM = monthOf(k) === calMonth;
+      if (i >= 35 && !inM) break;
+      var cls = [inM ? "" : "out", k > t ? "future" : "", k === t ? "today" : "", k === sel ? "sel" : ""].join(" ");
+      var mk = "";
+      if (d) { if (d.w != null) mk += '<i class="c-w"></i>'; if (d.walks.length) mk += '<i class="c-walk"></i>'; if (d.workouts.length) mk += '<i class="c-work"></i>'; if (inM) logged++; }
+      var lbl = fmtLong.format(dateOf(k)) + (d ? ": " + [d.w != null ? fmtKg(d.w) + " kg" : "", d.walks.length ? d.walks.length + " walk" + (d.walks.length > 1 ? "s" : "") : "", d.workouts.length ? d.workouts.length + " workout" + (d.workouts.length > 1 ? "s" : "") : ""].filter(Boolean).join(", ") : "");
+      html += '<button type="button" class="' + cls + '" data-k="' + k + '" aria-label="' + lbl + '"' + (k === sel ? ' aria-current="date"' : "") + (k > t ? " disabled" : "") + '><span class="n">' + +k.slice(8) + '</span><span class="mk">' + mk + "</span></button>";
+    }
+    $("cal").innerHTML = html;
+    $("calCount").textContent = logged ? logged + " day" + (logged > 1 ? "s" : "") + " logged" : "";
+  }
+  $("cal").addEventListener("click", function (ev) {
+    var b = ev.target.closest("button[data-k]"); if (!b || b.disabled) return;
+    select(b.getAttribute("data-k")); window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  function render() { renderDay(); renderStats(); renderChart(); renderCal(); }
+  function select(k) { sel = k; calMonth = monthOf(k); closeForms(); render(); }
+
+  /* ---------- inputs ---------- */
+  function saveWeight() {
+    var v = num($("weight").value), d = day(sel, true);
+    if (v === null) { delete d.w; delete d.wAt; }
+    else if (isNaN(v) || v < 30 || v > 300) { toast("Enter your weight in kg, for example 108.4"); return; }
+    else { v = Math.round(v * 10) / 10; if (d.w !== v) { d.w = v; d.wAt = hhmm(new Date()); } }
+    clean(sel); save(); render();
+  }
+  $("weight").addEventListener("change", saveWeight);
+  $("weight").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.target.blur(); } });
+  $("waist").addEventListener("change", function () {
+    var v = num($("waist").value), d = day(sel, true);
+    if (v === null) delete d.waist; else if (isNaN(v) || v < 40 || v > 250) { toast("Enter your waist in cm, for example 112"); return; } else d.waist = Math.round(v * 10) / 10;
+    clean(sel); save(); render();
+  });
+
+  function closeForms() { $("walkForm").hidden = true; $("workForm").hidden = true; $("walkOpen").hidden = false; $("workOpen").hidden = false; }
+  $("walkOpen").addEventListener("click", function () { $("walkForm").hidden = false; $("walkOpen").hidden = true; $("walkMin").focus(); });
+  $("workOpen").addEventListener("click", function () { $("workForm").hidden = false; $("workOpen").hidden = true; $("workMin").focus(); });
+  [15, 30, 60, 90, 120].forEach(function (m) {
+    var b = document.createElement("button"); b.type = "button"; b.textContent = m + " min";
+    b.addEventListener("click", function () { $("walkMin").value = m; }); $("walkQuick").appendChild(b);
+  });
+  $("walkSave").addEventListener("click", function () {
+    var min = num($("walkMin").value), km = num($("walkKm").value), hr = num($("walkHr").value);
+    if (!min || isNaN(min) || min <= 0 || min > 600) { toast("Enter the walk's length in minutes"); $("walkMin").focus(); return; }
+    if (isNaN(km) || isNaN(hr)) { toast("Km and bpm must be numbers, or leave them empty"); return; }
+    var at = sel === todayKey() ? hhmm(new Date()) : null;
+    day(sel, true).walks.push({ id: uid(), type: $("walkType").value, min: Math.round(min), km: km == null ? null : Math.round(km * 100) / 100, hr: hr == null ? null : Math.round(hr), at: at });
+    $("walkMin").value = $("walkKm").value = $("walkHr").value = "";
+    closeForms(); save(); render(); toast("Walk saved");
+  });
+  $("workSave").addEventListener("click", function () {
+    var min = num($("workMin").value), note = $("workNote").value.trim();
+    if (min !== null && (isNaN(min) || min <= 0 || min > 600)) { toast("Minutes must be a number, or leave it empty"); return; }
+    var at = sel === todayKey() ? hhmm(new Date()) : null;
+    day(sel, true).workouts.push({ id: uid(), type: $("workType").value, min: min == null ? null : Math.round(min), note: note, at: at });
+    $("workMin").value = $("workNote").value = "";
+    closeForms(); save(); render(); toast("Workout saved");
+  });
+
+  $("prevDay").addEventListener("click", function () { select(addDays(sel, -1)); });
+  $("nextDay").addEventListener("click", function () { if (sel < todayKey()) select(addDays(sel, 1)); });
+  $("goToday").addEventListener("click", function () { select(todayKey()); });
+  $("prevMonth").addEventListener("click", function () { var d = dateOf(calMonth + "-01"); d.setMonth(d.getMonth() - 1); calMonth = monthOf(keyOf(d)); renderCal(); });
+  $("nextMonth").addEventListener("click", function () { var d = dateOf(calMonth + "-01"); d.setMonth(d.getMonth() + 1); if (monthOf(keyOf(d)) <= monthOf(todayKey())) { calMonth = monthOf(keyOf(d)); renderCal(); } });
+  // swipe the day bar left or right to change day
+  (function () { var x0 = null; var bar = document.querySelector(".daybar");
+    bar.addEventListener("touchstart", function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+    bar.addEventListener("touchend", function (e) { if (x0 == null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null;
+      if (dx > 50) select(addDays(sel, -1)); else if (dx < -50 && sel < todayKey()) select(addDays(sel, 1)); }); })();
+
+  document.querySelectorAll("#range button").forEach(function (b) {
+    b.addEventListener("click", function () { rangeDays = +b.getAttribute("data-days");
+      document.querySelectorAll("#range button").forEach(function (x) { x.classList.toggle("on", x === b); }); renderChart(); });
+  });
+
+  /* ---------- targets and backup ---------- */
+  $("startW").value = state.settings.start || ""; $("targetW").value = state.settings.target || "";
+  ["startW", "targetW"].forEach(function (id) {
+    $(id).addEventListener("change", function () { var v = num($(id).value); if (v !== null && (isNaN(v) || v < 30 || v > 300)) { toast("Enter a weight in kg"); return; }
+      state.settings[id === "startW" ? "start" : "target"] = v; save(); render(); });
+  });
+  function download(name, text, type) {
+    var u = URL.createObjectURL(new Blob([text], { type: type })), a = document.createElement("a");
+    a.href = u; a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(u); a.remove(); }, 1000);
+  }
+  $("exportJson").addEventListener("click", function () { download("recomp-log-" + todayKey() + ".json", JSON.stringify({ v: 1, settings: state.settings, days: state.days }, null, 1), "application/json"); toast("Backup saved to Downloads"); });
+  $("exportCsv").addEventListener("click", function () {
+    var rows = [["date", "weight_kg", "weight_time", "waist_cm", "walk_minutes", "walks", "workout_minutes", "workouts"]];
+    Object.keys(state.days).sort().forEach(function (k) { var d = state.days[k];
+      rows.push([k, d.w != null ? d.w : "", d.wAt || "", d.waist != null ? d.waist : "",
+        d.walks.reduce(function (s, w) { return s + (w.min || 0); }, 0), d.walks.map(function (w) { return w.type + " " + w.min + "min"; }).join("; "),
+        d.workouts.reduce(function (s, w) { return s + (w.min || 0); }, 0), d.workouts.map(function (w) { return w.type + (w.note ? " (" + w.note + ")" : ""); }).join("; ")]); });
+    download("recomp-log-" + todayKey() + ".csv", rows.map(function (r) { return r.map(function (c) { c = String(c); return /[",;\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(","); }).join("\n"), "text/csv");
+    toast("CSV saved to Downloads");
+  });
+  $("importJson").addEventListener("click", function () { $("file").click(); });
+  $("file").addEventListener("change", function () {
+    var f = this.files[0]; this.value = ""; if (!f) return;
+    var r = new FileReader();
+    r.onload = function () {
+      try { var d = JSON.parse(r.result); if (!d || typeof d.days !== "object") throw 0;
+        var n = 0; Object.keys(d.days).forEach(function (k) { if (/^\d{4}-\d{2}-\d{2}$/.test(k)) { var x = d.days[k]; state.days[k] = { w: x.w, wAt: x.wAt, waist: x.waist, walks: Array.isArray(x.walks) ? x.walks : [], workouts: Array.isArray(x.workouts) ? x.workouts : [] }; n++; } });
+        if (d.settings) state.settings = d.settings; save(); $("startW").value = state.settings.start || ""; $("targetW").value = state.settings.target || ""; render(); toast(n + " days restored");
+      } catch (e) { toast("That file isn't a Recomp backup"); }
+    };
+    r.readAsText(f);
+  });
+
+  /* ---------- brightness, shared with the plan ---------- */
+  function setBrightness(level) {
+    if (level === "auto") document.documentElement.removeAttribute("data-brightness"); else document.documentElement.setAttribute("data-brightness", level);
+    document.querySelectorAll("#brightness button").forEach(function (b) { var on = b.getAttribute("data-level") === level; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
+    lsSet(BKEY, level === "auto" ? null : level);
+    if (document.readyState !== "loading") renderChart();
+  }
+  document.querySelectorAll("#brightness button").forEach(function (b) { b.addEventListener("click", function () { setBrightness(b.getAttribute("data-level")); }); });
+  setBrightness(lsGet(BKEY) || "auto");
+
+  tick(); render(); setInterval(tick, 15000);
+})();
+</script>
+</body>
+</html>
