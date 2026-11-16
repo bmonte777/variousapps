@@ -18,8 +18,8 @@ import type { DUnit, FoodName, Lang, Library, LibRecipe } from './types.ts';
  * counted across the groups as recomp-plan.html counts them).
  */
 export const FOOD_ITEM: Record<string, number> = {
-  sardines: 0, mackerel: 1, salmon: 2, 'salt-cod': 3, 'horse-mackerel': 4, octopus: 5, 'tuna-canned': 6, 'mackerel-canned': 7, pilchards: 7,
-  'chicken-thigh': 8, chicken: 8, 'chicken-breast': 9, 'turkey-breast': 10, 'turkey-mince': 11, egg: 12, 'egg-whites': 13,
+  sardines: 0, mackerel: 1, 'mackerel-whole': 1, salmon: 2, 'salt-cod': 3, 'horse-mackerel': 4, octopus: 5, 'tuna-canned': 6, 'mackerel-canned': 7, pilchards: 7,
+  'chicken-thigh': 8, chicken: 8, 'chicken-breast': 9, 'turkey-breast': 10, 'turkey-mince': 11, egg: 12, 'egg-yolk': 12, 'egg-whites': 13,
   'cottage-cheese': 14, 'queijo-fresco-light': 15, 'fromage-frais': 15, 'soy-drink': 16, 'soy-yoghurt': 17, edamame: 18,
   chickpeas: 19, 'kidney-beans': 20, 'black-beans': 20, 'black-eyed-beans': 21, 'red-lentils': 22, potato: 23, 'sweet-potato': 24, oats: 25, 'brown-rice': 26, 'rye-bread': 27,
   courgette: 28, 'courgette-noodles': 28, squash: 29, cauliflower: 29, carrot: 30, leek: 30, onion: 31, 'red-onion': 31, garlic: 31, spinach: 32,

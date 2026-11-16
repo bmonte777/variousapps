@@ -48,6 +48,8 @@ export const PREP: Record<string, { en: string; pt: PtWord }> = {
   'in large chunks': { en: 'in large chunks', pt: 'em pedaços grandes' },
   'in rings or strips': { en: 'in rings or strips', pt: 'às rodelas ou tiras' },
   'zest and juice': { en: 'zest and juice', pt: 'raspa e sumo' },
+  toasted: { en: 'toasted', pt: ['torrado', 'torrada', 'torrados', 'torradas'] },
+  flaked: { en: 'flaked', pt: ['lascado', 'lascada', 'lascados', 'lascadas'] },
 };
 
 export function ptWord(w: PtWord, g: 'm' | 'f', plural: boolean): string {
@@ -74,6 +76,11 @@ export const CUISINES: Record<string, Tx> = {
   american: { en: 'American', pt: 'Americana' },
   caribbean: { en: 'Caribbean', pt: 'Caribenha' },
   australian: { en: 'Australian', pt: 'Australiana' },
+  african: { en: 'African', pt: 'Africana' },
+  brazilian: { en: 'Brazilian', pt: 'Brasileira' },
+  'latin-american': { en: 'Latin American', pt: 'Latino-americana' },
+  nordic: { en: 'Nordic', pt: 'Nórdica' },
+  'eastern-european': { en: 'Eastern European', pt: 'Europa de Leste' },
 };
 
 export const TAGS: Record<string, Tx> = {
