@@ -132,7 +132,9 @@ class DataStore {
       }
       return i;
     });
-    await putItems(changed);
+    // plain copies for IndexedDB: the items are Svelte state, and a state proxy inside an item (a
+    // session's entries, the equipment's lists) cannot be stored ("could not be cloned")
+    await putItems(changed.map((c) => $state.snapshot(c) as Stored));
   }
 
   async purgeTombstones() {

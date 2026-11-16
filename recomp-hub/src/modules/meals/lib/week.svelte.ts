@@ -15,7 +15,7 @@ import { addDays, today, weekStart } from '../../shiftclock/lib/time';
 import type { Slot } from './blocks';
 import { LIB } from './data';
 import { dayIn, type Session } from './dayin';
-import { autoTheme, generateWeek, signature, type DayIn, type PickRef, type ThemeId, type WeekOut } from './generator';
+import { autoTheme, generateWeek, signature, weekIds, type DayIn, type HistoryWeek, type PickRef, type ThemeId, type WeekOut } from './generator';
 import { meals } from './store.svelte';
 import { emptyWeeks, genInput, isEaten, loadWeeks, markEaten, newWeek, prune, rerollDay, rerollSlot, rerollWeek, streak, swapIn, toggleLock, WEEK_KEY, type MealWeeks, type ThemeChoice, type WeekState } from './weekdata';
 
@@ -75,7 +75,17 @@ class WeekStore {
   }
   themeOf(ws: string): ThemeId | null {
     const c = this.s.weeks[ws]?.theme ?? 'auto';
-    return c === 'none' ? null : c === 'auto' ? autoTheme(ws, this.s.history) : c;
+    return c === 'none' ? null : c === 'auto' ? autoTheme(ws, this.historyBefore(ws)) : c;
+  }
+  /**
+   * The variety memory for a week: the (at most 3) weeks before it. Last week may still sit in
+   * `weeks` on a Monday (kept a day so a Sunday night's late box still shows on Today).
+   */
+  historyBefore(ws: string): HistoryWeek[] {
+    const past: HistoryWeek[] = Object.entries(this.s.weeks)
+      .filter(([w, x]) => w < ws && x.plan && !this.s.history.some((h) => h.week === w))
+      .map(([w, x]) => ({ week: w, ids: weekIds(x.plan!), theme: x.plan!.theme }));
+    return [...past, ...this.s.history.filter((h) => h.week < ws)].sort((a, b) => (a.week < b.week ? 1 : -1)).slice(0, 3);
   }
   plan(ws: string): WeekOut | null {
     return this.s.weeks[ws]?.plan ?? null;
@@ -87,7 +97,7 @@ class WeekStore {
   }
 
   private run(ws: string, st: WeekState, keep: Record<string, PickRef> = {}) {
-    const history = this.s.history.filter((h) => h.week < ws);
+    const history = this.historyBefore(ws);
     const base = { weekStart: ws, days: this.days(ws), targets: this.tg(), recipes: LIB.recipes, prefs: { ratings: { ...meals.p.ratings }, favs: [...meals.p.favs], tried: [...this.s.tried] }, history };
     const choice = st.theme;
     const theme = choice === 'none' ? null : choice === 'auto' ? autoTheme(ws, history) : choice;
@@ -99,8 +109,11 @@ class WeekStore {
   /** Makes the week the first time it is shown (and tidies the history). */
   ensure(ws: string) {
     const tw = this.thisWeek();
-    if (Object.keys(this.s.weeks).some((w) => w < tw)) {
-      this.s = prune(this.s, tw);
+    // last week is kept until Monday is over: a night that started on Sunday still has its late
+    // box and small plate on Today after midnight
+    const keep = weekStart(addDays(today(), -1));
+    if (Object.keys(this.s.weeks).some((w) => w < keep)) {
+      this.s = prune(this.s, keep);
       this.save();
     }
     if (ws < tw) return;

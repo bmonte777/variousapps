@@ -30,7 +30,7 @@ defaults:
 
 jobs:
   test:
-    name: Tests (Gist formats round trip incl. LucidField, write guard, fresh install, engines, Steep, recipes, meal generator, EN/PT, themes)
+    name: Tests (Gist formats incl. LucidField, write guard, fresh install, engines, Steep, recipes, meal generator, Today, notifications, side by side with the standalone apps, EN/PT, themes)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5

@@ -17,6 +17,8 @@ export interface Settings {
   syncAuto: boolean;
   /** Bumped when a new default look arrives (Phase 1: Circadian replaces the Phase 0 starter). */
   lookVersion: number;
+  /** The first-run steps (Language → Connect → Spoonacular key → Today) are done or skipped. */
+  setupDone: boolean;
 }
 
 const KEY = 'recomphub.settings.v1';
@@ -38,6 +40,7 @@ const defaults: Settings = {
   deviceName: '',
   syncAuto: true,
   lookVersion: 1,
+  setupDone: false,
 };
 
 function load(): Settings {
@@ -47,6 +50,8 @@ function load(): Settings {
       const s = JSON.parse(raw);
       const out: Settings = { ...defaults, ...s, gists: { ...defaults.gists, ...(s.gists || {}) } };
       // Phase 0 only had the starter look: move to Circadian, the picked default, once
+      // installs from before Phase 7 were set up already: no first-run steps for them
+      if (s.setupDone === undefined) out.setupDone = true;
       if (!s.lookVersion) {
         if (out.theme === 'hub') out.theme = 'circadian';
         out.lookVersion = 1;

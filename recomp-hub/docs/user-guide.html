@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="en" data-lang="en" data-mode="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Recomp Hub — User guide · Guia do utilizador</title>
+<meta name="description" content="Recomp Hub 1.0: ShiftClock, Kettle, Recomp and Steep in one app, with a weekly meal planner. User guide in English and Portuguese.">
+<style>
+  /* Circadian, like the app: a sky that is blue by day and starry navy at night, gold accents at night */
+  :root {
+    --bg: #eef3fa; --sky1: #a9cdf2; --sky2: #eaf2fb; --card: #ffffffee; --text: #14213d; --muted: #4d5a73; --line: #d6dfeb;
+    --accent: #1d3f8f; --accent-ink: #ffffff; --gold: #9a6a00; --shifts: #4b54d6; --workouts: #e0542e; --recomp: #13906f; --meals: #b07a00; --tea: #c2417f;
+    --note: #fff6dc; --note-line: #e7c766; --tip: #e3f6ee; --tip-line: #74c6a3; --warn: #fde8e4; --warn-line: #e69a8a;
+    --font: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+    --display: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  }
+  html[data-mode="night"] {
+    --bg: #0b1226; --sky1: #0f1d44; --sky2: #0b1226; --card: #141d38ee; --text: #e8ecf7; --muted: #a7b1cc; --line: #26325a;
+    --accent: #f2c14e; --accent-ink: #1a1405; --gold: #f2c14e; --shifts: #9aa2ff; --workouts: #ff8f6b; --recomp: #4fd1a5; --meals: #f2c14e; --tea: #ff8fc0;
+    --note: #2a2610; --note-line: #8a7425; --tip: #10291f; --tip-line: #2f7d5c; --warn: #2e1612; --warn-line: #8d4436;
+  }
+  @media (prefers-color-scheme: dark) {
+    html[data-mode="auto"] {
+      --bg: #0b1226; --sky1: #0f1d44; --sky2: #0b1226; --card: #141d38ee; --text: #e8ecf7; --muted: #a7b1cc; --line: #26325a;
+      --accent: #f2c14e; --accent-ink: #1a1405; --gold: #f2c14e; --shifts: #9aa2ff; --workouts: #ff8f6b; --recomp: #4fd1a5; --meals: #f2c14e; --tea: #ff8fc0;
+      --note: #2a2610; --note-line: #8a7425; --tip: #10291f; --tip-line: #2f7d5c; --warn: #2e1612; --warn-line: #8d4436;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+  body { margin: 0; font: 16px/1.6 var(--font); color: var(--text); background: linear-gradient(180deg, var(--sky1) 0, var(--sky2) 420px, var(--bg) 900px) no-repeat, var(--bg); min-height: 100vh; }
+  a { color: var(--accent); }
+  html[data-mode="night"] a { color: var(--gold); }
+  .bar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 10px; padding: 10px 16px; padding-top: calc(10px + env(safe-area-inset-top)); background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+  .bar .name { font: 800 17px/1.1 var(--display); flex: 1; letter-spacing: -0.01em; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; background: var(--card); }
+  .seg button { font: 600 14px var(--font); border: 0; background: none; color: var(--text); padding: 8px 12px; min-height: 40px; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px 64px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  main { min-width: 0; }
+  @media (min-width: 980px) { .wrap { grid-template-columns: 260px minmax(0, 1fr); } nav.toc { position: sticky; top: 76px; align-self: start; max-height: calc(100vh - 96px); overflow: auto; } }
+  header.hero { padding: 36px 0 8px; }
+  h1 { font: 800 clamp(30px, 6vw, 46px)/1.05 var(--display); margin: 0 0 10px; letter-spacing: -0.02em; }
+  .lead { font-size: 18px; color: var(--muted); margin: 0; max-width: 60ch; }
+  h2 { font: 800 26px/1.2 var(--display); margin: 44px 0 12px; letter-spacing: -0.01em; scroll-margin-top: 80px; }
+  h3 { font: 700 19px/1.3 var(--display); margin: 26px 0 8px; }
+  p, li { max-width: 72ch; }
+  nav.toc { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; font-size: 15px; }
+  nav.toc b { display: block; margin-bottom: 6px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+  nav.toc ol { margin: 0; padding-left: 20px; }
+  nav.toc li { margin: 4px 0; }
+  nav.toc a { color: var(--text); text-decoration: none; }
+  nav.toc a:hover { text-decoration: underline; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; margin: 14px 0; }
+  .mods { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 14px 0; }
+  .mod { background: var(--card); border: 1px solid var(--line); border-left: 5px solid var(--c); border-radius: 14px; padding: 12px 14px; }
+  .mod b { display: block; font: 700 17px var(--display); margin-bottom: 2px; }
+  .mod span { color: var(--muted); font-size: 14.5px; }
+  ol.steps { counter-reset: s; list-style: none; padding: 0; margin: 12px 0; }
+  ol.steps > li { counter-increment: s; position: relative; padding: 2px 0 12px 46px; }
+  ol.steps > li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 32px; height: 32px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-weight: 800; display: grid; place-items: center; }
+  .path { font-weight: 700; }
+  .btn { display: inline; font-weight: 700; padding: 0 6px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+  .note, .tip, .warn { border-radius: 12px; padding: 12px 14px; margin: 14px 0; border: 1px solid; }
+  .note { background: var(--note); border-color: var(--note-line); }
+  .tip { background: var(--tip); border-color: var(--tip-line); }
+  .warn { background: var(--warn); border-color: var(--warn-line); }
+  .note b:first-child, .tip b:first-child, .warn b:first-child { display: block; margin-bottom: 2px; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 15px; background: var(--card); border-radius: 12px; overflow: hidden; }
+  th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+  th { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+  .scroll { overflow-x: auto; }
+  .time { font-variant-numeric: tabular-nums; font-weight: 800; white-space: nowrap; color: var(--accent); }
+  html[data-mode="night"] .time { color: var(--gold); }
+  .day td:first-child { width: 6.5em; }
+  dt { font-weight: 700; margin-top: 12px; }
+  dd { margin: 4px 0 0; }
+  footer { color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); margin-top: 48px; padding-top: 16px; }
+  article[lang] { display: none; }
+  html[data-lang="en"] article[lang="en"], html[data-lang="pt"] article[lang="pt-PT"] { display: block; }
+  html[data-lang="en"] nav[data-for="pt"], html[data-lang="pt"] nav[data-for="en"] { display: none; }
+  @media print { .bar, nav.toc { display: none; } body { background: #fff; color: #000; } .wrap { display: block; } .card, .mod, table { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<div class="bar" role="toolbar" aria-label="Language and display">
+  <span class="name">Recomp Hub</span>
+  <span class="seg" role="group" aria-label="Language / Idioma">
+    <button type="button" data-lang-btn="en" aria-pressed="true">EN</button>
+    <button type="button" data-lang-btn="pt" aria-pressed="false">PT</button>
+  </span>
+  <span class="seg" role="group" aria-label="Day / Night">
+    <button type="button" data-mode-btn="day" aria-pressed="false" title="Day">☀︎</button>
+    <button type="button" data-mode-btn="night" aria-pressed="false" title="Night">☾</button>
+  </span>
+</div>
+
+<div class="wrap">
+  <nav class="toc" data-for="en" aria-label="Contents">
+    <b>Contents</b>
+    <ol>
+      <li><a href="#en-modules">What's in the app</a></li>
+      <li><a href="#en-install">Install and update</a></li>
+      <li><a href="#en-setup">One-time setup</a></li>
+      <li><a href="#en-today">The Today screen</a></li>
+      <li><a href="#en-day-shift">A day on day shifts</a></li>
+      <li><a href="#en-night-shift">A day on night shifts</a></li>
+      <li><a href="#en-week">The Week and the shopping list</a></li>
+      <li><a href="#en-discover">Discover and your own recipes</a></li>
+      <li><a href="#en-modules-more">Shifts, Workouts, Recomp and Tea</a></li>
+      <li><a href="#en-alarms">Alarms and reminders</a></li>
+      <li><a href="#en-export">Export, import and backups</a></li>
+      <li><a href="#en-standalone">The standalone apps side by side</a></li>
+      <li><a href="#en-troubleshooting">Troubleshooting</a></li>
+    </ol>
+  </nav>
+  <nav class="toc" data-for="pt" aria-label="Índice">
+    <b>Índice</b>
+    <ol>
+      <li><a href="#pt-modules">O que a app tem</a></li>
+      <li><a href="#pt-install">Instalar e atualizar</a></li>
+      <li><a href="#pt-setup">Configuração (uma vez)</a></li>
+      <li><a href="#pt-today">O ecrã Hoje</a></li>
+      <li><a href="#pt-day-shift">Um dia de turno de dia</a></li>
+      <li><a href="#pt-night-shift">Um dia de turno de noite</a></li>
+      <li><a href="#pt-week">A Semana e a lista de compras</a></li>
+      <li><a href="#pt-discover">Descobrir e as suas receitas</a></li>
+      <li><a href="#pt-modules-more">Turnos, Treinos, Recomp e Chá</a></li>
+      <li><a href="#pt-alarms">Alarmes e lembretes</a></li>
+      <li><a href="#pt-export">Exportar, importar e cópias</a></li>
+      <li><a href="#pt-standalone">As apps independentes lado a lado</a></li>
+      <li><a href="#pt-troubleshooting">Resolução de problemas</a></li>
+    </ol>
+  </nav>
+
+<main>
+<!-- ======================================================================= ENGLISH -->
+<article lang="en">
+  <header class="hero">
+    <h1>Recomp Hub user guide</h1>
+    <p class="lead">One app for a shift worker's recomp: your roster, sleep and caffeine (ShiftClock), home workouts (Kettle), the daily log and Shift Recomp Plan v7 (Recomp), tea (Steep) and a weekly meal planner that never repeats itself. Version 1.0 for Android and Windows 11.</p>
+  </header>
+
+  <h2 id="en-modules">What's in the app</h2>
+  <div class="mods">
+    <div class="mod" style="--c:var(--accent)"><b>Today</b><span>What to do now: sleep, caffeine, your shift, the next meal and workout, today's targets, the week at a glance.</span></div>
+    <div class="mod" style="--c:var(--shifts)"><b>Shifts</b><span>ShiftClock: your roster, sleep and nap windows, light, caffeine cut-off, meal times and alarms. It is the clock every other part follows.</span></div>
+    <div class="mod" style="--c:var(--workouts)"><b>Workouts</b><span>Kettle: sessions planned around your shifts, 95 exercises, a voice-guided player, progress and body log.</span></div>
+    <div class="mod" style="--c:var(--recomp)"><b>Recomp</b><span>LucidField's Recomp: weight, waist, walks and workouts, the weight trend, your targets and the whole of Plan v7.</span></div>
+    <div class="mod" style="--c:var(--meals)"><b>Meals</b><span>132 recipes that fit your food rules, a new week of meals every week, the shopping list, Discover and your own recipes.</span></div>
+    <div class="mod" style="--c:var(--tea)"><b>Tea</b><span>Steep: 94 teas with the right leaf, water and time for your cup, and a brewing timer that keeps running.</span></div>
+  </div>
+  <p>Everything is in English and Portuguese (<span class="path">Settings › Language</span>), in Day or Night display (the ☀︎/☾ button at the top of every screen: Auto, Day, Night), and in any of the looks in <span class="path">Settings › Look</span>. The default look, Circadian, paints the sky behind each screen's title with the real time of day where you live.</p>
+
+  <h2 id="en-install">Install and update</h2>
+  <h3>Android (phone and Xiaomi Pad)</h3>
+  <ol class="steps">
+    <li>Open <b>Hangar</b> and tap <span class="btn">Install</span> next to Recomp Hub (or download <b>RecompHub.apk</b> from the <b>recomp-hub-latest</b> release on GitHub).</li>
+    <li>If Android asks, allow installing from this source, then tap <span class="btn">Install</span>.</li>
+    <li>Later builds: Hangar shows <span class="btn">Update</span>. Your data stays.</li>
+  </ol>
+  <h3>Windows 11</h3>
+  <ol class="steps">
+    <li>In Hangar click <span class="btn">Install</span>, or download <b>RecompHub-Setup.exe</b> from the same release and open it.</li>
+    <li>Recomp Hub starts in its window and puts an icon in the tray (near the clock). Closing the window keeps it running there, so alarms and the tea timer still ring.</li>
+    <li>To start it with Windows: <span class="path">Settings › Alarms and reminders › Start with Windows</span>.</li>
+  </ol>
+
+  <h2 id="en-setup">One-time setup</h2>
+  <p>The first time you open Recomp Hub it walks you through four short steps. You can skip any of them and do it later in Settings.</p>
+  <ol class="steps">
+    <li><b>Language.</b> Tap <span class="btn">English</span> or <span class="btn">Português</span>, then <span class="btn">Next</span>.</li>
+    <li><b>Connect.</b> Paste your GitHub token and tap <span class="btn">Connect</span>. Recomp Hub finds the ShiftClock, Kettle and LucidField Gists your apps already use (and makes any that are missing) and brings in your roster, workouts and Recomp log. <br>No token yet? On github.com: your profile picture › <b>Settings</b> › <b>Developer settings</b> › <b>Personal access tokens</b> › <b>Tokens (classic)</b> › <b>Generate new token (classic)</b>. Tick only <b>gist</b>, choose <b>No expiration</b>, then copy the code that starts with <b>ghp_</b>. One token is enough for every app and every device.</li>
+    <li><b>Discover key (optional).</b> For new recipes from Spoonacular: sign up at spoonacular.com, choose the <b>Free</b> plan, open your <b>Profile</b>, copy the key, paste it and tap <span class="btn">Save key</span>. Everything else works without it.</li>
+    <li><b>Today.</b> Tap <span class="btn">Open Today</span>.</li>
+  </ol>
+  <div class="tip"><b>On your other devices</b>Do the same with the same token. On each device where the standalone apps are installed, open the standalone <b>ShiftClock</b> and <b>Kettle</b> too: <span class="path">Settings › Sync</span> › paste the same token › <span class="btn">Connect</span>. LucidField needs nothing new.</div>
+  <p>Do it first on the device that has your roster and workouts, so their data reaches the shared Gists. A device with nothing of its own only takes data from the Gists; it never overwrites them.</p>
+
+  <h2 id="en-today">The Today screen</h2>
+  <p>Today answers "what now?". On a phone the most urgent card is at the top; on a tablet or PC there are two columns: your day on the left (Now, the body clock, the week), what to do on the right (the most urgent first). Every card has a button that opens its part of the app.</p>
+  <dl>
+    <dt>Now</dt><dd>What is happening (inside your sleep window, on shift, a meal that is due) and the <b>Next</b> thing with a countdown and its one-tap button: <span class="btn">✓ Ate it</span> for a meal, <span class="btn">Start</span> for a workout, <span class="btn">Open Shifts</span> for sleep or the shift. Below it, the next few things.</dd>
+    <dt>Body clock</dt><dd>Your day drawn as the sun's path: the upper arc from today's sunrise to sunset, the night underneath, with sleep, naps, the shift, the workout, walks, meals and the caffeine cut-off on it. The sun or moon marks now.</dd>
+    <dt>Today's meals</dt><dd>The meals from your weekly plan at the times your roster gives, each with a tea for that moment and <span class="btn">✓ Ate it</span>. The next one is marked.</dd>
+    <dt>Today's targets</dt><dd>Your calories and protein for today against what you have eaten so far (the meals you ticked) and what is left. The faint bar is the whole day as planned.</dd>
+    <dt>Today's workout</dt><dd>The session planned today with <span class="btn">Start</span>, or a suggestion that follows your roster (lighter after nights).</dd>
+    <dt>Weight and walk</dt><dd>Type your weight and tap <span class="btn">Save</span>; pick a walk type and minutes and tap <span class="btn">Save walk</span>. Both go straight into the Recomp log, which syncs with LucidField.</dd>
+    <dt>Tea for now</dt><dd>A tea that fits the moment with a one-tap timer: green tea before your caffeine cut-off, only caffeine-free teas after it, and Plan v7's craving teas after dinner and on night breaks. <span class="btn">Another tea</span> shows the next one. While a tea brews, its countdown is here.</dd>
+    <dt>Streak and dishes</dt><dd>Days on plan in a row (breakfast, lunch and dinner ticked), your best run, and how many of the library's dishes you have unlocked.</dd>
+    <dt>This week</dt><dd>A dot per day (filled = on plan), the kind of day underneath (day shift, night, day off), workouts done against planned, and the hours walked against the plan's 6–8 h. Tap a day to open it in Meals.</dd>
+  </dl>
+
+  <h2 id="en-day-shift">A day on day shifts (06:00–14:00)</h2>
+  <p>An example with a 06:00–14:00 shift and the plan's default numbers, as ShiftClock plans it. Your own times come from your roster and from <span class="path">Shifts › Settings</span>; Today always shows the real ones.</p>
+  <div class="scroll"><table class="day">
+    <tr><th>When</th><th>What Recomp Hub shows and what you tap</th></tr>
+    <tr><td class="time">04:45</td><td>The wake-up alarm rings (full screen on Android). <b>Now</b> moves on from your sleep window; <b>Next</b> is breakfast, marked <i>Quick or made ahead: before your shift</i>.</td></tr>
+    <tr><td class="time">05:15</td><td>Eat and tap <span class="btn">✓ Ate it</span>. Weigh yourself and type it in <b>Weight and walk</b> › <span class="btn">Save</span>. Pack the meals marked <i>Takes to work</i>.</td></tr>
+    <tr><td class="time">05:30</td><td>The <b>Leave for work</b> reminder.</td></tr>
+    <tr><td class="time">06:00</td><td>On shift: <b>Now</b> shows <i>On shift until 14:00</i>. Around your first break a reminder says to get daylight.</td></tr>
+    <tr><td class="time">~09:00</td><td>The snack on your break — the box you brought. Tap <span class="btn">✓ Ate it</span> (on Today, or open the app from the reminder).</td></tr>
+    <tr><td class="time">13:00</td><td>Lunch, always starting with a bowl of the soup-base. Tick it.</td></tr>
+    <tr><td class="time">14:30</td><td>The walk ShiftClock suggests after the shift. Log it on Today: pick the type and minutes, <span class="btn">Save walk</span>.</td></tr>
+    <tr><td class="time">afternoon</td><td>The <b>Last caffeine</b> reminder (the caffeine cut-off; Today shows its time). After it, Tea for now offers only caffeine-free teas.</td></tr>
+    <tr><td class="time">16:30</td><td>If a workout is planned: its reminder, then <span class="btn">Start</span> on Today opens the voice-guided player. On a session day the meal after it has more carbs.</td></tr>
+    <tr><td class="time">19:30</td><td>Dinner, with a caffeine-free tea. Tick it — breakfast, lunch and dinner ticked keep your streak going.</td></tr>
+    <tr><td class="time">21:00</td><td>The <b>Time for bed</b> reminder, 15 minutes before the sleep window that gets you up for the next early shift. (The late box is left out when bedtime is this early: the plan calls it optional.)</td></tr>
+  </table></div>
+
+  <h2 id="en-night-shift">A day on night shifts</h2>
+  <p>Recomp Hub plans nights the way Plan v7 does: a main sleep during the day, the biggest meal before you leave, a short nap, a light box on shift and a small plate before you sleep. Today keeps the night together even after midnight. An example with a 22:00–06:00 night between two other nights:</p>
+  <div class="scroll"><table class="day">
+    <tr><th>When</th><th>Night 22:00–06:00</th></tr>
+    <tr><td class="time">07:00–14:00</td><td>Day sleep. <b>Now</b> shows <i>Sleep window until 14:00</i>; meals and reminders wait. The wake-up alarm ends it.</td></tr>
+    <tr><td class="time">14:30</td><td>Breakfast after waking. Tick it. Caffeine is fine now; Today shows the cut-off for the night (around 01:00).</td></tr>
+    <tr><td class="time">16:30</td><td>Lunch, flagged <i>Main meal of the day</i> — the largest plate, after the soup-base.</td></tr>
+    <tr><td class="time">19:30</td><td>Dinner before the shift.</td></tr>
+    <tr><td class="time">20:40–21:00</td><td>The power nap (its alarm ends it), then the <b>Leave for work</b> reminder at 21:30. Take the box marked <i>Night-shift box</i>.</td></tr>
+    <tr><td class="time">22:00</td><td>On shift, with bright light until 02:00.</td></tr>
+    <tr><td class="time">01:00</td><td>Last caffeine.</td></tr>
+    <tr><td class="time">01:30</td><td>The <i>light box</i>: the only food on shift (200 kcal at most, protein first). <b>After midnight Today still shows the night's meals and caffeine cut-off</b> — the card says <i>Still Wednesday's night…</i> — so the box and the plate after the shift are where you expect them.</td></tr>
+    <tr><td class="time">05:50</td><td>Keep the light low on the way home (sunglasses).</td></tr>
+    <tr><td class="time">06:35</td><td>The <i>small plate before sleep</i> (protein with fruit or vegetables, no starch). An hour after this last meal, Today moves on to the new day.</td></tr>
+  </table></div>
+  <div class="note"><b>Shifts that start at midnight (00:00–08:00)</b>When your night shift is written as starting at 00:00, the shift belongs to its own date: the box at 01:30 and the plate after 08:00 are that day's meals, and Today simply shows that day.</div>
+  <p>Workouts are lighter after nights, and the switch back to days (the first day off) gets its own short sleep and meals.</p>
+
+  <h2 id="en-week">The Week and the shopping list</h2>
+  <p><span class="path">Meals › Week</span> plans seven days of five slots (breakfast, lunch, snack, dinner, late box) at your roster's times. Every day is fitted to today's Recomp targets — calories within 5 % and protein on target — with no dish twice in a week (except batches), lunch and dinner never sharing a protein, and the last three weeks pushed back.</p>
+  <h3>What you can do</h3>
+  <ul>
+    <li><b>Tick a meal</b>: <span class="btn">✓ Ate it</span>. The first time you eat a dish it is <i>unlocked</i>.</li>
+    <li><b>Reroll</b> one meal (the dice button on the meal), a whole day (<span class="btn">Reroll day</span>) or the week (<span class="btn">New week</span>).</li>
+    <li><b>Lock</b> a meal you want to keep (the padlock): rerolls never touch it.</li>
+    <li><b>Swap</b> a meal for a dish you choose: only dishes that fit that slot are offered, and your pick stays locked.</li>
+    <li><b>Theme of the week</b>: Portuguese week, Ocean week, Around the world, Pulse power, Oily-fish week, Fast week, Spice route, Mediterranean or Cook once, eat twice — or <span class="btn">Surprise me each week</span>.</li>
+    <li><b>The 🎲 mystery meal</b>: one dish you have never had, hidden until its day (or tap <span class="btn">Uncover it now</span>).</li>
+    <li><b>Update the week</b> appears when your roster, a planned session or your targets change: meals that still fit stay, locked meals always stay.</li>
+    <li><span class="btn">Cook once</span> lists the week's batches and the soup-base to cook ahead.</li>
+  </ul>
+  <h3>The shopping list</h3>
+  <ol class="steps">
+    <li>Open <span class="path">Meals › Shopping</span>: everything the week's meals need, added up for your portions, in Plan v7's groups.</li>
+    <li>Tick what you have. Items that are on Plan v7's own list (marked <i>Shared with LucidField</i>) tick the same item in <span class="path">Recomp › Shopping</span> and in LucidField, on every device. The rest stay on this device.</li>
+    <li><span class="btn">Clear all ticks</span> starts again (it clears on your other devices too).</li>
+  </ol>
+
+  <h2 id="en-discover">Discover and your own recipes</h2>
+  <h3>Discover (Spoonacular)</h3>
+  <ol class="steps">
+    <li>Once: <span class="path">Settings › Meals</span> › paste your free Spoonacular key › <span class="btn">Save key</span>.</li>
+    <li>Open <span class="path">Meals › Discover</span>, pick a protein, a meal or a cuisine and type a word in English if you like, then search. The search already leaves out red meat, pastry, filled pasta and sweet dairy, and keeps to 45 minutes.</li>
+    <li>Each result says whether it fits your rules, what the rules change (milk → soy drink, white rice → brown rice…) or why it can't fit. The calories and protein are worked out with Recomp Hub's own food table; Spoonacular's numbers are shown alongside.</li>
+    <li>Tap <span class="btn">Save to my recipes</span>. It gets a Portuguese name, and the ingredients in both languages; it joins the library and the Week.</li>
+  </ol>
+  <p>The quota meter shows today's free points (50 a day; a search costs about 2). Searches are kept on the device, so the same search never costs twice and still opens offline.</p>
+  <h3>Your own recipes</h3>
+  <ol class="steps">
+    <li><span class="path">Meals › Your recipes</span> › <span class="btn">Add recipe</span>.</li>
+    <li>Type the name, servings and minutes; tick <i>Batch cook</i>, <i>Freezes</i>, <i>Takes to work</i>, <i>Night-shift box</i> or <i>No cooking</i> where true; type one ingredient per line in English or Portuguese ("2 cebolas picadas", "400g can chickpeas, drained"), the method and notes, and add a photo if you like.</li>
+    <li>Under each line you see what it was read as. If a food is wrong, tap <span class="btn">Change food</span>. The rules check runs as you type and says why a recipe can't be saved yet.</li>
+    <li>Tap save. Or use <span class="btn">Paste a recipe link</span>: paste the address of a recipe page and the form fills itself.</li>
+  </ol>
+
+  <h2 id="en-modules-more">Shifts, Workouts, Recomp and Tea</h2>
+  <h3>Shifts — your roster</h3>
+  <p><span class="path">Shifts › Roster</span> offers four ways in: <span class="btn">Import file</span> (an Excel, ODS or CSV month grid or list — the wizard asks which row is yours), <span class="btn">Paste cells</span>, a rotation pattern (<span class="btn">Apply pattern</span>) or tapping days on <span class="path">Shifts › Month</span> for swaps and overtime. <span class="btn">Import .ics</span> and <span class="btn">Export .ics</span> exchange it with Google Calendar or Outlook. <span class="path">Shifts › Settings</span> holds every plan number (sleep length, nap, caffeine hours, commute) and which alarms ring.</p>
+  <h3>Workouts</h3>
+  <p><span class="path">Workouts › Plan</span> lays the week's sessions around your shifts. <b>Train</b> builds a session from your equipment, a programme or a template; the player speaks each exercise (in your language) and keeps the screen awake. <b>Progress</b> and <b>Body</b> track the rest.</p>
+  <h3>Recomp</h3>
+  <p><span class="path">Recomp › Daily log</span> keeps weight, weekly waist, walks and workouts, with the 7-day average and the trend. <b>Targets</b> is Plan v7's calculator; today's calories follow your 7-day average and the plan's 150 kcal adjustment. <b>Menu</b>, <b>Recipes</b>, <b>Shopping</b> and <b>Plan v7</b> are the plan itself.</p>
+  <h3>Tea</h3>
+  <p><span class="path">Tea › Teas</span>: search, filter by type, sort, ★ favourites and your cup size. Open a tea for its leaf, water, temperature and time, then tap the timer. It keeps running when you leave the screen and rings when the tea is ready, even with the app closed.</p>
+
+  <h2 id="en-alarms">Alarms and reminders</h2>
+  <p>Shifts rings the wake-up and nap-end alarms (full screen) and reminders for bed, light, caffeine, meals and walks; Workouts reminds you before planned sessions and walks; the tea timer rings when a brew is ready.</p>
+  <h3>Check that they ring</h3>
+  <ol class="steps">
+    <li>Open <span class="path">Settings › Alarms and reminders › Test</span>.</li>
+    <li>Tap <span class="btn">Wake-up alarm</span>, <span class="btn">Shifts reminder</span>, <span class="btn">Workout reminder</span> or <span class="btn">Tea is ready</span>.</li>
+    <li>Close the app or lock the screen: the sample arrives 10 seconds later.</li>
+  </ol>
+  <div class="tip"><b>Xiaomi, Redmi and POCO</b>Open <span class="path">Shifts › Settings › Android: make alarms reliable</span> and tap each <span class="btn">Allow</span> / <span class="btn">Turn on</span>: notifications, exact alarms, full-screen alarms, no battery restriction and Autostart. HyperOS stops apps that are not allowed to start by themselves.</div>
+  <p>Which alarms ring is chosen per kind in <span class="path">Shifts › Settings</span> (off, notification or alarm, and how many minutes before), and workout reminders in <span class="path">Workouts › Settings</span>.</p>
+
+  <h2 id="en-export">Export, import and backups</h2>
+  <div class="scroll"><table>
+    <tr><th>What</th><th>Where</th><th>Kept</th></tr>
+    <tr><td>Roster, shift types, plan numbers, alarm choices</td><td>Synced through the ShiftClock Gist. <span class="path">Shifts › Roster › Export .ics</span> for a calendar copy.</td><td>All devices</td></tr>
+    <tr><td>Workouts, plans, body log, equipment</td><td>Synced through the Kettle Gist.</td><td>All devices</td></tr>
+    <tr><td>Recomp log and Plan v7 shopping ticks</td><td>Synced through the LucidField Gist. <span class="path">Recomp › Daily log › Targets &amp; backup</span>: <span class="btn">Back up</span>, <span class="btn">Restore</span>, <span class="btn">Export CSV</span>.</td><td>All devices</td></tr>
+    <tr><td>Your recipes and saved Discover recipes</td><td><span class="path">Meals › Your recipes</span> › <span class="btn">Export</span> makes <b>recomp-hub-recipes.json</b>; on the other device <span class="btn">Import</span> it (the newer copy of a recipe wins).</td><td>This device</td></tr>
+    <tr><td>Weeks, streaks, favourites, ratings, tea favourites, the Spoonacular key</td><td>Stay on this device by design.</td><td>This device</td></tr>
+    <tr><td>This guide</td><td><span class="path">Settings › About</span> › <span class="btn">Save the guide as a file</span>.</td><td>A file</td></tr>
+  </table></div>
+  <div class="warn"><b>Before uninstalling or changing phone</b>Export your recipes (and, if you like, Back up the Recomp log). Synced data comes back by itself after you Connect on the new device.</div>
+
+  <h2 id="en-standalone">The standalone apps side by side</h2>
+  <p>ShiftClock, Kettle, LucidField and Steep stay installed and keep working. Recomp Hub uses the same Gists, the same files and the same merge, so a change in one shows up in the other after a sync.</p>
+  <ul>
+    <li><b>Who rings:</b> while the standalone ShiftClock is installed on a device, it rings the shift alarms there and Recomp Hub stays quiet; the same for Kettle and workout reminders. Uninstall it and Recomp Hub takes over by itself. <span class="path">Settings › Alarms and reminders</span> shows which app rings.</li>
+    <li><b>Tea:</b> each app rings only for the brews started in it.</li>
+    <li><b>LucidField:</b> Recomp Hub only touches the Recomp log and the shopping ticks in the LucidField Gist. Notebook and Navios are never changed.</li>
+    <li><b>Nothing new is synced:</b> tea, recipes and meal plans never go to a Gist.</li>
+  </ul>
+
+  <h2 id="en-troubleshooting">Troubleshooting</h2>
+  <dl>
+    <dt>"GitHub rejected the token"</dt><dd>The token was deleted or expired. Make a new one (see <a href="#en-setup">setup</a>), paste it in <span class="path">Settings › Sync</span> and tap <span class="btn">Connect</span>. Do the same in the standalone apps.</dd>
+    <dt>My roster or workouts don't appear</dt><dd>Open the standalone ShiftClock or Kettle on the device that has them and tap <span class="btn">Connect</span> there (same token), then in Recomp Hub tap <span class="path">Settings › Sync › Sync now</span>.</dd>
+    <dt>"A file in the Gist could not be read"</dt><dd>Recomp Hub stops instead of overwriting it. Open the app that owns the Gist (ShiftClock, Kettle or LucidField) and let it sync once, then tap <span class="btn">Sync now</span>.</dd>
+    <dt>Alarms don't ring</dt><dd>Use the Test buttons. On Xiaomi phones allow everything in <span class="path">Shifts › Settings › Android: make alarms reliable</span>. Remember: if the standalone ShiftClock is installed, it rings instead.</dd>
+    <dt>"Update the week" keeps appearing</dt><dd>Your roster, sessions or targets changed. Tap it once: your meals that still fit and every locked meal stay.</dd>
+    <dt>A day says "Not on target"</dt><dd>That day's dishes couldn't reach your numbers: tap <span class="btn">Reroll day</span>.</dd>
+    <dt>Discover says the key was refused or the points are used up</dt><dd>Check the key in <span class="path">Settings › Meals</span>. Free points come back every day at 00:00 UTC (midnight in Lisbon in winter, 01:00 in summer); saved searches still open.</dd>
+    <dt>The meals after midnight look like yesterday's</dt><dd>That is on purpose on a night shift: the night's box and plate stay with the night until an hour after the last meal.</dd>
+    <dt>Windows: the window disappeared</dt><dd>It is in the tray near the clock. Click the Recomp Hub icon, or open the app again from the Start menu.</dd>
+    <dt>The language or display changed</dt><dd><span class="path">Settings › Language</span>; Day/Night with the ☀︎/☾ button at the top of any screen.</dd>
+    <dt>See the first steps again</dt><dd><span class="path">Settings › About</span> › <span class="btn">Show the first-run steps again</span>.</dd>
+  </dl>
+  <footer>Recomp Hub 1.0 · Android and Windows 11 · Version shown in Settings › About.</footer>
+</article>
+
+<!-- ======================================================================= PORTUGUÊS -->
+<article lang="pt-PT">
+  <header class="hero">
+    <h1>Guia do utilizador do Recomp Hub</h1>
+    <p class="lead">Uma só app para a recomposição de quem trabalha por turnos: a escala, o sono e a cafeína (ShiftClock), os treinos em casa (Kettle), o registo diário e o Plano Recomp para Turnos v7 (Recomp), o chá (Steep) e um plano semanal de refeições que nunca se repete. Versão 1.0 para Android e Windows 11.</p>
+  </header>
+
+  <h2 id="pt-modules">O que a app tem</h2>
+  <div class="mods">
+    <div class="mod" style="--c:var(--accent)"><b>Hoje</b><span>O que fazer agora: sono, cafeína, o turno, a próxima refeição e o treino, os objetivos do dia, a semana num relance.</span></div>
+    <div class="mod" style="--c:var(--shifts)"><b>Turnos</b><span>ShiftClock: a escala, as janelas de sono e sesta, a luz, o limite de cafeína, as horas das refeições e os alarmes. É o relógio que tudo o resto segue.</span></div>
+    <div class="mod" style="--c:var(--workouts)"><b>Treinos</b><span>Kettle: treinos planeados à volta dos turnos, 95 exercícios, um leitor com voz, progresso e registo corporal.</span></div>
+    <div class="mod" style="--c:var(--recomp)"><b>Recomp</b><span>O Recomp do LucidField: peso, cintura, caminhadas e treinos, a tendência do peso, as metas e todo o Plano v7.</span></div>
+    <div class="mod" style="--c:var(--meals)"><b>Refeições</b><span>132 receitas que cumprem as suas regras, uma semana nova de refeições todas as semanas, a lista de compras, Descobrir e as suas receitas.</span></div>
+    <div class="mod" style="--c:var(--tea)"><b>Chá</b><span>Steep: 94 chás com a folha, a água e o tempo certos para a sua chávena, e um temporizador que continua a contar.</span></div>
+  </div>
+  <p>Tudo existe em português e inglês (<span class="path">Definições › Idioma</span>), em modo Dia ou Noite (o botão ☀︎/☾ no topo de cada ecrã: Auto, Dia, Noite) e em qualquer dos aspetos de <span class="path">Definições › Aspeto</span>. O aspeto de origem, Circadian, pinta o céu atrás do título de cada ecrã com a hora real do dia onde vive.</p>
+
+  <h2 id="pt-install">Instalar e atualizar</h2>
+  <h3>Android (telemóvel e Xiaomi Pad)</h3>
+  <ol class="steps">
+    <li>Abra o <b>Hangar</b> e toque em <span class="btn">Install</span> ao lado do Recomp Hub (ou descarregue o <b>RecompHub.apk</b> da versão <b>recomp-hub-latest</b> no GitHub).</li>
+    <li>Se o Android pedir, autorize instalar desta origem e toque em <span class="btn">Instalar</span>.</li>
+    <li>Versões seguintes: o Hangar mostra <span class="btn">Update</span>. Os seus dados ficam.</li>
+  </ol>
+  <h3>Windows 11</h3>
+  <ol class="steps">
+    <li>No Hangar clique em <span class="btn">Install</span>, ou descarregue o <b>RecompHub-Setup.exe</b> da mesma versão e abra-o.</li>
+    <li>O Recomp Hub abre a sua janela e põe um ícone na área de notificação (junto ao relógio). Fechar a janela deixa-o a correr ali, para os alarmes e o temporizador do chá continuarem a tocar.</li>
+    <li>Para arrancar com o Windows: <span class="path">Definições › Alarmes e lembretes › Iniciar com o Windows</span>.</li>
+  </ol>
+
+  <h2 id="pt-setup">Configuração (uma vez)</h2>
+  <p>Da primeira vez que abre o Recomp Hub, a app guia-o em quatro passos curtos. Pode saltar qualquer um e fazê-lo mais tarde nas Definições.</p>
+  <ol class="steps">
+    <li><b>Idioma.</b> Toque em <span class="btn">Português</span> ou <span class="btn">English</span> e depois em <span class="btn">Seguinte</span>.</li>
+    <li><b>Ligar.</b> Cole o seu token do GitHub e toque em <span class="btn">Ligar</span>. O Recomp Hub encontra os Gists do ShiftClock, do Kettle e do LucidField que as suas apps já usam (e cria os que faltarem) e traz a escala, os treinos e o registo Recomp. <br>Ainda sem token? Em github.com: foto de perfil › <b>Settings</b> › <b>Developer settings</b> › <b>Personal access tokens</b> › <b>Tokens (classic)</b> › <b>Generate new token (classic)</b>. Marque só <b>gist</b>, escolha <b>No expiration</b> e copie o código que começa por <b>ghp_</b>. Um token chega para todas as apps e dispositivos.</li>
+    <li><b>Chave do Descobrir (opcional).</b> Para receitas novas do Spoonacular: registe-se em spoonacular.com, escolha o plano <b>Free</b>, abra o seu <b>Profile</b>, copie a chave, cole-a e toque em <span class="btn">Guardar a chave</span>. Tudo o resto funciona sem ela.</li>
+    <li><b>Hoje.</b> Toque em <span class="btn">Abrir o Hoje</span>.</li>
+  </ol>
+  <div class="tip"><b>Nos outros dispositivos</b>Faça o mesmo com o mesmo token. Em cada dispositivo onde as apps independentes estão instaladas, abra também o <b>ShiftClock</b> e o <b>Kettle</b>: <span class="path">Definições › Sincronização</span> › cole o mesmo token › <span class="btn">Ligar</span>. O LucidField não precisa de nada novo.</div>
+  <p>Comece pelo dispositivo que tem a escala e os treinos, para os dados chegarem aos Gists partilhados. Um dispositivo sem dados próprios só vai buscar o que está nos Gists; nunca os substitui.</p>
+
+  <h2 id="pt-today">O ecrã Hoje</h2>
+  <p>O Hoje responde a "e agora?". No telemóvel o cartão mais urgente fica em cima; no tablet ou no PC há duas colunas: o seu dia à esquerda (Agora, o relógio do corpo, a semana) e o que fazer à direita (o mais urgente primeiro). Cada cartão tem um botão que abre a sua parte da app.</p>
+  <dl>
+    <dt>Agora</dt><dd>O que está a acontecer (dentro da janela de sono, de turno, uma refeição que é agora) e o <b>Seguinte</b>, com contagem decrescente e o botão de um toque: <span class="btn">✓ Comi</span> numa refeição, <span class="btn">Começar</span> num treino, <span class="btn">Abrir Turnos</span> no sono ou no turno. Por baixo, as coisas que vêm a seguir.</dd>
+    <dt>Relógio do corpo</dt><dd>O seu dia desenhado como o caminho do sol: o arco de cima do nascer ao pôr do sol de hoje, a noite por baixo, com o sono, as sestas, o turno, o treino, as caminhadas, as refeições e o limite de cafeína. O sol ou a lua marcam o agora.</dd>
+    <dt>Refeições de hoje</dt><dd>As refeições do plano semanal às horas que a escala dá, cada uma com um chá para esse momento e <span class="btn">✓ Comi</span>. A seguinte vem marcada.</dd>
+    <dt>Objetivos de hoje</dt><dd>As calorias e a proteína de hoje contra o que já comeu (as refeições marcadas) e o que falta. A barra clara é o dia inteiro como está planeado.</dd>
+    <dt>Treino de hoje</dt><dd>O treino planeado para hoje com <span class="btn">Começar</span>, ou uma sugestão que segue a escala (mais leve depois das noites).</dd>
+    <dt>Peso e caminhada</dt><dd>Escreva o peso e toque em <span class="btn">Guardar</span>; escolha o tipo e os minutos da caminhada e toque em <span class="btn">Guardar caminhada</span>. Vão direitos ao registo Recomp, que sincroniza com o LucidField.</dd>
+    <dt>Chá para agora</dt><dd>Um chá que serve o momento, com temporizador de um toque: chá verde antes do limite de cafeína, só chás sem cafeína depois, e os chás para os desejos do Plano v7 depois do jantar e nas pausas da noite. <span class="btn">Outro chá</span> mostra o seguinte. Enquanto um chá está em infusão, a contagem aparece aqui.</dd>
+    <dt>Sequência e pratos</dt><dd>Dias seguidos no plano (pequeno-almoço, almoço e jantar marcados), a melhor sequência e quantos pratos da biblioteca já desbloqueou.</dd>
+    <dt>Esta semana</dt><dd>Um ponto por dia (cheio = no plano), o tipo de dia por baixo (turno de dia, noite, folga), os treinos feitos contra os planeados e as horas a caminhar contra as 6–8 h do plano. Toque num dia para o abrir nas Refeições.</dd>
+  </dl>
+
+  <h2 id="pt-day-shift">Um dia de turno de dia (06:00–14:00)</h2>
+  <p>Um exemplo com um turno das 06:00 às 14:00 e os números de origem do plano, tal como o ShiftClock o planeia. As suas horas vêm da sua escala e de <span class="path">Turnos › Definições</span>; o Hoje mostra sempre as verdadeiras.</p>
+  <div class="scroll"><table class="day">
+    <tr><th>Quando</th><th>O que o Recomp Hub mostra e onde toca</th></tr>
+    <tr><td class="time">04:45</td><td>Toca o alarme de acordar (ecrã inteiro no Android). O <b>Agora</b> deixa a janela de sono; o <b>Seguinte</b> é o pequeno-almoço, marcado <i>Rápido ou feito de véspera: antes do turno</i>.</td></tr>
+    <tr><td class="time">05:15</td><td>Coma e toque em <span class="btn">✓ Comi</span>. Pese-se e escreva o peso em <b>Peso e caminhada</b> › <span class="btn">Guardar</span>. Leve as refeições marcadas <i>Para levar para o trabalho</i>.</td></tr>
+    <tr><td class="time">05:30</td><td>O lembrete <b>Sair para o trabalho</b>.</td></tr>
+    <tr><td class="time">06:00</td><td>De turno: o <b>Agora</b> mostra <i>De turno até às 14:00</i>. Perto da primeira pausa, um lembrete diz para apanhar luz do dia.</td></tr>
+    <tr><td class="time">~09:00</td><td>O lanche da pausa — a caixa que levou. Toque em <span class="btn">✓ Comi</span> (no Hoje, ou abra a app a partir do lembrete).</td></tr>
+    <tr><td class="time">13:00</td><td>Almoço, sempre a começar por uma tigela da sopa-base. Marque-o.</td></tr>
+    <tr><td class="time">14:30</td><td>A caminhada que o ShiftClock sugere depois do turno. Registe-a no Hoje: escolha o tipo e os minutos, <span class="btn">Guardar caminhada</span>.</td></tr>
+    <tr><td class="time">à tarde</td><td>O lembrete <b>Última cafeína</b> (o limite de cafeína; o Hoje mostra a hora). Depois dele, o Chá para agora só sugere chás sem cafeína.</td></tr>
+    <tr><td class="time">16:30</td><td>Se houver treino planeado: o lembrete e depois <span class="btn">Começar</span> no Hoje abre o leitor com voz. Num dia de treino, a refeição a seguir tem mais hidratos.</td></tr>
+    <tr><td class="time">19:30</td><td>Jantar, com um chá sem cafeína. Marque-o — pequeno-almoço, almoço e jantar marcados mantêm a sequência.</td></tr>
+    <tr><td class="time">21:00</td><td>O lembrete <b>Hora de deitar</b>, 15 minutos antes da janela de sono que o acorda para o turno cedo seguinte. (A caixa da noite fica de fora quando a hora de deitar é tão cedo: o plano diz que é opcional.)</td></tr>
+  </table></div>
+
+  <h2 id="pt-night-shift">Um dia de turno de noite</h2>
+  <p>O Recomp Hub planeia as noites como o Plano v7: o sono principal durante o dia, a maior refeição antes de sair, uma sesta curta, uma caixa leve no turno e um prato pequeno antes de dormir. O Hoje mantém a noite inteira junta, mesmo depois da meia-noite. Um exemplo com uma noite das 22:00 às 06:00 entre outras duas noites:</p>
+  <div class="scroll"><table class="day">
+    <tr><th>Quando</th><th>Noite 22:00–06:00</th></tr>
+    <tr><td class="time">07:00–14:00</td><td>Sono de dia. O <b>Agora</b> mostra <i>Janela de sono até às 14:00</i>; as refeições e os lembretes esperam. O alarme de acordar acaba-o.</td></tr>
+    <tr><td class="time">14:30</td><td>Pequeno-almoço ao acordar. Marque-o. A cafeína está bem agora; o Hoje mostra o limite para a noite (por volta da 01:00).</td></tr>
+    <tr><td class="time">16:30</td><td>Almoço, marcado <i>Refeição principal do dia</i> — o prato maior, depois da sopa-base.</td></tr>
+    <tr><td class="time">19:30</td><td>Jantar antes do turno.</td></tr>
+    <tr><td class="time">20:40–21:00</td><td>A sesta curta (o alarme acaba-a) e depois o lembrete <b>Sair para o trabalho</b> às 21:30. Leve a caixa marcada <i>Caixa do turno da noite</i>.</td></tr>
+    <tr><td class="time">22:00</td><td>De turno, com luz forte até às 02:00.</td></tr>
+    <tr><td class="time">01:00</td><td>Última cafeína.</td></tr>
+    <tr><td class="time">01:30</td><td>A <i>caixa leve</i>: a única comida no turno (200 kcal no máximo, proteína primeiro). <b>Depois da meia-noite o Hoje continua a mostrar as refeições e o limite de cafeína da noite</b> — o cartão diz <i>Ainda é a noite de quarta-feira…</i> — para a caixa e o prato depois do turno estarem onde os espera.</td></tr>
+    <tr><td class="time">05:50</td><td>Pouca luz no caminho para casa (óculos de sol).</td></tr>
+    <tr><td class="time">06:35</td><td>O <i>prato pequeno antes de dormir</i> (proteína com fruta ou legumes, sem amido). Uma hora depois desta última refeição, o Hoje passa para o dia novo.</td></tr>
+  </table></div>
+  <div class="note"><b>Turnos que começam à meia-noite (00:00–08:00)</b>Quando o turno da noite está escrito a começar às 00:00, o turno pertence ao próprio dia: a caixa das 01:30 e o prato depois das 08:00 são refeições desse dia, e o Hoje mostra simplesmente esse dia.</div>
+  <p>Os treinos são mais leves depois das noites, e a volta aos dias (a primeira folga) tem o seu sono curto e as suas refeições.</p>
+
+  <h2 id="pt-week">A Semana e a lista de compras</h2>
+  <p><span class="path">Refeições › Semana</span> planeia sete dias de cinco refeições (pequeno-almoço, almoço, lanche, jantar, caixa da noite) às horas da sua escala. Cada dia é ajustado aos objetivos Recomp de hoje — calorias a menos de 5 % e proteína no objetivo — sem repetir pratos na semana (fora os pratos feitos em lote), sem o almoço e o jantar com a mesma proteína, e afastando o que comeu nas últimas três semanas.</p>
+  <h3>O que pode fazer</h3>
+  <ul>
+    <li><b>Marcar uma refeição</b>: <span class="btn">✓ Comi</span>. Da primeira vez que come um prato, fica <i>desbloqueado</i>.</li>
+    <li><b>Sortear de novo</b> uma refeição (o botão do dado), um dia inteiro (<span class="btn">Sortear o dia de novo</span>) ou a semana (<span class="btn">Semana nova</span>).</li>
+    <li><b>Trancar</b> uma refeição que quer manter (o cadeado): os sorteios nunca lhe tocam.</li>
+    <li><b>Trocar</b> uma refeição por um prato à escolha: só aparecem pratos que servem essa refeição, e a escolha fica trancada.</li>
+    <li><b>Tema da semana</b>: Semana portuguesa, Semana do mar, Volta ao mundo, Força das leguminosas, Semana do peixe gordo, Semana rápida, Rota das especiarias, Mediterrâneo ou Cozinhar uma vez, comer duas — ou <span class="btn">Surpreenda-me todas as semanas</span>.</li>
+    <li><b>A refeição mistério 🎲</b>: um prato que nunca comeu, escondido até ao dia (ou toque em <span class="btn">Descobrir já</span>).</li>
+    <li><b>Atualizar a semana</b> aparece quando a escala, um treino planeado ou os objetivos mudam: as refeições que ainda servem ficam, as trancadas ficam sempre.</li>
+    <li><span class="btn">Cozinhar uma vez</span> lista os pratos em lote da semana e a sopa-base para fazer antes.</li>
+  </ul>
+  <h3>A lista de compras</h3>
+  <ol class="steps">
+    <li>Abra <span class="path">Refeições › Compras</span>: tudo o que as refeições da semana precisam, somado para as suas porções, nos grupos do Plano v7.</li>
+    <li>Marque o que já tem. Os produtos da lista do próprio Plano v7 (marcados <i>Partilhado com o LucidField</i>) marcam o mesmo produto em <span class="path">Recomp › Compras</span> e no LucidField, em todos os dispositivos. Os outros ficam neste dispositivo.</li>
+    <li><span class="btn">Limpar todas as marcas</span> recomeça (limpa também nos outros dispositivos).</li>
+  </ol>
+
+  <h2 id="pt-discover">Descobrir e as suas receitas</h2>
+  <h3>Descobrir (Spoonacular)</h3>
+  <ol class="steps">
+    <li>Uma vez: <span class="path">Definições › Refeições</span> › cole a chave gratuita do Spoonacular › <span class="btn">Guardar a chave</span>.</li>
+    <li>Abra <span class="path">Refeições › Descobrir</span>, escolha uma proteína, uma refeição ou uma cozinha e, se quiser, escreva uma palavra em inglês; depois pesquise. A pesquisa já deixa de fora carne vermelha, massa folhada, massa recheada e lacticínios doces, e fica nos 45 minutos.</li>
+    <li>Cada resultado diz se cumpre as regras, o que as regras mudam (leite → bebida de soja, arroz branco → arroz integral…) ou porque não pode servir. As calorias e a proteína são calculadas com a tabela de alimentos do próprio Recomp Hub; os números do Spoonacular aparecem ao lado.</li>
+    <li>Toque em <span class="btn">Guardar nas minhas receitas</span>. Fica com um nome em português e os ingredientes nas duas línguas, e entra na biblioteca e na Semana.</li>
+  </ol>
+  <p>O medidor mostra os pontos gratuitos de hoje (50 por dia; uma pesquisa custa cerca de 2). As pesquisas ficam guardadas no dispositivo: a mesma pesquisa nunca custa duas vezes e abre mesmo sem rede.</p>
+  <h3>As suas receitas</h3>
+  <ol class="steps">
+    <li><span class="path">Refeições › As suas receitas</span> › <span class="btn">Adicionar receita</span>.</li>
+    <li>Escreva o nome, as doses e os minutos; marque <i>Para fazer em lote</i>, <i>Congela</i>, <i>Para levar</i>, <i>Caixa do turno da noite</i> ou <i>Sem cozinhar</i> quando for o caso; escreva um ingrediente por linha em português ou inglês ("2 cebolas picadas", "1 colher de sopa de azeite", "sal q.b."), o modo de preparação e as notas, e junte uma fotografia se quiser.</li>
+    <li>Por baixo de cada linha vê como foi lida. Se um alimento estiver errado, toque em <span class="btn">Mudar o alimento</span>. A verificação das regras corre enquanto escreve e diz porque a receita ainda não pode ser guardada.</li>
+    <li>Guarde. Ou use <span class="btn">Colar o link de uma receita</span>: cole o endereço de uma página de receita e o formulário preenche-se sozinho.</li>
+  </ol>
+
+  <h2 id="pt-modules-more">Turnos, Treinos, Recomp e Chá</h2>
+  <h3>Turnos — a sua escala</h3>
+  <p><span class="path">Turnos › Escala</span> tem quatro maneiras: <span class="btn">Importar ficheiro</span> (uma grelha ou lista em Excel, ODS ou CSV — o assistente pergunta qual é a sua linha), <span class="btn">Colar células</span>, um padrão de rotação (<span class="btn">Aplicar padrão</span>) ou tocar nos dias em <span class="path">Turnos › Mês</span> para trocas e horas extra. <span class="btn">Importar .ics</span> e <span class="btn">Exportar .ics</span> trocam a escala com o Google Calendar ou o Outlook. <span class="path">Turnos › Definições</span> tem todos os números do plano (duração do sono, sesta, horas da cafeína, deslocação) e os alarmes que tocam.</p>
+  <h3>Treinos</h3>
+  <p><span class="path">Treinos › Plano</span> põe os treinos da semana à volta dos turnos. <b>Treinar</b> monta um treino a partir do seu equipamento, de um programa ou de um modelo; o leitor diz cada exercício (no seu idioma) e mantém o ecrã ligado. <b>Progresso</b> e <b>Corpo</b> guardam o resto.</p>
+  <h3>Recomp</h3>
+  <p><span class="path">Recomp › Registo diário</span> guarda o peso, a cintura semanal, as caminhadas e os treinos, com a média de 7 dias e a tendência. <b>Metas</b> é a calculadora do Plano v7; as calorias de hoje seguem a média de 7 dias e o ajuste de 150 kcal do plano. <b>Menu</b>, <b>Receitas</b>, <b>Compras</b> e <b>Plano v7</b> são o próprio plano.</p>
+  <h3>Chá</h3>
+  <p><span class="path">Chá › Chás</span>: pesquise, filtre por tipo, ordene, ★ favoritos e o tamanho da chávena. Abra um chá para ver a folha, a água, a temperatura e o tempo, e toque no temporizador. Continua a contar quando sai do ecrã e toca quando o chá está pronto, mesmo com a app fechada.</p>
+
+  <h2 id="pt-alarms">Alarmes e lembretes</h2>
+  <p>Os Turnos tocam os alarmes de acordar e de fim da sesta (ecrã inteiro) e lembretes para deitar, luz, cafeína, refeições e caminhadas; os Treinos lembram antes dos treinos e caminhadas planeados; o temporizador do chá toca quando a infusão está pronta.</p>
+  <h3>Confirmar que tocam</h3>
+  <ol class="steps">
+    <li>Abra <span class="path">Definições › Alarmes e lembretes › Testar</span>.</li>
+    <li>Toque em <span class="btn">Alarme de acordar</span>, <span class="btn">Lembrete dos Turnos</span>, <span class="btn">Lembrete de treino</span> ou <span class="btn">Chá pronto</span>.</li>
+    <li>Feche a app ou bloqueie o ecrã: o exemplo chega 10 segundos depois.</li>
+  </ol>
+  <div class="tip"><b>Xiaomi, Redmi e POCO</b>Abra <span class="path">Turnos › Definições › Android: alarmes fiáveis</span> e toque em cada <span class="btn">Permitir</span> / <span class="btn">Ligar</span>: notificações, alarmes exatos, alarmes em ecrã inteiro, sem restrição de bateria e Arranque automático. O HyperOS para as apps que não podem arrancar sozinhas.</div>
+  <p>Os alarmes que tocam escolhem-se por tipo em <span class="path">Turnos › Definições</span> (desligado, notificação ou alarme, e quantos minutos antes), e os lembretes de treino em <span class="path">Treinos › Definições</span>.</p>
+
+  <h2 id="pt-export">Exportar, importar e cópias</h2>
+  <div class="scroll"><table>
+    <tr><th>O quê</th><th>Onde</th><th>Fica</th></tr>
+    <tr><td>Escala, tipos de turno, números do plano, escolhas de alarmes</td><td>Sincronizados pelo Gist do ShiftClock. <span class="path">Turnos › Escala › Exportar .ics</span> para uma cópia de calendário.</td><td>Todos os dispositivos</td></tr>
+    <tr><td>Treinos, planos, registo corporal, equipamento</td><td>Sincronizados pelo Gist do Kettle.</td><td>Todos os dispositivos</td></tr>
+    <tr><td>Registo Recomp e marcas das compras do Plano v7</td><td>Sincronizados pelo Gist do LucidField. <span class="path">Recomp › Registo diário › Metas e cópia de segurança</span>: <span class="btn">Fazer cópia</span>, <span class="btn">Restaurar</span>, <span class="btn">Exportar CSV</span>.</td><td>Todos os dispositivos</td></tr>
+    <tr><td>As suas receitas e as guardadas do Descobrir</td><td><span class="path">Refeições › As suas receitas</span> › <span class="btn">Exportar</span> cria o <b>recomp-hub-recipes.json</b>; no outro dispositivo, <span class="btn">Importar</span> (a cópia mais recente de cada receita ganha).</td><td>Este dispositivo</td></tr>
+    <tr><td>Semanas, sequências, favoritos, classificações, chás favoritos, a chave do Spoonacular</td><td>Ficam neste dispositivo, de propósito.</td><td>Este dispositivo</td></tr>
+    <tr><td>Este guia</td><td><span class="path">Definições › Sobre</span> › <span class="btn">Guardar o guia num ficheiro</span>.</td><td>Um ficheiro</td></tr>
+  </table></div>
+  <div class="warn"><b>Antes de desinstalar ou mudar de telemóvel</b>Exporte as suas receitas (e, se quiser, faça uma cópia do registo Recomp). Os dados sincronizados voltam sozinhos depois de Ligar no dispositivo novo.</div>
+
+  <h2 id="pt-standalone">As apps independentes lado a lado</h2>
+  <p>O ShiftClock, o Kettle, o LucidField e o Steep continuam instalados e a funcionar. O Recomp Hub usa os mesmos Gists, os mesmos ficheiros e a mesma junção, por isso uma mudança numa aparece na outra depois de sincronizar.</p>
+  <ul>
+    <li><b>Quem toca:</b> enquanto o ShiftClock independente estiver instalado num dispositivo, é ele que toca os alarmes dos turnos aí e o Recomp Hub fica calado; o mesmo para o Kettle e os lembretes de treino. Desinstale-o e o Recomp Hub passa a tocar sozinho. <span class="path">Definições › Alarmes e lembretes</span> mostra qual app toca.</li>
+    <li><b>Chá:</b> cada app só toca pelas infusões começadas nela.</li>
+    <li><b>LucidField:</b> o Recomp Hub só mexe no registo Recomp e nas marcas das compras no Gist do LucidField. O Notebook e os Navios nunca mudam.</li>
+    <li><b>Nada de novo é sincronizado:</b> o chá, as receitas e os planos de refeições nunca vão para um Gist.</li>
+  </ul>
+
+  <h2 id="pt-troubleshooting">Resolução de problemas</h2>
+  <dl>
+    <dt>"O GitHub recusou o token"</dt><dd>O token foi apagado ou expirou. Crie um novo (veja a <a href="#pt-setup">configuração</a>), cole-o em <span class="path">Definições › Sincronização</span> e toque em <span class="btn">Ligar</span>. Faça o mesmo nas apps independentes.</dd>
+    <dt>A escala ou os treinos não aparecem</dt><dd>Abra o ShiftClock ou o Kettle independente no dispositivo que os tem e toque em <span class="btn">Ligar</span> (mesmo token); depois, no Recomp Hub, toque em <span class="path">Definições › Sincronização › Sincronizar agora</span>.</dd>
+    <dt>"Um ficheiro do Gist não pôde ser lido"</dt><dd>O Recomp Hub para em vez de o substituir. Abra a app dona desse Gist (ShiftClock, Kettle ou LucidField), deixe-a sincronizar uma vez e depois toque em <span class="btn">Sincronizar agora</span>.</dd>
+    <dt>Os alarmes não tocam</dt><dd>Use os botões de teste. Nos Xiaomi autorize tudo em <span class="path">Turnos › Definições › Android: alarmes fiáveis</span>. Lembre-se: se o ShiftClock independente estiver instalado, é ele que toca.</dd>
+    <dt>"Atualizar a semana" aparece sempre</dt><dd>A escala, os treinos ou os objetivos mudaram. Toque uma vez: as refeições que ainda servem e todas as trancadas ficam.</dd>
+    <dt>Um dia diz "Fora da meta"</dt><dd>Os pratos desse dia não chegaram aos seus números: toque em <span class="btn">Sortear o dia de novo</span>.</dd>
+    <dt>O Descobrir diz que a chave foi recusada ou que os pontos acabaram</dt><dd>Confirme a chave em <span class="path">Definições › Refeições</span>. Os pontos gratuitos voltam todos os dias (à meia-noite UTC — 00:00 em Lisboa no inverno, 01:00 no verão); as pesquisas guardadas continuam a abrir.</dd>
+    <dt>As refeições depois da meia-noite parecem as de ontem</dt><dd>É de propósito num turno de noite: a caixa e o prato da noite ficam com a noite até uma hora depois da última refeição.</dd>
+    <dt>Windows: a janela desapareceu</dt><dd>Está na área de notificação junto ao relógio. Clique no ícone do Recomp Hub, ou abra a app outra vez a partir do menu Iniciar.</dd>
+    <dt>O idioma ou o modo mudou</dt><dd><span class="path">Definições › Idioma</span>; Dia/Noite com o botão ☀︎/☾ no topo de qualquer ecrã.</dd>
+    <dt>Ver outra vez os primeiros passos</dt><dd><span class="path">Definições › Sobre</span> › <span class="btn">Mostrar outra vez os primeiros passos</span>.</dd>
+  </dl>
+  <footer>Recomp Hub 1.0 · Android e Windows 11 · A versão aparece em Definições › Sobre.</footer>
+</article>
+</main>
+</div>
+
+<script>
+  // Language (EN/PT) and Day/Night toggle. The app opens the guide with data-lang and data-mode set;
+  // a saved copy remembers your choice in this browser.
+  (function () {
+    var html = document.documentElement;
+    var store = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+    // opened by the app: its language and display; a saved copy: your last choice here, else the file's
+    var inApp = html.getAttribute('data-app') === '1';
+    var lang = (!inApp && store.get('rhg.lang')) || html.getAttribute('data-lang') || ((navigator.language || '').toLowerCase().indexOf('pt') === 0 ? 'pt' : 'en');
+    var mode = (!inApp && store.get('rhg.mode')) || html.getAttribute('data-mode') || 'auto';
+    if (mode === 'auto') mode = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'day';
+    function apply() {
+      html.setAttribute('data-lang', lang);
+      html.setAttribute('lang', lang === 'pt' ? 'pt-PT' : 'en');
+      html.setAttribute('data-mode', mode);
+      document.querySelectorAll('[data-lang-btn]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-lang-btn') === lang)); });
+      document.querySelectorAll('[data-mode-btn]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-mode-btn') === mode)); });
+      document.title = lang === 'pt' ? 'Recomp Hub — Guia do utilizador' : 'Recomp Hub — User guide';
+    }
+    document.querySelectorAll('[data-lang-btn]').forEach(function (b) { b.addEventListener('click', function () { lang = b.getAttribute('data-lang-btn'); if (!inApp) store.set('rhg.lang', lang); apply(); }); });
+    // toggle between Day and Night display
+    document.querySelectorAll('[data-mode-btn]').forEach(function (b) { b.addEventListener('click', function () { mode = b.getAttribute('data-mode-btn'); if (!inApp) store.set('rhg.mode', mode); apply(); }); });
+    // the app shows the guide inside a frame: keep links to sections inside the page
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[href^="#"]');
+      if (!a) return;
+      var t = document.getElementById(a.getAttribute('href').slice(1));
+      if (t) { e.preventDefault(); t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    });
+    apply();
+  })();
+</script>
+</body>
+</html>

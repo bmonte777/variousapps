@@ -156,9 +156,6 @@ export const PT_MEALS: Record<string, string> = {
   'Also this week': 'Também esta semana',
 
   // ---------------------------------------------------------------- Today
-  '{0} kcal · {1} g protein': '{0} kcal · {1} g de proteína',
-  'From your weekly plan in Meals, at the times your roster in Shifts gives.': 'Do seu plano semanal em Refeições, às horas que a sua escala em Turnos dá.',
-  'Plan v7 menu': 'Menu do Plano v7',
 
   // ---------------------------------------------------------------- credits
   'Recipes and photos: TheMealDB (themealdb.com), adapted to your food rules and written in English and Portuguese for Recomp Hub.': 'Receitas e fotografias: TheMealDB (themealdb.com), adaptadas às suas regras alimentares e escritas em inglês e português para o Recomp Hub.',

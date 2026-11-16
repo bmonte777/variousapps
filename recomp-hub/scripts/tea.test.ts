@@ -15,6 +15,7 @@
 //  8. The timer's alerts: Android notification id of its own, the Windows native timer and tray,
 //     the workflow runs when tea/web changes.
 
+import { ID as NOTICE_ID } from '../src/lib/notices.ts';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -541,7 +542,7 @@ await test('Section 07 links Green tea, Hibiscus and Nettle to the Tea module, i
 });
 await test('Today shows the Tea card with its one-tap timer', () => {
   const today = read('src/ui/views/Today.svelte');
-  assert.ok(today.includes('<TodayTea />'));
+  assert.ok(today.includes('<TodayTea date={d.active} />'));
   const card = read('src/modules/tea/ui/TodayTea.svelte');
   assert.ok(card.includes('brew.startFor(pick)') && card.includes('sum.caffeine?.start') && card.includes("slot === 'Dinner'"));
 });
@@ -550,10 +551,12 @@ await test('Today shows the Tea card with its one-tap timer', () => {
 console.log('Timer alerts on Android and Windows');
 await test('Android: the tea notification has an id of its own (not Kettle’s or ShiftClock’s), scheduled with allowWhileIdle', () => {
   const nat = read('src/modules/tea/lib/native.ts');
-  const id = Number((nat.match(/TEA_NOTE_ID = ([\d_]+)/) || [])[1].replace(/_/g, ''));
-  const kt = read('src/modules/kettle/lib/notify.ts');
-  const base = Number(kt.match(/const BASE = ([\d_]+)/)![1].replace(/_/g, ''));
-  const range = Number(kt.match(/const RANGE = ([\d_]+)/)![1].replace(/_/g, ''));
+  // since Phase 7 every id band lives in src/lib/notices.ts (scripts/release.test.ts proves none collide)
+  assert.ok(nat.includes('TEA_NOTE_ID = ID.tea'));
+  const id = NOTICE_ID.tea;
+  assert.ok(read('src/modules/kettle/lib/notify.ts').includes('const BASE = ID.workout.base'));
+  const base = NOTICE_ID.workout.base;
+  const range = NOTICE_ID.workout.range;
   assert.ok(id < base || id > base + range + 1, 'outside Kettle’s reminders');
   assert.ok(id !== 7, 'not Steep’s own id (7), though they are separate apps anyway');
   assert.ok(nat.includes('allowWhileIdle: true'));

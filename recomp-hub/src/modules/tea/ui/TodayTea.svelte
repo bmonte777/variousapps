@@ -19,6 +19,9 @@
   import { ui } from '../lib/ui.svelte';
   import Thumb from './Thumb.svelte';
 
+  // `date`: the day whose caffeine cut-off counts (Today passes the night that began yesterday
+  // until its last meal, so the cut-off reads right after midnight)
+  let { date: forDate }: { date?: string } = $props();
   let now = $state(nowMs());
   $effect(() => {
     const id = setInterval(() => (now = nowMs()), 30_000);
@@ -28,7 +31,7 @@
 
   const moment = $derived.by(() => {
     void store.version;
-    const date = today();
+    const date = forDate ?? today();
     const sum = daySummary(date);
     const shift = currentItems(sum.around, now).find((i) => i.kind === 'shift');
     // a night break: on shift in the small hours (Plan v7's 01:00–06:00 window, from 22:00)

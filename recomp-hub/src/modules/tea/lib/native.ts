@@ -13,8 +13,10 @@
 
 import { keepAwake } from '../../kettle/lib/wake';
 import { isAndroid, isTauri } from '../../../lib/platform';
+import { ID } from '../../../lib/notices';
 
-export const TEA_NOTE_ID = 4_700_007;
+// one id of its own (lib/notices.ts › ID.tea: 4 700 007), outside every other band
+export const TEA_NOTE_ID = ID.tea;
 
 let permission: boolean | null = null;
 

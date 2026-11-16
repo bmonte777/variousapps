@@ -13,6 +13,12 @@
   import PageHead from '../PageHead.svelte';
   import SyncPill from '../SyncPill.svelte';
   import MealsSettings from '../../modules/meals/ui/MealsSettings.svelte';
+  import { TEST_KINDS, type TestKind } from '../../lib/notices';
+  import { fireTest } from '../../lib/testnotify';
+  import { L } from '../../lib/tr.svelte';
+  import { saveFile } from '../../lib/platform';
+  import { GUIDE_FILE, loadGuide } from '../../lib/guide';
+  import Guide from '../Guide.svelte';
 
   let showToken = $state(false);
   const version = __APP_VERSION__;
@@ -34,6 +40,22 @@
     }
   }
   const pillOf = (st: { status: string }) => (st.status === 'ok' ? 'ok' : st.status === 'error' ? 'err' : st.status === 'syncing' || st.status === 'idle' ? '' : 'warn');
+  let guideOpen = $state(false);
+  async function saveGuide() {
+    try {
+      ui.say(L('Saved: {0}', await saveFile(GUIDE_FILE, await loadGuide(settings.lang, 'auto'), 'text/html')), 'ok');
+    } catch (e) {
+      if ((e as Error).message !== 'Save cancelled') ui.say((e as Error).message, 'error');
+    }
+  }
+  let testing = $state<TestKind | null>(null);
+  const testLabel = (k: TestKind) => (k === 'alarm' ? L('Wake-up alarm') : k === 'reminder' ? L('Shifts reminder') : k === 'workout' ? L('Workout reminder') : L('Tea is ready'));
+  async function runTest(k: TestKind) {
+    testing = k;
+    const ok = await fireTest(k);
+    testing = null;
+    ui.say(ok ? L('{0}: a sample in 10 seconds', testLabel(k)) : L('Notifications are not allowed for Recomp Hub. Allow them in the system settings and try again.'), ok ? 'info' : 'error');
+  }
   let autostart = $state(false);
   $effect(() => {
     if (isTauri) autostartEnabled().then((v) => (autostart = v)).catch(() => {});
@@ -188,7 +210,20 @@
     <p class="small muted" style="margin:0">{t('alarms.intro')}</p>
     <div class="row between wrap"><span>{t('alarms.shifts')}</span><span class={`pill ${standalone.shiftclock ? 'warn' : 'ok'}`}>{standalone.shiftclock ? t('alarms.byStandalone', { app: 'ShiftClock' }) : t('alarms.byHub')}</span></div>
     <div class="row between wrap"><span>{t('alarms.workouts')}</span><span class={`pill ${standalone.kettle ? 'warn' : 'ok'}`}>{standalone.kettle ? t('alarms.byStandalone', { app: 'Kettle' }) : t('alarms.byHub')}</span></div>
+    <div class="row between wrap"><span>{L('Tea timer')}</span><span class="pill ok">{t('alarms.byHub')}</span></div>
+    <span class="tiny muted">{L('Tea timers ring in the app you started them in, so Steep and Recomp Hub never ring for the same brew.')}</span>
     <span class="tiny muted">{t('alarms.settings')}</span>
+
+    <div class="card flat alt" style="gap:8px">
+      <b style="font-size:17px">{L('Test')}</b>
+      <span class="small">{L('Each button sends a sample in 10 seconds. Close the app or lock the screen to check it still rings.')}</span>
+      <div class="tests">
+        {#each TEST_KINDS as k (k)}
+          <button class="btn small" type="button" disabled={testing === k} onclick={() => runTest(k)}><Icon name={k === 'tea' ? 'tea' : k === 'workout' ? 'workouts' : k === 'alarm' ? 'sun' : 'bell'} size={18} />{testLabel(k)}</button>
+        {/each}
+      </div>
+      {#if standalone.shiftclock || standalone.kettle}<span class="tiny muted">{L('The tests come from Recomp Hub itself; your real alarms and reminders still come from the standalone app while it is installed.')}</span>{/if}
+    </div>
     {#if isTauri}
       <label class="toggle"><span>{t('alarms.autostart')}</span><input type="checkbox" checked={autostart} onchange={(e) => toggleAutostart((e.currentTarget as HTMLInputElement).checked)} /></label>
       <span class="tiny muted">{t('alarms.tray')}</span>
@@ -206,7 +241,23 @@
       </div>
     </div>
     <span class="small">{t('settings.phase')}</span>
+    <div class="row wrap">
+      <button class="btn primary small" type="button" onclick={() => (guideOpen = true)}><Icon name="book" size={18} /> {L('User guide')}</button>
+      <button class="btn small" type="button" onclick={saveGuide}><Icon name="download" size={18} /> {L('Save the guide as a file')}</button>
+      <button class="btn small ghost" type="button" onclick={() => patchSettings({ setupDone: false })}>{L('Show the first-run steps again')}</button>
+    </div>
+    <span class="tiny muted">{L('The guide is in English and Portuguese, with point-and-click steps for setup, a day shift, a night shift, the Week, Discover, your recipes and the standalone apps.')}</span>
     <label class="field"><span>{t('settings.device')}</span><input type="text" bind:value={settings.deviceName} onchange={saveSettings} /></label>
     <span class="tiny muted">{t('settings.deviceHint')}</span>
   </section>
 </div>
+
+{#if guideOpen}<Guide onclose={() => (guideOpen = false)} />{/if}
+
+<style>
+  .tests {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 8px;
+  }
+</style>

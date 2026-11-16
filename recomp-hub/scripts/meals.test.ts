@@ -494,7 +494,7 @@ console.log('Themes and workflows');
 await test('Circadian stays the default; Meals uses the hub header (sky band), chips in SubNav, and only theme colours', () => {
   assert.equal(THEMES[0].id, 'circadian');
   assert.ok(read('src/modules/meals/ui/PageHead.svelte').includes('HubPageHead'));
-  assert.ok(read('src/App.svelte').includes('<Meals />') && read('src/ui/SubNav.svelte').includes("mod === 'meals'") && read('src/ui/PageHead.svelte').includes("'meals'"));
+  assert.ok(read('src/App.svelte').includes("import('./modules/meals/Meals.svelte')") && read('src/ui/SubNav.svelte').includes("mod === 'meals'") && read('src/ui/PageHead.svelte').includes("'meals'"));
   assert.ok(read('src/main.ts').includes("./modules/meals/meals.css"));
   const css = read('src/modules/meals/meals.css').replace(/\.meals \.credit(?: a)? \{[^}]*\}/g, '');
   assert.deepEqual(css.match(/#[0-9a-f]{3,8}\b|rgba?\(/gi) ?? [], [], 'colours come from the theme (the photo credit overlay aside)');

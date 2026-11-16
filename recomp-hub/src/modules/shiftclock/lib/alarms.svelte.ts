@@ -7,6 +7,7 @@
 
 import { registerPlugin } from '@capacitor/core';
 import { standalone } from '../../../lib/standalone.svelte';
+import { shiftNotices, shiftIdOf } from '../../../lib/notices';
 import { L, tx } from '../../../lib/tr.svelte';
 import { plansFor } from './data.svelte';
 import type { AlertKind } from './models.ts';
@@ -42,40 +43,22 @@ interface ShiftAlarmPlugin {
   status(): Promise<AndroidStatus>;
   requestNotifications(): Promise<{ granted: boolean }>;
   openSettings(o: { target: SettingsTarget }): Promise<{ opened: string }>;
-  test(o: { fullScreen: boolean; seconds: number; title?: string; body?: string }): Promise<void>;
+  test(o: { fullScreen: boolean; seconds: number; title?: string; body?: string; id?: number }): Promise<void>;
   setLabels(o: { labels: Record<string, string> }): Promise<void>;
 }
 
 export const ShiftAlarm = registerPlugin<ShiftAlarmPlugin>('ShiftAlarm');
 
-function hashId(s: string): number {
-  let h = 2166136261;
-  for (let i = 0; i < s.length; i++) {
-    h ^= s.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  return (h >>> 1) % 2_000_000_000 + 1;
-}
-
 export const HORIZON_DAYS = 14;
 
+/**
+ * The alerts to schedule: ShiftClock's rules (lib/notices.ts › shiftNotices, pure — the tests run
+ * it), with ids in Shifts' own band so they never meet Kettle's, the tea timer's or the tests'.
+ */
 export function collectAlerts(now = Date.now()): Alert[] {
   const t = today();
   const plans = plansFor(addDays(t, -1), addDays(t, HORIZON_DAYS));
-  const out: Alert[] = [];
-  const seen = new Set<number>();
-  for (const p of plans) for (const it of p.items) for (const a of it.alerts || []) {
-    const pref = synced.alerts[a.kind];
-    if (!pref || pref.mode === 'off') continue;
-    const at = a.at - (pref.lead || 0) * 60_000;
-    if (at <= now + 15_000) continue;
-    const id = hashId(`${a.kind}|${a.at}`);
-    if (seen.has(id)) continue;
-    seen.add(id);
-    const lead = pref.lead ? L(' (in {0} min)', pref.lead) : '';
-    out.push({ id, at, kind: a.kind, title: tx(a.title) + lead, body: `${fmtTime(a.at)} · ${tx(a.body)}`, fullScreen: pref.mode === 'alarm' });
-  }
-  return out.sort((a, b) => a.at - b.at);
+  return shiftNotices(plans, synced.alerts, now, L, tx).map((n) => ({ id: n.id, at: n.at, kind: n.kind as AlertKind, title: n.title, body: n.body, fullScreen: n.fullScreen }));
 }
 
 export const alarmState = $state({
@@ -137,15 +120,15 @@ export async function reschedule() {
 
 // ---------------- Windows / browser: fire from the running app ----------------
 
-const FIRED_KEY = 'sc.fired.v1';
-function firedSet(): Set<number> {
+const FIRED_KEY = 'sc.fired.v2';
+function firedSet(): Set<string> {
   try {
     return new Set(JSON.parse(localStorage.getItem(FIRED_KEY) || '[]'));
   } catch {
     return new Set();
   }
 }
-function markFired(id: number) {
+function markFired(id: string) {
   const s = [...firedSet(), id].slice(-300);
   localStorage.setItem(FIRED_KEY, JSON.stringify(s));
 }
@@ -192,10 +175,10 @@ export function startDesktopLoop() {
       const pref = synced.alerts[a.kind];
       if (!pref || pref.mode === 'off') continue;
       const at = a.at - (pref.lead || 0) * 60_000;
-      const id = hashId(`${a.kind}|${a.at}`);
-      if (at > now || now - at > 10 * 60_000 || fired.has(id)) continue;
-      markFired(id);
-      const alert: Alert = { id, at, kind: a.kind, title: tx(a.title), body: `${fmtTime(a.at)} · ${tx(a.body)}`, fullScreen: pref.mode === 'alarm' };
+      const key = `${a.kind}|${a.at}`;
+      if (at > now || now - at > 10 * 60_000 || fired.has(key)) continue;
+      markFired(key);
+      const alert: Alert = { id: shiftIdOf(key), at, kind: a.kind, title: tx(a.title), body: `${fmtTime(a.at)} · ${tx(a.body)}`, fullScreen: pref.mode === 'alarm' };
       void notify(alert.title, alert.body);
       if (alert.fullScreen) {
         alarmState.ringing = alert;
@@ -207,9 +190,9 @@ export function startDesktopLoop() {
   loop = setInterval(tick, 15_000);
 }
 
-export function testDesktopAlarm(full: boolean) {
+export function testDesktopAlarm(full: boolean, withNotification = true) {
   const a: Alert = { id: 1, at: Date.now(), kind: 'wake', title: L('Test alarm'), body: L('This is how Recomp Hub alarms look.'), fullScreen: full };
-  void notify(a.title, a.body);
+  if (withNotification) void notify(a.title, a.body);
   if (full) {
     alarmState.ringing = a;
     void bringToFront();

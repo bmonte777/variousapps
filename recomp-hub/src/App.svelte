@@ -9,16 +9,13 @@
   import { L } from './lib/tr.svelte';
   import { ui } from './lib/ui.svelte';
   import Nav from './ui/Nav.svelte';
-  import ModuleView from './ui/views/ModuleView.svelte';
-  import Settings from './ui/views/Settings.svelte';
   import Today from './ui/views/Today.svelte';
+  import Welcome from './ui/views/Welcome.svelte';
   // Shifts (ShiftClock) and Workouts (Kettle)
-  import Shifts from './modules/shiftclock/Shifts.svelte';
   import { bootShifts, shiftsVisible } from './modules/shiftclock/boot';
   import { alarmState, reschedule } from './modules/shiftclock/lib/alarms.svelte';
   import { ui as sc } from './modules/shiftclock/lib/ui.svelte';
   import AlarmOverlay from './modules/shiftclock/ui/AlarmOverlay.svelte';
-  import Workouts from './modules/kettle/Workouts.svelte';
   import { bootWorkouts, rescheduleWorkoutReminders } from './modules/kettle/boot.svelte';
   import { player } from './modules/kettle/lib/player.svelte';
   import { data as ktData } from './modules/kettle/lib/data.svelte';
@@ -28,19 +25,28 @@
   import { ui as kt } from './modules/kettle/lib/ui.svelte';
   import Player from './modules/kettle/ui/Player.svelte';
   // Recomp (LucidField's daily log + Shift Recomp Plan v7)
-  import Recomp from './modules/recomp/Recomp.svelte';
   import { ui as rc } from './modules/recomp/lib/ui.svelte';
   import { recomp } from './modules/recomp/lib/store.svelte';
   import { startRecompSync } from './modules/recomp/lib/sync.svelte';
   // Tea (Steep: 94 teas, photos, the brewing timer; on the device only)
-  import Tea from './modules/tea/Tea.svelte';
   import { ui as tt } from './modules/tea/lib/ui.svelte';
   import { brew, resumeBrew } from './modules/tea/lib/brew.svelte';
   import { tea } from './modules/tea/lib/store.svelte';
   // Meals (the recipe library: TheMealDB recipes made to fit the food rules + Plan v7; on the device only)
-  import Meals from './modules/meals/Meals.svelte';
   import { ui as ml } from './modules/meals/lib/ui.svelte';
   import { meals } from './modules/meals/lib/store.svelte';
+
+  // Startup: Today (and the stores every module shares) load at once; each module's screens, and
+  // Settings, load the first time they are opened (their code is split into separate files).
+  const screens = {
+    settings: () => import('./ui/views/Settings.svelte'),
+    shifts: () => import('./modules/shiftclock/Shifts.svelte'),
+    workouts: () => import('./modules/kettle/Workouts.svelte'),
+    recomp: () => import('./modules/recomp/Recomp.svelte'),
+    tea: () => import('./modules/tea/Tea.svelte'),
+    meals: () => import('./modules/meals/Meals.svelte'),
+  } as const;
+  const firstRun = $derived(!settings.setupDone && (!demoActive() || new URLSearchParams(location.search).has('firstrun')));
 
   // demo mode for screenshots (local only): ?demo=1&now=2026-11-16T15:10&lang=pt&mod=shifts&view=week
   const demo = demoActive();
@@ -135,22 +141,25 @@
 </script>
 
 <div class="app" class:narrow={!ui.wide}>
-  {#if ui.wide}<Nav />{/if}
+  {#if ui.wide && !firstRun}<Nav />{/if}
   <main class="content">
     <div class="sky" aria-hidden="true"></div>
-    {#key ui.route.view}
-      {#if ui.route.view === 'today'}<Today />
-      {:else if ui.route.view === 'settings'}<Settings />
-      {:else if ui.route.view === 'shifts'}<Shifts />
-      {:else if ui.route.view === 'workouts'}<Workouts />
-      {:else if ui.route.view === 'recomp'}<Recomp />
-      {:else if ui.route.view === 'tea'}<Tea />
-      {:else if ui.route.view === 'meals'}<Meals />
-      {:else}<ModuleView id={ui.route.view} />
-      {/if}
-    {/key}
+    {#if firstRun}<Welcome />
+    {:else}
+      {#key ui.route.view}
+        {#if ui.route.view === 'today'}<Today />
+        {:else if ui.route.view in screens}
+          {#await screens[ui.route.view as keyof typeof screens]()}
+            <div class="page"><div class="card loading" aria-busy="true"><span class="spinner" aria-hidden="true"></span><span class="muted">{t('common.loading')}</span></div></div>
+          {:then m}<m.default />
+          {:catch}
+            <div class="page"><div class="card"><span>{L('This screen could not be opened. Close and reopen Recomp Hub.')}</span></div></div>
+          {/await}
+        {/if}
+      {/key}
+    {/if}
   </main>
-  {#if !ui.wide}<Nav />{/if}
+  {#if !ui.wide && !firstRun}<Nav />{/if}
 </div>
 
 {#if player.phase !== 'off'}<Player />{/if}

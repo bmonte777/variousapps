@@ -45,6 +45,23 @@ fn tea_timer_set(app: AppHandle, at_ms: u64, title: String, body: String) {
     });
 }
 
+/// A one-off notification at `at_ms` (Settings › Alarms and reminders › Test): shown from the app
+/// process like the tea timer, so it also appears with the window closed to the tray. Several can
+/// be pending at once and none replaces the tea timer.
+#[tauri::command]
+fn notify_at(app: AppHandle, at_ms: u64, title: String, body: String) {
+    std::thread::spawn(move || {
+        loop {
+            let now = now_ms();
+            if now >= at_ms {
+                break;
+            }
+            std::thread::sleep(Duration::from_millis((at_ms - now).min(500)));
+        }
+        let _ = app.notification().builder().title(title).body(body).show();
+    });
+}
+
 /// Cancels the pending tea timer (pause, reset, another tea).
 #[tauri::command]
 fn tea_timer_cancel() {
@@ -156,7 +173,7 @@ pub fn run() {
             tauri_plugin_autostart::MacosLauncher::LaunchAgent,
             Some(vec!["--minimized"]),
         ))
-        .invoke_handler(tauri::generate_handler![keep_awake, standalone_installed, set_tray_labels, tea_timer_set, tea_timer_cancel, set_tray_tooltip])
+        .invoke_handler(tauri::generate_handler![keep_awake, standalone_installed, set_tray_labels, tea_timer_set, tea_timer_cancel, set_tray_tooltip, notify_at])
         .setup(|app| {
             let menu = tray_menu(app.handle(), "Open Recomp Hub", "Quit Recomp Hub")?;
             let mut tray = TrayIconBuilder::with_id("main")

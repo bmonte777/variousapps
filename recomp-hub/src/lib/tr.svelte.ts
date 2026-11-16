@@ -12,6 +12,7 @@ import { PT_PHRASES } from '../i18n/pt-phrases';
 import { PT_RECOMP } from '../i18n/pt-recomp';
 import { PT_TEA } from '../i18n/pt-tea';
 import { PT_MEALS } from '../i18n/pt-meals';
+import { PT_HUB } from '../i18n/pt-hub';
 import { settings } from './settings.svelte';
 import { makeTx } from './txcore';
 
@@ -29,7 +30,7 @@ function fill(s: string, vars: Vars): string {
 
 /** Translate a module phrase (reactive: re-runs in templates when the language changes). */
 export function L(en: string, ...vars: Vars): string {
-  const s = settings.lang === 'pt' ? (PT_PHRASES[en] ?? PT_RECOMP[en] ?? PT_TEA[en] ?? PT_MEALS[en] ?? en) : en;
+  const s = settings.lang === 'pt' ? (PT_PHRASES[en] ?? PT_RECOMP[en] ?? PT_TEA[en] ?? PT_MEALS[en] ?? PT_HUB[en] ?? en) : en;
   return fill(s, vars);
 }
 

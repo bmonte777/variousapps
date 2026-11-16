@@ -86,7 +86,7 @@ const en = {
   'settings.checkAll': 'Check all',
   'settings.about': 'About',
   'settings.version': 'Version {v} · {platform}',
-  'settings.phase': 'Phase 2 — Shifts (ShiftClock), Workouts (Kettle) and Recomp (LucidField) are in. Tea (Steep) arrives in Phase 3.',
+  'settings.phase': 'Release 1.0 — Shifts (ShiftClock), Workouts (Kettle), Recomp (LucidField), Tea (Steep) and Meals (recipe library, weekly planner, Discover, your recipes) in one app.',
   'settings.device': 'Device name',
   'settings.deviceHint': 'Written into the Gists’ notes when this device syncs. Example: Phone, Tablet, PC.',
 
@@ -274,7 +274,7 @@ const pt: Record<Key, string> = {
   'settings.checkAll': 'Verificar todos',
   'settings.about': 'Sobre',
   'settings.version': 'Versão {v} · {platform}',
-  'settings.phase': 'Fase 2 — Turnos (ShiftClock), Treinos (Kettle) e Recomp (LucidField) já cá estão. O Chá (Steep) chega na Fase 3.',
+  'settings.phase': 'Versão 1.0 — Turnos (ShiftClock), Treinos (Kettle), Recomp (LucidField), Chá (Steep) e Refeições (biblioteca de receitas, plano semanal, Descobrir, as suas receitas) numa só app.',
   'settings.device': 'Nome do dispositivo',
   'settings.deviceHint': 'Fica escrito nas notas dos Gists quando este dispositivo sincroniza. Exemplo: Telemóvel, Tablet, PC.',
 

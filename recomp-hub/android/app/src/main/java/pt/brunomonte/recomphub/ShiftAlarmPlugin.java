@@ -187,7 +187,9 @@ public class ShiftAlarmPlugin extends Plugin {
         boolean full = Boolean.TRUE.equals(call.getBoolean("fullScreen", false));
         int secs = call.getInt("seconds", 10);
         long at = System.currentTimeMillis() + secs * 1000L;
-        AlarmScheduler.scheduleOne(getContext(), 1999999999, at, call.getString("title", full ? "Test alarm" : "Test reminder"), call.getString("body", "This is how Recomp Hub alerts look."), full);
+        // the test's own id (src/lib/notices.ts › ID.test), outside every real alarm's band
+        int id = call.getInt("id", 4800001);
+        AlarmScheduler.scheduleOne(getContext(), id, at, call.getString("title", full ? "Test alarm" : "Test reminder"), call.getString("body", "This is how Recomp Hub alerts look."), full);
         call.resolve();
     }
 }

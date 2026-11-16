@@ -823,7 +823,7 @@ await test('Weeks, history (3 weeks), ticks and streaks stay on this device: no 
   assert.deepEqual(p.eaten, {});
   assert.deepEqual(loadWeeks('nonsense'), emptyWeeks());
   assert.deepEqual(loadWeeks(JSON.stringify(p)).history.length, 3);
-  for (const f of ['lib/week.svelte.ts', 'lib/weekdata.ts', 'lib/generator.ts', 'lib/shopping.ts', 'ui/views/Week.svelte', 'ui/views/Shop.svelte', 'ui/views/Swap.svelte', 'ui/WeekSlot.svelte', 'ui/TodayPlan.svelte']) {
+  for (const f of ['lib/week.svelte.ts', 'lib/weekdata.ts', 'lib/generator.ts', 'lib/shopping.ts', 'ui/views/Week.svelte', 'ui/views/Shop.svelte', 'ui/views/Swap.svelte', 'ui/WeekSlot.svelte']) {
     const code = read('src/modules/meals/' + f).replace(/\/\/.*$/gm, '');
     assert.ok(!/from '[^']*(?:gistio|github|syncrun|guard|syncplan)[^']*'/.test(code), `${f} reaches a Gist`);
   }
@@ -832,10 +832,12 @@ await test('Screens: Week first in Meals, the shopping list in Meals, today’s 
   const sub = read('src/ui/SubNav.svelte');
   assert.ok(sub.indexOf("['week', 'Week'") < sub.indexOf("['library', 'Library'") && sub.includes("['shop', 'Shopping'"));
   assert.ok(read('src/modules/meals/lib/ui.svelte.ts').includes("view: View = $state('week')"));
+  // since Phase 7 Today's meals are the dashboard's meal card (the active day: the night that began
+  // yesterday until its last meal)
   const today = read('src/ui/views/Today.svelte');
-  assert.ok(today.includes('<TodayPlan />') && !today.includes('<TodayMeals'));
-  const tp = read('src/modules/meals/ui/TodayPlan.svelte');
-  assert.ok(tp.includes('dayTeas(day, times)') && tp.includes('week.days(ws)'), 'Shifts’ times and a tea each');
+  assert.ok(today.includes('<MealCard ') && !today.includes('<TodayMeals'));
+  const tp = read('src/ui/today/MealCard.svelte');
+  assert.ok(tp.includes('dayTeas(day, times)') && read('src/lib/todaydata.svelte.ts').includes('week.days(weekStart(date))'), 'Shifts’ times and a tea each');
   assert.ok(read('src/modules/meals/lib/dish.ts').includes('pairTea('));
   const ws = read('src/modules/meals/ui/WeekSlot.svelte');
   for (const f of ['onShift', 'nightBox', 'early', 'batchCook', 'leftover', 'postWorkout', 'mainMeal', 'light', 'smallPlate', 'fav', 'fresh', 'theme']) assert.ok(ws.includes(`case '${f}':`), `a label for ${f}`);

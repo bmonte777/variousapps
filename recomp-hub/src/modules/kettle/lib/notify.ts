@@ -5,22 +5,17 @@
 // these stay quiet (src/lib/standalone.svelte.ts). Texts follow the language chosen in Settings.
 
 import { standalone } from '../../../lib/standalone.svelte';
+import { ID, workoutNotices, workoutText } from '../../../lib/notices';
 import { L } from '../../../lib/tr.svelte';
-import { at, fmtDate } from './dates';
+import { at } from './dates';
 import type { PlanEntry } from './models';
-import { GOAL_LABEL } from './models';
 import { isAndroid, isTauri } from './platform';
 import { settings } from './settings.svelte';
 
-const BASE = 3_000_000;
-const RANGE = 900_000;
+// ids: Kettle's band (lib/notices.ts › ID.workout), never shared with Shifts, Tea or the tests
+const BASE = ID.workout.base;
+const RANGE = ID.workout.range;
 let permission: boolean | null = null;
-
-function hash(s: string): number {
-  let h = 7;
-  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
-  return Math.abs(h);
-}
 
 export async function ensurePermission(ask = true): Promise<boolean> {
   if (permission === true) return true;
@@ -43,12 +38,7 @@ export async function ensurePermission(ask = true): Promise<boolean> {
 }
 
 export function reminderText(p: PlanEntry) {
-  const what = p.what === 'walk' ? L('Walk · {0} min', p.minutes) : `${p.goal ? L(GOAL_LABEL[p.goal]) : L('Workout')} · ${L('{0} min', p.minutes)}`;
-  const lead = settings.remindLead;
-  return {
-    title: L('{0} at {1}', what, p.time),
-    body: `${lead ? L('In {0} min', lead) : L('Now')} · ${fmtDate(p.date)}${p.note ? ' · ' + p.note : ''}`,
-  };
+  return workoutText(p, settings.remindLead, L);
 }
 
 function fireAt(p: PlanEntry) {
@@ -64,14 +54,8 @@ export async function scheduleReminders(plans: PlanEntry[]): Promise<number> {
     const ours = pending.notifications.filter((n) => n.id >= BASE && n.id < BASE + RANGE);
     if (ours.length) await LocalNotifications.cancel({ notifications: ours.map((n) => ({ id: n.id })) });
     if (!settings.remind || standalone.kettle) return 0;
-    const now = Date.now();
-    const list = plans
-      .filter((p) => !p.deleted && p.remind && !p.doneId && !p.skipped && fireAt(p) > now)
-      .slice(0, 60)
-      .map((p) => {
-        const t = reminderText(p);
-        return { id: BASE + (hash(p.id) % RANGE), title: t.title, body: t.body, schedule: { at: new Date(fireAt(p)), allowWhileIdle: true }, extra: { planId: p.id } };
-      });
+    // the reminders and their ids: lib/notices.ts › workoutNotices (pure, the tests run it)
+    const list = workoutNotices(plans, settings, Date.now(), L).map((n) => ({ id: n.id, title: n.title, body: n.body, schedule: { at: new Date(n.at), allowWhileIdle: true }, extra: { planId: n.key } }));
     if (!list.length) return 0;
     if (!(await ensurePermission())) return 0;
     await LocalNotifications.schedule({ notifications: list });
@@ -89,7 +73,7 @@ export async function notifyNow(title: string, body: string) {
       n.sendNotification({ title, body });
     } else if (isAndroid) {
       const { LocalNotifications } = await import('@capacitor/local-notifications');
-      await LocalNotifications.schedule({ notifications: [{ id: BASE + RANGE + 1, title, body }] });
+      await LocalNotifications.schedule({ notifications: [{ id: ID.workout.now, title, body }] });
     } else new Notification(title, { body });
     return true;
   } catch {
