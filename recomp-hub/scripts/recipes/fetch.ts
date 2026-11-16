@@ -238,8 +238,8 @@ const median = (xs: number[]) => {
 async function off() {
   const res: Record<string, unknown> = {};
   for (const q of OFF_QUERIES) {
-    const url = `https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(q.q)}&search_simple=1&action=process&json=1&page_size=60&tagtype_0=countries&tag_contains_0=contains&tag_0=portugal&fields=code,product_name,brands,nutriments`;
-    try {
+    const url = `https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(q.q)}&search_simple=1&action=process&json=1&page_size=60${q.world ? '' : '&tagtype_0=countries&tag_contains_0=contains&tag_0=portugal'}&fields=code,product_name,brands,nutriments`;
+    for (let attempt = 0; attempt < 2; attempt++) try {
       const r = await json<{ products: { code: string; product_name?: string; brands?: string; nutriments?: Record<string, number> }[] }>(url);
       const must = q.must ? new RegExp(q.must, 'i') : null;
       const not = q.not ? new RegExp(q.not, 'i') : null;
@@ -256,6 +256,8 @@ async function off() {
         products: ok.slice(0, 8).map((p) => [p.code, `${p.product_name}${p.brands ? ' (' + p.brands.split(',')[0] + ')' : ''}`]),
       };
       console.log(`Open Food Facts: ${q.key} — ${ok.length} products`);
+      if (ok.length) break;
+      await sleep(7000);
     } catch (e) {
       res[q.key] = { q: q.q, n: 0, error: (e as Error).message };
       console.log(`Open Food Facts: ${q.key} failed (${(e as Error).message})`);

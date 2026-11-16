@@ -10,17 +10,22 @@ export interface OffQuery {
   q: string;
   must?: string;
   not?: string;
+  /** search every country (products not sold in Portugal under these words) */
+  world?: boolean;
 }
 
 export const OFF_QUERIES: OffQuery[] = [
   { key: 'queijo-fresco-light', q: 'queijo fresco magro', must: 'fresc', not: 'requeij|cabra|ovelha' },
   { key: 'requeijao-light', q: 'requeijão light', must: 'requeij' },
   { key: 'queijo-creme-light', q: 'queijo creme light', must: 'light|magro|ligeiro', not: 'ervas|alho|salm' },
-  { key: 'flamengo-light', q: 'queijo flamengo light', must: 'light|magro|ligeiro', not: 'fatias de peru' },
+  { key: 'flamengo-light', q: 'flamengo light', must: 'flamengo|edam', not: 'peru|fiambre' },
   { key: 'mozzarella-light', q: 'mozzarella light', must: 'light|magr|ligeir', not: 'pizza' },
-  { key: 'natas-soja', q: 'natas de soja culinária', must: 'soja', not: 'chocolate|sobremesa' },
+  { key: 'natas-soja', q: 'soja cuisine light', must: 'soja|soy', not: 'chocolate|sobremesa|dessert', world: true },
   { key: 'iogurte-soja-natural', q: 'iogurte de soja natural', must: 'soja', not: 'morango|frutos|baunilha|pêssego|chocolate|framboesa|banana|mirtilo|alperce|cereja' },
   { key: 'bebida-soja', q: 'bebida de soja sem açúcar', must: 'soja', not: 'chocolate|baunilha|café' },
   { key: 'cavala-azeite', q: 'cavala em azeite', must: 'cavala', not: 'tomate|picante' },
-  { key: 'atum-natural', q: 'atum ao natural', must: 'atum', not: 'azeite|óleo|oleo|tomate|salada' },
+  { key: 'green-curry-paste', q: 'green curry paste', must: 'green|verde', not: 'sauce|soup|chicken', world: true },
+  { key: 'red-curry-paste', q: 'red curry paste', must: 'red|vermelh', not: 'sauce|soup|chicken', world: true },
+  { key: 'chilli-jam', q: 'chilli jam', must: 'jam|doce|confit', world: true },
+  { key: 'chourico-frango', q: 'chouriço de frango', must: 'frango|aves|peru', not: 'porco' },
 ];

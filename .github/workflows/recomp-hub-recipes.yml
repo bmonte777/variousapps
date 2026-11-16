@@ -58,7 +58,7 @@ jobs:
         run: |
           git config user.name "recomp-hub-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for p in scripts/recipes/cache scripts/recipes/report.md src/modules/meals/data public/meals; do [ -e "$p" ] && git add "$p"; done
+          for p in scripts/recipes/cache scripts/recipes/report.md src/modules/meals/data public/meals; do if [ -e "$p" ]; then git add "$p"; fi; done
           if git diff --cached --quiet; then echo "Nothing changed."; exit 0; fi
           git commit -m "Recomp Hub: refresh the recipe library"
           for i in 1 2 3; do git pull --rebase --autostash && git push && break; sleep 5; done
