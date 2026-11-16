@@ -1,8 +1,10 @@
 <script lang="ts">
   import { alarmState, autostartEnabled, reschedule, setAutostart, ShiftAlarm, testDesktopAlarm, type AndroidStatus, type SettingsTarget } from '../../lib/alarms.svelte';
   import { checkAccess } from '../../lib/github';
+  import { connect, softenDefaults } from '../../lib/connect';
+  import { store } from '../../lib/data.svelte';
   import { DEFAULT_PLAN, type AlertKind } from '../../lib/models.ts';
-  import { isAndroid, isTauri, openExternal, platformName } from '../../lib/platform';
+  import { isAndroid, isTauri, platformName } from '../../lib/platform';
   import { ALERT_LABELS, DEFAULT_ALERTS, local, patchLocal, patchPlan, saveLocal, saveSynced, synced, type AlertMode } from '../../lib/settings.svelte';
   import { canSync, ROSTER_FILE, syncNow, syncState } from '../../lib/sync.svelte';
   import { THEMES } from '../../lib/themes';
@@ -87,6 +89,24 @@
       patchLocal({ autostart: on });
     } catch (e) {
       ui.say((e as Error).message, 'error');
+    }
+  }
+  let connecting = $state(false);
+  let connectLines = $state<string[]>([]);
+  let connectOk = $state<boolean | null>(null);
+  async function doConnect() {
+    connecting = true;
+    try {
+      const r = await connect();
+      connectLines = r.lines;
+      connectOk = r.ok;
+      if (r.ok) {
+        store.types = softenDefaults(store.types);
+        await syncNow();
+        void reschedule();
+      }
+    } finally {
+      connecting = false;
     }
   }
   async function doCheck() {
@@ -261,27 +281,34 @@
   <!-- ================= Sync ================= -->
   <section class="card stack">
     <h2>Sync between devices</h2>
-    <p class="muted small">Roster, shift types and plan rules sync through a secret GitHub Gist, like Drone Logbook. Look and the token stay on each device.</p>
+    <p class="muted small">Roster, shift types and plan rules sync through a secret GitHub Gist — the same one Recomp Hub uses, so both apps stay in step. Look and the token stay on each device.</p>
+    <label class="field"><span>GitHub token (with the “gist” tick)</span><input type="password" autocomplete="off" bind:value={local.githubToken} onchange={saveLocal} placeholder="ghp_…" /></label>
+    <div class="row wrap">
+      <button class="btn primary" type="button" disabled={connecting} onclick={doConnect}><Icon name="sync" size={18} />{connecting ? 'Connecting…' : 'Connect'}</button>
+      <span class="muted small">Paste the token and tap Connect: ShiftClock finds its Gist (the one Recomp Hub created) or creates it, then syncs. Do the same on each device with the same token.</span>
+    </div>
+    {#each connectLines as l, i (i)}<p class="small" style={connectOk === false && i === connectLines.length - 1 ? 'color:var(--danger)' : ''}>{l}</p>{/each}
     <div class="grid2">
-      <label class="field"><span>GitHub token (with the “gist” tick)</span><input type="password" autocomplete="off" bind:value={local.githubToken} onchange={saveLocal} placeholder="ghp_…" /></label>
-      <label class="field"><span>Gist ID</span><input type="text" bind:value={local.gistId} onchange={saveLocal} placeholder="the long code at the end of the Gist link" /></label>
       <label class="field"><span>This device's name</span><input type="text" bind:value={local.deviceName} onchange={saveLocal} placeholder="e.g. Phone, Pad, PC" /></label>
       <label class="check"><input type="checkbox" bind:checked={local.syncAuto} onchange={saveLocal} />Sync automatically</label>
     </div>
     <div class="row wrap">
-      <button class="btn primary" type="button" disabled={!canSync()} onclick={() => syncNow()}><Icon name="sync" size={18} />Sync now</button>
-      <button class="btn" type="button" onclick={doCheck}>Check access</button>
+      <button class="btn" type="button" disabled={!canSync()} onclick={() => syncNow()}><Icon name="sync" size={18} />Sync now</button>
       <span class="muted small">{syncState.message}{syncState.lastSync ? ` · last ${fmtDate(syncState.lastSync)} ${fmtTime(syncState.lastSync)}` : ''}</span>
     </div>
-    {#if access}<p class="small">{access}</p>{/if}
     <details>
-      <summary>How to set it up (one time)</summary>
+      <summary>No token yet?</summary>
       <ol class="steps">
         <li>On github.com: your photo › <b>Settings</b> › <b>Developer settings</b> › <b>Personal access tokens</b> › <b>Tokens (classic)</b> › <b>Generate new token (classic)</b>. Tick <b>gist</b>, set no expiry, generate, and copy it.</li>
-        <li>Go to <button class="linkish" type="button" onclick={() => openExternal('https://gist.github.com')}>gist.github.com</button>, file name <b>shiftclock.json</b>, content <b>{'{}'}</b>, then <b>Create secret gist</b>. Copy the long code at the end of the address.</li>
-        <li>Paste both here on every device and tap <b>Sync now</b>. You can reuse the Drone Logbook token if it has the gist tick.</li>
+        <li>Paste it above and tap <b>Connect</b>. One token is enough for ShiftClock, Kettle, Recomp Hub and every device.</li>
       </ol>
       <p class="muted small">The Gist also gets <b>{ROSTER_FILE}</b> — your roster in a simple format that Kettle reads to plan lighter sessions after night shifts.</p>
+    </details>
+    <details>
+      <summary>Advanced: Gist ID</summary>
+      <label class="field"><span>Gist ID (filled in by Connect)</span><input type="text" bind:value={local.gistId} onchange={saveLocal} placeholder="the long code at the end of the Gist link" /></label>
+      <div class="row wrap"><button class="btn" type="button" onclick={doCheck}>Check access</button></div>
+      {#if access}<p class="small">{access}</p>{/if}
     </details>
   </section>
 
@@ -397,13 +424,6 @@
     flex-direction: column;
     gap: 8px;
     font-size: 14px;
-  }
-  .linkish {
-    background: none;
-    border: none;
-    padding: 0;
-    color: var(--accent);
-    text-decoration: underline;
   }
   details summary {
     min-height: 44px;

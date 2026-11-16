@@ -3,8 +3,9 @@
   import { data } from '../../lib/data.svelte';
   import { fmtDateTime } from '../../lib/dates';
   import { checkAccess } from '../../lib/github';
+  import { connect } from '../../lib/connect';
   import { ensurePermission, notifyNow } from '../../lib/notify';
-  import { openExternal, platformName, saveFile } from '../../lib/platform';
+  import { platformName, saveFile } from '../../lib/platform';
   import { patchSettings, saveSettings, settings } from '../../lib/settings.svelte';
   import { refreshRoster, shift } from '../../lib/shiftclock.svelte';
   import { speak, voices, type VoiceInfo } from '../../lib/speech';
@@ -19,6 +20,23 @@
   let access = $state('');
   onMount(async () => (vlist = await voices()));
 
+  let connecting = $state(false);
+  let connectLines = $state<string[]>([]);
+  let connectOk = $state<boolean | null>(null);
+  async function doConnect() {
+    connecting = true;
+    try {
+      const r = await connect();
+      connectLines = r.lines;
+      connectOk = r.ok;
+      if (r.ok) {
+        await syncNow();
+        void refreshRoster();
+      }
+    } finally {
+      connecting = false;
+    }
+  }
   async function testReminder() {
     if (!(await ensurePermission())) return ui.say('Notifications are blocked — allow them for Kettle in the system settings', 'error');
     const ok = await notifyNow('Kettle reminder', 'This is how a session reminder looks.');
@@ -111,24 +129,29 @@
 
     <section class="card">
       <h2 class="display">Sync</h2>
-      <p class="small" style="margin:0">Equipment, your exercises, templates, programmes, history, body log and plans sync between your phone, tablet and PC through one secret Gist — the same way as Drone Logbook.</p>
+      <p class="small" style="margin:0">Equipment, your exercises, templates, programmes, history, body log and plans sync between your phone, tablet and PC through one secret Gist — the same one Recomp Hub uses, so both apps stay in step.</p>
       <label class="field"><span>GitHub token</span><input type="password" bind:value={settings.githubToken} onchange={saveSettings} placeholder="ghp_…" autocomplete="off" /></label>
-      <label class="field"><span>Kettle Gist ID</span><input type="text" bind:value={settings.gistId} onchange={saveSettings} placeholder="long code from the Gist link" autocomplete="off" /></label>
+      <button class="btn primary" onclick={doConnect} disabled={connecting}><Icon name="sync" /> {connecting ? 'Connecting…' : 'Connect'}</button>
+      <span class="tiny muted">Paste the token and tap Connect: Kettle finds its Gist (the one Recomp Hub created) or creates it, then syncs. Do the same on each device with the same token.</span>
+      {#each connectLines as l, i (i)}<span class="small" style={connectOk === false && i === connectLines.length - 1 ? 'color:var(--danger)' : ''}>{l}</span>{/each}
       <label class="field"><span>This device's name</span><input type="text" bind:value={settings.deviceName} onchange={saveSettings} placeholder="Pad 7, POCO, PC" /></label>
       <label class="toggle"><span>Sync automatically</span><input type="checkbox" bind:checked={settings.syncAuto} onchange={saveSettings} /></label>
       <div class="row wrap">
-        <button class="btn primary" onclick={syncNow}><Icon name="sync" /> Sync now</button>
-        <button class="btn" onclick={async () => (access = await checkAccess())}>Check access</button>
+        <button class="btn" onclick={syncNow}><Icon name="sync" /> Sync now</button>
       </div>
       <span class="small" style={`color:${syncState.status === 'error' ? 'var(--danger)' : 'var(--muted)'}`}>{syncState.message || 'Not synced yet'}{syncState.lastSync ? ` · last ${fmtDateTime(syncState.lastSync)}` : ''}</span>
-      {#if access}<span class="small">{access}</span>{/if}
       <details>
-        <summary class="small" style="cursor:pointer;min-height:44px;display:flex;align-items:center">How to set it up (once)</summary>
+        <summary class="small" style="cursor:pointer;min-height:44px;display:flex;align-items:center">No token yet?</summary>
         <ol class="small" style="padding-left:20px;display:flex;flex-direction:column;gap:6px">
-          <li>Open <button class="btn ghost small" style="display:inline-flex;min-height:32px;padding:0 4px" onclick={() => openExternal('https://gist.github.com')}>gist.github.com</button>, type <b>kettle.json</b> as the file name and <b>{'{}'}</b> as the content, then choose <b>Create secret gist</b>. Copy the long code at the end of its address into “Kettle Gist ID”.</li>
-          <li>For the token, you can reuse the one from Drone Logbook. A new one: GitHub › your picture › Settings › Developer settings › Personal access tokens › Tokens (classic) › Generate new token, tick <b>gist</b>, generate and paste it here.</li>
-          <li>Enter the same token and Gist ID on each device, then tap <b>Sync now</b>.</li>
+          <li>GitHub › your picture › Settings › Developer settings › Personal access tokens › Tokens (classic) › Generate new token, tick <b>gist</b>, generate and copy it.</li>
+          <li>Paste it above and tap <b>Connect</b>. One token is enough for Kettle, ShiftClock, Recomp Hub and every device.</li>
         </ol>
+      </details>
+      <details>
+        <summary class="small" style="cursor:pointer;min-height:44px;display:flex;align-items:center">Advanced: Gist ID</summary>
+        <label class="field"><span>Kettle Gist ID (filled in by Connect)</span><input type="text" bind:value={settings.gistId} onchange={saveSettings} placeholder="long code from the Gist link" autocomplete="off" /></label>
+        <button class="btn" onclick={async () => (access = await checkAccess())}>Check access</button>
+        {#if access}<span class="small">{access}</span>{/if}
       </details>
     </section>
 

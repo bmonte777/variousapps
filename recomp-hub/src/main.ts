@@ -1,4 +1,7 @@
 // Bundled fonts (fontsource) — nothing is loaded from the web.
+// Circadian (the default look): Unbounded for titles, Manrope for text and numbers
+import '@fontsource-variable/unbounded';
+import '@fontsource-variable/manrope';
 // Hub starter look
 import '@fontsource-variable/dm-sans';
 import '@fontsource-variable/geist-mono';
@@ -33,6 +36,7 @@ import '@fontsource-variable/hanken-grotesk';
 import '@fontsource-variable/chivo';
 import '@fontsource-variable/chivo-mono';
 import './app.css';
+import './modules/shiftclock/shiftclock.css';
 import { mount } from 'svelte';
 import App from './App.svelte';
 

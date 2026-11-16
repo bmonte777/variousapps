@@ -121,7 +121,124 @@ export function blobToBase64(blob: Blob): Promise<string> {
   });
 }
 
+/** A file picked by the user, read lazily (big videos are never read whole). */
+export interface PickedFile {
+  name: string;
+  size: number;
+  lastModified: number;
+  path?: string; // Windows only
+  file?: File; // Android / browser
+  bytes(): Promise<Uint8Array>;
+  slice(start: number, end: number): Promise<Uint8Array>;
+  blobUrl(): Promise<string>;
+}
 
+function fromFile(f: File): PickedFile {
+  return {
+    name: f.name,
+    size: f.size,
+    lastModified: f.lastModified,
+    file: f,
+    bytes: async () => new Uint8Array(await f.arrayBuffer()),
+    slice: async (s, e) => new Uint8Array(await f.slice(s, e).arrayBuffer()),
+    blobUrl: async () => URL.createObjectURL(f),
+  };
+}
+
+async function fromPath(path: string): Promise<PickedFile> {
+  const fs = await import('@tauri-apps/plugin-fs');
+  const name = path.split(/[\\/]/).pop() || path;
+  let size = 0;
+  let lastModified = Date.now();
+  try {
+    const st = await fs.stat(path);
+    size = st.size;
+    if (st.mtime) lastModified = new Date(st.mtime).getTime();
+  } catch {
+    /* ignore */
+  }
+  let cache: Uint8Array | null = null;
+  const all = async () => (cache ||= await fs.readFile(path));
+  return {
+    name,
+    size,
+    lastModified,
+    path,
+    bytes: all,
+    slice: async (s, e) => {
+      // Small files: read once. Large (video): read only the needed window.
+      if (size && size < 64 * 1024 * 1024) return (await all()).slice(s, e);
+      const fh = await fs.open(path, { read: true });
+      try {
+        if (s > 0) await fh.seek(s, fs.SeekMode.Start);
+        const buf = new Uint8Array(Math.max(0, Math.min(e, size || e) - s));
+        let got = 0;
+        while (got < buf.length) {
+          const view = new Uint8Array(buf.buffer, got);
+          const n = await fh.read(view);
+          if (!n) break;
+          got += n;
+        }
+        return buf.subarray(0, got);
+      } finally {
+        await fh.close();
+      }
+    },
+    blobUrl: async () => {
+      if (size > 400 * 1024 * 1024) return '';
+      const b = await all();
+      return URL.createObjectURL(new Blob([b as BlobPart]));
+    },
+  };
+}
+
+/** Let the user pick one or more files. */
+export async function pickFiles(accept: string[], multiple = true): Promise<PickedFile[]> {
+  if (isTauri) {
+    const { open } = await import('@tauri-apps/plugin-dialog');
+    const res = await open({ multiple, filters: [{ name: 'Files', extensions: accept.map((a) => a.replace(/^\./, '')) }] });
+    const paths = res == null ? [] : Array.isArray(res) ? res : [res];
+    return Promise.all(paths.map((p) => fromPath(String(p))));
+  }
+  return new Promise((resolve) => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    // Android's picker is unreliable with exotic extensions; let it show everything and filter after.
+    if (!isAndroid) input.accept = accept.join(',');
+    input.multiple = multiple;
+    input.style.display = 'none';
+    input.addEventListener('change', () => {
+      const exts = accept.map((a) => a.toLowerCase());
+      const files = Array.from(input.files || []).filter((f) => !exts.length || exts.includes('*') || exts.some((e) => f.name.toLowerCase().endsWith(e)));
+      resolve(files.map(fromFile));
+      input.remove();
+    });
+    input.addEventListener('cancel', () => {
+      resolve([]);
+      input.remove();
+    });
+    document.body.appendChild(input);
+    input.click();
+  });
+}
+
+export function filesFromList(list: FileList | File[]): PickedFile[] {
+  return Array.from(list).map(fromFile);
+}
+
+export function base64ToBytes(b64: string): Uint8Array {
+  const bin = atob(b64.replace(/\s/g, ''));
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+export function bytesToBase64(bytes: Uint8Array): string {
+  let s = '';
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) s += String.fromCharCode(...bytes.subarray(i, i + chunk));
+  return btoa(s);
+}
 
 export function isOnline() {
   return typeof navigator === 'undefined' ? true : navigator.onLine;

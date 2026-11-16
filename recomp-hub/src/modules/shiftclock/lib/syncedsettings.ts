@@ -1,0 +1,63 @@
+// ShiftClock's synced settings (plan numbers, alerts, the saved import mapping): types, defaults
+// and normaliseSynced, unchanged from shiftclock/src/lib/settings.svelte.ts. Pure, so the tests
+// and the sync code (syncplan.ts) use the same functions.
+
+import type { ImportMapping } from './importer.ts';
+import { DEFAULT_PLAN, type AlertKind, type PlanSettings } from './models.ts';
+
+export type AlertMode = 'off' | 'notify' | 'alarm';
+
+export interface AlertPref {
+  mode: AlertMode;
+  lead: number; // minutes before
+}
+
+export interface SyncedSettings {
+  plan: PlanSettings;
+  alerts: Record<AlertKind, AlertPref>;
+  mapping: ImportMapping | null;
+  updatedAt: number;
+}
+
+export const ALERT_LABELS: Record<AlertKind, string> = {
+  wake: 'Wake-up (end of main sleep)',
+  napEnd: 'End of nap',
+  bed: 'Time for bed',
+  napStart: 'Start of nap',
+  leave: 'Leave for work',
+  light: 'Light (bright light / daylight)',
+  sunglasses: 'Sunglasses on the way home',
+  caffeine: 'Last caffeine',
+  meal: 'Meals',
+  snack: 'Planned night snack',
+  walk: 'Walk',
+};
+
+export const DEFAULT_ALERTS: Record<AlertKind, AlertPref> = {
+  wake: { mode: 'alarm', lead: 0 },
+  napEnd: { mode: 'alarm', lead: 0 },
+  bed: { mode: 'notify', lead: 15 },
+  napStart: { mode: 'notify', lead: 0 },
+  leave: { mode: 'notify', lead: 10 },
+  light: { mode: 'notify', lead: 0 },
+  sunglasses: { mode: 'notify', lead: 0 },
+  caffeine: { mode: 'notify', lead: 0 },
+  meal: { mode: 'notify', lead: 0 },
+  snack: { mode: 'notify', lead: 0 },
+  walk: { mode: 'notify', lead: 0 },
+};
+
+export function freshSynced(): SyncedSettings {
+  return { plan: { ...DEFAULT_PLAN }, alerts: structuredClone(DEFAULT_ALERTS), mapping: null, updatedAt: 0 };
+}
+
+export function normaliseSynced(s: Partial<SyncedSettings> | null | undefined): SyncedSettings {
+  const base = freshSynced();
+  if (!s) return base;
+  return {
+    plan: { ...base.plan, ...(s.plan || {}) },
+    alerts: { ...base.alerts, ...(s.alerts || {}) },
+    mapping: s.mapping ?? null,
+    updatedAt: s.updatedAt || 0,
+  };
+}

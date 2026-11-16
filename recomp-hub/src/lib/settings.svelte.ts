@@ -13,6 +13,10 @@ export interface Settings {
   /** One Gist ID per app that already syncs. Same Gists as the standalone apps. */
   gists: Record<GistKind, string>;
   deviceName: string;
+  /** Sync a few seconds after every change, when the app opens and every few minutes. */
+  syncAuto: boolean;
+  /** Bumped when a new default look arrives (Phase 1: Circadian replaces the Phase 0 starter). */
+  lookVersion: number;
 }
 
 const KEY = 'recomphub.settings.v1';
@@ -26,12 +30,14 @@ function deviceLang(): Lang {
 }
 
 const defaults: Settings = {
-  theme: 'hub',
+  theme: 'circadian',
   mode: 'auto',
   lang: 'en',
   githubToken: '',
   gists: { shiftclock: '', kettle: '', lucidfield: '' },
   deviceName: '',
+  syncAuto: true,
+  lookVersion: 1,
 };
 
 function load(): Settings {
@@ -39,7 +45,13 @@ function load(): Settings {
     const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(KEY) : null;
     if (raw) {
       const s = JSON.parse(raw);
-      return { ...defaults, ...s, gists: { ...defaults.gists, ...(s.gists || {}) } };
+      const out: Settings = { ...defaults, ...s, gists: { ...defaults.gists, ...(s.gists || {}) } };
+      // Phase 0 only had the starter look: move to Circadian, the picked default, once
+      if (!s.lookVersion) {
+        if (out.theme === 'hub') out.theme = 'circadian';
+        out.lookVersion = 1;
+      }
+      return out;
     }
   } catch {
     /* ignore */

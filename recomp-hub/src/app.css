@@ -49,6 +49,8 @@ a {
 }
 .content {
   flex: 1;
+  position: relative;
+  isolation: isolate;
   overflow-y: auto;
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
@@ -71,7 +73,7 @@ a {
   font-weight: var(--display-weight);
   text-transform: var(--display-case);
   line-height: 0.95;
-  letter-spacing: 0.005em;
+  letter-spacing: var(--display-tracking, 0.005em);
   margin: 0;
 }
 h1.display {
@@ -827,4 +829,188 @@ code.id {
 input.mono {
   font-family: var(--font-num);
   font-size: 14px;
+}
+
+
+/* ================================================================ module sub-navigation */
+.subnav {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin: 2px -16px 0;
+  padding: 2px 16px 4px;
+}
+.subnav::-webkit-scrollbar {
+  display: none;
+}
+.subnav button {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 6px 13px;
+  border-radius: var(--btn-radius);
+  border: var(--border) solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.subnav button[aria-current='page'] {
+  background: var(--mod, var(--accent));
+  border-color: var(--mod, var(--accent));
+  color: var(--surface-solid);
+}
+.side .sub {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0 0 6px 30px;
+  padding-left: 10px;
+  border-left: 2px solid color-mix(in srgb, var(--mod, var(--accent)) 50%, transparent);
+}
+.side .sub button {
+  min-height: 38px;
+  font-size: 14.5px;
+  padding: 6px 10px;
+}
+
+/* ================================================================ Circadian (Direction 03)
+   The sky at the actual time of day behind each screen's header (lib/sky.svelte.ts sets --sky,
+   --sky-ink, --sky-x/y and data-sky), the sun-path body clock (ui/SunPath.svelte), frosted soft
+   cards, gold accent at night. Unbounded for titles, Manrope for text and numbers. */
+.sky {
+  display: none;
+}
+html[data-deco='circadian'] .sky {
+  display: block;
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: calc(230px + env(safe-area-inset-top));
+  background: var(--sky);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 52%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 52%, transparent 100%);
+  pointer-events: none;
+}
+/* the sun (day, dawn, dusk) or the moon's glow (night), where it actually is in the sky */
+html[data-deco='circadian'] .sky::after {
+  content: '';
+  position: absolute;
+  left: var(--sky-x, 50%);
+  top: calc(var(--sky-y, 40px) + env(safe-area-inset-top));
+  width: 160px;
+  height: 160px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--sky-glow) 85%, transparent) 0 14px, color-mix(in srgb, var(--sky-glow) 30%, transparent) 15px, transparent 70%);
+  opacity: 0.9;
+}
+html[data-deco='circadian'][data-sky='night'] .sky::after {
+  background: radial-gradient(circle, rgba(233, 236, 248, 0.9) 0 9px, rgba(233, 236, 248, 0.16) 10px, transparent 55%);
+  opacity: 0.75;
+}
+/* a few stars that twinkle at night */
+html[data-deco='circadian'][data-sky='night'] .sky::before,
+html[data-deco='circadian'][data-mode='night'][data-sky='dusk'] .sky::before,
+html[data-deco='circadian'][data-mode='night'][data-sky='dawn'] .sky::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(1.6px 1.6px at 22% 34%, #fff 50%, transparent 51%),
+    radial-gradient(1.4px 1.4px at 68% 22%, #fff 50%, transparent 51%),
+    radial-gradient(1.8px 1.8px at 83% 46%, #fff 50%, transparent 51%),
+    radial-gradient(1.2px 1.2px at 46% 12%, #fff 50%, transparent 51%),
+    radial-gradient(1.4px 1.4px at 5% 52%, #fff 50%, transparent 51%);
+  animation: twinkle 5.5s ease-in-out infinite alternate;
+}
+@keyframes twinkle {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-deco='circadian'] .sky::before {
+    animation: none;
+  }
+}
+/* header ink follows the sky */
+html[data-deco='circadian'] .page > header,
+html[data-deco='circadian'] .page > header .display {
+  color: var(--sky-ink);
+}
+html[data-deco='circadian'] .page > header .muted,
+html[data-deco='circadian'] .page > header .label {
+  color: var(--sky-muted);
+}
+html[data-deco='circadian'] .page > header .iconbtn {
+  background: color-mix(in srgb, var(--surface-solid) 72%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-color: transparent;
+  color: var(--text);
+}
+html[data-deco='circadian'] .page > header .subnav button:not([aria-current='page']) {
+  background: color-mix(in srgb, var(--surface-solid) 70%, transparent);
+  border-color: transparent;
+}
+html[data-deco='circadian'] h1.display {
+  font-size: clamp(26px, 5.4vw, 38px);
+  line-height: 1.05;
+}
+html[data-deco='circadian'] h2.display {
+  font-size: clamp(20px, 3.8vw, 26px);
+  line-height: 1.1;
+}
+html[data-deco='circadian'] h3.display {
+  font-size: 18px;
+  line-height: 1.15;
+}
+/* frosted, soft cards (the sky and the background glow show through) */
+html[data-deco='circadian'] .card,
+html[data-deco='circadian'] .sheet,
+html[data-deco='circadian'] .tabs,
+html[data-deco='circadian'] .side,
+html[data-deco='circadian'] .toast {
+  backdrop-filter: blur(14px) saturate(1.25);
+  -webkit-backdrop-filter: blur(14px) saturate(1.25);
+}
+html[data-deco='circadian'] .app {
+  background-image:
+    radial-gradient(900px 420px at 100% 0%, color-mix(in srgb, var(--m-shifts) 9%, transparent), transparent 70%),
+    radial-gradient(800px 520px at 0% 100%, color-mix(in srgb, var(--m-recomp) 8%, transparent), transparent 70%);
+}
+html[data-deco='circadian'] .tabs,
+html[data-deco='circadian'] .side {
+  background: var(--surface);
+}
+html[data-deco='circadian'] .card.ink {
+  background: linear-gradient(135deg, #23195c, #121a44);
+  color: #e9ecf8;
+}
+html[data-deco='circadian'] .card.ink .muted {
+  color: #c9cfea;
+}
+/* gold accent at night: the selected tab and focus ring glow gold */
+html[data-deco='circadian'][data-mode='night'] .tabs button[aria-current='page'] .tab-ic,
+html[data-deco='circadian'][data-mode='night'] .side button[aria-current='page'] .tab-ic {
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 55%, transparent));
+}
+html[data-deco='circadian'] .label {
+  font-weight: 800;
+}
+.side .sub button[aria-current='page'] {
+  background: color-mix(in srgb, var(--mod, var(--accent)) 18%, transparent);
+  color: var(--text);
+  font-weight: 800;
 }

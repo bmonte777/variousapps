@@ -70,6 +70,8 @@ export async function connect() {
     msgs.push({ key: 'connect.done' });
     connectState.msgs = msgs;
     connectState.ok = GIST_KINDS.every((k) => gistState[k].result && gistState[k].result!.state !== 'error');
+    // first sync right away: it always pulls first, and a device with no data of its own only pulls
+    if (connectState.ok) void import('./syncrun').then((m) => m.syncAll());
   } catch (e) {
     connectState.msgs = [errMsg(e)];
     connectState.ok = false;

@@ -3,6 +3,7 @@
   import { MODULES, type ModuleId } from '../lib/themes';
   import { ui, type View } from '../lib/ui.svelte';
   import Icon from './Icon.svelte';
+  import SubNav from './SubNav.svelte';
 
   const icon: Record<ModuleId, string> = { today: 'today', shifts: 'shifts', workouts: 'workouts', recomp: 'recomp', meals: 'meals', tea: 'tea' };
   const cur = $derived(ui.route.view);
@@ -16,6 +17,7 @@
     </div>
     {#each MODULES as m (m)}
       <button aria-current={cur === m ? 'page' : undefined} onclick={() => ui.go(m)} style={`--mod:var(--m-${m})`}><span class="tab-ic"><Icon name={icon[m]} /></span> {t('nav.' + m)}</button>
+      {#if cur === m && (m === 'shifts' || m === 'workouts')}<SubNav side module={m} />{/if}
     {/each}
     <div style="flex:1"></div>
     <button aria-current={cur === 'settings' ? 'page' : undefined} onclick={() => ui.go('settings' as View)}><Icon name="settings" /> {t('nav.settings')}</button>

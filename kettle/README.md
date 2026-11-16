@@ -14,7 +14,7 @@ Personal home-workout app built around my own equipment — resistance bands, du
 - **Workout player:** huge numbers readable from 2–3 m on the tablet, interval and rest timers, sets/reps, screen kept on, voice cues (Android TTS, Windows voices): “Next: kettlebell swings, 40 seconds… 3, 2, 1, go”, halfway and last-10-seconds calls, rest countdowns. One-tap set logging prefilled from last time; skip or swap mid-session; summary at the end.
 - **Progressive overload:** “too easy / just right / too hard” after each exercise drives the next weight, band, rope, reps or time (rules in `src/lib/progression.ts`).
 - **Progress:** sessions per week, volume, personal best per exercise, day and week streaks, calendar; **body log** with weekly weight and waist and a trend line against the 0.5 kg/week goal; CSV export of every set.
-- **Sync** of equipment, custom exercises, templates, programmes, history, body log and plans through a secret Gist (same approach as Drone Logbook). **Reminders** for planned sessions and walks — on Android they fire with the app closed.
+- **Sync** of equipment, custom exercises, templates, programmes, history, body log and plans through a secret Gist, shared with Recomp Hub. Settings › Sync: paste your GitHub token and tap **Connect** (it finds the Gist Recomp Hub created, or creates it, and fills in ShiftClock's Gist for the roster; the Gist IDs are under Advanced). **Reminders** for planned sessions and walks — on Android they fire with the app closed.
 - **Five themes**, each with Day and Night (Auto follows the system): Chalk, Tartan, Plates, Riso, Split Time. Fonts are bundled with fontsource. Tabs on the phone, a side panel on the tablet and Windows; touch targets 44 px and up, bigger in the player.
 
 ## Screenshots

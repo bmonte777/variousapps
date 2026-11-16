@@ -2,8 +2,7 @@
 // Day and a Night palette, its own bundled fonts, shapes and texture, and a separate
 // high-contrast palette for the workout player (readable from 2–3 m).
 
-// Copied unchanged from kettle/src/lib/themes.ts (Phase 0). Phase 1 moves Kettle's src in as a module.
-export type Pattern = 'push' | 'pull' | 'hinge' | 'squat' | 'lunge' | 'carry' | 'core' | 'conditioning';
+import type { Pattern } from './models.ts';
 
 export type Deco = 'chalk' | 'lanes' | 'flecks' | 'riso' | 'grid';
 

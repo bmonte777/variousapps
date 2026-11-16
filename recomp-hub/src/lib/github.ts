@@ -1,9 +1,8 @@
-// GitHub access for Recomp Hub (Phase 0).
-// Reads are GETs. The one write is createGist(): it makes a NEW, empty Gist for an app that has
-// none yet (in that app's own format). Nothing here edits or deletes an existing Gist
-// (scripts/test.ts fails the build if PATCH, PUT or DELETE appears in this file).
-// The writers (same files, same formats, same merge logic as the standalone apps) arrive in
-// Phase 1 (ShiftClock, Kettle) and Phase 2 (LucidField / Recomp).
+// GitHub access for Recomp Hub.
+// Reads are GETs. createGist() makes a NEW, empty Gist for an app that has none yet (Connect).
+// updateGistFiles() is the only edit; it is called from gistio.ts alone, which runs every write
+// through guard.ts first (only the app's own files, never shrinking or emptying a file, read
+// before write). Nothing deletes a Gist or a file (scripts/test.ts checks both).
 
 import { http } from './platform';
 
@@ -95,4 +94,21 @@ export async function createGist(description: string, files: Record<string, stri
   const body = { description, public: false, files: Object.fromEntries(Object.entries(files).map(([n, content]) => [n, { content }])) };
   const res = await check(await http(API + '/gists', { method: 'POST', headers: { ...headers(token), 'Content-Type': 'application/json' }, body: JSON.stringify(body) }));
   return res.json<Gist>();
+}
+
+/** Every file of a Gist with its full text (files GitHub truncated are fetched by GET). */
+export async function readGistTexts(id: string, token: string): Promise<{ gist: Gist; texts: Record<string, string> }> {
+  const gist = await getGist(id, token);
+  const texts: Record<string, string> = {};
+  for (const [name, f] of Object.entries(gist.files || {})) {
+    const t = await rawFile(f, token);
+    if (t != null) texts[name] = t;
+  }
+  return { gist, texts };
+}
+
+/** Replaces the content of the named files (never deletes one). Only gistio.ts calls this. */
+export async function updateGistFiles(id: string, files: Record<string, string>, token: string): Promise<void> {
+  const body = { files: Object.fromEntries(Object.entries(files).map(([n, content]) => [n, { content }])) };
+  await check(await http(API + '/gists/' + encodeURIComponent(id.trim()), { method: 'PATCH', headers: { ...headers(token), 'Content-Type': 'application/json' }, body: JSON.stringify(body) }));
 }

@@ -1,4 +1,3 @@
-// Copied unchanged from shiftclock/src/lib/themes.ts (Phase 0). Phase 1 moves ShiftClock's src in as a module.
 // Five body-clock design directions. Each has a Day and a Night palette, bundled fonts,
 // and its own way of drawing the 24-hour body clock on the Today screen.
 // Night palettes are built for 3 am: near-black grounds, no bright blue, warm or red-shifted ink.

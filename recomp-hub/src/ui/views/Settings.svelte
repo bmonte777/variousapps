@@ -1,7 +1,10 @@
 <script lang="ts">
   import { APP_NAME, GIST_KINDS, type GistKind } from '../../lib/gistcheck';
   import { fmtDateTime, t } from '../../lib/i18n.svelte';
-  import { platformName } from '../../lib/platform';
+  import { isTauri, platformName } from '../../lib/platform';
+  import { standalone } from '../../lib/standalone.svelte';
+  import { shiftsSync, syncAll, workoutsSync } from '../../lib/syncrun';
+  import { autostartEnabled, setAutostart } from '../../modules/shiftclock/lib/alarms.svelte';
   import { patchSettings, saveSettings, settings, type Lang, type Mode } from '../../lib/settings.svelte';
   import { checkAll, checkGist, checkToken, connect, connectState, findMine, findState, gistState, tokenState } from '../../lib/synccheck.svelte';
   import { GROUPS, THEMES } from '../../lib/themes';
@@ -20,6 +23,28 @@
   const anyBusy = $derived(connectState.busy || tokenState.busy || findState.busy || GIST_KINDS.some((k) => gistState[k].busy));
   const msgText = (m: { key: string; vars?: Record<string, string | number> }) => t(m.key, m.vars);
   const gistLabel = (k: GistKind) => t(`gist.${k}`);
+  let syncing = $state(false);
+  async function syncEverything() {
+    syncing = true;
+    try {
+      await syncAll();
+    } finally {
+      syncing = false;
+    }
+  }
+  const pillOf = (st: { status: string }) => (st.status === 'ok' ? 'ok' : st.status === 'error' ? 'err' : st.status === 'syncing' || st.status === 'idle' ? '' : 'warn');
+  let autostart = $state(false);
+  $effect(() => {
+    if (isTauri) autostartEnabled().then((v) => (autostart = v)).catch(() => {});
+  });
+  async function toggleAutostart(on: boolean) {
+    try {
+      await setAutostart(on);
+      autostart = on;
+    } catch (e) {
+      ui.say((e as Error).message, 'error');
+    }
+  }
 </script>
 
 <div class="page">
@@ -62,7 +87,7 @@
     <span class="tiny muted">{t('settings.langHint')}</span>
   </section>
 
-  <!-- ------------------------------------------------------------ sync (read-only check) -->
+  <!-- ------------------------------------------------------------ sync -->
   <section class="card">
     <h2 class="display">{t('settings.sync')}</h2>
     <p class="small muted" style="margin:0">{t('settings.syncIntro')}</p>
@@ -84,6 +109,23 @@
       {/each}
     </div>
     <span class="tiny muted">{t('settings.tokenHow')}</span>
+
+    <div class="card flat alt" style="gap:8px">
+      <b style="font-size:17px">{t('sync.title')}</b>
+      {#each [[t('sync.shifts'), shiftsSync], [t('sync.workouts'), workoutsSync]] as [label, st] (label)}
+        {@const s2 = st as typeof shiftsSync}
+        <div class="col" style="gap:2px">
+          <div class="row between wrap"><span>{label}</span><span class={`pill ${pillOf(s2)}`}>{s2.message || t('sync.never')}</span></div>
+          <span class="tiny muted">{s2.lastSync ? t('sync.last', { when: fmtDateTime(s2.lastSync) }) : t('sync.never')}</span>
+        </div>
+      {/each}
+      <span class="tiny muted">{t('sync.recomp')}</span>
+      <div class="row wrap">
+        <button class="btn primary" onclick={syncEverything} disabled={syncing || !settings.githubToken.trim()}><Icon name="sync" size={18} /> {syncing ? t('status.checking') : t('sync.now')}</button>
+      </div>
+      <label class="toggle"><span>{t('sync.auto')}</span><input type="checkbox" bind:checked={settings.syncAuto} onchange={saveSettings} /></label>
+      <span class="tiny muted">{t('sync.standalone')}</span>
+    </div>
 
     <details>
     <summary class="small" style="cursor:pointer;font-weight:700;padding:6px 0">{t('settings.advanced')}</summary>
@@ -134,6 +176,19 @@
     </div>
     </div>
     </details>
+  </section>
+
+  <!-- ------------------------------------------------------------ who rings -->
+  <section class="card">
+    <h2 class="display">{t('alarms.title')}</h2>
+    <p class="small muted" style="margin:0">{t('alarms.intro')}</p>
+    <div class="row between wrap"><span>{t('alarms.shifts')}</span><span class={`pill ${standalone.shiftclock ? 'warn' : 'ok'}`}>{standalone.shiftclock ? t('alarms.byStandalone', { app: 'ShiftClock' }) : t('alarms.byHub')}</span></div>
+    <div class="row between wrap"><span>{t('alarms.workouts')}</span><span class={`pill ${standalone.kettle ? 'warn' : 'ok'}`}>{standalone.kettle ? t('alarms.byStandalone', { app: 'Kettle' }) : t('alarms.byHub')}</span></div>
+    <span class="tiny muted">{t('alarms.settings')}</span>
+    {#if isTauri}
+      <label class="toggle"><span>{t('alarms.autostart')}</span><input type="checkbox" checked={autostart} onchange={(e) => toggleAutostart((e.currentTarget as HTMLInputElement).checked)} /></label>
+      <span class="tiny muted">{t('alarms.tray')}</span>
+    {/if}
   </section>
 
   <!-- ------------------------------------------------------------ about -->

@@ -3,7 +3,8 @@ name: Recomp Hub — Android + Windows
 on:
   push:
     branches: [main]
-    paths: ["recomp-hub/**", ".github/workflows/recomp-hub.yml"]
+    # the compatibility tests also read the standalone apps' own code, so a change there runs them too
+    paths: ["recomp-hub/**", "shiftclock/src/**", "kettle/src/**", ".github/workflows/recomp-hub.yml"]
   workflow_dispatch:
 
 permissions:
@@ -28,7 +29,7 @@ defaults:
 
 jobs:
   test:
-    name: Tests (Gist check, read-only guard, EN/PT, themes)
+    name: Tests (Gist formats round trip, write guard, fresh install, engines, EN/PT, themes)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5

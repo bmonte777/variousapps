@@ -1,0 +1,344 @@
+/* ShiftClock's base styles (shiftclock/src/app.css), scoped to the Shifts module (.sc).
+   :where() keeps each rule's own weight, so the module's screens look as they did in ShiftClock
+   while the colours, fonts and shapes come from the hub theme in use. */
+
+:where(.sc) .num {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+}
+
+:where(.sc) .display {
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-style: var(--display-style);
+}
+
+:where(.sc) .label {
+  font-size: 11px;
+  text-transform: var(--label-case);
+  letter-spacing: var(--label-tracking);
+  color: var(--muted);
+  font-weight: 600;
+}
+
+:where(.sc) .muted {
+  color: var(--muted);
+}
+
+:where(.sc) .btn {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+:where(.sc) .btn:hover {
+  border-color: var(--muted);
+}
+
+:where(.sc) .btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+:where(.sc) .btn.ghost {
+  background: transparent;
+  border-color: transparent;
+}
+
+:where(.sc) .btn.danger {
+  color: var(--danger);
+}
+
+:where(.sc) .btn.small {
+  min-height: 36px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+
+:where(.sc) .btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+:where(.sc) .icon-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+:where(.sc) .field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+:where(.sc) .field > span {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+:where(.sc) input[type='text'],
+:where(.sc) input[type='number'],
+:where(.sc) input[type='time'],
+:where(.sc) input[type='password'],
+:where(.sc) input[type='date'],
+:where(.sc) select,
+:where(.sc) textarea {
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  width: 100%;
+}
+
+:where(.sc) textarea {
+  min-height: 96px;
+  resize: vertical;
+  font-family: var(--font-num);
+  font-size: 13px;
+}
+
+:where(.sc) input[type='color'] {
+  width: 44px;
+  height: 44px;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+:where(.sc) .check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+
+:where(.sc) .check input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--accent);
+}
+
+:where(.sc) .seg {
+  display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--surface);
+  min-height: 0;
+  display: inline-flex;
+}
+
+:where(.sc) .seg button {
+  min-height: 40px;
+  padding: 0 14px;
+  border: none;
+  background: transparent;
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+:where(.sc) .seg button.on {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+:where(.sc) .card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  box-shadow: var(--shadow);
+  /* the hub's .card is a flex column: ShiftClock's is a plain block */
+  display: block;
+  flex-direction: row;
+  gap: normal;
+}
+
+html[data-theme='sc-gnomon'] :where(.sc) .card {
+  box-shadow: inset 0 0 0 3px var(--surface), inset 0 0 0 4px var(--line);
+}
+
+html[data-theme='sc-hypnogram'] :where(.sc) .card {
+  border-width: 1px;
+  border-style: solid;
+}
+
+:where(.sc) .stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+:where(.sc) .row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+:where(.sc) .wrap {
+  flex-wrap: wrap;
+}
+
+:where(.sc) .grow {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+:where(.sc) .grid2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (min-width: 560px) {
+  :where(.sc) .grid3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+}
+
+@media (max-width: 559px) {
+  :where(.sc) .grid3 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+}
+
+:where(.sc) h1,
+:where(.sc) h2,
+:where(.sc) h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-style: var(--display-style);
+}
+
+:where(.sc) h1 {
+  font-size: 24px;
+}
+
+:where(.sc) h2 {
+  font-size: 19px;
+}
+
+:where(.sc) h3 {
+  font-size: 16px;
+}
+
+html[data-theme='sc-hypnogram'] :where(.sc) h1,
+html[data-theme='sc-hypnogram'] :where(.sc) h2,
+html[data-theme='sc-hypnogram'] :where(.sc) h3 {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+html[data-theme='sc-lux'] :where(.sc) h1,
+html[data-theme='sc-lux'] :where(.sc) h2 {
+  letter-spacing: -0.03em;
+}
+
+:where(.sc) .chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: calc(var(--radius) * 0.7 + 4px);
+  font-weight: 700;
+  font-size: 13px;
+  color: #fff;
+  font-family: var(--font-num);
+  min-height: 0;
+  border: 0;
+  cursor: inherit;
+}
+
+:where(.sc) [data-mode='night'] .chip {
+  filter: brightness(0.62) saturate(0.75);
+}
+
+html[data-mode='night'][data-theme='sc-lux'] :where(.sc) .chip {
+  filter: grayscale(1) sepia(1) hue-rotate(-40deg) saturate(5) brightness(0.55);
+}
+
+:where(.sc) .badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--accent);
+  color: var(--on-accent);
+  white-space: nowrap;
+}
+
+:where(.sc) .badge.soft {
+  background: var(--surface2);
+  color: var(--text);
+}
+
+:where(.sc) .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+:where(.sc) table.plain {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+:where(.sc) table.plain td,
+:where(.sc) table.plain th {
+  text-align: left;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+
+:where(.sc) .seg button + button {
+  border-left: 0;
+}
+
+/* the hub's rules for the same class names set a few things ShiftClock's don't: undo those */
+:where(.sc) .chip {
+  min-height: 0;
+  border: 0;
+  cursor: inherit;
+}
+:where(.sc) .seg {
+  display: inline-flex;
+  min-height: 0;
+}
+:where(.sc) .btn {
+  font-size: 14.5px;
+}

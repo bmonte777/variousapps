@@ -6,25 +6,38 @@ One app for my shift-worker recomp: **ShiftClock** (roster, sleep, naps, light, 
 
 The standalone apps stay installed and keep working: Recomp Hub uses the **same Gists, same files, same formats and same merge logic**, so a change in one shows up in the other.
 
-## Status — Phase 0 (foundation)
+## Status — Phase 1 (Shifts + Workouts)
 
-- App shell: Today, Shifts, Workouts, Recomp, Meals, Tea (placeholder screens saying what each becomes, where it comes from, when it arrives and how it syncs). Tabs on the phone, a side panel on the tablet and Windows.
-- Day / Night toggle in the header of every screen (Auto → Day → Night). Settings › Look has the hub's starter theme plus ShiftClock's five and Kettle's five themes as extra options. The new design directions are chosen from [`docs/design-directions.html`](docs/design-directions.html) and added in Phase 1.
-- Settings › Language: English / Português.
-- Settings › Sync: paste one GitHub token and tap **Connect**. Recomp Hub finds the ShiftClock, Kettle and LucidField Gists by their files (LucidField also by its "LucidField sync" description) and creates any that don't exist yet, empty and in that app's own format (the LucidField one is exactly what LucidField itself creates, so LucidField finds it too). Existing Gists are only read: it lists their files and confirms the expected ones — nothing inside a Gist is changed in this phase. Gist IDs, Find my Gists and the per-Gist checks are under **Advanced**.
+- **Look: Circadian** (the default; Settings › Look). The sky behind each screen's header follows the real time of day at your place — dawn, daytime blue, dusk, or a starry night with the moon — with the sun or moon where it actually is. Frosted cards, Unbounded titles and Manrope text, a gold accent at night. The body clock is drawn as the sun's path: the upper arc from today's sunrise to sunset, the night under the horizon, with sleep, naps, the shift, the workout, walks, meals and the caffeine cut-off placed along it. The Hub starter, ShiftClock's 5 and Kettle's 5 themes stay as options.
+- **Shifts** = ShiftClock, every screen: Today (plan + body clock), Week, Month (paint days), Roster (Excel/CSV import wizard, paste cells, rotation pattern, .ics in and out, shift types), Settings (every plan number, alarms per kind, location). It is the hub's clock: Today and Workouts read the roster and plan straight from it, in memory.
+- **Workouts** = Kettle, every screen: Today, Week plan (around your shifts), Train (builder, programmes, templates), Library (95 exercises + your own), voice-cued player, Progress, Body log, Equipment, Settings. Lighter sessions after nights come from the roster in Shifts.
+- **Today**: the real day — sleep and nap windows, caffeine cut-off, the shift, meal times, today's workout (start it in one tap) — on the sun-path clock.
+- **Portuguese** for every screen of both modules, the exercise library, the plan lines and the spoken workout cues (Settings › Language).
+- **Sync** (Settings › Sync): the one **Connect** button, then status and **Sync now**. Shifts syncs the ShiftClock Gist and Workouts the Kettle Gist with the standalone apps' own files, formats and merge code. A new device always pulls first, and writes nothing until it has something of its own. Every write goes through a guard: only the app's own files, never shrinking or emptying one, never deleting anything, nothing to LucidField (Recomp comes in Phase 2).
+- **Standalone ShiftClock and Kettle** got the same one-tap **Connect** (token, then Connect; the Gist ID is under Advanced). That brings their data, which was only on the devices, into the shared Gists — and into Recomp Hub.
+- **Alarms and reminders** (decided 16 Nov 2026): while the standalone ShiftClock (or Kettle) is installed on a device, it rings its alarms (reminders) there and Recomp Hub stays quiet. Uninstall it and Recomp Hub takes over by itself. Settings › Alarms and reminders shows which app rings on each device.
+- **Android**: ShiftClock's exact alarms, full-screen alarm over the lock screen, snooze/dismiss and restore after a restart, ported to `pt.brunomonte.recomphub`; Kettle's reminders, text-to-speech and keep-awake. **Windows**: tray icon (closing the window keeps reminders coming), start with Windows, a second launch just shows the window.
 
-| Gist | Files checked |
-|---|---|
-| ShiftClock | `shiftclock-sync.json`, `shiftclock-roster.json` (required), `shiftclock.json` |
-| Kettle | `kettle.json` (required) and one file per kind once it has data: `equipment`, `exercises`, `templates`, `programmes`, `sessions`, `body`, `plans`, `walks` `.json` |
-| LucidField | `lucidfield-sync.json` (required); lists which keys it holds. Recomp Hub will only ever touch `recomp-log-v1` and `recomp7-shop`; Notebook and Navios are always passed through untouched |
+### Set up on each device (once)
+
+1. **Recomp Hub** › Settings › Sync: paste your GitHub token, tap **Connect**.
+2. **Standalone ShiftClock** › Settings › Sync: paste the same token, tap **Connect**.
+3. **Standalone Kettle** › Settings › Sync: paste the same token, tap **Connect**.
+
+Do it first on the device that has your roster and workouts. After that, everything shows up in Recomp Hub on every device.
+
+| Gist | Files (the standalone apps' own) | Written by Recomp Hub |
+|---|---|---|
+| ShiftClock | `shiftclock-sync.json` (roster, shift types, plan rules, alarm choices — merged per record), `shiftclock-roster.json` (public roster the standalone Kettle reads), `shiftclock.json` | Shifts |
+| Kettle | one file per kind — `equipment`, `exercises`, `templates`, `programmes`, `sessions`, `body`, `plans`, `walks` `.json` (newest change wins, deletions as tombstones) — and `kettle.json` | Workouts |
+| LucidField | `lucidfield-sync.json` | Not yet: only checked (Phase 2 touches only `recomp-log-v1` and `recomp7-shop`) |
 
 ## Phases
 
 | # | Phase | |
 |---|---|---|
 | 0 | Foundation: shell, themes, Day/Night, EN/PT, Sync check, signing key, build | ✅ |
-| 1 | ShiftClock + Kettle modules (sync, alarms, notifications, roster import; roster read in memory and still written to `shiftclock-roster.json`) | |
+| 1 | ShiftClock + Kettle modules, Circadian look, one-tap Connect in the standalone apps | ✅ |
 | 2 | Recomp module (log, Plan v7, shopping list; LucidField three-way merge with Notebook/Navios pass-through tests) | |
 | 3 | Steep module (94 teas, photos, timer, 5 themes; on the device only) | |
 | 4 | Recipe library pipeline (TheMealDB + nutrition table; English + Portuguese) | |
@@ -38,6 +51,16 @@ Tea and recipes / meal plans never sync and no new Gist files are created.
 
 Built from `kettle/`: Svelte 5 + Vite + TypeScript, Capacitor 8 for the APK, Tauri 2 for the Windows installer. Workflow `.github/workflows/recomp-hub.yml` → release `recomp-hub-latest`. The APK is signed with Recomp Hub's own key from the repository secrets `RECOMP_HUB_KEYSTORE_B64` and `RECOMP_HUB_KEYSTORE_PASSWORD` (alias `recomphub`); without them the Android build stops rather than publishing an APK that would not install over the next one.
 
-`npm test` checks the Gist analysis with fixtures, that the expected file names still match Kettle's and ShiftClock's own code, that Phase 0 contains no write request to GitHub, that English and Portuguese have the same keys (and every key the screens use exists), and theme contrast in Day and Night.
+Layout: `src/modules/shiftclock` and `src/modules/kettle` hold the two apps' code (lib + screens), moved in from `shiftclock/src` and `kettle/src`; `src/lib` is the hub (themes, sky, the shared clock store `clock.svelte.ts`, Gist access `gistio.ts` + `guard.ts`, Connect, translations). The sync decisions of both apps are pure code (`syncplan.ts` in each module), so the app and the tests run the same thing.
+
+`npm test` runs, in CI before every build:
+- the Gist check (fixtures), and that the file names still match Kettle's and ShiftClock's own code;
+- **round trips** of every real Gist format (`tests/fixtures/`, made with the standalone apps' own code by `scripts/make-fixtures.ts`): read → edit → write → the standalone ShiftClock's planner and the standalone Kettle's roster parser, stats and programme code still accept what was written;
+- **a fresh install never empties or overwrites a file** (new device, empty Gist from Connect, customised shift types, unreadable files), and the write guard (no new files, no shrinking, no LucidField);
+- the **ShiftClock and Kettle engine tests** (`scripts/shiftclock-engine.test.ts`, `scripts/kettle-engine.test.ts`), run inside recomp-hub;
+- English and Portuguese: same keys, every phrase of both modules, every exercise and every line the planners write has Portuguese, nothing left over;
+- themes: Circadian's tokens and fonts, contrast in Day and Night, readable header text on every sky.
+
+Demo for screenshots (browser only): `?demo=1&now=2026-11-16T15:10&lang=pt&mod=shifts&view=week`.
 
 App IDs: Android `pt.brunomonte.recomphub`, Windows `pt.brunomonte.recomphub` ("Recomp Hub").
