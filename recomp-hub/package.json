@@ -9,7 +9,7 @@
     "dev": "vite",
     "build": "vite build",
     "check": "svelte-check --tsconfig ./tsconfig.json",
-    "test": "node --experimental-strip-types --no-warnings scripts/test.ts && node --experimental-strip-types --no-warnings scripts/shiftclock-engine.test.ts && node --experimental-strip-types --no-warnings scripts/kettle-engine.test.ts && node --experimental-strip-types --no-warnings scripts/recomp.test.ts && node --experimental-strip-types --no-warnings scripts/tea.test.ts && node --experimental-strip-types --no-warnings scripts/meals.test.ts",
+    "test": "node --experimental-strip-types --no-warnings scripts/test.ts && node --experimental-strip-types --no-warnings scripts/shiftclock-engine.test.ts && node --experimental-strip-types --no-warnings scripts/kettle-engine.test.ts && node --experimental-strip-types --no-warnings scripts/recomp.test.ts && node --experimental-strip-types --no-warnings scripts/tea.test.ts && node --experimental-strip-types --no-warnings scripts/meals.test.ts && node --experimental-strip-types --no-warnings scripts/generator.test.ts",
     "tauri": "tauri",
     "photos": "node scripts/tea-photos.mjs"
   },

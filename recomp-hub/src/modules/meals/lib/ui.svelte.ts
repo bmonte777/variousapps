@@ -1,28 +1,30 @@
-// Where you are inside the Meals module: the library, the Plan v7 recipes, your favourites, one
-// recipe, or the photo and nutrition credits. Search, filters and the servings you picked last for
-// each recipe live here while the app is open.
+// Where you are inside the Meals module: the week (the generator), the library, the Plan v7 recipes,
+// your favourites, the week's shopping list, one recipe, a dish to swap into a slot, or the photo
+// and nutrition credits. Search, filters and the servings you picked last for each recipe live here
+// while the app is open.
 
 import { NO_FILTERS, type Filters } from './library';
 
-export type View = 'library' | 'plan' | 'favs' | 'recipe' | 'credits';
+export type View = 'week' | 'library' | 'plan' | 'favs' | 'shop' | 'recipe' | 'credits' | 'swap';
+export type ListView = 'week' | 'library' | 'plan' | 'favs' | 'shop';
 
 class MealsUI {
-  view: View = $state('library');
+  view: View = $state('week');
   id: string | null = $state(null);
   query = $state('');
   filters: Filters = $state({ ...NO_FILTERS });
   showFilters = $state(false);
   /** servings picked on a recipe screen (per recipe, until the app closes) */
   servings: Record<string, number> = $state({});
-  /** the list a recipe was opened from */
-  from: 'library' | 'plan' | 'favs' = $state('library');
+  /** the screen a recipe was opened from */
+  from: ListView = $state('week');
   private stack: { view: View; id: string | null }[] = [];
 
   go(view: View, id: string | null = null) {
     if (view === this.view && id === this.id) return;
-    if (view === 'recipe' || view === 'credits') this.stack.push({ view: this.view, id: this.id });
+    if (view === 'recipe' || view === 'credits' || view === 'swap') this.stack.push({ view: this.view, id: this.id });
     else this.stack = [];
-    if (view === 'library' || view === 'plan' || view === 'favs') this.from = view;
+    if (view === 'week' || view === 'library' || view === 'plan' || view === 'favs' || view === 'shop') this.from = view;
     this.view = view;
     this.id = id;
     if (typeof document !== 'undefined') document.querySelector('.content')?.scrollTo?.(0, 0);
@@ -37,8 +39,8 @@ class MealsUI {
       this.id = prev.id;
       return true;
     }
-    if (this.view !== 'library') {
-      this.view = 'library';
+    if (this.view !== 'week') {
+      this.view = 'week';
       this.id = null;
       return true;
     }

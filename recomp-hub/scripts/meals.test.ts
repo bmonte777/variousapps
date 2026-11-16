@@ -375,7 +375,7 @@ const mlFiles = files(join(root, 'src/modules/meals')).filter((p) => /\.(ts|svel
 const literals = new Set<string>();
 for (const f of mlFiles) for (const m of readFileSync(f, 'utf8').matchAll(/\bL\(\s*'((?:\\.|[^'\\])*)'/g)) literals.add(m[1].replace(/\\'/g, "'"));
 const sub = read('src/ui/SubNav.svelte');
-for (const m of sub.matchAll(/\['(?:library|plan|favs)', '([^']+)', '[\w-]+'\]/g)) literals.add(m[1]);
+for (const m of sub.matchAll(/\['(?:week|library|plan|favs|shop)', '([^']+)', '[\w-]+'\]/g)) literals.add(m[1]);
 if (sub.includes("L('Meals screens')")) literals.add('Meals screens');
 const lists = new Set<string>([...SORTS.map((s) => s[1]), ...[...read('src/modules/meals/ui/views/Library.svelte').matchAll(/\['[\w-]+', '([^']+)'\]/g)].map((m) => m[1])]);
 await test('Every phrase on the Meals screens has Portuguese', () => {
@@ -462,7 +462,12 @@ await test('The servings scaler: exact for the library’s lines, by their numbe
   assert.deepEqual([frac(0.5), frac(1.5), frac(0.33), frac(2.3), frac(7.6), metric(437), metric(12.4)], ['½', '1½', '⅓', '2½', '8', 440, 12]);
 });
 await test('Favourites, ratings and the sort stay on this device: no sync, no Gist files (D3)', () => {
-  for (const f of mlFiles) assert.ok(!/gist|github|syncrun|lucidfield/i.test(readFileSync(f, 'utf8').replace(/\/\/.*$/gm, '')), `${f} touches sync`);
+  // nothing in Meals reaches a Gist; the week's shopping list ticks Plan v7's own items only through
+  // the Recomp store, as Recomp › Shopping does (checked in generator.test.ts)
+  for (const f of mlFiles) {
+    const code = readFileSync(f, 'utf8').replace(/\/\/.*$/gm, '');
+    assert.ok(!/from '[^']*(?:gist|github|syncrun|guard|syncplan|sync\.svelte)[^']*'/i.test(code) && !/lucidfield-sync|api\.github/i.test(code), `${f} touches sync`);
+  }
   assert.ok(read('src/modules/meals/lib/store.svelte.ts').includes('localStorage.setItem(MEALS_KEY'));
   const p = loadPrefs(null);
   assert.deepEqual(p, { favs: [], ratings: {}, sort: 'name' });

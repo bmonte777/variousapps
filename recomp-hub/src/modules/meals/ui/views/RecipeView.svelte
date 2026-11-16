@@ -11,7 +11,7 @@
   import { ui as rc } from '../../../recomp/lib/ui.svelte';
   import { LIB, recipeById } from '../../lib/data';
   import { againstTargets, cuisineName, ingredientLines, mealName, proteinName, ruleName, tagName } from '../../lib/library';
-  import { fmtNum } from '../../lib/qty';
+  import { fmtNum, frac } from '../../lib/qty';
   import { meals } from '../../lib/store.svelte';
   import type { Rule } from '../../lib/types';
   import { ui } from '../../lib/ui.svelte';
@@ -117,9 +117,9 @@
       <div class="row" style="justify-content:space-between">
         <h3 class="label" style="margin:0">{L('Ingredients')}</h3>
         <div class="scaler row" role="group" aria-label={L('Servings')}>
-          <button class="iconbtn" type="button" aria-label={L('Fewer servings')} disabled={servings <= 1} onclick={() => setServings(servings - 1)}><Icon name="minus" size={18} /></button>
-          <span class="num">{servings === 1 ? L('1 serving') : L('{0} servings', servings)}</span>
-          <button class="iconbtn" type="button" aria-label={L('More servings')} onclick={() => setServings(servings + 1)}><Icon name="plus" size={18} /></button>
+          <button class="iconbtn" type="button" aria-label={L('Fewer servings')} disabled={servings <= 1} onclick={() => setServings(Math.ceil(servings) - 1)}><Icon name="minus" size={18} /></button>
+          <span class="num">{servings === 1 ? L('1 serving') : L('{0} servings', Number.isInteger(servings) ? servings : frac(servings))}</span>
+          <button class="iconbtn" type="button" aria-label={L('More servings')} onclick={() => setServings(Math.floor(servings) + 1)}><Icon name="plus" size={18} /></button>
         </div>
       </div>
       <ul class="ings">{#each lines as l, i (i)}<li>{l.replace(/[{}^]/g, '').replace(/\[[\w-]+\|([^\]]+)\]/g, '$1')}</li>{/each}</ul>

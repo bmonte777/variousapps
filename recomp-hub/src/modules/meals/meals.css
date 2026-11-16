@@ -364,3 +364,339 @@ html[data-deco='circadian'] .meals .rcard {
     max-width: 640px;
   }
 }
+
+/* ---------------------------------------------------------------- the week (generator) */
+.meals .funbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.meals .funbar .chip {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.meals .funbar .tag {
+  font-size: 13px;
+  padding: 5px 10px;
+}
+.meals .themes .chips .chip {
+  min-height: 40px;
+  font-size: 14px;
+}
+.meals .daystrip {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+.meals .daystrip button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 2px;
+  min-height: 76px;
+  border-radius: var(--radius);
+  border: var(--border) solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  position: relative;
+}
+html[data-deco='circadian'] .meals .daystrip button {
+  backdrop-filter: blur(14px) saturate(1.25);
+  -webkit-backdrop-filter: blur(14px) saturate(1.25);
+}
+.meals .daystrip button[aria-selected='true'] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.meals .daystrip button.today .wd {
+  color: var(--accent-text, var(--accent));
+}
+.meals .daystrip .wd {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: var(--label-tracking);
+  text-transform: var(--label-case);
+  color: var(--muted);
+}
+.meals .daystrip .dn {
+  font-size: 17px;
+  font-weight: 700;
+}
+.meals .okdot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--m-meals);
+}
+.meals .okdot.part {
+  background: color-mix(in srgb, var(--m-meals) 45%, var(--surface));
+  outline: 1px solid var(--m-meals);
+}
+.meals .okdot.bad {
+  background: var(--danger);
+}
+.meals .dayc {
+  gap: 10px;
+}
+.meals .totals {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.meals .totals .track {
+  position: relative;
+}
+.meals .totals .band {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 2px;
+  background: var(--text);
+  opacity: 0.55;
+}
+.meals .warn {
+  color: var(--danger);
+}
+.meals .wslot {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 0;
+  border-top: var(--border) solid var(--line);
+}
+.meals .wslot.skip {
+  opacity: 0.6;
+}
+.meals .wslot.next .tm,
+.meals .wslot.next .slot {
+  color: var(--accent-text, var(--accent));
+}
+.meals .whead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+.meals .whead .tm {
+  font-size: 15px;
+  min-width: 48px;
+}
+.meals .whead .slot {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: var(--label-tracking);
+  text-transform: var(--label-case);
+  color: var(--muted);
+}
+.meals .wflags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.meals .wflags .tag {
+  font-size: 11.5px;
+  padding: 1px 7px;
+}
+.meals .wflags .f-mainMeal,
+.meals .wflags .f-postWorkout,
+.meals .wflags .f-fresh {
+  border-style: solid;
+  border-color: var(--m-meals);
+}
+.meals .wflags .f-onShift,
+.meals .wflags .f-nightBox,
+.meals .wflags .f-light {
+  border-style: solid;
+  border-color: var(--m-shifts);
+}
+.meals .wline {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+}
+.meals span.wline {
+  cursor: default;
+}
+.meals .dotm {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--m-recomp);
+  flex: none;
+}
+.meals .plus {
+  width: 8px;
+  text-align: center;
+  color: var(--muted);
+  font-weight: 800;
+}
+.meals .wdish {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.meals .wopen {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  min-width: 0;
+  font-family: inherit;
+}
+.meals .wopen:disabled {
+  cursor: default;
+  opacity: 1;
+}
+.meals .wdish .txt {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.meals .wdish .nm {
+  font-weight: 700;
+  line-height: 1.25;
+}
+.meals .wdish .mt {
+  font-size: 13.5px;
+  color: var(--muted);
+}
+.meals .thumb.mystery .ph {
+  font-size: 28px;
+}
+.meals .wfoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.meals .teachip {
+  border: var(--border) solid var(--m-tea);
+  background: color-mix(in srgb, var(--m-tea) 12%, var(--surface));
+  color: var(--text);
+  border-radius: 99px;
+  padding: 4px 12px;
+  min-height: 36px;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.meals .wact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+.meals .wact .iconbtn.on {
+  color: var(--accent-text, var(--accent));
+}
+.meals .wslot.done .nm {
+  text-decoration: line-through;
+  text-decoration-color: var(--m-meals);
+  text-decoration-thickness: 2px;
+}
+.meals .batch {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  line-height: 1.4;
+}
+.meals .stale {
+  gap: 8px;
+}
+
+/* ---------------------------------------------------------------- the week's shopping list */
+.meals .mshop-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 10px;
+}
+.meals .mshop-card {
+  background: var(--surface);
+  border: var(--border) solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 12px 14px;
+}
+html[data-deco='circadian'] .meals .mshop-card {
+  backdrop-filter: blur(14px) saturate(1.25);
+  -webkit-backdrop-filter: blur(14px) saturate(1.25);
+}
+.meals .mshop-card h4 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  letter-spacing: var(--label-tracking);
+  text-transform: var(--label-case);
+  color: var(--muted);
+}
+.meals .mshop-card ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.meals li.mchk label {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 7px 0;
+  border-top: var(--border) solid var(--line);
+  cursor: pointer;
+  min-height: 44px;
+}
+.meals li.mchk:first-child label {
+  border-top: 0;
+}
+.meals li.mchk input {
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  accent-color: var(--m-meals);
+  flex: none;
+}
+.meals li.mchk input:checked + .shoprow {
+  opacity: 0.55;
+  text-decoration: line-through;
+}
+.meals .shoprow {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  line-height: 1.35;
+}
+.meals .shoprow .prod {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.meals .shoprow .amt {
+  font-size: 14px;
+}
+.meals .sync-mark {
+  color: var(--m-recomp);
+  display: inline-flex;
+}
+@media (min-width: 900px) {
+  .meals .daystrip button {
+    min-height: 84px;
+  }
+}

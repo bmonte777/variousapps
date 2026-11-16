@@ -26,11 +26,11 @@ defaults:
 
 # Files go straight to the release (gh release upload --clobber): no upload-artifact steps,
 # so nothing uses the account's small Actions artifact storage. If one is ever added, give it
-# retention-days: 1.
+# retention-days: 1 (scripts/meals.test.ts and scripts/generator.test.ts check it).
 
 jobs:
   test:
-    name: Tests (Gist formats round trip incl. LucidField, write guard, fresh install, engines, Steep, EN/PT, themes)
+    name: Tests (Gist formats round trip incl. LucidField, write guard, fresh install, engines, Steep, recipes, meal generator, EN/PT, themes)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5

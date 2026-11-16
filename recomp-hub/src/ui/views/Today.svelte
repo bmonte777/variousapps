@@ -1,14 +1,14 @@
 <script lang="ts">
   // Today: the real day from Shifts (sleep and nap windows, caffeine cut-off, meal times, the shift)
-  // and Workouts (today's session), drawn on the body clock; Recomp's weight + walk quick-log, today's
-  // targets and today's Plan v7 meals at the meal times from Shifts; Tea's one-tap timer for a tea that
-  // fits now. Meals grow in later phases.
+  // and Workouts (today's session), drawn on the body clock; Recomp's weight + walk quick-log and
+  // today's targets; today's meals from the weekly generator (Meals) at the meal times from Shifts,
+  // each with a tea for that moment; Tea's one-tap timer for a tea that fits now.
   import { clock, daySummary } from '../../lib/clock.svelte';
   import { dayMarks, workoutsOn } from '../../lib/daymarks';
   import { fmtDate, fmtDateTime, t } from '../../lib/i18n.svelte';
   import { recompSync, shiftsSync, workoutsSync } from '../../lib/syncrun';
   import QuickLog from '../../modules/recomp/ui/QuickLog.svelte';
-  import TodayMeals from '../../modules/recomp/ui/TodayMeals.svelte';
+  import TodayPlan from '../../modules/meals/ui/TodayPlan.svelte';
   import TodayTargets from '../../modules/recomp/ui/TodayTargets.svelte';
   import TodayTea from '../../modules/tea/ui/TodayTea.svelte';
   import { L, tx } from '../../lib/tr.svelte';
@@ -175,7 +175,7 @@
         <TodayTargets compact />
         <QuickLog />
       </div>
-      <div class="rc-x"><TodayMeals compact /></div>
+      <TodayPlan />
 
       <TodayTea />
 

@@ -16,11 +16,13 @@
   let { side = false, module }: { side?: boolean; module?: 'shifts' | 'workouts' | 'recomp' | 'tea' | 'meals' } = $props();
   const mod = $derived(module ?? (ui.route.view === 'shifts' || ui.route.view === 'workouts' || ui.route.view === 'recomp' || ui.route.view === 'tea' || ui.route.view === 'meals' ? ui.route.view : null));
   const ML: [MlView, string, string][] = [
+    ['week', 'Week', 'plan'],
     ['library', 'Library', 'library'],
     ['plan', 'Plan v7', 'book'],
     ['favs', 'Favourites', 'star'],
+    ['shop', 'Shopping', 'shop'],
   ];
-  const mlCur = $derived(ml.view === 'recipe' ? ml.from : ml.view === 'credits' ? 'library' : ml.view);
+  const mlCur = $derived(ml.view === 'recipe' ? ml.from : ml.view === 'credits' ? 'library' : ml.view === 'swap' ? 'week' : ml.view);
   function goMl(v: MlView) {
     if (ui.route.view !== 'meals') ui.go('meals');
     ml.go(v);
