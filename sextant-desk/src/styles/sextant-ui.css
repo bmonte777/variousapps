@@ -1,0 +1,136 @@
+/* SextantTours UI kit — Glacier Silver, instrument-panel style.
+   Needs sextant-tokens.css first. Components: buttons, segmented control, chips,
+   tiles, dial, stat, fields, stepper, calendar, list rows, badges, day/night toggle. */
+
+.st, .st *{box-sizing:border-box}
+.st{font-family:var(--font-sans);color:var(--ink);background:var(--surface-page);-webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 0}
+.st-num{font-family:var(--font-display);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.st-label{font:600 11.5px/1.3 var(--font-sans);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-muted)}
+:lang(ja) .st-label,:lang(zh) .st-label{letter-spacing:0;text-transform:none;font-size:12.5px}
+.st-muted{color:var(--ink-muted)}
+.st-signal{color:var(--signal)}
+.st :where(a){color:var(--signal)}
+.st :focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
+
+/* Buttons */
+.st-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border-radius:var(--radius-pill);
+  font:600 15px/1 var(--font-sans);border:1.5px solid transparent;cursor:pointer;text-decoration:none;transition:background .2s,opacity .2s,transform .1s;white-space:nowrap}
+.st-btn:active{transform:scale(.98)}
+.st-btn--primary{background:var(--action);color:var(--on-action)}
+.st-btn--primary:hover{opacity:.9}
+.st-btn--outline{background:transparent;color:var(--ink);border-color:var(--control-border)}
+.st-btn--outline:hover{background:var(--surface-raised)}
+.st-btn--ghost{background:transparent;color:var(--ink);padding:0 12px}
+.st-btn--ghost:hover{background:var(--surface-raised)}
+.st-btn--sm{min-height:36px;padding:0 16px;font-size:14px}
+.st-btn--block{width:100%}
+.st-btn[disabled]{opacity:.45;cursor:not-allowed}
+.st-btn svg{width:18px;height:18px}
+
+/* Segmented control */
+.st-seg{display:inline-flex;padding:4px;gap:2px;border-radius:var(--radius-pill);background:var(--surface-raised)}
+.st-seg button{border:0;background:transparent;color:var(--ink-muted);font:600 14px/1 var(--font-sans);padding:10px 16px;border-radius:var(--radius-pill);cursor:pointer;min-height:36px}
+.st-seg button[aria-pressed="true"],.st-seg button.is-active{background:var(--action);color:var(--on-action)}
+
+/* Chips */
+.st-chip{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 14px;border-radius:var(--radius-pill);border:1.5px solid var(--control-border);
+  background:transparent;color:var(--ink);font:600 13.5px/1 var(--font-sans);cursor:pointer;text-decoration:none}
+.st-chip.is-active,.st-chip[aria-pressed="true"]{background:var(--action);border-color:var(--action);color:var(--on-action)}
+.st-chip svg{width:16px;height:16px}
+
+/* Tiles: the instrument-panel card */
+.st-tiles{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.st-tile{background:var(--surface-card);border-radius:var(--radius-md);padding:16px;box-shadow:var(--shadow-card);display:flex;flex-direction:column;gap:6px;min-width:0}
+.st-tile--raised{background:var(--surface-raised)}
+.st-tile__value{font:300 34px/1 var(--font-display);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.st-tile__value small{font:400 15px/1 var(--font-sans);color:var(--ink-muted);margin-left:4px;letter-spacing:0}
+.st-tile__meta{font:500 13.5px/1.4 var(--font-sans);color:var(--ink-muted)}
+.st-tile__icon{width:22px;height:22px;color:var(--ink-muted)}
+.st-tile--wide{grid-column:span 2}
+.st-card{background:var(--surface-card);border-radius:var(--radius-lg);padding:24px;box-shadow:var(--shadow-card)}
+
+/* Dial (SVG built by sextantDial()) */
+.st-dial{position:relative;display:inline-grid;place-items:center}
+.st-dial svg{display:block}
+.st-dial__track{stroke:var(--dial-track)}
+.st-dial__fill{stroke:var(--dial-fill);transition:stroke-dashoffset .6s ease}
+.st-dial__tick{stroke:var(--control-border)}
+.st-dial__star{fill:var(--signal)}
+.st-dial__center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding-top:8%}
+.st-dial__value{font:300 44px/1 var(--font-display);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.st-dial__unit{margin-top:6px}
+
+/* Progress bar */
+.st-bar{height:6px;border-radius:99px;background:var(--dial-track);overflow:hidden}
+.st-bar > i{display:block;height:100%;background:var(--dial-fill);border-radius:99px}
+
+/* Badges */
+.st-badge{display:inline-flex;align-items:center;gap:6px;font:600 12px/1 var(--font-sans);padding:6px 10px;border-radius:var(--radius-pill);background:var(--surface-raised);color:var(--ink)}
+.st-badge::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.st-badge--paid,.st-badge--confirmed{color:var(--success)}
+.st-badge--pending,.st-badge--request,.st-badge--hold{color:var(--warning)}
+.st-badge--cancelled{color:var(--danger)}
+.st-badge--web{color:var(--signal)}
+.st-badge--app,.st-badge--neutral{color:var(--ink-muted)}
+
+/* Fields */
+.st-field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.st-field > span{font:600 13px/1.3 var(--font-sans);color:var(--ink-muted)}
+.st-input,.st-field input,.st-field select,.st-field textarea{width:100%;min-height:48px;padding:12px 14px;border-radius:var(--radius-sm);border:1.5px solid var(--control-border);
+  background:var(--surface-card);color:var(--ink);font:500 16px/1.3 var(--font-sans)}
+.st-field textarea{min-height:96px;resize:vertical}
+.st-field input:focus,.st-field select:focus,.st-field textarea:focus,.st-input:focus{outline:2px solid var(--focus-ring);outline-offset:1px;border-color:var(--focus-ring)}
+.st-check{display:flex;align-items:center;gap:12px;min-height:48px;padding:10px 14px;border:1.5px solid var(--control-border);border-radius:var(--radius-sm);cursor:pointer}
+.st-check input{width:20px;height:20px;accent-color:var(--signal);margin:0}
+.st-check b{margin-left:auto;font:400 16px/1 var(--font-display);font-variant-numeric:tabular-nums}
+
+/* Stepper */
+.st-stepper{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1.5px solid var(--control-border);border-radius:var(--radius-pill);padding:4px}
+.st-stepper button{width:40px;height:40px;border-radius:50%;border:0;background:var(--surface-raised);color:var(--ink);font:500 22px/1 var(--font-sans);cursor:pointer}
+.st-stepper button:disabled{opacity:.35;cursor:not-allowed}
+.st-stepper output{font:400 22px/1 var(--font-display);font-variant-numeric:tabular-nums;min-width:3ch;text-align:center}
+
+/* Calendar */
+.st-cal{display:flex;flex-direction:column;gap:10px}
+.st-cal__head{display:flex;align-items:center;justify-content:space-between}
+.st-cal__head strong{font:400 20px/1 var(--font-display)}
+.st-cal__nav{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--control-border);background:transparent;color:var(--ink);cursor:pointer;font-size:18px}
+.st-cal__grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.st-cal__dow{font:600 11px/1 var(--font-sans);letter-spacing:.08em;color:var(--ink-muted);text-align:center;padding:6px 0}
+.st-cal__day{aspect-ratio:1;border-radius:var(--radius-sm);border:1.5px solid transparent;background:var(--surface-raised);color:var(--ink);
+  font:500 15px/1 var(--font-display);font-variant-numeric:tabular-nums;cursor:pointer;display:flex;align-items:center;justify-content:center;position:relative;padding:0}
+.st-cal__day:hover:not(:disabled){border-color:var(--control-border)}
+.st-cal__day.is-free::after{content:"";position:absolute;bottom:14%;width:4px;height:4px;border-radius:50%;background:var(--success)}
+.st-cal__day.is-booked,.st-cal__day.is-full{background:transparent;color:var(--ink-muted);text-decoration:line-through;cursor:not-allowed}
+.st-cal__day.is-blocked{background:transparent;color:var(--ink-muted);cursor:not-allowed;background-image:repeating-linear-gradient(135deg,transparent 0 5px,var(--line) 5px 6px)}
+.st-cal__day.is-past{opacity:.35;cursor:not-allowed;background:transparent}
+.st-cal__day.is-selected,.st-cal__day.is-range{background:var(--signal);color:var(--on-signal);text-decoration:none}
+.st-cal__day.is-range{opacity:.8}
+.st-cal__day.is-today{border-color:var(--ink-muted)}
+.st-cal__empty{aspect-ratio:1}
+.st-cal__legend{display:flex;flex-wrap:wrap;gap:14px;font:500 12.5px/1 var(--font-sans);color:var(--ink-muted)}
+.st-cal__legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+
+/* List rows */
+.st-rows{display:flex;flex-direction:column;background:var(--surface-card);border-radius:var(--radius-md);overflow:hidden}
+.st-row{display:flex;align-items:center;gap:14px;padding:14px 16px;border-top:1px solid var(--line);color:inherit;text-decoration:none;background:none;border-left:0;border-right:0;border-bottom:0;width:100%;text-align:left;font:inherit;cursor:pointer}
+.st-row:first-child{border-top:0}
+.st-row:hover{background:var(--surface-raised)}
+.st-row__main{flex:1;min-width:0}
+.st-row__title{font:600 15px/1.3 var(--font-sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-row__meta{font:500 13px/1.4 var(--font-sans);color:var(--ink-muted)}
+.st-row__end{font:400 18px/1 var(--font-display);font-variant-numeric:tabular-nums;text-align:right}
+.st-date{width:48px;flex:none;text-align:center;border-radius:var(--radius-sm);background:var(--surface-raised);padding:6px 0}
+.st-date b{display:block;font:400 20px/1 var(--font-display)}
+.st-date span{font:600 10.5px/1.4 var(--font-sans);letter-spacing:.1em;color:var(--ink-muted);text-transform:uppercase}
+
+/* Day/Night toggle */
+.st-mode{display:inline-flex;align-items:center;gap:2px;padding:3px;border-radius:var(--radius-pill);background:var(--surface-raised);border:0;cursor:pointer;color:var(--ink)}
+.st-mode span{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:var(--ink-muted)}
+.st-mode span svg{width:18px;height:18px}
+[data-theme="day"] .st-mode .st-mode__day,[data-theme="night"] .st-mode .st-mode__night,:root:not([data-theme]) .st-mode .st-mode__night{background:var(--action);color:var(--on-action)}
+
+/* Icon base */
+.st-ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+@media (prefers-reduced-motion:reduce){.st *{transition:none!important}}
