@@ -1,9 +1,9 @@
 {
   "name": "sextant-desk",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "module",
-  "description": "SextantTours Desk — reservations app for SextantTours: website bookings, in-person bookings, blocked days, payments and receipts — Android and Windows",
+  "description": "SextantTours Desk \u2014 reservations app for SextantTours: website bookings, in-person bookings, blocked days, payments and receipts \u2014 Android and Windows",
   "author": "Bruno Monte",
   "scripts": {
     "dev": "vite",

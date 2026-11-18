@@ -15,6 +15,7 @@
     <dl class="kv">
       <dt>Site</dt><dd>{app.conn?.name}</dd>
       <dt>Address</dt><dd class="mono">{app.conn?.url}</dd>
+      {#if app.conn?.auth}<dt>Sign-in</dt><dd>Username and password saved (Live Link)</dd>{/if}
       <dt>Last sync</dt><dd>{app.lastSync ? new Date(app.lastSync).toLocaleString('en-GB') : 'Never'}</dd>
       <dt>Waiting</dt><dd>{waiting ? `${waiting} change${waiting === 1 ? '' : 's'} to send` : 'Everything is on the website'}</dd>
       {#if app.error}<dt>Problem</dt><dd style="color:var(--danger)">{app.error}</dd>{/if}

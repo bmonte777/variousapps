@@ -1,6 +1,6 @@
 // Engine tests: pricing, pairing codes, dates, money. Run with `npm test`.
 import { quote } from '../src/lib/pricing.ts';
-import { parsePairing, normaliseUrl } from '../src/lib/pairing.ts';
+import { parsePairing, normaliseUrl, isPcOnly, basicAuth } from '../src/lib/pairing.ts';
 import { addDays, daysInMonth, range, addMonths, daysBetween } from '../src/lib/dates.ts';
 import { parseMoney, money } from '../src/lib/money.ts';
 import type { Tour } from '../src/lib/types.ts';
@@ -51,6 +51,21 @@ eq('money parse symbol', parseMoney('€1,480'), 148000);
 eq('money format', money(148000), '€1,480');
 eq('money parse thousands dot', parseMoney('1.480'), 148000);
 eq('money parse small decimal', parseMoney('12,5'), 1250);
+
+// Live Link pairing (site behind a username and password)
+{
+  const enc = (o: unknown) => 'SEXTANT1:' + Buffer.from(JSON.stringify(o)).toString('base64');
+  eq('pairing with live link auth', parsePairing(enc({ u: 'https://madly-eye.localsite.io/', k: 'stk_1', n: 'ST', a: 'rivebrank:resolute' })), { url: 'https://madly-eye.localsite.io', key: 'stk_1', name: 'ST', auth: 'rivebrank:resolute' });
+  eq('pairing without auth has no auth field', parsePairing(enc({ u: 'https://x.pt', k: 'k', n: 'n' })), { url: 'https://x.pt', key: 'k', name: 'n' });
+  eq('empty auth ignored', parsePairing(enc({ u: 'https://x.pt', k: 'k', n: 'n', a: ':' })), { url: 'https://x.pt', key: 'k', name: 'n' });
+  eq('pc-only .local', isPcOnly('http://sextanttours.local'), true);
+  eq('pc-only localhost port', isPcOnly('http://localhost:10003'), true);
+  eq('pc-only 127', isPcOnly('http://127.0.0.1:8080'), true);
+  eq('live link is reachable', isPcOnly('https://madly-eye.localsite.io'), false);
+  eq('real domain is reachable', isPcOnly('https://sextanttours.com'), false);
+  eq('basic auth header', basicAuth('rivebrank:resolute'), 'Basic ' + Buffer.from('rivebrank:resolute').toString('base64'));
+  eq('basic auth unicode', basicAuth('joão:pässw'), 'Basic ' + Buffer.from('joão:pässw', 'utf8').toString('base64'));
+}
 
 console.log(`${passes} passed, ${fails} failed`);
 if (fails) process.exit(1);

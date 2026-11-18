@@ -86,6 +86,8 @@ export interface Connection {
   url: string; // site root, no trailing slash
   key: string;
   name: string;
+  /** "username:password" for sites behind a password, such as a Local Live Link. */
+  auth?: string;
 }
 
 /** A change made on this device that still has to reach the website. */
