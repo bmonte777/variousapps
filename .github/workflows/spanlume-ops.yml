@@ -1,0 +1,133 @@
+name: Spanlume Ops — Android + Windows
+
+on:
+  push:
+    branches: [main]
+    paths: ["spanlume-ops/**", ".github/workflows/spanlume-ops.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: spanlume-ops-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  SO_VERSION: 1.0.${{ github.run_number }}
+  RELEASE_TAG: spanlume-ops-latest
+
+defaults:
+  run:
+    shell: bash
+    working-directory: spanlume-ops
+
+jobs:
+  test:
+    name: Core tests (CRS, naming, permissions, GIS + PDF exports)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm, cache-dependency-path: spanlume-ops/package-lock.json }
+      - name: Install
+        run: npm ci --no-audit --no-fund
+      - name: Core tests
+        run: npx tsx scripts/test-core.ts "$RUNNER_TEMP/out"
+      - name: Type check
+        run: npx svelte-check --tsconfig ./tsconfig.json --threshold error
+      - name: Lint the WordPress bridge
+        run: php -l wordpress/spanlume-ops-bridge/spanlume-ops-bridge.php
+      - name: Keep the sample report
+        uses: actions/upload-artifact@v4
+        with: { name: sample-outputs, path: "${{ runner.temp }}/out", retention-days: 14 }
+
+  release:
+    name: Prepare the download page
+    runs-on: ubuntu-latest
+    env: { GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@v5
+      - name: Make sure the spanlume-ops-latest release exists
+        working-directory: .
+        run: |
+          gh release view "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+          gh release create "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" --title "Spanlume Ops — latest build" --latest=false \
+            --notes "**Android** (phone or tablet): download **SpanlumeOps.apk** on the device and open it. **Windows 11**: download **SpanlumeOps-Setup.exe** (or SpanlumeOps.msi) and run it. **Website**: download **spanlume-ops-bridge.zip** and upload it in WordPress → Plugins → Add New → Upload Plugin. Every new build replaces these files."
+      - name: Package the WordPress bridge
+        working-directory: spanlume-ops/wordpress
+        run: |
+          zip -qr spanlume-ops-bridge.zip spanlume-ops-bridge
+          gh release upload "$RELEASE_TAG" spanlume-ops-bridge.zip --clobber -R "$GITHUB_REPOSITORY"
+
+  android:
+    name: Android APK
+    needs: release
+    runs-on: ubuntu-24.04
+    env: { GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm, cache-dependency-path: spanlume-ops/package-lock.json }
+      - name: Install
+        run: bash scripts/run.sh "npm ci" npm ci --no-audit --no-fund
+      - name: Build the app
+        run: bash scripts/run.sh "Web build" npm run build
+      - name: Copy into the Android project
+        run: bash scripts/run.sh "Capacitor sync" npx cap sync android
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 21 }
+      - name: Point Gradle at the Android SDK
+        run: |
+          echo "sdk.dir=${ANDROID_HOME:-$ANDROID_SDK_ROOT}" > android/local.properties
+          yes | "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+      - name: Signing key
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$KS" ] && [ -n "$KS_PASS" ]; then
+            echo "$KS" | tr -d ' \r\n' | base64 -d > android/app/release.jks
+            alias=$(keytool -list -keystore android/app/release.jks -storepass "$KS_PASS" 2>/dev/null | grep -i -E "PrivateKeyEntry" | head -1 | cut -d, -f1)
+            echo "ANDROID_KEY_ALIAS=${alias:-release}" >> "$GITHUB_ENV"
+            echo "Signing with alias ${alias:-release}"
+          else
+            echo "::warning title=No signing key::Add ANDROID_KEYSTORE_B64 and ANDROID_KEYSTORE_PASSWORD secrets so each APK installs over the last one."
+          fi
+      - name: Build APK
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          chmod +x android/gradlew
+          cd android
+          bash ../scripts/run.sh "Gradle" ./gradlew assembleRelease --no-daemon --console=plain
+      - name: Name and publish the APK
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk SpanlumeOps.apk
+          gh release upload "$RELEASE_TAG" SpanlumeOps.apk --clobber -R "$GITHUB_REPOSITORY"
+
+  windows:
+    name: Windows installer
+    needs: release
+    runs-on: windows-latest
+    env: { GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm, cache-dependency-path: spanlume-ops/package-lock.json }
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+        with: { workspaces: spanlume-ops/src-tauri }
+      - name: Install
+        run: bash scripts/run.sh "npm ci" npm ci --no-audit --no-fund
+      - name: Build the app
+        run: bash scripts/run.sh "Web build" npm run build
+      - name: Set version
+        run: node -e "const f='src-tauri/tauri.conf.json';const fs=require('fs');const j=JSON.parse(fs.readFileSync(f));j.version=process.env.SO_VERSION;fs.writeFileSync(f,JSON.stringify(j,null,2))"
+      - name: Build Windows installer
+        run: bash scripts/run.sh "Tauri build" npx tauri build
+      - name: Name and publish the installers
+        run: |
+          cp src-tauri/target/release/bundle/nsis/*.exe SpanlumeOps-Setup.exe
+          cp src-tauri/target/release/bundle/msi/*.msi SpanlumeOps.msi
+          gh release upload "$RELEASE_TAG" SpanlumeOps-Setup.exe SpanlumeOps.msi --clobber -R "$GITHUB_REPOSITORY"

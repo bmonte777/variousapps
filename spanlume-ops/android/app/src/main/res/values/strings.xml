@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Spanlume Ops</string>
+    <string name="title_activity_main">Spanlume Ops</string>
+    <string name="package_name">pt.spanlume.ops</string>
+    <string name="custom_url_scheme">pt.spanlume.ops</string>
+</resources>
