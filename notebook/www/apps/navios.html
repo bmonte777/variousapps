@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<script src="../shared/native.js" data-shell></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Navios para Fotografar</title>
+<link rel="stylesheet" href="../shared/fonts.css" data-shell-orig="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+:root{
+  --bg:#f3f6f8; --surface:#ffffff; --ink:#12232e; --muted:#5b6f7b; --line:#d5dee4;
+  --accent:#0b6e8a; --accent-soft:#dcedf3; --warn:#9a5b00; --warn-soft:#fbeed3; --row:#f7fafb;
+  --good:#1d7a45; --good-soft:#dcf1e4; --skip:#5b6f7b; --skip-soft:#e6ecf0; --danger:#b3261e;
+  --field:#ffffff; color-scheme:light;
+  --font:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0d1a22; --surface:#13252f; --ink:#e4edf2; --muted:#93a8b4; --line:#26404d;
+  --accent:#5cc2de; --accent-soft:#183946; --warn:#f0b968; --warn-soft:#3a2c12; --row:#162a35;
+  --good:#6fd39a; --good-soft:#173a29; --skip:#93a8b4; --skip-soft:#1f3541; --danger:#ff8a80;
+  --field:#0f202a; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#0d1a22; --surface:#13252f; --ink:#e4edf2; --muted:#93a8b4; --line:#26404d;
+  --accent:#5cc2de; --accent-soft:#183946; --warn:#f0b968; --warn-soft:#3a2c12; --row:#162a35;
+  --good:#6fd39a; --good-soft:#173a29; --skip:#93a8b4; --skip-soft:#1f3541; --danger:#ff8a80;
+  --field:#0f202a; color-scheme:dark;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:14px;padding-inline:16px;padding-block:24px 48px}
+.wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:14px}
+h1{margin:0;font-size:1.7rem;font-weight:600;text-wrap:balance}
+.sub{margin-top:6px;color:var(--muted);font-size:.9rem;display:flex;flex-wrap:wrap;gap:4px 18px}
+.sub a{color:var(--accent)}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+button,select,input{font:inherit;color:inherit}
+.btn{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:7px 12px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;font-size:.85rem}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.btn.primary:hover{color:var(--surface);opacity:.9}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+section{background:var(--surface);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
+h2{margin:0;font-size:1.1rem;font-weight:600}
+.count{font-family:var(--mono);font-size:.78rem;color:var(--muted);margin-left:10px;font-weight:400}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:850px}
+th{font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:500;text-align:left;padding:9px 10px;white-space:nowrap;background:var(--row);border-bottom:1px solid var(--line)}
+td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+td input,td select{width:100%;background:transparent;border:1px solid transparent;border-radius:5px;padding:6px 6px}
+td input:hover,td select:hover{border-color:var(--line)}
+td input:focus,td select:focus{background:var(--field);border-color:var(--accent);outline:none}
+td.c-ship{width:24%} td.c-dt{width:19%} td.c-st{width:12%} td.c-x{width:40px;text-align:center}
+td input.ship{font-weight:500}
+td input[type=datetime-local]{font-family:var(--mono);font-size:.8rem;font-variant-numeric:tabular-nums}
+td select{font-size:.82rem;font-weight:500;cursor:pointer}
+tr[data-status="Planned"] select{color:var(--accent)}
+tr[data-status="Shot"] select{color:var(--good)}
+tr[data-status="Skipped"] select{color:var(--skip)}
+tr[data-status="Shot"] input.ship{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--line)}
+tr.bad td.c-dt.dep input{background:var(--warn-soft);color:var(--warn)}
+.del{background:none;border:0;cursor:pointer;color:var(--muted);font-size:1.1rem;line-height:1;padding:6px 8px;border-radius:5px}
+.del:hover{color:var(--danger);background:var(--row)}
+td.c-drag{width:30px;padding-left:2px;padding-right:2px;text-align:center}
+.handle{cursor:grab;color:var(--muted);font-size:.95rem;line-height:1;user-select:none;touch-action:none;display:inline-block;padding:8px 4px;border-radius:5px}
+.handle:hover{color:var(--accent);background:var(--row)}
+tr.dragging{opacity:.55}
+tr.dragging td{border-color:var(--accent)}
+tr.drag-over td{box-shadow:inset 0 2px 0 var(--accent)}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:10px 16px;border-top:1px solid var(--line);color:var(--muted);font-size:.8rem}
+.empty td{color:var(--muted);text-align:center;padding:18px}
+.hint{color:var(--muted);font-size:.8rem}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:6px;font-size:.85rem;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Navios para Fotografar</h1>
+      <div class="sub">
+        <span>Drone: hold position and let the ship pass. Screen record the RC.</span>
+        <a href="https://www.portodelisboa.pt/previsao-de-chegadas" target="_blank" rel="noopener">Lisbon arrivals forecast</a>
+        <a href="https://www.portodesetubal.pt/movimentacaoportuaria" target="_blank" rel="noopener">Setúbal port movements</a>
+      </div>
+    </div>
+    <div class="tools">
+      <button class="btn" id="theme" type="button" aria-label="Switch between day and night">Day mode</button>
+      <button class="btn" id="exportJson" type="button">Export data</button>
+      <button class="btn" id="importJson" type="button">Import data</button>
+      <button class="btn primary" id="saveHtml" type="button">Save copy of page</button>
+      <input type="file" id="file" accept="application/json,.json" hidden="">
+    </div>
+  </div>
+
+  <section aria-labelledby="h-lisbon">
+    <div class="head">
+      <h2 id="h-lisbon">Porto de Lisboa <span class="count" id="n-lisbon">31 ships</span></h2>
+      <div class="tools">
+        <button class="btn" type="button" data-sort="lisbon">Sort by arrival</button>
+        <button class="btn primary" type="button" data-add="lisbon">+ Add ship</button>
+      </div>
+    </div>
+    <div class="scroll"><table>
+      <thead><tr><th></th><th>Ship</th><th>Arrival</th><th>Departure</th><th>Status</th><th>Notes</th><th></th></tr></thead>
+      <tbody id="t-lisbon"><tr data-status="Planned"><td class="c-ship"><input type="text" class="ship" aria-label="Ship name" placeholder="Ship name"></td><td class="c-dt"><input type="datetime-local" aria-label="Arrival"></td><td class="c-dt dep"><input type="datetime-local" aria-label="Departure"></td><td class="c-st"><select aria-label="Status"><option value="Planned">Planned</option><option value="Shot">Shot</option><option value="Skipped">Skipped</option></select></td><td><input type="text" aria-label="Notes" placeholder="Notes"></td><td class="c-x"><button type="button" class="del" aria-label="Delete row" title="Delete row">×</button></td></tr><tr data-status="Planned"><td class="c-ship"><input type="text" class="ship" aria-label="Ship name" placeholder="Ship name"></td><td class="c-dt"><input type="datetime-local" aria-label="Arrival"></td><td class="c-dt dep"><input type="datetime-local" aria-label="Departure"></td><td class="c-st"><select aria-label="Status"><option value="Planned">Planned</option><option value="Shot">Shot</option><option value="Skipped">Skipped</option></select></td><td><input type="text" aria-label="Notes" placeholder="Notes"></td><td class="c-x"><button type="button" class="del" aria-label="Delete row" title="Delete row">×</button></td></tr><tr data-status="Planned"><td class="c-ship"><input type="text" class="ship" aria-label="Ship name" placeholder="Ship name"></td><td class="c-dt"><input type="datetime-local" aria-label="Arrival"></td><td class="c-dt dep"><input type="datetime-local" aria-label="Departure"></td><td class="c-st"><select aria-label="Status"><option value="Planned">Planned</option><option value="Shot">Shot</option><option value="Skipped">Skipped</option></select></td><td><input type="text" aria-label="Notes" placeholder="Notes"></td><td class="c-x"><button type="button" class="del" aria-label="Delete row" title="Delete row">×</button></td></tr><tr data-status="Planned"><td class="c-ship"><input type="text" class="ship" aria-label="Ship name" placeholder="Ship name"></td><td class="c-dt"><input type="datetime-local" aria-label="Arrival"></td><td class="c-dt dep"><input type="datetime-local" aria-label="Departure"></td><td class="c-st"><select aria-label="Status"><option value="Planned">Planned</option><option value="Shot">Shot</option><option value="Skipped">Skipped</option></select></td><td><input type="text" aria-label="Notes" placeholder="Notes"></td><td class="c-x"><button type="button" class="del" aria-label="Delete row" title="Delete row">×</button></td></tr><tr data-status="Planned"><td class="c-ship"><input type="text" class="ship" aria-label="Ship name" placeholder="Ship name"></td><td class="c-dt"><input type="datetime-local" aria-label="Arrival"></td><td class="c-dt dep"><input type="datetime-local" aria-label="Departure"></td><td class="c-st"><select aria-label="Status"><option value="Planned">Planned</option><option value="Shot">Shot</option><option value="Skipped">Skipped</option></select></td><td><input type="text" aria-label="Notes" placeholder="Notes"></td><td class="c-x"><button type="button" class="del" aria-label="Delete row" title="Delete row">×</button></td></tr><tr data-status="Planned"><td class="c-ship"><input type="text" class="ship" aria-label="Ship name" placeholder="Ship name"></td><td class="c-dt"><input type="datetime-local" aria-label="Arrival"></td><td class="c-dt dep"><input type="datetime-local" aria-label="Departure"></td><td class="c-st"><select aria-label="Status"><option value="Planned">Planned</option><option value="Shot">Shot</option><option value="Skipped">Skipped</option></select></td><td><input type="text" aria-label="Notes" placeholder="Notes"></td><td class="c-x"><button type="button" class="del" aria-label="Delete row" title="Delete row">×</button></td></tr><tr data-status="Planned"><td class="c-ship"><input type="text" class="ship" aria-label="Ship name" placeholder="Ship name"></td><td class="c-dt"><input type="datetime-local" aria-label="Arrival"></td><td class="c-dt dep"><input type="datetime-local" aria-label="Departure"></td><td class="c-st"><select aria-label="Status"><option value="Planned">Planned</option><option value="Shot">Shot</option><option value="Skipped">Skipped</option></select></td><td><input type="text" aria-label="Notes" placeholder="Notes"></td><td class="c-x"><button type="button" class="del" aria-label="Delete row" title="Delete row">×</button></td></tr><tr data-status="Planned"><td class="c-ship"><input type="text" class="ship" aria-label="Ship name" placeholder="Ship name"></td><td class="c-dt"><input type="datetime-local" aria-label="Arrival"></td><td class="c-dt dep"><input type="datetime-local" aria-label="Departure"></td><td class="c-st"><select aria-label="Status"><option value="Planned">Planned</option><option value="Shot">Shot</option><option value="Skipped">Skipped</option></select></td><td><input type="text" aria-label="Notes" placeholder="Notes"></td><td class="c-x"><button type="button" class="del" aria-label="Delete row" title="Delete row">×</button></td></tr><tr data-status="Planned"><td class="c-ship"><input type="text" class="ship" aria-label="Ship name" placeholder="Ship name"></td><td class="c-dt"><input type="datetime-local" aria-label="Arrival"></td><td class="c-dt dep"><input type="datetime-local" aria-label="Departure"></td><td class="c-st"><select aria-label="Status"><option value="Planned">Planned</option><option value="Shot">Shot</option><option value="Skipped">Skipped</option></select></td><td><input type="text" aria-label="Notes" placeholder="Notes"></td><td class="c-x"><button type="button" class="del" aria-label="Delete row" title="Delete row">×</button></td></tr><tr data-status="Planned"><td class="c-ship"><input type="text" class="ship" aria-label="Ship name" placeholder="Ship name"></td><td class="c-dt"><input type="datetime-local" aria-label="Arrival"></td><td class="c-dt dep"><input type="datetime-local" aria-label="Departure"></td><td class="c-st"><select aria-label="Status"><option value="Planned">Planned</option><option value="Shot">Shot</option><option value="Skipped">Skipped</option></select></td><td><input type="text" aria-label="Notes" placeholder="Notes"></td><td class="c-x"><button type="button" class="del" aria-label="Delete row" title="Delete row">×</button></td></tr><tr data-status="Planned"><td class="c-ship"><input type="text" class="ship" aria-label="Ship name" placeholder="Ship name"></td><td class="c-dt"><input type="datetime-local" aria-label="Arrival"></td><td class="c-dt dep"><input type="datetime-local" aria-label="Departure"></td><td class="c-st"><select aria-label="Status"><option value="Planned">Planned</option><option value="Shot">Shot</option><option value="Skipped">Skipped</option></select></td><td><input type="text" aria-label="Notes" placeholder="Notes"></td><td class="c-x"><button type="button" class="del" aria-label="Delete row" title="Delete row">×</button></td></tr><tr data-status="Planned"><td class="c-ship"><input type="text" class="ship" aria-label="Ship name" placeholder="Ship name"></td><td class="c-dt"><input type="datetime-local" aria-label="Arrival"></td><td class="c-dt dep"><input type="datetime-local" aria-label="Departure"></td><td class="c-st"><select aria-label="Status"><option value="Planned">Planned</option><option value="Shot">Shot</option><option value="Skipped">Skipped</option></select></td><td><input type="text" aria-label="Notes" placeholder="Notes"></td><td class="c-x"><button type="button" class="del" aria-label="Delete row" title="Delete row">×</button></td></tr><tr data-status="Planned"><td class="c-ship"><input type="text" class="ship" aria-label="Ship name" placeholder="Ship name"></td><td class="c-dt"><input type="datetime-local" aria-label="Arrival"></td><td class="c-dt dep"><input type="datetime-local" aria-label="Departure"></td><td class="c-st"><select aria-label="Status"><option value="Planned">Planned</option><option value="Shot">Shot</option><option value="Skipped">Skipped</option></select></td><td><input type="text" aria-label="Notes" placeholder="Notes"></td><td class="c-x"><button type="button" class="del" aria-label="Delete row" title="Delete row">×</button></td></tr><tr data-status="Planned"><td class="c-ship"><input type="text" class="ship" aria-label="Ship name" placeholder="Ship name"></td><td class="c-dt"><input type="datetime-local" aria-label="Arrival"></td><td class="c-dt dep"><input type="datetime-local" aria-label="Departure"></td><td class="c-st"><select aria-label="Status"><option value="Planned">Planned</option><option value="Shot">Shot</option><option value="Skipped">Skipped</option></select></td><td><input type="text" aria-label="Notes" placeholder="Notes"></td><td class="c-x"><button type="button" class="del" aria-label="Delete row" title="Delete row">×</button></td></tr><tr data-status="Planned"><td class="c-ship"><input type="text" class="ship" aria-label="Ship name" placeholder="Ship name"></td><td class="c-dt"><input type="datetime-local" aria-label="Arrival"></td><td class="c-dt dep"><input type="datetime-local" aria-label="Departure"></td><td class="c-st"><select aria-label="Status"><option value="Planned">Planned</option><option value="Shot">Shot</option><option value="Skipped">Skipped</option></select></td><td><input type="text" aria-label="Notes" placeholder="Notes"></td><td class="c-x"><button type="button" class="del" aria-label="Delete row" title="Delete row">×</button></td></tr><tr data-status="Planned"><td class="c-ship"><input type="text" class="ship" aria-label="Ship name" placeholder="Ship name"></td><td class="c-dt"><input type="datetime-local" aria-label="Arrival"></td><td class="c-dt dep"><input type="datetime-local" aria-label="Departure"></td><td class="c-st"><select aria-label="Status"><option value="Planned">Planned</option><option value="Shot">Shot</option><option value="Skipped">Skipped</option></select></td><td><input type="text" aria-label="Notes" placeholder="Notes"></td><td class="c-x"><button type="button" class="del" aria-label="Delete row" title="Delete row">×</button></td></tr><tr data-status="Planned"><td class="c-ship"><input type="text" class="ship" aria-label="Ship name" placeholder="Ship name"></td><td class="c-dt"><input type="datetime-local" aria-label="Arrival"></td><td class="c-dt dep"><input type="datetime-local" aria-label="Departure"></td><td class="c-st"><select aria-label="Status"><option value="Planned">Planned</option><option value="Shot">Shot</option><option value="Skipped">Skipped</option></select></td><td><input type="text" aria-label="Notes" placeholder="Notes"></td><td class="c-x"><button type="button" class="del" aria-label="Delete row" title="Delete row">×</button></td></tr><tr data-status="Planned"><td class="c-ship"><input type="text" class="ship" aria-label="Ship name" placeholder="Ship name"></td><td class="c-dt"><input type="datetime-local" aria-label="Arrival"></td><td class="c-dt dep"><input type="datetime-local" aria-label="Departure"></td><td class="c-st"><select aria-label="Status"><option value="Planned">Planned</option><option value="Shot">Shot</option><option value="Skipped">Skipped</option></select></td><td><input type="text" aria-label="Notes" placeholder="Notes"></td><td class="c-x"><button type="button" class="del" aria-label="Delete row" title="Delete row">×</button></td></tr><tr data-status="Planned"><td class="c-ship"><input type="text" class="ship" aria-label="Ship name" placeholder="Ship name"></td><td class="c-dt"><input type="datetime-local" aria-label="Arrival"></td><td class="c-dt dep"><input type="datetime-local" aria-label="Departure"></td><td class="c-st"><select aria-label="Status"><option value="Planned">Planned</option><option value="Shot">Shot</option><option value="Skipped">Skipped</option></select></td><td><input type="text" aria-label="Notes" placeholder="Notes"></td><td class="c-x"><button type="button" class="del" aria-label="Delete row" title="Delete row">×</button></td></tr><tr data-status="Planned"><td class="c-ship"><input type="text" class="ship" aria-label="Ship name" placeholder="Ship name"></td><td class="c-dt"><input type="datetime-local" aria-label="Arrival"></td><td class="c-dt dep"><input type="datetime-local" aria-label="Departure"></td><td class="c-st"><select aria-label="Status"><option value="Planned">Planned</option><option value="Shot">Shot</option><option value="Skipped">Skipped</option></select></td><td><input type="text" aria-label="Notes" placeholder="Notes"></td><td class="c-x"><button type="button" class="del" aria-label="Delete row" title="Delete row">×</button></td></tr><tr data-status="Planned"><td class="c-ship"><input type="text" class="ship" aria-label="Ship name" placeholder="Ship name"></td><td class="c-dt"><input type="datetime-local" aria-label="Arrival"></td><td class="c-dt dep"><input type="datetime-local" aria-label="Departure"></td><td class="c-st"><select aria-label="Status"><option value="Planned">Planned</option><option value="Shot">Shot</option><option value="Skipped">Skipped</option></select></td><td><input type="text" aria-label="Notes" placeholder="Notes"></td><td class="c-x"><button type="button" class="del" aria-label="Delete row" title="Delete row">×</button></td></tr><tr data-status="Planned"><td class="c-ship"><input type="text" class="ship" aria-label="Ship name" placeholder="Ship name"></td><td class="c-dt"><input type="datetime-local" aria-label="Arrival"></td><td class="c-dt dep"><input type="datetime-local" aria-label="Departure"></td><td class="c-st"><select aria-label="Status"><option value="Planned">Planned</option><option value="Shot">Shot</option><option value="Skipped">Skipped</option></select></td><td><input type="text" aria-label="Notes" placeholder="Notes"></td><td class="c-x"><button type="button" class="del" aria-label="Delete row" title="Delete row">×</button></td></tr><tr data-status="Planned"><td class="c-ship"><input type="text" class="ship" aria-label="Ship name" placeholder="Ship name"></td><td class="c-dt"><input type="datetime-local" aria-label="Arrival"></td><td class="c-dt dep"><input type="datetime-local" aria-label="Departure"></td><td class="c-st"><select aria-label="Status"><option value="Planned">Planned</option><option value="Shot">Shot</option><option value="Skipped">Skipped</option></select></td><td><input type="text" aria-label="Notes" placeholder="Notes"></td><td class="c-x"><button type="button" class="del" aria-label="Delete row" title="Delete row">×</button></td></tr><tr data-status="Planned"><td class="c-ship"><input type="text" class="ship" aria-label="Ship name" placeholder="Ship name"></td><td class="c-dt"><input type="datetime-local" aria-label="Arrival"></td><td class="c-dt dep"><input type="datetime-local" aria-label="Departure"></td><td class="c-st"><select aria-label="Status"><option value="Planned">Planned</option><option value="Shot">Shot</option><option value="Skipped">Skipped</option></select></td><td><input type="text" aria-label="Notes" placeholder="Notes"></td><td class="c-x"><button type="button" class="del" aria-label="Delete row" title="Delete row">×</button></td></tr><tr data-status="Planned"><td class="c-ship"><input type="text" class="ship" aria-label="Ship name" placeholder="Ship name"></td><td class="c-dt"><input type="datetime-local" aria-label="Arrival"></td><td class="c-dt dep"><input type="datetime-local" aria-label="Departure"></td><td class="c-st"><select aria-label="Status"><option value="Planned">Planned</option><option value="Shot">Shot</option><option value="Skipped">Skipped</option></select></td><td><input type="text" aria-label="Notes" placeholder="Notes"></td><td class="c-x"><button type="button" class="del" aria-label="Delete row" title="Delete row">×</button></td></tr><tr data-status="Planned"><td class="c-ship"><input type="text" class="ship" aria-label="Ship name" placeholder="Ship name"></td><td class="c-dt"><input type="datetime-local" aria-label="Arrival"></td><td class="c-dt dep"><input type="datetime-local" aria-label="Departure"></td><td class="c-st"><select aria-label="Status"><option value="Planned">Planned</option><option value="Shot">Shot</option><option value="Skipped">Skipped</option></select></td><td><input type="text" aria-label="Notes" placeholder="Notes"></td><td class="c-x"><button type="button" class="del" aria-label="Delete row" title="Delete row">×</button></td></tr><tr data-status="Planned"><td class="c-ship"><input type="text" class="ship" aria-label="Ship name" placeholder="Ship name"></td><td class="c-dt"><input type="datetime-local" aria-label="Arrival"></td><td class="c-dt dep"><input type="datetime-local" aria-label="Departure"></td><td class="c-st"><select aria-label="Status"><option value="Planned">Planned</option><option value="Shot">Shot</option><option value="Skipped">Skipped</option></select></td><td><input type="text" aria-label="Notes" placeholder="Notes"></td><td class="c-x"><button type="button" class="del" aria-label="Delete row" title="Delete row">×</button></td></tr><tr data-status="Planned"><td class="c-ship"><input type="text" class="ship" aria-label="Ship name" placeholder="Ship name"></td><td class="c-dt"><input type="datetime-local" aria-label="Arrival"></td><td class="c-dt dep"><input type="datetime-local" aria-label="Departure"></td><td class="c-st"><select aria-label="Status"><option value="Planned">Planned</option><option value="Shot">Shot</option><option value="Skipped">Skipped</option></select></td><td><input type="text" aria-label="Notes" placeholder="Notes"></td><td class="c-x"><button type="button" class="del" aria-label="Delete row" title="Delete row">×</button></td></tr><tr data-status="Planned"><td class="c-ship"><input type="text" class="ship" aria-label="Ship name" placeholder="Ship name"></td><td class="c-dt"><input type="datetime-local" aria-label="Arrival"></td><td class="c-dt dep"><input type="datetime-local" aria-label="Departure"></td><td class="c-st"><select aria-label="Status"><option value="Planned">Planned</option><option value="Shot">Shot</option><option value="Skipped">Skipped</option></select></td><td><input type="text" aria-label="Notes" placeholder="Notes"></td><td class="c-x"><button type="button" class="del" aria-label="Delete row" title="Delete row">×</button></td></tr><tr data-status="Planned"><td class="c-ship"><input type="text" class="ship" aria-label="Ship name" placeholder="Ship name"></td><td class="c-dt"><input type="datetime-local" aria-label="Arrival"></td><td class="c-dt dep"><input type="datetime-local" aria-label="Departure"></td><td class="c-st"><select aria-label="Status"><option value="Planned">Planned</option><option value="Shot">Shot</option><option value="Skipped">Skipped</option></select></td><td><input type="text" aria-label="Notes" placeholder="Notes"></td><td class="c-x"><button type="button" class="del" aria-label="Delete row" title="Delete row">×</button></td></tr><tr data-status="Planned"><td class="c-ship"><input type="text" class="ship" aria-label="Ship name" placeholder="Ship name"></td><td class="c-dt"><input type="datetime-local" aria-label="Arrival"></td><td class="c-dt dep"><input type="datetime-local" aria-label="Departure"></td><td class="c-st"><select aria-label="Status"><option value="Planned">Planned</option><option value="Shot">Shot</option><option value="Skipped">Skipped</option></select></td><td><input type="text" aria-label="Notes" placeholder="Notes"></td><td class="c-x"><button type="button" class="del" aria-label="Delete row" title="Delete row">×</button></td></tr></tbody>
+    </table></div>
+  </section>
+
+  <section aria-labelledby="h-setubal">
+    <div class="head">
+      <h2 id="h-setubal">Porto de Setúbal <span class="count" id="n-setubal">2 ships</span></h2>
+      <div class="tools">
+        <button class="btn" type="button" data-sort="setubal">Sort by arrival</button>
+        <button class="btn primary" type="button" data-add="setubal">+ Add ship</button>
+      </div>
+    </div>
+    <div class="scroll"><table>
+      <thead><tr><th></th><th>Ship</th><th>Arrival</th><th>Departure</th><th>Status</th><th>Notes</th><th></th></tr></thead>
+      <tbody id="t-setubal"><tr data-status="Planned"><td class="c-ship"><input type="text" class="ship" aria-label="Ship name" placeholder="Ship name"></td><td class="c-dt"><input type="datetime-local" aria-label="Arrival"></td><td class="c-dt dep"><input type="datetime-local" aria-label="Departure"></td><td class="c-st"><select aria-label="Status"><option value="Planned">Planned</option><option value="Shot">Shot</option><option value="Skipped">Skipped</option></select></td><td><input type="text" aria-label="Notes" placeholder="Notes"></td><td class="c-x"><button type="button" class="del" aria-label="Delete row" title="Delete row">×</button></td></tr><tr data-status="Planned"><td class="c-ship"><input type="text" class="ship" aria-label="Ship name" placeholder="Ship name"></td><td class="c-dt"><input type="datetime-local" aria-label="Arrival"></td><td class="c-dt dep"><input type="datetime-local" aria-label="Departure"></td><td class="c-st"><select aria-label="Status"><option value="Planned">Planned</option><option value="Shot">Shot</option><option value="Skipped">Skipped</option></select></td><td><input type="text" aria-label="Notes" placeholder="Notes"></td><td class="c-x"><button type="button" class="del" aria-label="Delete row" title="Delete row">×</button></td></tr></tbody>
+    </table></div>
+  </section>
+
+  <p class="hint">Everything is editable. Drag the <strong>⋮⋮</strong> handle to reorder a row — handy for slotting an unexpected arrival between existing ships. Changes save automatically in this browser. Use "Save copy of page" to download a new HTML file with your current data built in, or "Export data" for a JSON backup.</p>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script id="seed" type="application/json">{"lisbon":[{"ship":"Caravela Vera Cruz","arr":"","dep":"","status":"Planned","notes":"No dates yet"},{"ship":"Caravela Vera Cruz e Escola Sagres","arr":"","dep":"","status":"Planned","notes":"No dates yet"},{"ship":"NRP Sagres / CTE Passos Gouveia","arr":"2026-09-30T08:00","dep":"2026-12-25T20:00","status":"Planned","notes":"Navio rebocador de outros navios. Reparação em Estaleiro da Socarmar/Seixal"},{"ship":"Costa Diadema","arr":"2026-10-01T07:00","dep":"2026-10-02T14:00","status":"Planned","notes":""},{"ship":"NG Endurance","arr":"2026-10-07T06:00","dep":"2026-10-07T18:00","status":"Planned","notes":""},{"ship":"Emerald Sakara","arr":"2026-10-08T08:00","dep":"2026-10-08T18:00","status":"Planned","notes":""},{"ship":"Orient Express Corinthian","arr":"2026-10-11T08:00","dep":"2026-10-11T18:00","status":"Planned","notes":"Departure is before arrival, check the date"},{"ship":"Le Laperouse","arr":"2026-10-12T07:00","dep":"2026-10-13T18:00","status":"Planned","notes":""},{"ship":"Nieuw Statendam","arr":"2026-10-13T07:00","dep":"2026-10-13T17:00","status":"Planned","notes":""},{"ship":"Douglas Mawson","arr":"2026-10-13T09:00","dep":"2026-10-14T09:00","status":"Planned","notes":""},{"ship":"Scenic Eclipse II","arr":"2026-10-14T08:00","dep":"2026-10-14T12:00","status":"Planned","notes":""},{"ship":"Royal Clipper","arr":"2026-10-16T06:00","dep":"2026-10-16T20:00","status":"Planned","notes":""},{"ship":"Costa Diadema","arr":"2026-10-22T07:00","dep":"2026-10-23T14:00","status":"Planned","notes":""},{"ship":"Le Boreal","arr":"2026-10-24T06:00","dep":"2026-10-24T18:00","status":"Planned","notes":""},{"ship":"AIDAprima","arr":"2026-10-26T07:00","dep":"2026-10-26T19:00","status":"Planned","notes":""},{"ship":"Britannia","arr":"2026-10-27T07:00","dep":"2026-10-27T18:00","status":"Planned","notes":""},{"ship":"Ilma","arr":"2026-10-27T07:00","dep":"2026-10-27T18:00","status":"Planned","notes":""},{"ship":"Evrima","arr":"2026-10-31T08:00","dep":"2026-10-31T17:00","status":"Planned","notes":""},{"ship":"Mein Schiff Relax","arr":"2026-11-06T18:00","dep":"2026-11-07T18:00","status":"Planned","notes":""},{"ship":"Costa Diadema","arr":"2026-11-08T08:00","dep":"2026-11-08T18:00","status":"Planned","notes":""},{"ship":"Queen Anne","arr":"2026-11-10T06:00","dep":"2026-11-10T16:00","status":"Planned","notes":""},{"ship":"AIDAperla","arr":"2026-11-11T07:00","dep":"2026-11-11T17:00","status":"Planned","notes":""},{"ship":"Club Med 2","arr":"2026-11-11T10:00","dep":"2026-11-12T10:20","status":"Planned","notes":""},{"ship":"Costa Favolosa","arr":"2026-11-15T07:00","dep":"2026-11-15T18:00","status":"Planned","notes":""},{"ship":"Marella Discovery 2","arr":"2026-11-16T09:00","dep":"2026-11-16T16:00","status":"Planned","notes":""},{"ship":"Costa Fascinosa","arr":"2026-11-19T07:00","dep":"2026-11-20T14:00","status":"Planned","notes":""},{"ship":"Silver Ray","arr":"2026-11-28T07:00","dep":"2026-11-28T19:00","status":"Planned","notes":""},{"ship":"Costa Deliziosa","arr":"2026-11-29T12:00","dep":"2026-11-29T21:00","status":"Planned","notes":""},{"ship":"Silver Nova","arr":"2026-12-09T07:00","dep":"2026-12-09T23:00","status":"Planned","notes":""},{"ship":"Celestyal Discovery","arr":"2026-12-12T12:00","dep":"2026-12-13T18:00","status":"Planned","notes":""},{"ship":"VIDANTAWORLD'S ELEGANT","arr":"2026-09-30T08:00","dep":"","status":"Planned","notes":""}],"setubal":[{"ship":"Way Forward","arr":"2026-09-30T14:00","dep":"","status":"Planned","notes":""},{"ship":"Corinthian","arr":"2026-10-15T08:00","dep":"","status":"Planned","notes":""}]}</script>
+
+<script>
+(function(){
+  var KEY="navios-para-fotografar:data", TKEY="navios-para-fotografar:theme";
+  var PORTS=["lisbon","setubal"], STATUS=["Planned","Shot","Skipped"];
+  var seed=JSON.parse(document.getElementById("seed").textContent);
+  var state=load()||seed;
+  var root=document.documentElement;
+
+  function store(){try{return window.localStorage}catch(e){return null}}
+  function load(){
+    var s=store(); if(!s)return null;
+    try{var d=JSON.parse(s.getItem(KEY)); if(d&&d.lisbon&&d.setubal)return d}catch(e){}
+    return null;
+  }
+  function save(){var s=store(); if(s){try{s.setItem(KEY,JSON.stringify(state))}catch(e){}}}
+  function toast(msg){var t=document.getElementById("toast");t.textContent=msg;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(function(){t.classList.remove("on")},2200)}
+
+  /* Day / night */
+  function preferred(){
+    var s=store(),v=null; if(s){try{v=s.getItem(TKEY)}catch(e){}}
+    if(v==="dark"||v==="light")return v;
+    return window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";
+  }
+  function setTheme(v,persist){
+    root.setAttribute("data-theme",v);
+    document.getElementById("theme").textContent=v==="dark"?"Day mode":"Night mode";
+    if(persist){var s=store(); if(s){try{s.setItem(TKEY,v)}catch(e){}}}
+  }
+  setTheme(preferred(),false);
+  document.getElementById("theme").addEventListener("click",function(){
+    setTheme(root.getAttribute("data-theme")==="dark"?"light":"dark",true);
+  });
+
+  /* Tables */
+  function cell(cls,child){var td=document.createElement("td");if(cls)td.className=cls;td.appendChild(child);return td}
+  function input(type,val,cls,label){var i=document.createElement("input");i.type=type;i.value=val||"";if(cls)i.className=cls;i.setAttribute("aria-label",label);return i}
+  function checkRow(tr,r){tr.classList.toggle("bad",!!(r.arr&&r.dep&&r.dep<r.arr));tr.setAttribute("data-status",r.status)}
+
+  function makeDraggable(tr,handle,rows){
+    handle.addEventListener("pointerdown",function(ev){
+      if(ev.button!==undefined&&ev.button!==0)return;
+      ev.preventDefault();
+      var tbody=tr.parentNode,pid=ev.pointerId,over=null;
+      tr.classList.add("dragging");
+      try{handle.setPointerCapture(pid)}catch(e){}
+      function clearOver(){if(over){over.classList.remove("drag-over");over=null}}
+      function onMove(e){
+        var y=e.clientY;
+        var sibs=Array.prototype.slice.call(tbody.children).filter(function(x){return x!==tr});
+        var after=null;
+        for(var i=0;i<sibs.length;i++){
+          var rect=sibs[i].getBoundingClientRect();
+          if(y<rect.top+rect.height/2){after=sibs[i];break}
+        }
+        clearOver();
+        if(after){tbody.insertBefore(tr,after);over=after}
+        else{tbody.appendChild(tr);over=sibs[sibs.length-1]}
+        if(over)over.classList.add("drag-over");
+      }
+      function onUp(){
+        try{handle.releasePointerCapture(pid)}catch(e){}
+        document.removeEventListener("pointermove",onMove);
+        document.removeEventListener("pointerup",onUp);
+        document.removeEventListener("pointercancel",onUp);
+        tr.classList.remove("dragging");
+        clearOver();
+        var order=Array.prototype.slice.call(tbody.children).map(function(x){return x._row}).filter(Boolean);
+        rows.length=0;
+        order.forEach(function(r){rows.push(r)});
+        save();
+        toast("Order updated");
+      }
+      document.addEventListener("pointermove",onMove);
+      document.addEventListener("pointerup",onUp);
+      document.addEventListener("pointercancel",onUp);
+    });
+  }
+
+  function render(port,focusLast){
+    var tb=document.getElementById("t-"+port), rows=state[port];
+    tb.innerHTML="";
+    if(!rows.length){var e=document.createElement("tr");e.className="empty";e.innerHTML='<td colspan="7">No ships yet. Use "Add ship".</td>';tb.appendChild(e)}
+    rows.forEach(function(r,idx){
+      var tr=document.createElement("tr");
+      tr._row=r;
+      var handle=document.createElement("span");handle.className="handle";handle.textContent="⋮⋮";handle.setAttribute("aria-label","Drag to reorder");handle.title="Drag to reorder";
+      var ship=input("text",r.ship,"ship","Ship name"); ship.placeholder="Ship name";
+      var arr=input("datetime-local",r.arr,"","Arrival");
+      var dep=input("datetime-local",r.dep,"","Departure");
+      var sel=document.createElement("select");sel.setAttribute("aria-label","Status");
+      STATUS.forEach(function(s){var o=document.createElement("option");o.value=o.textContent=s;if(s===r.status)o.selected=true;sel.appendChild(o)});
+      var notes=input("text",r.notes,"","Notes"); notes.placeholder="Notes";
+      var del=document.createElement("button");del.type="button";del.className="del";del.textContent="×";del.setAttribute("aria-label","Delete row");del.title="Delete row";
+      ship.addEventListener("input",function(){r.ship=ship.value;save()});
+      arr.addEventListener("input",function(){r.arr=arr.value;checkRow(tr,r);save()});
+      dep.addEventListener("input",function(){r.dep=dep.value;checkRow(tr,r);save()});
+      sel.addEventListener("change",function(){r.status=sel.value;checkRow(tr,r);save()});
+      notes.addEventListener("input",function(){r.notes=notes.value;save()});
+      del.addEventListener("click",function(){rows.splice(rows.indexOf(r),1);save();render(port);toast("Row deleted")});
+      tr.appendChild(cell("c-drag",handle));
+      tr.appendChild(cell("c-ship",ship));tr.appendChild(cell("c-dt",arr));
+      var dtd=cell("c-dt dep",dep);tr.appendChild(dtd);
+      tr.appendChild(cell("c-st",sel));tr.appendChild(cell("",notes));tr.appendChild(cell("c-x",del));
+      checkRow(tr,r);tb.appendChild(tr);
+      makeDraggable(tr,handle,rows);
+      if(focusLast&&idx===rows.length-1){ship.focus();tr.scrollIntoView({block:"nearest"})}
+    });
+    document.getElementById("n-"+port).textContent=rows.length+(rows.length===1?" ship":" ships");
+  }
+  PORTS.forEach(function(p){render(p)});
+
+  document.addEventListener("click",function(ev){
+    var a=ev.target.closest("[data-add]"),s=ev.target.closest("[data-sort]");
+    if(a){var p=a.getAttribute("data-add");state[p].push({ship:"",arr:"",dep:"",status:"Planned",notes:""});save();render(p,true)}
+    if(s){var q=s.getAttribute("data-sort");
+      state[q].sort(function(x,y){if(!x.arr&&!y.arr)return 0;if(!x.arr)return 1;if(!y.arr)return -1;return x.arr<y.arr?-1:x.arr>y.arr?1:0});
+      save();render(q);toast("Sorted by arrival")}
+  });
+
+  /* Export / import / save copy */
+  function download(name,text,type){
+    var b=new Blob([text],{type:type}),u=URL.createObjectURL(b),a=document.createElement("a");
+    a.href=u;a.download=name;document.body.appendChild(a);a.click();
+    setTimeout(function(){URL.revokeObjectURL(u);a.remove()},500);
+  }
+  document.getElementById("exportJson").addEventListener("click",function(){
+    download("navios-data.json",JSON.stringify(state,null,2),"application/json");toast("Data exported");
+  });
+  var file=document.getElementById("file");
+  document.getElementById("importJson").addEventListener("click",function(){file.click()});
+  file.addEventListener("change",function(){
+    var f=file.files[0];if(!f)return;
+    var r=new FileReader();
+    r.onload=function(){
+      try{var d=JSON.parse(r.result);
+        if(!d||!Array.isArray(d.lisbon)||!Array.isArray(d.setubal))throw 0;
+        state=d;save();PORTS.forEach(function(p){render(p)});toast("Data imported");
+      }catch(e){toast("That file is not a valid data export")}
+      file.value="";
+    };
+    r.readAsText(f);
+  });
+  document.getElementById("saveHtml").addEventListener("click",function(){
+    var html="<!doctype html>\n"+root.outerHTML;
+    var json=JSON.stringify(state).replace(/</g,"\\u003c");
+    html=html.replace(/(<script id="seed" type="application\/json">)[\s\S]*?(<\/script>)/,function(m,a,b){return a+json+b});
+    html=html.replace(/ data-theme="[^"]*"/,"");
+    download("navios-para-fotografar.html",html,"text/html");toast("Page saved with current data");
+  });
+})();
+</script>
+
+
+</body></html>

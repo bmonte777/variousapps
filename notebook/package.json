@@ -1,0 +1,26 @@
+{
+  "name": "bruno-notebook",
+  "version": "1.0.0",
+  "description": "Notebook with Navios para Fotografar inside — Android and Windows",
+  "scripts": {
+    "sync": "cap sync android",
+    "tauri": "tauri"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.5.2",
+    "@capacitor/core": "^8.5.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.5.2",
+    "@fontsource/archivo-narrow": "^5.3.0",
+    "@fontsource/fraunces": "^5.3.0",
+    "@fontsource/ibm-plex-mono": "^5.3.0",
+    "@fontsource/ibm-plex-sans": "^5.3.0",
+    "@fontsource/inter": "^5.3.0",
+    "@fontsource/jetbrains-mono": "^5.3.0",
+    "@fontsource/source-serif-4": "^5.3.0",
+    "@fontsource/syne": "^5.3.0",
+    "@tauri-apps/cli": "^2.12.0"
+  },
+  "private": true
+}

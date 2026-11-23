@@ -1,0 +1,6 @@
+{
+  "appId": "pt.brunomonte.notebook",
+  "appName": "Notebook",
+  "webDir": "www",
+  "android": { "allowMixedContent": false }
+}

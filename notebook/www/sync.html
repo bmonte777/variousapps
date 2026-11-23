@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sync · Notebook</title>
+<link rel="stylesheet" href="shared/fonts.css">
+<script src="shared/sync.js"></script>
+<style>
+/* Design: 12 Brutalist Mono (same as the home page) */
+:root{
+  --paper:#e8e8e3; --ink:#0a0a0a; --card:#ffffff; --accent:#ff6a2b; --bad:#c8102e; --good:#1f7a3a;
+  --b:3px solid var(--ink); --shadow:5px 5px 0 var(--ink);
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  color-scheme:light;
+}
+/* Night mode (set by the Notebook tabs page) */
+:root[data-theme="dark"]{--paper:#0c0c0c;--ink:#f1f1ec;--card:#171717;--accent:#ff7a3d;--bad:#ff6b7f;--good:#4cd37a;color-scheme:dark}
+:root[data-theme="dark"] input,:root[data-theme="dark"] button{background:#222;color:var(--ink)}
+:root[data-theme="dark"] button.lead{background:var(--accent);color:#0a0a0a}
+:root[data-theme="dark"] section,:root[data-theme="dark"] button{--shadow:5px 5px 0 #000}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--mono);min-height:100vh;
+  padding:max(24px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom))}
+.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+header{display:flex;flex-direction:column;gap:8px;border-bottom:var(--b);padding-bottom:16px}
+.by{font-size:13px;font-weight:700;text-transform:uppercase}
+.by a{color:var(--ink)}
+h1{margin:0;font-weight:800;font-size:50px;line-height:.95;text-transform:uppercase;letter-spacing:-.03em}
+section{background:var(--card);border:var(--b);box-shadow:var(--shadow);padding:18px;display:flex;flex-direction:column;gap:12px}
+h2{margin:0;font-size:16px;font-weight:800;text-transform:uppercase}
+p,li{font-size:14px;line-height:1.55;margin:0}
+ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+label{font-size:12px;font-weight:800;text-transform:uppercase;display:flex;flex-direction:column;gap:6px}
+input{font:15px var(--mono);padding:10px;border:var(--b);background:#fff;color:var(--ink);min-height:44px;width:100%}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.buttons{display:flex;gap:12px;flex-wrap:wrap}
+button{font:800 14px var(--mono);text-transform:uppercase;min-height:44px;padding:0 16px;border:var(--b);background:#fff;color:var(--ink);
+  box-shadow:4px 4px 0 var(--ink);cursor:pointer}
+button.lead{background:var(--accent)}
+button:active{transform:translate(4px,4px);box-shadow:none}
+button:disabled{opacity:.5;cursor:default}
+#status{font-size:14px;font-weight:700;line-height:1.5}
+#status.ok{color:var(--good)} #status.error{color:var(--bad)}
+.hidden{display:none!important}
+a{color:var(--ink)}
+@media (min-width:760px){ body{padding-left:32px;padding-right:32px} h1{font-size:76px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="by">Notebook · Navios para Fotografar</div>
+    <h1>Sync</h1>
+    <div class="by">[Notebook + Navios + Recomp · all your devices]</div>
+  </header>
+
+  <section aria-labelledby="st">
+    <h2 id="st">Status</h2>
+    <div id="status" role="status" aria-live="polite">Not set up on this device.</div>
+    <div class="buttons connected-only hidden">
+      <button class="lead" id="now" type="button">Sync now</button>
+      <button id="off" type="button">Stop syncing here</button>
+    </div>
+  </section>
+
+  <section id="setup" aria-labelledby="su">
+    <h2 id="su">Set up this device</h2>
+    <ol>
+      <li>Once only: <a id="tokenlink" href="https://github.com/settings/tokens/new?scopes=gist&amp;description=LucidField%20sync" target="_blank" rel="noopener">create a GitHub token</a> with only the <b>gist</b> box ticked and “No expiration” (or a date you'll remember). Keep it in your password manager.</li>
+      <li>Paste the same token on every device (tablet, phone, PC).</li>
+      <li>The first device creates a private Gist called “LucidField sync”; the others find it.</li>
+    </ol>
+    <label>GitHub token
+      <input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="ghp_… or github_pat_…">
+    </label>
+    <label>Name of this device
+      <input id="device" type="text" autocomplete="off" placeholder="e.g. Pad 7, Notebook PC">
+    </label>
+    <div class="buttons"><button class="lead" id="connect" type="button">Connect</button></div>
+  </section>
+
+  <section aria-labelledby="hw">
+    <h2 id="hw">How it works</h2>
+    <p>Notebook, Navios para Fotografar and the Recomp log (with the plan's shopping list) sync on their own: when you open them, every 2 minutes while open, and a few seconds after each change. Changes made on two devices are combined; if the same field of a note was edited on both, the device that syncs last keeps its version; for a ship edited on both, both rows are kept so you can delete the wrong one.</p>
+    <p>Everything still works offline; it catches up the next time there's internet. The token stays on this device only.</p>
+  </section>
+</div>
+<script>
+(function () {
+  var S = window.LucidSync, $ = function (id) { return document.getElementById(id); };
+
+  function ago(t) {
+    var s = Math.round((Date.now() - t) / 1000);
+    if (s < 60) return 'just now';
+    if (s < 3600) return Math.round(s / 60) + ' min ago';
+    return new Date(t).toLocaleString();
+  }
+  function render() {
+    var m = S.meta(), on = !!m.gistId, st = $('status');
+    document.querySelectorAll('.connected-only').forEach(function (e) { e.classList.toggle('hidden', !on); });
+    $('setup').classList.toggle('hidden', on);
+    $('device').value = $('device').value || m.device || '';
+    st.className = '';
+    if (!on) { st.textContent = 'Not set up on this device.'; return; }
+    if (m.state === 'syncing') st.textContent = 'Syncing…';
+    else if (m.state === 'error') { st.className = 'error'; st.textContent = 'Last try failed: ' + m.error + (m.last ? '. Last good sync ' + ago(m.last) + '.' : ''); }
+    else { st.className = 'ok'; st.textContent = 'On as “' + (m.device || 'device') + '”. ' + (m.last ? 'Last sync ' + ago(m.last) + '.' : ''); }
+  }
+  S.onChange(render);
+  render();
+  setInterval(render, 30000);
+
+  $('connect').onclick = function () {
+    var b = this;
+    b.disabled = true;
+    $('status').className = ''; $('status').textContent = 'Looking for your “LucidField sync” Gist…';
+    S.connect($('token').value, $('device').value.trim()).then(function (r) {
+      $('token').value = '';
+      render();
+      if (!r.result.error) {
+        var st = $('status');
+        st.textContent += r.created ? ' Created the private Gist “LucidField sync”.' : ' Found your Gist and merged this device in.';
+      }
+    }).catch(function (e) {
+      $('status').className = 'error'; $('status').textContent = 'Could not connect: ' + (e.message || e);
+    }).then(function () { b.disabled = false; });
+  };
+  $('now').onclick = function () { S.sync(); };
+  $('off').onclick = function () {
+    if (confirm('Stop syncing on this device? Your data stays here; the Gist is not touched.')) { S.disconnect(); render(); }
+  };
+})();
+</script>
+</body>
+</html>

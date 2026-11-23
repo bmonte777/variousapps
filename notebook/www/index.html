@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Notebook</title>
+<link rel="stylesheet" href="shared/fonts.css">
+<style>
+:root{--bg:#eef3fa;--bar:#e3ebf6;--line:#cfdbec;--ink:#122038;--mut:#4d5d77;--accent:#0a6fae;--on-accent:#fff;--hover:rgba(18,32,56,.07);color-scheme:light}
+:root[data-mode="night"]{--bg:#0a1020;--bar:#0f1629;--line:rgba(140,170,220,.2);--ink:#dfe7f5;--mut:#9fadc6;--accent:#4cc3ff;--on-accent:#06101f;--hover:rgba(140,170,220,.12);color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.4 "Inter",ui-sans-serif,system-ui,sans-serif;overflow:hidden}
+.shell{display:flex;flex-direction:column;height:100%;height:100dvh}
+.bar{display:flex;align-items:center;gap:6px;padding:max(6px,env(safe-area-inset-top)) 10px 6px;background:var(--bar);border-bottom:1px solid var(--line)}
+.tabs{display:flex;gap:4px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+button{font:inherit;color:inherit;cursor:pointer}
+.tab,.mode{min-height:44px;padding:0 14px;border:1px solid transparent;border-radius:8px;background:transparent;font-weight:600;white-space:nowrap}
+.tab:hover,.mode:hover{background:var(--hover)}
+.tab[aria-selected="true"]{background:var(--accent);color:var(--on-accent)}
+.mode{border-color:var(--line);flex:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.frames{position:relative;flex:1;min-height:0}
+iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg)}
+iframe[hidden]{display:none}
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="bar">
+    <div class="tabs" role="tablist" aria-label="Notebook sections">
+      <button class="tab" role="tab" data-tab="notebook" aria-selected="true">Notebook</button>
+      <button class="tab" role="tab" data-tab="navios" aria-selected="false">Navios para Fotografar</button>
+      <button class="tab" role="tab" data-tab="sync" aria-selected="false">Sync</button>
+    </div>
+    <button class="mode" id="mode" type="button" aria-label="Switch between day and night">Night mode</button>
+  </div>
+  <div class="frames">
+    <iframe id="f-notebook" title="Notebook" data-src="apps/notebook.html"></iframe>
+    <iframe id="f-navios" title="Navios para Fotografar" data-src="apps/navios.html" hidden></iframe>
+    <iframe id="f-sync" title="Sync" data-src="sync.html" hidden></iframe>
+  </div>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, MK="notebook-app:mode", TK="notebook-app:tab";
+  function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}}
+  function sysNight(){return !!(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);}
+  var mode=ls(MK)||ls("bruno-notebook-mode")||(sysNight()?"night":"day");
+  if(mode!=="day"&&mode!=="night")mode=sysNight()?"night":"day";
+
+  /* push the mode into one page (same origin, so we can reach in) */
+  function applyTo(f){
+    var w,d;try{w=f.contentWindow;d=w&&w.document;}catch(e){return;}
+    if(!d||!d.documentElement)return;
+    var n=mode==="night",r=d.documentElement;
+    if(f.id==="f-notebook"){
+      if(typeof w.setMode==="function")w.setMode(mode);else r.setAttribute("data-mode",mode);
+      try{w.localStorage.setItem("bruno-notebook-mode",mode);}catch(e){}
+    }else if(f.id==="f-navios"){
+      var b=d.getElementById("theme");
+      if(b&&r.getAttribute("data-theme")!==(n?"dark":"light"))b.click();
+      else r.setAttribute("data-theme",n?"dark":"light");
+      try{w.localStorage.setItem("navios-para-fotografar:theme",n?"dark":"light");}catch(e){}
+    }else{
+      r.setAttribute("data-theme",n?"dark":"light");
+    }
+  }
+  function render(){
+    root.setAttribute("data-mode",mode);
+    document.getElementById("mode").textContent=mode==="night"?"Day mode":"Night mode";
+    document.querySelectorAll("iframe").forEach(applyTo);
+  }
+  document.getElementById("mode").addEventListener("click",function(){mode=mode==="night"?"day":"night";ls(MK,mode);render();});
+  document.querySelectorAll("iframe").forEach(function(f){f.addEventListener("load",function(){applyTo(f);});});
+
+  /* Only the open tab stays loaded. Notebook, Navios and Sync each run the (unchanged) LucidField
+     sync code, so keeping just one alive means two copies never sync at the same moment. A tab you
+     leave is unloaded a moment later, after its pending save has gone out, and loads again when opened. */
+  var unload={};
+  function show(name){
+    document.querySelectorAll(".tab").forEach(function(b){b.setAttribute("aria-selected",String(b.dataset.tab===name));});
+    document.querySelectorAll("iframe").forEach(function(f){
+      var on=f.id==="f-"+name;
+      clearTimeout(unload[f.id]);
+      if(on){ if(f.getAttribute("src")!==f.dataset.src)f.src=f.dataset.src; f.hidden=false; }
+      else if(!f.hidden){
+        f.hidden=true;
+        try{f.contentWindow.document.activeElement.blur();}catch(e){}
+        unload[f.id]=setTimeout(function(){ if(f.hidden)f.src="about:blank"; },1500);
+      }
+    });
+    ls(TK,name);
+  }
+  document.querySelector(".tabs").addEventListener("click",function(e){var b=e.target.closest(".tab");if(b)show(b.dataset.tab);});
+  render();
+  var first=ls(TK);if(["notebook","navios","sync"].indexOf(first)<0)first="notebook";
+  show(first);
+})();
+</script>
+</body>
+</html>
