@@ -1,8 +1,8 @@
 /*
- * LucidField sync: keeps Notebook, Navios para Fotografar and the Recomp
+ * Notebook sync (own Gist, separate from Field Tools): keeps Notebook, Navios para Fotografar and the Recomp
  * log (plus the plan's shopping list) the same on
  * every device (Android app, Windows app, browser) through a private
- * GitHub Gist ("LucidField sync") on the owner's account.
+ * GitHub Gist ("Notebook sync") on the owner's account.
  *
  * Each synced localStorage key is merged three ways: the version this
  * device last downloaded (base), this device's (local) and the Gist's
@@ -20,9 +20,9 @@
     'recomp-log-v1': 'recomp.html',
     'recomp7-shop': 'recomp-plan.html'
   };
-  var META = 'lucidfield-sync:meta';
-  var FILE = 'lucidfield-sync.json';
-  var DESCRIPTION = 'LucidField sync';
+  var META = 'notebook-sync:meta';
+  var FILE = 'notebook-sync.json';
+  var DESCRIPTION = 'Notebook sync';
   var API = 'https://api.github.com';
 
   // ---------------------------------------------------------------- merge
@@ -132,7 +132,7 @@
     try { return Promise.resolve(JSON.parse(f.content)); } catch (e) { return Promise.resolve({ version: 1, keys: {} }); }
   }
 
-  /** Finds the LucidField sync Gist on the account, or creates it (private). */
+  /** Finds the Notebook sync Gist on the account, or creates it (private). */
   function findOrCreate(token) {
     function page(n) {
       return api('/gists?per_page=100&page=' + n, {}, token).then(function (list) {
@@ -254,9 +254,9 @@
   function reloadPage() {
     if (!reloadWanted) return;
     if (editing() || document.querySelector('dialog[open]')) return;   // try again on blur / next sync
-    var last = +sessionStorage.getItem('lucidfield-sync:reloaded') || 0;
+    var last = +sessionStorage.getItem('notebook-sync:reloaded') || 0;
     if (Date.now() - last < 10000) return;                              // never loop
-    sessionStorage.setItem('lucidfield-sync:reloaded', String(Date.now()));
+    sessionStorage.setItem('notebook-sync:reloaded', String(Date.now()));
     location.reload();
   }
   function afterSync(res) {

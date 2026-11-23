@@ -9,11 +9,10 @@ Standalone Android + Windows 11 app made from two tools of Field Tools
 
 Tabs, a Day/Night toggle and the page loading live in `www/index.html`.
 
-## Sync is unchanged
-`www/shared/sync.js` is a byte-for-byte copy of Field Tools' file: same private Gist
-("LucidField sync"), same file, same keys (`bruno-notebook-v2`, `navios-para-fotografar:data`).
-Open **Sync** in this app, paste the same GitHub token and press Connect: the app finds the
-existing Gist and merges in. Notebook and Navios then stay equal between Field Tools and this app.
+## Sync (its own Gist)
+`www/shared/sync.js` is Field Tools' sync code with only the names changed: it now uses its own private Gist "Notebook sync" (file `notebook-sync.json`), separate from Field Tools' "LucidField sync". Same data keys and merge logic.
+Open **Sync** in this app, create a GitHub token with only the *gist* box ticked, paste it and press Connect.
+The first device creates the Gist; the others find it. Field Tools keeps its own separate sync.
 
 ## Builds
 `.github/workflows/notebook.yml` publishes `Notebook.apk`, `Notebook-Setup.exe` and `Notebook.msi`

@@ -68,9 +68,9 @@ a{color:var(--ink)}
   <section id="setup" aria-labelledby="su">
     <h2 id="su">Set up this device</h2>
     <ol>
-      <li>Once only: <a id="tokenlink" href="https://github.com/settings/tokens/new?scopes=gist&amp;description=LucidField%20sync" target="_blank" rel="noopener">create a GitHub token</a> with only the <b>gist</b> box ticked and “No expiration” (or a date you'll remember). Keep it in your password manager.</li>
+      <li>Once only: <a id="tokenlink" href="https://github.com/settings/tokens/new?scopes=gist&amp;description=Notebook%20sync" target="_blank" rel="noopener">create a GitHub token</a> with only the <b>gist</b> box ticked and “No expiration” (or a date you'll remember). Keep it in your password manager.</li>
       <li>Paste the same token on every device (tablet, phone, PC).</li>
-      <li>The first device creates a private Gist called “LucidField sync”; the others find it.</li>
+      <li>The first device creates a private Gist called “Notebook sync”; the others find it.</li>
     </ol>
     <label>GitHub token
       <input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="ghp_… or github_pat_…">
@@ -115,13 +115,13 @@ a{color:var(--ink)}
   $('connect').onclick = function () {
     var b = this;
     b.disabled = true;
-    $('status').className = ''; $('status').textContent = 'Looking for your “LucidField sync” Gist…';
+    $('status').className = ''; $('status').textContent = 'Looking for your “Notebook sync” Gist…';
     S.connect($('token').value, $('device').value.trim()).then(function (r) {
       $('token').value = '';
       render();
       if (!r.result.error) {
         var st = $('status');
-        st.textContent += r.created ? ' Created the private Gist “LucidField sync”.' : ' Found your Gist and merged this device in.';
+        st.textContent += r.created ? ' Created the private Gist “Notebook sync”.' : ' Found your Gist and merged this device in.';
       }
     }).catch(function (e) {
       $('status').className = 'error'; $('status').textContent = 'Could not connect: ' + (e.message || e);
