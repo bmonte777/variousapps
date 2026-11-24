@@ -35,6 +35,11 @@
   // Meals (the recipe library: TheMealDB recipes made to fit the food rules + Plan v7; on the device only)
   import { ui as ml } from './modules/meals/lib/ui.svelte';
   import { meals } from './modules/meals/lib/store.svelte';
+  // Track (Recomp › Track: GPS walks and bike rides, Android): a recording carries on in the
+  // background; the pill shows it on every other screen.
+  import { session as track } from './modules/track/lib/session.svelte';
+  import { ui as tk } from './modules/track/lib/ui.svelte';
+  import RecordingPill from './modules/track/ui/RecordingPill.svelte';
 
   // Startup: Today (and the stores every module shares) load at once; each module's screens, and
   // Settings, load the first time they are opened (their code is split into separate files).
@@ -58,6 +63,9 @@
     if (q.get('mod')) ui.go(q.get('mod') as 'shifts');
     if (q.get('tea')) tt.open(q.get('tea')!);
     else if (q.get('teaview')) tt.go(q.get('teaview') as 'timer');
+    if (q.get('rcview')) rc.go(q.get('rcview') as 'track');
+    if (q.get('tktab')) tk.go(q.get('tktab') as 'activities');
+    if (q.has('trackdemo')) void track.boot().then(() => track.loadActs());
     if (q.get('recipe')) ml.open(q.get('recipe')!);
     else if (q.get('mealview')) ml.go(q.get('mealview') as 'plan');
     sky.now = nowMs();
@@ -106,6 +114,8 @@
       });
       bootShifts();
       startRecompSync();
+      // a walk or ride still recording (or finished but not saved) since the app was last open
+      if (isAndroid) void track.boot();
       resumeBrew();
       await bootWorkouts();
     })();
@@ -129,6 +139,7 @@
             if (kt.back()) return;
           }
           if (ui.route.view === 'shifts' && sc.back()) return;
+          if (ui.route.view === 'recomp' && rc.view === 'track' && tk.back()) return;
           if (ui.route.view === 'recomp' && rc.back()) return;
           if (ui.route.view === 'tea' && tt.back()) return;
           if (ui.route.view === 'meals' && ml.back()) return;
@@ -163,6 +174,7 @@
 </div>
 
 {#if player.phase !== 'off'}<Player />{/if}
+{#if !firstRun}<RecordingPill />{/if}
 <div class="sc"><AlarmOverlay /></div>
 
 {#if ui.toast}

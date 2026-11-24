@@ -21,6 +21,7 @@ import { assignIds, fnv, hubNotices, hubRings, ID, shiftIdOf, shiftNotices, teaN
 import { makeTx } from '../src/lib/txcore.ts';
 import { PT_ENGINE } from '../src/i18n/pt-engine.ts';
 import { PT_HUB } from '../src/i18n/pt-hub.ts';
+import { PT_TRACK } from '../src/i18n/pt-track.ts';
 import { PT_MEALS } from '../src/i18n/pt-meals.ts';
 import { PT_PHRASES } from '../src/i18n/pt-phrases.ts';
 import { PT_RECOMP } from '../src/i18n/pt-recomp.ts';
@@ -406,7 +407,7 @@ const literal = new Set<string>();
 for (const f of srcFiles) for (const m of readFileSync(f, 'utf8').matchAll(/\bL\(\s*(?:'((?:\\.|[^'\\])*)'|"([^"]*)")/g)) literal.add((m[1] ?? m[2]).replace(/\\'/g, "'"));
 
 await test('Every phrase of the new screens has Portuguese; none is left over or repeats another module’s', () => {
-  const missing = [...literal].filter((k) => !(k in PT_PHRASES) && !(k in PT_RECOMP) && !(k in PT_TEA) && !(k in PT_MEALS) && !(k in PT_HUB));
+  const missing = [...literal].filter((k) => !(k in PT_PHRASES) && !(k in PT_RECOMP) && !(k in PT_TEA) && !(k in PT_MEALS) && !(k in PT_HUB) && !(k in PT_TRACK));
   assert.deepEqual(missing, []);
   assert.deepEqual(Object.keys(PT_HUB).filter((k) => !literal.has(k)), [], 'left over');
   assert.deepEqual(Object.keys(PT_HUB).filter((k) => k in PT_PHRASES || k in PT_RECOMP || k in PT_TEA || k in PT_MEALS), [], 'repeats');

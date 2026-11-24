@@ -1,7 +1,7 @@
-// Where you are inside the Recomp module: the daily log, the targets, the 7-day menu, the recipe
-// book, the shopping list, or one section of the plan.
+// Where you are inside the Recomp module: the daily log, Track (GPS walks and rides, Android), the
+// targets, the 7-day menu, the recipe book, the shopping list, or one section of the plan.
 
-export type View = 'log' | 'targets' | 'menu' | 'recipes' | 'shop' | 'plan';
+export type View = 'log' | 'track' | 'targets' | 'menu' | 'recipes' | 'shop' | 'plan';
 
 class RecompUI {
   view: View = $state('log');

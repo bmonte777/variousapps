@@ -39,6 +39,13 @@
             android:taskAffinity="pt.brunomonte.recomphub.alarm"
             android:theme="@style/Theme.AppCompat.NoActionBar" />
 
+        <!-- Recomp › Track: records walks and bike rides with the GPS while the screen is off -->
+        <service
+            android:name=".TrackerService"
+            android:exported="false"
+            android:foregroundServiceType="location"
+            android:stopWithTask="false" />
+
         <receiver android:name=".AlarmReceiver" android:exported="false" />
         <receiver android:name=".AlarmActionReceiver" android:exported="false" />
         <receiver android:name=".BootReceiver" android:exported="true">
@@ -83,6 +90,12 @@
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- Track (walks and bike rides): the GPS, and a foreground service that keeps recording in the background -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />
 </manifest>

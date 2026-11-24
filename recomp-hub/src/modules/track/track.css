@@ -1,0 +1,327 @@
+/* Recomp › Track. Colours come from the theme tokens only (every look, Day and Night):
+   walks in Recomp's colour, rides in the Shifts colour. */
+.tk {
+  --tk-walk: var(--m-recomp);
+  --tk-ride: var(--m-shifts);
+}
+.tk .chip .count {
+  font-size: 12px;
+  font-weight: 800;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--surface2);
+  color: var(--text);
+}
+.tk .chip[aria-pressed='true'] .count {
+  background: color-mix(in srgb, var(--on-accent) 22%, transparent);
+  color: var(--on-accent);
+}
+.tk .display.sm {
+  font-size: 22px;
+  line-height: 1.1;
+}
+
+/* numbers */
+.tk .hero {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.tk .hero.between {
+  justify-content: space-between;
+  align-items: flex-end;
+}
+.tk .hero .right {
+  text-align: right;
+}
+.tk .num.big {
+  font-size: clamp(52px, 15vw, 76px);
+}
+.tk .num.mid {
+  font-size: clamp(28px, 8vw, 38px);
+}
+.tk .num.big2 {
+  font-size: 30px;
+}
+.tk .unit {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--muted);
+  margin-left: 4px;
+}
+.tk .nums > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  background: var(--surface2);
+  min-width: 0;
+}
+.tk .nums .num {
+  font-size: 24px;
+}
+
+/* recording */
+.tk .live {
+  border-color: var(--m-recomp);
+  border-width: max(2px, var(--border));
+}
+.tk .live.paused {
+  border-color: var(--warn);
+}
+.tk .gps {
+  color: var(--muted);
+  text-align: right;
+}
+.tk .gps.bad {
+  color: var(--warn);
+  font-weight: 700;
+}
+.tk .ctrls .btn {
+  min-width: 0;
+}
+.tk .btn.danger.armed {
+  background: var(--danger);
+  color: var(--surface-solid);
+}
+.tk .startbtn {
+  min-height: 74px;
+  flex-direction: column;
+  gap: 4px;
+  white-space: normal;
+}
+.tk .checks .check {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: var(--border) solid var(--line);
+}
+.tk .checks .check:first-of-type {
+  border-top: 0;
+}
+.tk .checks .check > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.tk .done h2 {
+  font-size: clamp(26px, 6vw, 34px);
+}
+.tk .toggle {
+  justify-content: flex-start;
+  align-items: flex-start;
+  padding: 6px 0;
+}
+.tk .toggle input {
+  margin-top: 2px;
+  flex: none;
+}
+.tk .toggle > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* splits */
+.tk .splits {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.tk .srow {
+  display: grid;
+  grid-template-columns: 44px 64px 1fr 62px;
+  align-items: center;
+  gap: 10px;
+}
+.tk .srow .num {
+  font-size: 16px;
+}
+.tk .srow > span:last-child {
+  text-align: right;
+}
+.tk .bar {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--surface2);
+  overflow: hidden;
+}
+.tk .bar i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--m-recomp);
+}
+
+/* progress */
+.tk .seg {
+  min-height: 40px;
+}
+.tk .seg button {
+  min-height: 40px;
+  font-size: 13.5px;
+  padding: 6px 10px;
+}
+.tk .tot {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  border-radius: var(--radius);
+  background: var(--surface2);
+  border-left: 4px solid var(--tk-walk);
+  min-width: 0;
+}
+.tk .tot.ride {
+  border-left-color: var(--tk-ride);
+}
+.tk .weeks {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 5px;
+  align-items: end;
+  height: 120px;
+  margin-top: 4px;
+}
+.tk .wcol {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  height: 100%;
+}
+.tk .wcol .tiny {
+  font-size: 10.5px;
+  white-space: nowrap;
+  min-height: 14px;
+}
+.tk .wbar {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column-reverse;
+  border-radius: 6px;
+  background: var(--surface2);
+  overflow: hidden;
+}
+.tk .wbar i.w {
+  background: var(--tk-walk);
+}
+.tk .wbar i.r {
+  background: var(--tk-ride);
+}
+.tk .wbar i {
+  display: block;
+  flex: none;
+}
+.tk .legend {
+  gap: 6px;
+}
+.tk .legend .dot.w {
+  background: var(--tk-walk);
+}
+.tk .legend .dot.r {
+  background: var(--tk-ride);
+  margin-left: 8px;
+}
+.tk .bests {
+  display: flex;
+  flex-direction: column;
+}
+.tk .best {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  border: 0;
+  border-top: var(--border) solid var(--line);
+  background: transparent;
+  color: var(--text);
+  font-size: 15px;
+  text-align: left;
+  cursor: pointer;
+  padding: 6px 2px;
+}
+.tk .best:first-child {
+  border-top: 0;
+}
+
+/* list */
+.tk .acts {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.tk .act {
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  padding: 12px;
+}
+.tk .thumb {
+  width: 96px;
+  height: 68px;
+  flex: none;
+  border-radius: var(--radius);
+  background: var(--surface2);
+}
+.tk .thumb path {
+  fill: none;
+  stroke: var(--m-recomp);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tk .info {
+  gap: 3px;
+}
+.tk .aname {
+  font-size: 16.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tk .facts {
+  gap: 4px 12px;
+}
+.tk .facts .num {
+  font-size: 15.5px;
+}
+.tk .tag.ok {
+  align-self: flex-start;
+  border-color: var(--ok);
+  color: var(--ok);
+}
+.tk .empty {
+  align-items: center;
+  text-align: center;
+  padding: 28px 18px;
+}
+.tk .profile {
+  width: 100%;
+  height: 110px;
+  display: block;
+}
+.tk .profile .area {
+  fill: color-mix(in srgb, var(--m-recomp) 22%, transparent);
+}
+.tk .profile .line {
+  fill: none;
+  stroke: var(--m-recomp);
+  stroke-width: 2;
+}
+.tk .titlecard .btn {
+  align-self: flex-start;
+}
+.tk .delbox {
+  padding: 10px;
+  border-radius: var(--radius);
+  border: var(--border) solid var(--danger);
+}
+

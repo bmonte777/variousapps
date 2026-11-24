@@ -12,6 +12,7 @@
   import { ui as tt, type View as TtView } from '../modules/tea/lib/ui.svelte';
   import { ui as ml, type View as MlView } from '../modules/meals/lib/ui.svelte';
   import Icon from './Icon.svelte';
+  import { isTauri } from '../lib/platform';
 
   let { side = false, module }: { side?: boolean; module?: 'shifts' | 'workouts' | 'recomp' | 'tea' | 'meals' } = $props();
   const mod = $derived(module ?? (ui.route.view === 'shifts' || ui.route.view === 'workouts' || ui.route.view === 'recomp' || ui.route.view === 'tea' || ui.route.view === 'meals' ? ui.route.view : null));
@@ -42,6 +43,8 @@
   }
   const RC: [RcView, string, string][] = [
     ['log', 'Daily log', 'log'],
+    // Track (GPS walks and bike rides) is Android only (and the browser, for development)
+    ...(isTauri ? [] : ([['track', 'Track', 'route']] as [RcView, string, string][])),
     ['targets', 'Targets', 'targets'],
     ['menu', 'Menu', 'menu'],
     ['recipes', 'Recipes', 'recipes'],
