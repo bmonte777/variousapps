@@ -26,8 +26,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
@@ -36,6 +39,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Slider
@@ -81,6 +85,7 @@ import kotlin.math.roundToInt
 fun ViewerApp(incoming: Uri?, onIncomingHandled: () -> Unit) {
     val context = LocalContext.current
     val prefs = remember { Prefs(context) }
+    val memory = remember { ReadingMemory(context) }
     val pen = remember { PenSettings(context) }
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
@@ -128,10 +133,11 @@ fun ViewerApp(incoming: Uri?, onIncomingHandled: () -> Unit) {
         val kept = keepPage.value
         keepPage.value = null
         page = when {
-            kept != null -> kept.coerceIn(0, doc.pageCount - 1)
-            src.remember && src.uri == prefs.lastUri -> prefs.lastPage.coerceIn(0, doc.pageCount - 1)
-            else -> 0
-        }
+            kept != null -> kept
+            else -> memory.page(memory.keyFor(doc))
+                // Older versions only remembered the page of the last picked file.
+                ?: if (src.remember && src.uri == prefs.lastUri) prefs.lastPage else 0
+        }.coerceIn(0, doc.pageCount - 1)
         if (src.remember && src.uri != prefs.lastUri) prefs.lastUri = src.uri
         chromeVisible = true
         value = DocState.Ready(doc, notes)
@@ -139,6 +145,8 @@ fun ViewerApp(incoming: Uri?, onIncomingHandled: () -> Unit) {
     }
     val ready = docState as? DocState.Ready
     val latestReady by rememberUpdatedState(ready)
+    val docKey = ready?.let { memory.keyFor(it.doc) }
+    var bookmarks by remember(docKey) { mutableStateOf(docKey?.let(memory::bookmarks).orEmpty()) }
 
     // ---- Saving the marks into a PDF -------------------------------------------------------
 
@@ -291,8 +299,10 @@ fun ViewerApp(incoming: Uri?, onIncomingHandled: () -> Unit) {
             DocState.Loading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
             is DocState.Failed -> Message(state.message, openPicker)
             is DocState.Ready -> key(state.doc) {
+                val memoryKey = memory.keyFor(state.doc)
                 val onPageChange: (Int) -> Unit = { p ->
                     page = p
+                    memory.setPage(memoryKey, p)
                     if (source?.remember == true) prefs.lastPage = p
                 }
                 val onTap = { chromeVisible = !chromeVisible }
@@ -347,7 +357,17 @@ fun ViewerApp(incoming: Uri?, onIncomingHandled: () -> Unit) {
                     ) {
                         InkToolbar(pen, ready.notes, page)
                     }
-                    PageBar(page, ready.doc.pageCount, mode == ReadingMode.BOOK_RTL) { jumpTarget = it }
+                    PageBar(
+                        page = page,
+                        count = ready.doc.pageCount,
+                        rtl = mode == ReadingMode.BOOK_RTL,
+                        bookmarks = bookmarks,
+                        onBookmarksChange = { marks ->
+                            bookmarks = marks
+                            docKey?.let { memory.setBookmarks(it, marks) }
+                        },
+                        onJump = { jumpTarget = it },
+                    )
                 }
             }
         }
@@ -453,14 +473,23 @@ private fun ViewerTopBar(
 }
 
 @Composable
-private fun PageBar(page: Int, count: Int, rtl: Boolean, onJump: (Int) -> Unit) {
+private fun PageBar(
+    page: Int,
+    count: Int,
+    rtl: Boolean,
+    bookmarks: List<Int>,
+    onBookmarksChange: (List<Int>) -> Unit,
+    onJump: (Int) -> Unit,
+) {
     var dragging by remember { mutableStateOf<Float?>(null) }
+    var bookmarkMenu by remember { mutableStateOf(false) }
+    val marked = page in bookmarks
     Surface(color = MaterialTheme.colorScheme.surface.copy(alpha = 0.95f)) {
         Row(
             Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
-                .padding(horizontal = 16.dp, vertical = 4.dp),
+                .padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text("${page + 1} / $count", style = MaterialTheme.typography.labelLarge)
@@ -472,10 +501,52 @@ private fun PageBar(page: Int, count: Int, rtl: Boolean, onJump: (Int) -> Unit) 
                             dragging = it
                             onJump(it.roundToInt())
                         },
-                        modifier = Modifier.weight(1f).padding(start = 16.dp),
+                        modifier = Modifier.weight(1f).padding(start = 16.dp, end = 4.dp),
                         valueRange = 0f..(count - 1).toFloat(),
                         onValueChangeFinished = { dragging = null },
                     )
+                }
+            } else {
+                Spacer(Modifier.weight(1f))
+            }
+            IconButton(onClick = { onBookmarksChange(if (marked) bookmarks - page else bookmarks + page) }) {
+                Icon(
+                    if (marked) InkIcons.Bookmark else InkIcons.BookmarkBorder,
+                    contentDescription = if (marked) "Remove bookmark" else "Bookmark this page",
+                    tint = if (marked) MaterialTheme.colorScheme.primary else LocalContentColor.current,
+                )
+            }
+            Box {
+                IconButton(onClick = { bookmarkMenu = true }) { Icon(InkIcons.Bookmarks, contentDescription = "Bookmarks") }
+                DropdownMenu(expanded = bookmarkMenu, onDismissRequest = { bookmarkMenu = false }) {
+                    if (bookmarks.isEmpty()) {
+                        DropdownMenuItem(
+                            text = { Text("No bookmarks yet.\nTap the ribbon to bookmark a page.") },
+                            onClick = {},
+                            enabled = false,
+                        )
+                    }
+                    bookmarks.sorted().forEach { b ->
+                        DropdownMenuItem(
+                            text = { Text("Page ${b + 1}") },
+                            onClick = {
+                                bookmarkMenu = false
+                                onJump(b)
+                            },
+                            leadingIcon = {
+                                Icon(
+                                    InkIcons.Bookmark,
+                                    contentDescription = null,
+                                    tint = if (b == page) MaterialTheme.colorScheme.primary else LocalContentColor.current,
+                                )
+                            },
+                            trailingIcon = {
+                                IconButton(onClick = { onBookmarksChange(bookmarks - b) }) {
+                                    Icon(Icons.Default.Close, contentDescription = "Remove bookmark for page ${b + 1}")
+                                }
+                            },
+                        )
+                    }
                 }
             }
         }

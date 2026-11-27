@@ -6,8 +6,24 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.unit.dp
 
-/** Small vector icons for the pen toolbar (Material-style, 24×24). */
+/** Small vector icons for the pen toolbar and bookmarks (Material-style, 24×24). */
 object InkIcons {
+    val Bookmark: ImageVector by lazy {
+        icon("Bookmark", "M17,3H7c-1.1,0 -1.99,0.9 -1.99,2L5,21l7,-3 7,3V5c0,-1.1 -0.9,-2 -2,-2z")
+    }
+    val BookmarkBorder: ImageVector by lazy {
+        icon(
+            "BookmarkBorder",
+            "M17,3H7c-1.1,0 -1.99,0.9 -1.99,2L5,21l7,-3 7,3V5c0,-1.1 -0.9,-2 -2,-2zM17,18l-5,-2.18L7,18V5h10v13z",
+        )
+    }
+    val Bookmarks: ImageVector by lazy {
+        icon(
+            "Bookmarks",
+            "M19,18l2,1V3c0,-1.1 -0.9,-2 -2,-2H8.99C7.89,1 7,1.9 7,3h10c1.1,0 2,0.9 2,2v13zM15,5H5c-1.1,0 -2,0.9 -2,2v16l7,-3 7,3V7c0,-1.1 -0.9,-2 -2,-2z",
+        )
+    }
+
     val Pen: ImageVector by lazy {
         icon(
             "Pen",
