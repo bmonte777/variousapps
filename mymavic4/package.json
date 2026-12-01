@@ -1,0 +1,24 @@
+{
+  "name": "mymavic4",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "MyMavic4 — subject-to-mission planner for the DJI Mavic 4 Pro (DJI Fly waypoint KMZ, Gaussian-splat capture, cinematic shots) — Android tablet + Windows",
+  "author": "Bruno Monte",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "plan": "tsx scripts/plan.ts"
+  },
+  "dependencies": {
+    "fflate": "^0.8.3",
+    "suncalc": "^1.9.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/suncalc": "^1.9.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4"
+  }
+}
