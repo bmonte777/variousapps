@@ -21,6 +21,16 @@ export async function loadArea(p: Project, force = false): Promise<OsmFeature[]>
   osmCache.set(key, feats);
   return feats;
 }
+/** Like loadArea, but a failure is returned instead of thrown (planning can go on with LiDAR or a drawn outline). */
+export async function loadAreaSafe(p: Project, force = false): Promise<{ feats: OsmFeature[]; error: string }> {
+  try { return { feats: await loadArea(p, force), error: '' }; } catch (e) { return { feats: [], error: (e as Error).message || String(e) }; }
+}
+function osmNote(error: string, haveLidar: boolean): Warning | null {
+  if (!error) return null;
+  return haveLidar
+    ? { level: 'caution', message: 'OpenStreetMap buildings could not be loaded this time, so obstacles come from LiDAR only (it sees everything taller than 3 m). Plan again later to add the map data.', fix: error }
+    : { level: 'danger', message: 'No obstacle data: OpenStreetMap buildings could not be loaded and LiDAR is not available. The clearance checks cannot see buildings — plan again in a few minutes, or add your DGT account in Settings.', fix: error };
+}
 export const cachedArea = (p: Project) => (p.origin ? osmCache.get(`${p.id}:${p.origin.lat.toFixed(5)},${p.origin.lon.toFixed(5)}`) ?? null : null);
 
 /** Candidate subject outlines around a point (best first). */
@@ -159,7 +169,7 @@ export async function makePlan(p: Project): Promise<{ plan: Plan; obstacles: Obs
     if (kind === 'area' && shape.length < 3) throw new Error('Draw the area first (at least three corners).');
     if (kind === 'corridor' && shape.length < 2) throw new Error('Draw the corridor line first (at least two points).');
     if (p.takeoff.ground == null) await refreshGrounds(p);
-    const feats = await loadArea(p);
+    const { feats, error: osmErr } = await loadAreaSafe(p);
     const c = centroid(shape);
     const reach = Math.max(...shape.map((q) => Math.hypot(q.x - c.x, q.y - c.y)), Math.hypot(fr.toXY(p.takeoff.pos).x - c.x, fr.toXY(p.takeoff.pos).y - c.y)) + 120;
     const lid = settings.lidarAuto ? await lidarFor(p, fr.toLL(c), Math.min(reach, 900)) : { model: null, note: '' };
@@ -175,6 +185,7 @@ export async function makePlan(p: Project): Promise<{ plan: Plan; obstacles: Obs
       terrain = lidarTerrain(lid.model, [...shape, fr.toXY(p.takeoff.pos)], 150);
       notes.push({ level: 'info', message: `LiDAR (DGT): ${r.measured} mapped buildings measured, ${r.added} trees or unmapped structures added; ground from the 2024 survey.` });
     } else if (lid.note) notes.push({ level: 'caution', message: lid.note });
+    { const n = osmNote(osmErr, !!lid.model); if (n) notes.unshift(n); }
     terrain ??= await terrainAround(p, [...shape, fr.toXY(p.takeoff.pos)], 150);
     const inp = {
       origin: p.origin, name: p.title, shape, ground, takeoff: { pos: fr.toXY(p.takeoff.pos), ground: p.takeoff.ground!, name: p.takeoff.name },
@@ -186,7 +197,7 @@ export async function makePlan(p: Project): Promise<{ plan: Plan; obstacles: Obs
   }
   if (!p.subject) throw new Error('Choose the subject first.');
   if (p.subject.ground == null || p.takeoff.ground == null) await refreshGrounds(p);
-  const feats = await loadArea(p);
+  const { feats, error: osmErr } = await loadAreaSafe(p);
   let obstacles = await buildObstacles(p, feats);
   const notes: Warning[] = [];
   const spoly = p.subject.polyLL.map((q) => fr.toXY(q));
@@ -202,6 +213,7 @@ export async function makePlan(p: Project): Promise<{ plan: Plan; obstacles: Obs
     lidTerrain = lidarTerrain(lid.model, [...spoly, fr.toXY(p.takeoff.pos)], 200);
     notes.push({ level: 'info', message: `LiDAR (DGT): ${r.measured} mapped buildings measured, ${r.added} trees or unmapped structures added${first ? `; subject measured — ${first}` : ''}.` });
   } else if (lid.note) notes.push({ level: 'caution', message: lid.note });
+  { const n = osmNote(osmErr, !!lid.model); if (n) notes.unshift(n); }
   const sg = p.subject.ground!;
   const subject: Subject = {
     name: p.subject.name, poly: p.subject.polyLL.map((q) => fr.toXY(q)), ground: sg, wallHeight: p.subject.wallHeight, topHeight: p.subject.topHeight,

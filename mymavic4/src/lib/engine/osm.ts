@@ -9,11 +9,35 @@ import type { LatLon, Obstacle, XY } from './types';
 
 export const OVERPASS_URL = 'https://overpass-api.de/api/interpreter';
 
+/** Public Overpass servers, tried together; the first good answer wins. */
+export const OVERPASS_MIRRORS = [
+  OVERPASS_URL,
+  'https://overpass.private.coffee/api/interpreter',
+  'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
+  'https://overpass.kumi.systems/api/interpreter',
+];
+
+/**
+ * Everything that can be in the way around a point. Geometry is clipped to a box just larger than
+ * the circle, so huge outlines (parks, forests, the historic centre of a city) stay small and the
+ * servers answer quickly even in dense cities.
+ */
 export function overpassQuery(c: LatLon, radius = 250): string {
   const a = `(around:${radius},${c.lat.toFixed(6)},${c.lon.toFixed(6)})`;
-  return `[out:json][timeout:30];(way${a}[building];way${a}[historic];way${a}[man_made];way${a}["building:part"];` +
+  const r = radius * 1.15;
+  const dLat = r / 110574, dLon = r / (111320 * Math.cos((c.lat * Math.PI) / 180));
+  const box = `${(c.lat - dLat).toFixed(6)},${(c.lon - dLon).toFixed(6)},${(c.lat + dLat).toFixed(6)},${(c.lon + dLon).toFixed(6)}`;
+  return `[out:json][timeout:50][maxsize:134217728];(way${a}[building];way${a}[historic];way${a}[man_made];way${a}["building:part"];` +
     `relation${a}[building];relation${a}[historic];relation${a}[man_made];way${a}[bridge=yes][!highway];node${a}[natural=tree];way${a}[natural=tree_row];way${a}[natural=wood];way${a}[landuse=forest];` +
-    `node${a}[man_made~"tower|mast|chimney|crane"];way${a}[power=line];node${a}[power=tower];node${a}[power=pole];);out tags geom;`;
+    `node${a}[man_made~"tower|mast|chimney|crane"];way${a}[power=line];node${a}[power=tower];node${a}[power=pole];);out tags geom(${box});`;
+}
+
+/** Overpass sometimes answers 200 with a time-out or memory remark and few/no elements. */
+export function overpassProblem(json: { remark?: string; elements?: unknown[] }): string | null {
+  const rem = json.remark ?? '';
+  if (/timed out|out of memory|runtime error/i.test(rem) && !(json.elements?.length)) return rem.replace(/\s+/g, ' ').slice(0, 120);
+  if (/timed out|out of memory/i.test(rem)) return rem.replace(/\s+/g, ' ').slice(0, 120);
+  return null;
 }
 
 export interface OsmGeomPoint { lat: number; lon: number }
@@ -41,8 +65,8 @@ export function parseOverpass(json: { elements: OsmElement[] }, frame: LocalFram
     const tags = e.tags ?? {};
     let pts: OsmGeomPoint[] = [];
     if (e.type === 'node' && e.lat != null && e.lon != null) pts = [{ lat: e.lat, lon: e.lon }];
-    else if (e.type === 'way') pts = e.geometry ?? [];
-    else if (e.type === 'relation') pts = (e.members ?? []).filter((m) => m.role === 'outer').flatMap((m) => m.geometry ?? []);
+    else if (e.type === 'way') pts = (e.geometry ?? []).filter((q) => q && q.lat != null);
+    else if (e.type === 'relation') pts = (e.members ?? []).filter((m) => m.role === 'outer').flatMap((m) => (m.geometry ?? []).filter((q) => q && q.lat != null));
     if (!pts.length) continue;
     const poly = pts.map((p) => frame.toXY(p));
     const closed = poly.length > 3 && Math.hypot(poly[0].x - poly[poly.length - 1].x, poly[0].y - poly[poly.length - 1].y) < 0.5;

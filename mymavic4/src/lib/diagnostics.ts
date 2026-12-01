@@ -2,8 +2,8 @@
 import { http, httpBytes, isTauri } from './platform';
 import { settings } from './state.svelte';
 import { BASEMAPS, LABEL_TILES, dgtMapUrl } from './basemaps';
-import { esriGeocodeUrl, maptilerGeocodeUrl, nominatimUrl, forecastUrl } from './engine';
-import { elevations } from './services';
+import { esriGeocodeUrl, maptilerGeocodeUrl, nominatimUrl, forecastUrl, OVERPASS_MIRRORS, overpassQuery } from './engine';
+import { elevations, overpassOnce } from './services';
 import { dgtLoginTest } from './lidar';
 
 export interface Check { name: string; ok: boolean | null; detail: string }
@@ -54,8 +54,11 @@ export async function runChecks(onUpdate: (list: Check[]) => void): Promise<Chec
   push({ name: 'Place search — OpenStreetMap', ok: (no.v ?? 0) > 0, detail: no.e ?? `${no.v} result(s) · ${no.ms} ms` });
 
   // Data.
-  const ov = await timed(async () => { const res = await http('https://overpass-api.de/api/interpreter', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'data=' + encodeURIComponent('[out:json][timeout:10];node(1);out;'), timeoutMs: 20000 }); if (!res.ok) throw new Error(`HTTP ${res.status}`); return res.status; });
-  push({ name: 'Buildings (OpenStreetMap Overpass)', ok: !!ov.v, detail: ov.e ?? `OK · ${ov.ms} ms` });
+  // Each building server with a real query (central Lisbon, 150 m) — they are tried together when planning.
+  const q = overpassQuery({ lat: 38.7107, lon: -9.1366 }, 150);
+  const ovs = await Promise.all(OVERPASS_MIRRORS.map((u) => timed(() => overpassOnce(u, q, undefined, 60000))));
+  ovs.forEach((o, i) => push({ name: `Buildings — ${new URL(OVERPASS_MIRRORS[i]).host}`, ok: !o.e, detail: o.e ?? `${o.v!.elements.length} map features · ${(o.ms / 1000).toFixed(1)} s` }));
+  if (ovs.every((o) => o.e)) push({ name: 'Buildings (summary)', ok: false, detail: 'All OpenStreetMap building servers failed right now. Planning still works with a drawn outline and LiDAR.' });
   const el = await timed(() => elevations([LISBON]));
   push({ name: 'Terrain heights', ok: !!el.v && Number.isFinite(el.v.values[0]), detail: el.e ?? `${el.v!.values[0]?.toFixed(1)} m from ${el.v!.source} · ${el.ms} ms` });
   const fc = await timed(async () => { const res = await http(forecastUrl(LISBON.lat, LISBON.lon)); if (!res.ok) throw new Error(`HTTP ${res.status}`); return res.status; });

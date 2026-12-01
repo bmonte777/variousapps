@@ -3,7 +3,7 @@
   import { current, touch, settings, saveSettings, type ProjectKind } from '../lib/state.svelte';
   import { session, busy } from '../lib/session.svelte';
   import { searchPlaces } from '../lib/services';
-  import { loadArea, candidatesAt, subjectFromFeature, refreshGrounds, makePlan, outlineSides, lidarFor, applySubjectLidar, polyCentroidLL } from '../lib/planner';
+  import { loadAreaSafe, candidatesAt, subjectFromFeature, refreshGrounds, makePlan, outlineSides, lidarFor, applySubjectLidar, polyCentroidLL } from '../lib/planner';
   import { lidarReady } from '../lib/lidar';
   import { fmtDuration, missionTiming, DEFAULT_AREA, DEFAULT_CORRIDOR, type Place, type OsmFeature, type LatLon, type Warning } from '../lib/engine';
   import { missionColor } from '../lib/colors';
@@ -40,9 +40,15 @@
     session.plan = null; session.obstacles = null; session.extra = [];
     results = [];
     touch(p);
-    const feats = await busy('Loading buildings around it from OpenStreetMap…', () => loadArea(p, true));
-    if (!feats) return;
+    const r = await busy('Loading buildings around it from OpenStreetMap…', () => loadAreaSafe(p, true));
+    if (!r) return;
+    const feats = r.feats;
     session.features = feats;
+    if (r.error) {
+      session.mode = kind === 'subject' ? 'draw' : 'shape'; session.draft = [];
+      session.info = `The free OpenStreetMap building servers did not answer this time, so building outlines are missing. You can carry on: ${kind === 'subject' ? "draw the subject's outline on the map" : 'draw the ' + (kind === 'area' ? 'area' : 'line')}${lidarReady().ok ? ' — LiDAR will find the obstacles when you plan' : ''}. Press Find again to retry. (${r.error.replace(/^Could not load buildings from OpenStreetMap — /, '')})`;
+      return;
+    }
     if (kind !== 'subject') {
       session.mode = 'shape'; session.draft = [];
       session.info = '';

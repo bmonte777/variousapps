@@ -5,7 +5,7 @@
 export const isTauri = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
 export const platformName = isTauri ? 'Windows' : 'Browser';
 
-export interface HttpOptions { method?: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE'; headers?: Record<string, string>; body?: string; timeoutMs?: number }
+export interface HttpOptions { method?: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE'; headers?: Record<string, string>; body?: string; timeoutMs?: number; signal?: AbortSignal }
 export interface HttpResult { status: number; ok: boolean; text: string; json<T = unknown>(): T }
 
 async function fetcher(): Promise<typeof fetch> {
@@ -18,6 +18,7 @@ export async function http(url: string, opts: HttpOptions = {}): Promise<HttpRes
   if (isTauri) headers.Origin = ''; // send no Origin header (some APIs refuse a foreign one)
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), opts.timeoutMs ?? 45000);
+  if (opts.signal) { if (opts.signal.aborted) ctl.abort(); else opts.signal.addEventListener('abort', () => ctl.abort(), { once: true }); }
   try {
     const res = await f(url, { method: opts.method ?? 'GET', headers, body: opts.body, signal: ctl.signal, cache: 'no-store' });
     const text = await res.text();

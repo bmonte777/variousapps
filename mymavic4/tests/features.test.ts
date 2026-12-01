@@ -189,3 +189,16 @@ describe('summary', () => {
     void dist;
   });
 });
+
+describe('Overpass query and answers', () => {
+  it('clips geometry to a box and survives clipped (null) points and time-out remarks', async () => {
+    const { overpassQuery, parseOverpass, overpassProblem, LocalFrame } = await import('../src/lib/engine');
+    const q = overpassQuery({ lat: 38.69, lon: -9.177 }, 280);
+    expect(q).toMatch(/out tags geom\(38\.68\d+,-9\.18\d+,38\.69\d+,-9\.17\d+\);$/);
+    const fr = new LocalFrame({ lat: 38.69, lon: -9.177 });
+    const feats = parseOverpass({ elements: [{ type: 'way', id: 1, tags: { building: 'yes' }, geometry: [{ lat: 38.69, lon: -9.177 }, null as never, { lat: 38.6901, lon: -9.1769 }, { lat: 38.6902, lon: -9.177 }] }] }, fr);
+    expect(feats[0].poly.length).toBe(3);
+    expect(overpassProblem({ remark: 'runtime error: Query timed out in "query" at line 1 after 51 seconds.', elements: [] })).toMatch(/timed out/);
+    expect(overpassProblem({ elements: [{}] })).toBeNull();
+  });
+});

@@ -1,7 +1,7 @@
 /** Network services: place search, OpenStreetMap, terrain heights, forecast. */
 import {
   parseCoords, maptilerGeocodeUrl, parseMaptilerGeocode, nominatimUrl, parseNominatim, esriGeocodeUrl, parseEsriGeocode, type Place,
-  OVERPASS_URL, overpassQuery, parseOverpass, LocalFrame, type OsmFeature, type LatLon,
+  OVERPASS_MIRRORS, overpassQuery, overpassProblem, parseOverpass, LocalFrame, type OsmFeature, type LatLon,
   tileFor, maptilerTerrainUrl, elevationFromPixels, openMeteoElevationUrl, parseOpenMeteoElevation,
   forecastUrl, parseHours, summarise, type DaySummary, type OpenMeteo, type HourRow,
 } from './engine';
@@ -45,22 +45,55 @@ export async function searchPlaces(q: string, near?: LatLon): Promise<Place[]> {
   return [];
 }
 
-const OVERPASS_MIRRORS = [OVERPASS_URL, 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
+const host = (u: string) => new URL(u).host;
 
-/** Buildings, towers, trees and lines around a point. Tries three Overpass servers in turn. */
-export async function fetchOsm(at: LatLon, frame: LocalFrame, radius = 250): Promise<OsmFeature[]> {
-  const body = 'data=' + encodeURIComponent(overpassQuery(at, radius));
-  let last = '';
-  for (const url of OVERPASS_MIRRORS) {
-    try {
-      const r = await http(url, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'MyMavic4' }, body, timeoutMs: 45000 });
-      if (r.ok) return parseOverpass(r.json(), frame);
-      last = `${new URL(url).host} answered ${r.status}`;
-    } catch (e) {
-      last = `${new URL(url).host}: ${(e as Error).message || 'no answer'}`;
-    }
+/** One Overpass request; throws with a short reason. */
+export async function overpassOnce(url: string, query: string, signal?: AbortSignal, timeoutMs = 70000): Promise<{ elements: unknown[] }> {
+  let r;
+  try {
+    r = await http(url, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'MyMavic4/1.0 (personal drone mission planner)' }, body: 'data=' + encodeURIComponent(query), timeoutMs, signal });
+  } catch (e) {
+    const m = (e as Error).message || 'no answer';
+    throw new Error(signal?.aborted ? 'stopped' : /cancel|abort/i.test(m) ? `no answer within ${Math.round(timeoutMs / 1000)} s` : m);
   }
-  throw new Error(`Could not load the map data (${last}). Check the internet connection and try again.`);
+  if (r.status === 429) throw new Error('busy (too many requests right now)');
+  if (r.status === 504 || r.status === 503) throw new Error(`overloaded (HTTP ${r.status})`);
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  let j: { elements?: unknown[]; remark?: string };
+  try { j = r.json(); } catch { throw new Error('answered with something that is not map data'); }
+  const prob = overpassProblem(j);
+  if (prob) throw new Error(prob);
+  return { elements: j.elements ?? [] };
+}
+
+/**
+ * Buildings, towers, trees and lines around a point. Asks the public Overpass servers together
+ * (a second apart) and takes the first good answer; if all fail, tries once more with a smaller
+ * circle. The error lists what each server said.
+ */
+export async function fetchOsm(at: LatLon, frame: LocalFrame, radius = 250): Promise<OsmFeature[]> {
+  const problems: string[] = [];
+  for (const rad of [radius, Math.round(radius * 0.65)]) {
+    const query = overpassQuery(at, rad);
+    const ctl = new AbortController();
+    const attempts = OVERPASS_MIRRORS.map(async (url, i) => {
+      if (i) await new Promise((res) => setTimeout(res, i * 1000));
+      if (ctl.signal.aborted) throw new Error('stopped');
+      try {
+        return await overpassOnce(url, query, ctl.signal);
+      } catch (e) {
+        const m = (e as Error).message;
+        if (m !== 'stopped') problems.push(`${host(url)}: ${m}`);
+        throw e;
+      }
+    });
+    try {
+      const j = await Promise.any(attempts);
+      ctl.abort();
+      return parseOverpass(j as Parameters<typeof parseOverpass>[0], frame);
+    } catch { /* all failed: next radius */ }
+  }
+  throw new Error(`Could not load buildings from OpenStreetMap — ${[...new Set(problems)].join(' · ')}`);
 }
 
 // ---------- Terrain ----------
