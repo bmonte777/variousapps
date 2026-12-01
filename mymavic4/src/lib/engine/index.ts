@@ -20,3 +20,4 @@ export * from './patterns2';
 export * from './photos';
 export * from './summary';
 export * from './areaplan';
+export * from './lidar';

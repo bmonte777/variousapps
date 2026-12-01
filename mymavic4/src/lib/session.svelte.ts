@@ -18,7 +18,9 @@ export const session = $state<{
   hours: HourRow[] | null;
   /** Resume and re-fly files made after planning (also offered on the Controller page). */
   extra: Mission[];
-}>({ features: null, obstacles: null, plan: null, planFor: null, mode: 'browse', draft: [], busy: '', error: '', info: '', visible: {}, forecast: null, hours: null, extra: [] });
+  /** Bumped to make the map fly to the current place again. */
+  flyNonce: number;
+}>({ features: null, obstacles: null, plan: null, planFor: null, mode: 'browse', draft: [], busy: '', error: '', info: '', visible: {}, forecast: null, hours: null, extra: [], flyNonce: 0 });
 
 export async function busy<T>(label: string, fn: () => Promise<T>): Promise<T | undefined> {
   session.busy = label;

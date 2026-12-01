@@ -13,8 +13,11 @@ Personal subject-to-mission planner for the **DJI Mavic 4 Pro** (RC Pro 2, DJI F
 | 3 | Controller upload from Windows — USB debugging (bundled adb) or Windows file transfer (MTP) | ✅ built, to be tried on the real RC Pro 2 |
 | 4 | Light & weather: sun times, 14-day verdicts, hour-by-hour wind strip | ✅ |
 | 5 | Façade scan, area grid / crosshatch / oblique, corridor, extra video shots, terrain following, cold/wind battery splitting, resume-from-point, post-flight photo gap check | ✅ |
-| 6 | Android tablet build | next |
-| 7 | 3D preview and photo-coverage map | later |
+| 6 | Maps: Esri / DGT OrtoSat 2023 / MapTiler / OSM switcher, search via Esri + OSM + MapTiler, “Test connections” | ✅ |
+| 7 | **LiDAR heights** from DGT's 2024 national survey (signed-in download, disk cache): measured buildings, unmapped trees/poles, subject walls/top/towers, 5 m ground grid | ✅ built, to be tried with a DGT account |
+| 8 | **3D view** (Google photorealistic 3D via Maps JavaScript): flight paths in the air, orbit, drone's-eye view per waypoint | ✅ built, needs a Google key |
+| 9 | Android tablet build | next |
+| 10 | Photo-coverage map | later |
 | — | UI design | last (chosen with a design skill) |
 
 ## The engine
@@ -37,11 +40,12 @@ No UI and no platform code — it runs in the app and in Node tests.
 | `terrain.ts` | Terrain grid around the flights; warns (with a raise fix) where a point gets too close to the ground. |
 | `split.ts` | Battery budget shortened for cold and wind; splits long missions between ring/pass groups; resume-from-point copies. |
 | `photos.ts` | Reads DJI photo metadata, matches photos to planned points, builds a re-fly mission for the gaps. |
+| `lidar.ts` | PT-TM06 (EPSG:3763) projection, DGT MDS/MDT tiles as one surface, measured obstacle heights, unmapped trees/poles/cranes as new obstacles, subject wall/top/tall-part measurement, ground grid. |
 | `summary.ts` | Plain-text summary written into every pack. |
 | `export.ts` | Mission pack: KMZs, Google Earth KML with camera notes, GPX (take-off + ground-photo loop) for CoMaps, plan JSON. |
 
 ### Checks
 
-`npm test` — 55 tests, including a byte-for-byte match of the Alter do Chão splat mission against the hand-planned reference file, structural KMZ validation, the auto-planner on the real castle footprint (ring sizes, headings, height offset, no clearance dangers, splitting, presets), the full upload sequence on a simulated controller, and the input parsers.
+`npm test` — 61 tests, including a byte-for-byte match of the Alter do Chão splat mission against the hand-planned reference file, structural KMZ validation, the auto-planner on the real castle footprint (ring sizes, headings, height offset, no clearance dangers, splitting, presets), the full upload sequence on a simulated controller, and the input parsers.
 
 `npm run plan -- tests/fixtures/alter-project.json out` — plans a project file end to end and writes the pack.

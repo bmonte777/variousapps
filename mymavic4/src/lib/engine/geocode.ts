@@ -53,3 +53,13 @@ export function parseMaptilerGeocode(j: { features?: { place_name?: string; text
 export const nominatimUrl = (q: string) => `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=8&q=${encodeURIComponent(q)}`;
 export const parseNominatim = (j: { display_name: string; lat: string; lon: string; type?: string }[]): Place[] =>
   j.map((r) => ({ name: r.display_name, lat: +r.lat, lon: +r.lon, kind: r.type }));
+
+/** Esri World Geocoder (no key needed for plain searches); good at landmarks and monuments. */
+export const esriGeocodeUrl = (q: string, near?: LatLon) =>
+  `https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates?f=json&maxLocations=8&outFields=Type,Place_addr&singleLine=${encodeURIComponent(q)}${near ? `&location=${near.lon},${near.lat}` : ''}`;
+export function parseEsriGeocode(j: { candidates?: { address?: string; location?: { x: number; y: number }; score?: number; attributes?: { Type?: string; Place_addr?: string } }[] }): Place[] {
+  return (j.candidates ?? []).filter((c) => c.location && (c.score ?? 100) >= 70).map((c) => ({
+    name: [c.address, c.attributes?.Place_addr].filter((x, i, a) => x && a.indexOf(x) === i).join(' — '),
+    lat: c.location!.y, lon: c.location!.x, kind: c.attributes?.Type,
+  }));
+}

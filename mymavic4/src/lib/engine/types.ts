@@ -51,6 +51,8 @@ export interface Obstacle {
   height: number;
   /** True when the height came from a rule of thumb, not from data or the user. */
   estimated: boolean;
+  /** Height measured from the DGT LiDAR survey. */
+  lidar?: boolean;
   /** Extra lateral radius (trees: canopy). */
   radius?: number;
 }

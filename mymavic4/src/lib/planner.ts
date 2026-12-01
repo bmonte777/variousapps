@@ -1,10 +1,13 @@
 /** Project → engine inputs → Plan. Keeps the fetched map data per project in memory. */
 import {
   LocalFrame, autoPlan, planArea, planCorridor, centroid, inside, toObstacles, tallPartsInside, subjectCandidates, lightDay, sunBehindCameraBearing, TerrainGrid,
-  type OsmFeature, type Obstacle, type Plan, type Subject, type LatLon, type XY,
+  measureObstacles, extraObstacles, measureSubject, lidarTerrain, radiusFrom,
+  type OsmFeature, type Obstacle, type Plan, type Subject, type LatLon, type XY, type LidarModel, type Warning,
 } from './engine';
 import { elevations, fetchOsm } from './services';
 import { settings, touch, type Project } from './state.svelte';
+import { session } from './session.svelte';
+import { lidarAround, lidarReady } from './lidar';
 
 const osmCache = new Map<string, OsmFeature[]>();
 const groundCache = new Map<string, number>();
@@ -92,6 +95,57 @@ export async function terrainAround(p: Project, pts: XY[], margin: number): Prom
   } catch { return null; }
 }
 
+// ---------------------------------------------------------------- LiDAR
+
+const lidarCache = new Map<string, LidarModel | null>();
+
+/** LiDAR model around a point for this project (cached). Null when unavailable; errors become a note. */
+export async function lidarFor(p: Project, centreLL: LatLon, radius: number): Promise<{ model: LidarModel | null; note: string }> {
+  const ready = lidarReady();
+  if (!ready.ok) return { model: null, note: '' };
+  const key = `${p.origin!.lat.toFixed(5)},${p.origin!.lon.toFixed(5)}|${centreLL.lat.toFixed(4)},${centreLL.lon.toFixed(4)}|${Math.ceil(radius / 100)}|${settings.lidarRes}`;
+  if (lidarCache.has(key)) return { model: lidarCache.get(key)!, note: '' };
+  const before = session.busy;
+  try {
+    const m = await lidarAround(centreLL, radius, p.origin!, (msg) => (session.busy = msg));
+    lidarCache.set(key, m);
+    return { model: m, note: m ? '' : 'No LiDAR tiles here (the DGT survey covers mainland Portugal).' };
+  } catch (e) {
+    return { model: null, note: `LiDAR not used: ${(e as Error).message ?? e}` };
+  } finally {
+    session.busy = before;
+  }
+}
+
+/** Measure the subject from LiDAR and write the heights into the project (visible and editable). */
+export function applySubjectLidar(p: Project, model: LidarModel): string | null {
+  if (!p.subject) return null;
+  const fr = frameOf(p);
+  const m = measureSubject(model, p.subject.polyLL.map((q) => fr.toXY(q)));
+  if (!m) return null;
+  p.subject.ground = m.ground;
+  p.subject.wallHeight = Math.round(m.wallHeight * 2) / 2;
+  p.subject.topHeight = Math.round(m.topHeight * 2) / 2;
+  p.subject.tallParts = m.tallParts.map((t, i) => ({ name: `Tall part ${i + 1} (LiDAR)`, polyLL: t.poly.map((q) => fr.toLL(q)), height: Math.round(t.height * 2) / 2 }));
+  p.subject.lidar = true;
+  if (p.takeoff) {
+    const g = model.ground(fr.toXY(p.takeoff.pos));
+    if (Number.isFinite(g)) p.takeoff.ground = Math.round(g * 10) / 10;
+  }
+  touch(p);
+  return `walls ${p.subject.wallHeight} m, top ${p.subject.topHeight} m${m.tallParts.length ? `, ${m.tallParts.length} tall part(s)` : ''}, ground ${m.ground} m`;
+}
+
+/** Real heights for mapped obstacles plus everything unmapped (trees, poles, cranes). */
+function lidarObstacles(p: Project, model: LidarModel, base: Obstacle[], centre: XY, radius: number, exclude: XY[][]): { obstacles: Obstacle[]; measured: number; added: number } {
+  const keep = (o: Obstacle) => o.kind === 'user' || p.overrides[o.id]?.height != null;
+  const { obstacles, measured } = measureObstacles(model, base, keep);
+  const extra = extraObstacles(model, centre, Math.min(radius, 400), [...obstacles.map((o) => o.poly), ...exclude])
+    .filter((o) => !p.overrides[o.id]?.removed)
+    .map((o) => (p.overrides[o.id]?.height != null ? { ...o, height: p.overrides[o.id].height! } : o));
+  return { obstacles: [...obstacles, ...extra], measured, added: extra.length };
+}
+
 function conditions(p: Project) {
   return { tempC: p.tempC ?? null, windKmh: p.windKmh ?? null };
 }
@@ -106,20 +160,48 @@ export async function makePlan(p: Project): Promise<{ plan: Plan; obstacles: Obs
     if (kind === 'corridor' && shape.length < 2) throw new Error('Draw the corridor line first (at least two points).');
     if (p.takeoff.ground == null) await refreshGrounds(p);
     const feats = await loadArea(p);
-    const ground = (await elevations([fr.toLL(centroid(shape))])).values[0];
-    const obstacles = toObstacles(feats, ground);
-    const terrain = await terrainAround(p, [...shape, fr.toXY(p.takeoff.pos)], 150);
+    const c = centroid(shape);
+    const reach = Math.max(...shape.map((q) => Math.hypot(q.x - c.x, q.y - c.y)), Math.hypot(fr.toXY(p.takeoff.pos).x - c.x, fr.toXY(p.takeoff.pos).y - c.y)) + 120;
+    const lid = settings.lidarAuto ? await lidarFor(p, fr.toLL(c), Math.min(reach, 900)) : { model: null, note: '' };
+    let ground = (await elevations([fr.toLL(c)])).values[0];
+    let obstacles = toObstacles(feats, ground);
+    let terrain: TerrainGrid | null = null;
+    const notes: Warning[] = [];
+    if (lid.model) {
+      const g = lid.model.ground(c); if (Number.isFinite(g)) ground = g;
+      const tg = lid.model.ground(fr.toXY(p.takeoff.pos)); if (Number.isFinite(tg)) p.takeoff.ground = Math.round(tg * 10) / 10;
+      const r = lidarObstacles(p, lid.model, obstacles, c, Math.min(reach, 900), []);
+      obstacles = r.obstacles;
+      terrain = lidarTerrain(lid.model, [...shape, fr.toXY(p.takeoff.pos)], 150);
+      notes.push({ level: 'info', message: `LiDAR (DGT): ${r.measured} mapped buildings measured, ${r.added} trees or unmapped structures added; ground from the 2024 survey.` });
+    } else if (lid.note) notes.push({ level: 'caution', message: lid.note });
+    terrain ??= await terrainAround(p, [...shape, fr.toXY(p.takeoff.pos)], 150);
     const inp = {
       origin: p.origin, name: p.title, shape, ground, takeoff: { pos: fr.toXY(p.takeoff.pos), ground: p.takeoff.ground!, name: p.takeoff.name },
       obstacles, terrain, sunny: p.sunny, options: { ...settings.defaults, ...p.options, ...conditions(p), cinematic: undefined } as never,
     };
     const plan = kind === 'area' ? planArea(inp, p.area ?? {}) : planCorridor(inp, p.corridor ?? {});
+    plan.warnings.unshift(...notes);
     return { plan, obstacles };
   }
   if (!p.subject) throw new Error('Choose the subject first.');
   if (p.subject.ground == null || p.takeoff.ground == null) await refreshGrounds(p);
   const feats = await loadArea(p);
-  const obstacles = await buildObstacles(p, feats);
+  let obstacles = await buildObstacles(p, feats);
+  const notes: Warning[] = [];
+  const spoly = p.subject.polyLL.map((q) => fr.toXY(q));
+  const sc = centroid(spoly);
+  const reach = Math.max(260, Math.hypot(fr.toXY(p.takeoff.pos).x - sc.x, fr.toXY(p.takeoff.pos).y - sc.y) + 80, radiusFrom(sc, spoly) * 3 + 120);
+  const lid = settings.lidarAuto ? await lidarFor(p, fr.toLL(sc), Math.min(reach, 700)) : { model: null, note: '' };
+  let lidTerrain: TerrainGrid | null = null;
+  if (lid.model) {
+    const first = !p.subject.lidar ? applySubjectLidar(p, lid.model) : null;
+    const tg = lid.model.ground(fr.toXY(p.takeoff.pos)); if (Number.isFinite(tg)) p.takeoff.ground = Math.round(tg * 10) / 10;
+    const r = lidarObstacles(p, lid.model, obstacles.map((o) => (o.kind === 'user' ? { ...o, ground: p.subject!.ground ?? o.ground } : o)), sc, Math.min(reach, 700), [spoly]);
+    obstacles = r.obstacles;
+    lidTerrain = lidarTerrain(lid.model, [...spoly, fr.toXY(p.takeoff.pos)], 200);
+    notes.push({ level: 'info', message: `LiDAR (DGT): ${r.measured} mapped buildings measured, ${r.added} trees or unmapped structures added${first ? `; subject measured — ${first}` : ''}.` });
+  } else if (lid.note) notes.push({ level: 'caution', message: lid.note });
   const sg = p.subject.ground!;
   const subject: Subject = {
     name: p.subject.name, poly: p.subject.polyLL.map((q) => fr.toXY(q)), ground: sg, wallHeight: p.subject.wallHeight, topHeight: p.subject.topHeight,
@@ -127,13 +209,14 @@ export async function makePlan(p: Project): Promise<{ plan: Plan; obstacles: Obs
     tallParts: p.subject.tallParts.map((t, i) => ({ id: `tp${i}`, name: t.name, kind: 'tower', poly: t.polyLL.map((q) => fr.toXY(q)), ground: sg, height: t.height, estimated: false })),
   };
   const day = lightDay(new Date(`${p.date}T12:00:00`), p.origin.lat, p.origin.lon);
-  const terrain = await terrainAround(p, [...subject.poly, fr.toXY(p.takeoff.pos)], 200);
+  const terrain = lidTerrain ?? (await terrainAround(p, [...subject.poly, fr.toXY(p.takeoff.pos)], 200));
   const plan = autoPlan({
     origin: p.origin, subject, obstacles, terrain,
     takeoff: { pos: fr.toXY(p.takeoff.pos), ground: p.takeoff.ground!, name: p.takeoff.name },
     options: { ...settings.defaults, ...p.options, ...conditions(p), cinematic: { orbit: true, reveal: true, topDown: true, revealBearing: null, ...(p.options.cinematic ?? {}) } },
     sunBehindBearing: sunBehindCameraBearing(day), sunny: p.sunny,
   });
+  plan.warnings.unshift(...notes);
   return { plan, obstacles };
 }
 

@@ -6,9 +6,23 @@ export interface Settings {
   githubToken: string;
   gistId: string;
   theme: 'day' | 'night';
+  /** Flat map imagery on the Plan page. */
+  basemap: Basemap;
+  /** Place and road names over the imagery. */
+  labels: boolean;
+  /** Google Maps key (3D view). */
+  googleKey: string;
+  /** Free DGT account for the LiDAR survey (cdd.dgterritorio.gov.pt). Kept on this PC only. */
+  dgtUser: string;
+  dgtPassword: string;
+  lidarRes: '2m' | '50cm';
+  /** Use LiDAR automatically when planning (when the account is set). */
+  lidarAuto: boolean;
   presets: { name: string; options: ProjectOptions }[];
   defaults: Pick<PlanOptions, 'detail' | 'minClearance' | 'minLateral' | 'maxHeight' | 'rthHeight' | 'batteryMinutes' | 'mergeSplat' | 'minAgl'>;
 }
+
+export type Basemap = 'esri' | 'dgt' | 'maptiler' | 'osm';
 
 export interface ProjectSubject {
   name: string;
@@ -19,6 +33,8 @@ export interface ProjectSubject {
   topHeight: number;
   courtyard: { centre: LatLon; radius: number } | null;
   tallParts: { name: string; polyLL: LatLon[]; height: number }[];
+  /** Heights were measured from LiDAR (later edits by hand are kept). */
+  lidar?: boolean;
 }
 
 export type ProjectOptions = Omit<Partial<PlanOptions>, 'cinematic'> & { cinematic?: Partial<PlanOptions['cinematic']> };
@@ -60,6 +76,7 @@ const read = <T,>(k: string, d: T): T => { try { const v = localStorage.getItem(
 
 const DEFAULT_SETTINGS: Settings = {
   maptilerKey: '', githubToken: '', gistId: '', theme: 'day', presets: [],
+  basemap: 'esri', labels: true, googleKey: '', dgtUser: '', dgtPassword: '', lidarRes: '2m', lidarAuto: true,
   defaults: { detail: 'high' as DetailLevel, minClearance: 10, minLateral: 10, maxHeight: 120, rthHeight: 60, batteryMinutes: 26, mergeSplat: true, minAgl: 10 },
 };
 

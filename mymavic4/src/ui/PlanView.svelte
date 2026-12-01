@@ -3,7 +3,8 @@
   import { current, touch, settings, saveSettings, type ProjectKind } from '../lib/state.svelte';
   import { session, busy } from '../lib/session.svelte';
   import { searchPlaces } from '../lib/services';
-  import { loadArea, candidatesAt, subjectFromFeature, refreshGrounds, makePlan, outlineSides } from '../lib/planner';
+  import { loadArea, candidatesAt, subjectFromFeature, refreshGrounds, makePlan, outlineSides, lidarFor, applySubjectLidar, polyCentroidLL } from '../lib/planner';
+  import { lidarReady } from '../lib/lidar';
   import { fmtDuration, missionTiming, DEFAULT_AREA, DEFAULT_CORRIDOR, type Place, type OsmFeature, type LatLon, type Warning } from '../lib/engine';
   import { missionColor } from '../lib/colors';
 
@@ -34,6 +35,7 @@
     if (!p) return;
     p.query = query;
     p.origin = { lat: pl.lat, lon: pl.lon };
+    session.flyNonce++;
     if (kind === 'subject') p.subject = null; else p.shapeLL = [];
     session.plan = null; session.obstacles = null; session.extra = [];
     results = [];
@@ -86,6 +88,20 @@
       p.subject = { name: p.title, polyLL: [...session.draft], ground: null, wallHeight: 10, topHeight: 15, courtyard: null, tallParts: [] };
     }
     session.draft = []; session.mode = 'browse'; session.info = ''; session.plan = null; touch(p);
+  }
+
+  let lidarMsg = $state('');
+  async function measureLidar() {
+    if (!p?.subject || !p.origin) return;
+    lidarMsg = '';
+    const c = polyCentroidLL(p, p.subject.polyLL);
+    const r = await busy('Reading LiDAR heights from DGT…', async () => {
+      const { model, note } = await lidarFor(p, c, 300);
+      if (!model) throw new Error(note || 'No LiDAR here.');
+      return applySubjectLidar(p, model);
+    });
+    if (r) { lidarMsg = `Measured from LiDAR: ${r}.`; session.plan = null; }
+    else if (r === null) lidarMsg = 'LiDAR has no data inside this outline.';
   }
 
   async function refresh() {
@@ -241,6 +257,12 @@
             <button class="x" onclick={() => { p.subject!.tallParts.splice(i, 1); touch(p); }}>✕</button></div>
         {/each}
         <div class="row wrap">
+          <button disabled={!lidarReady().ok || !!session.busy} title={lidarReady().why} onclick={measureLidar}>Measure with LiDAR</button>
+          {#if p.subject.lidar}<span class="muted small">heights from LiDAR</span>{/if}
+          {#if !lidarReady().ok}<button class="link small" onclick={() => goto('settings')}>{lidarReady().why}</button>{/if}
+        </div>
+        {#if lidarMsg}<div class="muted small">{lidarMsg}</div>{/if}
+        <div class="row wrap">
           <button class:on={session.mode === 'courtyard'} onclick={() => (session.mode = 'courtyard')}>{p.subject.courtyard ? 'Move courtyard' : 'Has a courtyard'}</button>
           {#if p.subject.courtyard}
             <label class="inline">radius <input class="num" type="number" min="3" bind:value={p.subject.courtyard.radius} onchange={() => touch(p)} /> m</label>
@@ -356,7 +378,7 @@
         <div class="muted small">Tallest things around (click one to correct it):</div>
         {#each tallest as o}<button class="list small" onclick={() => (selected = o.id)}>{o.name} · {Math.round(o.height)} m{o.estimated ? ' (estimate)' : ''}</button>{/each}
       {/if}
-      <div class="row"><button class="primary" onclick={() => goto('missions')}>Export</button><button onclick={() => goto('controller')}>Load onto controller</button></div>
+      <div class="row wrap"><button class="primary" onclick={() => goto('missions')}>Export</button><button onclick={() => goto('view3d')}>3D view</button><button onclick={() => goto('controller')}>Load onto controller</button></div>
     </section>
     {/if}
   </aside>
@@ -366,7 +388,7 @@
       subjectLL={kind === 'subject' ? p.subject?.polyLL ?? null : kind === 'area' ? p.shapeLL ?? null : null}
       lineLL={kind === 'corridor' ? p.shapeLL ?? null : null}
       draft={session.draft} takeoff={p.takeoff?.pos ?? null} courtyard={kind === 'subject' ? p.subject?.courtyard ?? null : null}
-      plan={session.planFor === p.id ? session.plan : null} visible={session.visible} {onpick} />
+      plan={session.planFor === p.id ? session.plan : null} visible={session.visible} {onpick} flyNonce={session.flyNonce} />
     {#if p.origin && hint[session.mode]}<div class="hint">{hint[session.mode]}</div>{/if}
     {#if sel}
       {@const o = sel}

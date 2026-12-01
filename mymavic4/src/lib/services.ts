@@ -1,6 +1,6 @@
 /** Network services: place search, OpenStreetMap, terrain heights, forecast. */
 import {
-  parseCoords, maptilerGeocodeUrl, parseMaptilerGeocode, nominatimUrl, parseNominatim, type Place,
+  parseCoords, maptilerGeocodeUrl, parseMaptilerGeocode, nominatimUrl, parseNominatim, esriGeocodeUrl, parseEsriGeocode, type Place,
   OVERPASS_URL, overpassQuery, parseOverpass, LocalFrame, type OsmFeature, type LatLon,
   tileFor, maptilerTerrainUrl, elevationFromPixels, openMeteoElevationUrl, parseOpenMeteoElevation,
   forecastUrl, parseHours, summarise, type DaySummary, type OpenMeteo, type HourRow,
@@ -8,17 +8,41 @@ import {
 import { http, httpBytes } from './platform';
 import { settings } from './state.svelte';
 
+/**
+ * Place search: coordinates and map links first (no internet needed), then MapTiler (with a key),
+ * Esri and OpenStreetMap in turn. If every service fails, the error says which and why.
+ */
 export async function searchPlaces(q: string, near?: LatLon): Promise<Place[]> {
   const c = parseCoords(q);
   if (c) return [{ name: `${c.lat.toFixed(6)}, ${c.lon.toFixed(6)}`, ...c, kind: 'coordinates' }];
+  const problems: string[] = [];
+  let anyAnswer = false;
+  const tryOne = async (name: string, run: () => Promise<Place[]>) => {
+    try { const r = await run(); anyAnswer = true; return r; } catch (e) { problems.push(`${name}: ${(e as Error).message || e}`); return []; }
+  };
   if (settings.maptilerKey) {
-    try {
-      const r = await http(maptilerGeocodeUrl(q, settings.maptilerKey, near));
-      if (r.ok) { const p = parseMaptilerGeocode(r.json()); if (p.length) return p; }
-    } catch { /* fall back */ }
+    const r = await tryOne('MapTiler', async () => {
+      const res = await http(maptilerGeocodeUrl(q, settings.maptilerKey, near));
+      if (res.status === 403 || res.status === 401) throw new Error(`key refused (HTTP ${res.status}) — if the key is limited to a website, make one without that limit for this app`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return parseMaptilerGeocode(res.json());
+    });
+    if (r.length) return r;
   }
-  const r = await http(nominatimUrl(q), { headers: { 'User-Agent': 'MyMavic4 (personal drone planner)' } });
-  return r.ok ? parseNominatim(r.json()) : [];
+  const esri = await tryOne('Esri', async () => {
+    const res = await http(esriGeocodeUrl(q, near));
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return parseEsriGeocode(res.json());
+  });
+  if (esri.length) return esri;
+  const osm = await tryOne('OpenStreetMap', async () => {
+    const res = await http(nominatimUrl(q), { headers: { 'User-Agent': 'MyMavic4/1.0 (personal drone mission planner)', 'Accept-Language': 'pt-PT,en' } });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return parseNominatim(res.json());
+  });
+  if (osm.length) return osm;
+  if (!anyAnswer) throw new Error(`Place search could not reach any service. ${problems.join(' · ')}`);
+  return [];
 }
 
 const OVERPASS_MIRRORS = [OVERPASS_URL, 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
