@@ -14,6 +14,8 @@ export interface PhotoInfo {
   pitch: number | null;
   yaw: number | null;
   time?: string;
+  /** 35 mm-equivalent focal length (tells which lens took it). */
+  focal35?: number | null;
 }
 
 /** Read DJI fields from an exifr result (`exifr.parse(file, { xmp: true, gps: true })`). */
@@ -28,6 +30,7 @@ export function photoFromExif(name: string, x: Record<string, unknown>): PhotoIn
     pitch: num(x.GimbalPitchDegree),
     yaw: num(x.GimbalYawDegree ?? x.FlightYawDegree),
     time: (x.DateTimeOriginal as Date | undefined)?.toISOString?.(),
+    focal35: num(x.FocalLengthIn35mmFormat ?? x.FocalLengthIn35mmFilm) ?? undefined,
   };
 }
 

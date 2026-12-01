@@ -20,7 +20,10 @@ export const session = $state<{
   extra: Mission[];
   /** Bumped to make the map fly to the current place again. */
   flyNonce: number;
-}>({ features: null, obstacles: null, plan: null, planFor: null, mode: 'browse', draft: [], busy: '', error: '', info: '', visible: {}, forecast: null, hours: null, extra: [], flyNonce: 0 });
+  /** Last splat coverage check. */
+  coverage: import('./planner').CoverageState | null;
+  showCoverage: boolean;
+}>({ features: null, obstacles: null, plan: null, planFor: null, mode: 'browse', draft: [], busy: '', error: '', info: '', visible: {}, forecast: null, hours: null, extra: [], flyNonce: 0, coverage: null, showCoverage: true });
 
 export async function busy<T>(label: string, fn: () => Promise<T>): Promise<T | undefined> {
   session.busy = label;

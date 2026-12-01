@@ -4,6 +4,8 @@ import {
   measureObstacles, extraObstacles, measureSubject, lidarTerrain, radiusFrom, planPano, packMissions, clearanceWarnings, missionTiming,
   advise, exposureLine, sceneEv, sunAt, hotspotLimit, shadowLength, bestStart, flightVerdict, rowsBetween, camFor, CAMERA_MODES, MAVIC4PRO,
   type ShotKind, type LightJob,
+  sceneFromLidar, sceneFromBlocks, surfaceSamples, viewsFromMissions, CoverageTally, summariseCoverage, gapFill, distanceForGsd, modeFromFocal, splitMission,
+  type Scene, type CoverageResult, type View, type Mission, type PhotoInfo,
   type OsmFeature, type Obstacle, type Plan, type Subject, type LatLon, type XY, type LidarModel, type Warning,
 } from './engine';
 import { elevations, fetchOsm } from './services';
@@ -329,4 +331,67 @@ export function outlineSides(p: Project): { i: number; length: number; faces: st
     const brg = ((Math.atan2(nx, ny) * 180) / Math.PI + 360) % 360;
     return { i, length: L, faces: names[Math.round(brg / 45) % 8] };
   }).filter((s) => s.length >= 6).sort((x, y) => y.length - x.length);
+}
+
+// ---------------------------------------------------------------- splat coverage
+
+export interface CoverageState { result: CoverageResult; tally: CoverageTally; scene: Scene; planCreated: string; fromPhotos: boolean }
+
+/** Height model for the coverage check: LiDAR surface when available, else outline + heights + obstacles. */
+export async function coverageScene(p: Project, plan: Plan, obstacles: Obstacle[]): Promise<Scene> {
+  const fr = frameOf(p);
+  const sc = centroid(plan.subject.poly);
+  if (settings.lidarAuto) {
+    const { model } = await lidarFor(p, fr.toLL(sc), 300);
+    if (model) {
+      const s = sceneFromLidar(model, plan.subject.poly, 60);
+      if (s) return s;
+    }
+  }
+  return sceneFromBlocks(plan.subject, obstacles, 60, 1);
+}
+
+const tick = () => new Promise((r) => setTimeout(r, 0));
+
+/** Run the check on the planned photos (or on given views, e.g. the photos actually taken). */
+export async function runCoverage(p: Project, plan: Plan, obstacles: Obstacle[], extra: Mission[] = [], views?: View[], onProgress?: (msg: string) => void): Promise<CoverageState> {
+  const scene = await coverageScene(p, plan, obstacles);
+  const samples = surfaceSamples(scene, { maxSamples: 7000 });
+  const vs = views ?? viewsFromMissions([...plan.missions, ...extra], plan.takeoff.ground);
+  if (!vs.length) throw new Error('No photo points to check.');
+  const tally = new CoverageTally(scene, samples, { maxGsdMm: 40 });
+  for (let k = 0; k < vs.length; k++) {
+    tally.add(vs[k]);
+    if (k % 6 === 5) { onProgress?.(`Checking coverage: photo ${k + 1} of ${vs.length}…`); await tick(); }
+  }
+  return { result: summariseCoverage(tally, vs.length), tally, scene, planCreated: plan.createdAt, fromPhotos: !!views };
+}
+
+/** Views from the photos actually taken (position, height above take-off, gimbal, lens). */
+export function viewsFromPhotos(plan: Plan, photos: PhotoInfo[]): View[] {
+  const fr = new LocalFrame(plan.origin);
+  return photos.filter((ph) => ph.relAlt != null && ph.pitch != null && ph.yaw != null).map((ph) => {
+    const xy = fr.toXY(ph);
+    const mode = modeFromFocal(ph.focal35);
+    const c = camFor(mode);
+    return { x: xy.x, y: xy.y, z: plan.takeoff.ground + ph.relAlt!, head: ph.yaw!, pitch: ph.pitch!, hfov: c.hfov, vfov: c.vfov, widthPx: CAMERA_MODES[mode].widthPx };
+  });
+}
+
+/** Extra flight with the fewest viewpoints that fix the weak zones. */
+export function fillGaps(plan: Plan, obstacles: Obstacle[], st: CoverageState): { missions: Mission[]; warnings: Warning[] } | null {
+  const opt = plan.options;
+  const mode = CAMERA_MODES[opt.cameraMode]?.camera === 'wide' ? opt.cameraMode : 'wide25';
+  const distance = Math.max(15, Math.min(40, distanceForGsd(mode, opt.targetGsdMm ?? 12)));
+  let wps = gapFill(st.tally, st.result.zones, {
+    takeoff: plan.takeoff.pos, takeoffGround: plan.takeoff.ground, minClearance: opt.minClearance, minLateral: opt.minLateral,
+    maxHeight: opt.maxHeight, minAgl: opt.minAgl, mode, distance, maxPoints: Math.min(opt.maxWaypoints, 90),
+  });
+  if (!wps.length) return null;
+  if (wps.length === 1) wps = [wps[0], { ...wps[0], x: wps[0].x + 2, act: 'none' }];
+  const note = plan.missions.find((m) => m.kind === 'photo' && m.id !== 'T0')?.cameraNote ?? '';
+  const g: Mission = { id: 'G', name: `Gap fill — ${wps.length} extra viewpoints for weak spots`, kind: 'photo', speed: 3, finish: 'goHome', camera: CAMERA_MODES[mode].camera, cameraMode: mode, wps, cameraNote: note, fileName: `G_Gap-fill_${wps.length}wp.kmz` };
+  const missions = splitMission(g, opt.maxWaypoints, opt.batteryMinutes, { takeoff: plan.takeoff.pos, rthHeight: opt.rthHeight });
+  const warnings = clearanceWarnings(missions, obstacles, plan.takeoff, opt);
+  return { missions, warnings };
 }

@@ -25,8 +25,10 @@
     onpick?: (ll: LatLon, featureId: string | null) => void;
     /** Change this number to fly to `centre` again (e.g. after a new search for the same place). */
     flyNonce?: number;
+    /** Splat coverage points: [lon, lat, 'good' | 'thin' | 'none']. */
+    coverage?: [number, number, string][] | null;
   }
-  let { centre, origin, features = null, obstacles = null, subjectLL = null, lineLL = null, draft = null, takeoff = null, courtyard = null, plan = null, visible = {}, onpick, flyNonce = 0 }: Props = $props();
+  let { centre, origin, features = null, obstacles = null, subjectLL = null, lineLL = null, draft = null, takeoff = null, courtyard = null, plan = null, visible = {}, onpick, flyNonce = 0, coverage = null }: Props = $props();
   let baseError = $state('');
   let baseErrors = 0;
 
@@ -61,13 +63,14 @@
 
   function addLayers(m: MlMap) {
     const empty = fc([]);
-    for (const id of ['area', 'subject', 'line', 'draft', 'courtyard', 'takeoff', 'paths', 'wps']) m.addSource(id, { type: 'geojson', data: empty });
+    for (const id of ['cov', 'area', 'subject', 'line', 'draft', 'courtyard', 'takeoff', 'paths', 'wps']) m.addSource(id, { type: 'geojson', data: empty });
     const obsColor: maplibregl.ExpressionSpecification = ['case', ['get', 'lidar'], '#51cf66', ['get', 'estimated'], '#f59f00', '#4dabf7'];
     m.addLayer({ id: 'area-fill', type: 'fill', source: 'area', filter: ['==', '$type', 'Polygon'], paint: { 'fill-color': obsColor, 'fill-opacity': 0.18 } });
     m.addLayer({ id: 'area-line', type: 'line', source: 'area', filter: ['==', '$type', 'Polygon'], paint: { 'line-color': obsColor, 'line-width': 1 } });
     m.addLayer({ id: 'area-pts', type: 'circle', source: 'area', filter: ['==', '$type', 'Point'], paint: { 'circle-radius': 5, 'circle-color': obsColor, 'circle-opacity': 0.5, 'circle-stroke-color': obsColor, 'circle-stroke-width': 1 } });
     m.addLayer({ id: 'subject-fill', type: 'fill', source: 'subject', paint: { 'fill-color': '#ffd43b', 'fill-opacity': 0.25 } });
     m.addLayer({ id: 'subject-line', type: 'line', source: 'subject', paint: { 'line-color': '#ffd43b', 'line-width': 2.5 } });
+    m.addLayer({ id: 'cov', type: 'circle', source: 'cov', paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 15, 1.5, 19, 4], 'circle-color': ['match', ['get', 'c'], 'good', '#40c057', 'thin', '#fab005', '#fa5252'], 'circle-opacity': 0.9 } });
     m.addLayer({ id: 'line', type: 'line', source: 'line', paint: { 'line-color': '#ffd43b', 'line-width': 4, 'line-opacity': 0.8 } });
     m.addLayer({ id: 'draft-line', type: 'line', source: 'draft', paint: { 'line-color': '#ffffff', 'line-width': 2, 'line-dasharray': [2, 2] } });
     m.addLayer({ id: 'draft-pts', type: 'circle', source: 'draft', filter: ['==', '$type', 'Point'], paint: { 'circle-radius': 4, 'circle-color': '#fff' } });
@@ -146,6 +149,7 @@
       src('area').setData(fc(features.filter((f) => f.closed && f.poly.length >= 3).map((f) => ({ type: 'Feature', properties: { id: f.id, name: f.name || f.tags.building || f.tags.historic || 'feature', height: '?', estimated: true }, geometry: { type: 'Polygon', coordinates: [ring(f.poly.map((q) => fr.toLL(q)))] } }))));
     } else src('area').setData(fc([]));
     src('subject').setData(fc(subjectLL && subjectLL.length >= 3 ? [{ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [ring(subjectLL)] } }] : []));
+    src('cov').setData(fc((coverage ?? []).map(([lon, lat, c]) => ({ type: 'Feature' as const, properties: { c }, geometry: { type: 'Point' as const, coordinates: [lon, lat] } }))));
     src('line').setData(fc(lineLL && lineLL.length >= 2 ? [{ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: lineLL.map((p) => [p.lon, p.lat]) } }] : []));
     src('draft').setData(fc(draft && draft.length ? [
       { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: draft.map((p) => [p.lon, p.lat]) } },

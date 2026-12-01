@@ -1,6 +1,7 @@
 <script lang="ts">
   import exifr from 'exifr';
   import { current } from '../lib/state.svelte';
+  import { runCoverage, viewsFromPhotos, fillGaps } from '../lib/planner';
   import { session, busy } from '../lib/session.svelte';
   import { buildPack, fmtDuration, missionKmz, resumeMission, photoFromExif, matchPhotos, reflyMission, LocalFrame, laplacianVariance, softPhotos, missionStats, fmtMB, type Mission, type GapResult, type PhotoInfo } from '../lib/engine';
   import { saveFilesToFolder, pickPhotoHeads, jpegSharpness, isAndroid } from '../lib/platform';
@@ -25,6 +26,20 @@
   let photoCount = $state(0);
   let noGps = $state(0);
   let checkBlur = $state(true);
+  let lastPhotos = $state<PhotoInfo[]>([]);
+  const realCov = $derived(session.coverage?.fromPhotos && plan && session.coverage.planCreated === plan.createdAt ? session.coverage.result : null);
+  async function photoCoverage() {
+    if (!plan || !p || !session.obstacles || !lastPhotos.length) return;
+    const views = viewsFromPhotos(plan, lastPhotos.filter((x) => !soft.includes(x.name)));
+    const st = await busy('Checking what the photos really covered…', () => runCoverage(p, plan, session.obstacles!, [], views, (m) => (session.busy = m)));
+    if (st) { session.coverage = st; session.showCoverage = true; }
+  }
+  function photoGapFlight() {
+    if (!plan || !session.obstacles || !session.coverage) return;
+    const r = fillGaps(plan, session.obstacles, session.coverage);
+    if (!r) return;
+    for (const m of r.missions) addExtra({ ...m, id: m.id.replace(/^G/, 'Gr'), name: m.name.replace('Gap fill', 'Re-fly weak spots'), fileName: m.fileName.replace(/^G/, 'Gr') });
+  }
   let soft = $state<string[]>([]);
   const gapM = $derived(plan?.missions.find((m) => m.id === gapId) ?? null);
   const photoMissions = $derived(plan?.missions.filter((m) => m.kind === 'photo' && m.id !== 'T0') ?? []);
@@ -78,7 +93,7 @@
       return { infos, missing, total: heads.length, blurry };
     });
     if (!r) return;
-    photoCount = r.total; noGps = r.missing; soft = r.blurry;
+    photoCount = r.total; noGps = r.missing; soft = r.blurry; lastPhotos = r.infos;
     // Soft photos count as missing, so their points go into the re-fly mission.
     gap = matchPhotos(gapM, r.infos.filter((x) => !r.blurry.includes(x.name)), new LocalFrame(plan.origin));
   }
@@ -164,6 +179,15 @@
             {:else} Nothing missing.{/if}
             {#if gap.unmatchedPhotos.length}<div class="small">{gap.unmatchedPhotos.length} photos did not match a planned point (other missions, or taken by hand).</div>{/if}
           </div>
+        {/if}
+        {#if lastPhotos.length && (p?.kind ?? 'subject') === 'subject'}
+          <div class="row wrap"><button onclick={photoCoverage}>Coverage from these photos</button>
+            <span class="muted small">uses where each photo was really taken (all flights in the folder)</span></div>
+          {#if realCov}
+            <div class="small">Real coverage: <b>{Math.round(realCov.good * 100)} %</b> seen from 5+ angles, {Math.round(realCov.thin * 100)} % thin, {Math.round(realCov.none * 100)} % not seen ({realCov.views} photos). The map on the Plan page shows it.</div>
+            {#each realCov.zones.slice(0, 5) as z}<div class="small">· {z.label} — {z.worst === 'none' ? 'not seen' : 'thin'}</div>{/each}
+            {#if realCov.zones.length}<div><button class="small" onclick={photoGapFlight}>Make a re-fly for the weak spots</button></div>{/if}
+          {/if}
         {/if}
       </div>
     </div>

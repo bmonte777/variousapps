@@ -28,3 +28,4 @@ export * from './sharpness';
 export * from './kml';
 export * from './presets';
 export * from './processing';
+export * from './coverage';

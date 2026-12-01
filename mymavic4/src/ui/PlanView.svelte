@@ -3,7 +3,7 @@
   import { current, touch, settings, saveSettings, type ProjectKind } from '../lib/state.svelte';
   import { session, busy } from '../lib/session.svelte';
   import { searchPlaces } from '../lib/services';
-  import { loadAreaSafe, candidatesAt, subjectFromFeature, refreshGrounds, makePlan, outlineSides, lidarFor, applySubjectLidar, polyCentroidLL, suggestStart, sunAtStart, startDate } from '../lib/planner';
+  import { loadAreaSafe, candidatesAt, subjectFromFeature, refreshGrounds, makePlan, outlineSides, lidarFor, applySubjectLidar, polyCentroidLL, suggestStart, sunAtStart, startDate, runCoverage, fillGaps } from '../lib/planner';
   import { lidarReady } from '../lib/lidar';
   import { pickFile } from '../lib/platform';
   import {
@@ -148,6 +148,30 @@
     }
     session.draft = []; session.mode = 'browse'; session.info = ''; session.plan = null; touch(p);
   }
+
+  // ---------------- Splat coverage
+  async function checkCoverage() {
+    if (!p || !session.plan || !session.obstacles) return;
+    const plan0 = session.plan, obs = session.obstacles;
+    const st = await busy('Building the 3D model for the coverage check…', () => runCoverage(p, plan0, obs, session.extra, undefined, (m) => (session.busy = m)));
+    if (st) { session.coverage = st; session.showCoverage = true; }
+  }
+  async function addGapFlight() {
+    if (!p || !session.plan || !session.obstacles || !session.coverage) return;
+    const r = fillGaps(session.plan, session.obstacles, session.coverage);
+    if (!r) { session.info = 'No extra viewpoints with room to fly were found for the weak spots (they may be too enclosed). Consider lowering the clearance settings or adding a ring by hand.'; return; }
+    session.plan = { ...session.plan, missions: [...session.plan.missions.filter((m) => !/^G\d*$/.test(m.id)), ...r.missions], warnings: [...session.plan.warnings.filter((w) => !/^G\d*$/.test(w.mission ?? '')), ...r.warnings] };
+    for (const m of r.missions) session.visible[m.id] = true;
+    await checkCoverage();
+  }
+  const covPts = $derived.by(() => {
+    const st = session.coverage;
+    if (!st || !session.showCoverage || !p?.origin || !session.plan || st.planCreated !== session.plan.createdAt) return null;
+    const fr = new LocalFrame(session.plan.origin);
+    return st.result.samples.map((smp, i) => { const ll = fr.toLL(smp); return [ll.lon, ll.lat, st.result.cls[i]] as [number, number, string]; });
+  });
+  const covRes = $derived(session.coverage && session.plan && session.coverage.planCreated === session.plan.createdAt ? session.coverage.result : null);
+  const pct = (v: number) => `${Math.round(v * 100)} %`;
 
   let lidarMsg = $state('');
   async function measureLidar() {
@@ -534,6 +558,25 @@
         <div class="muted small">Raised by fixes: {Object.entries(p.options.extraHeight).filter(([, v]) => v).map(([k, v]) => `${k} +${v} m`).join(', ')}
           <button class="link" onclick={() => { p.options.extraHeight = {}; touch(p); plan(); }}>reset</button></div>
       {/if}
+      {#if kind === 'subject'}
+        <div class="cov">
+          <div class="row wrap"><b>Splat coverage</b>
+            <button disabled={!!session.busy} onclick={checkCoverage}>{covRes ? 'Check again' : 'Check coverage'}</button>
+            {#if covRes}<label class="inline small"><input type="checkbox" bind:checked={session.showCoverage} /> show on map</label>{/if}
+          </div>
+          {#if covRes}
+            <div class="bar"><span class="g" style:width={pct(covRes.good)}></span><span class="t" style:width={pct(covRes.thin)}></span><span class="n" style:width={pct(covRes.none)}></span></div>
+            <div class="small"><span class="dotg"></span> {pct(covRes.good)} seen from 5+ angles · <span class="dott"></span> {pct(covRes.thin)} 2–4 · <span class="dotn"></span> {pct(covRes.none)} not seen
+              <span class="muted">— {Math.round(covRes.totalArea)} m² of surface, {covRes.views} photos, {covRes.source === 'lidar' ? 'LiDAR model' : 'outline model'}</span></div>
+            {#if covRes.zones.length}
+              <div class="muted small">Weak spots:</div>
+              {#each covRes.zones.slice(0, 6) as z}<div class="small zone {z.worst}">{z.label} — {z.worst === 'none' ? 'not seen' : 'thin'}</div>{/each}
+              <div class="row"><button class="primary" disabled={!!session.busy} onclick={addGapFlight}>Fill the gaps</button>
+                <span class="muted small">adds a short extra flight (G) with only the missing viewpoints</span></div>
+            {:else}<div class="good small">No weak spots — every part is seen from at least five directions.</div>{/if}
+          {:else}<div class="muted small">Checks that every wall and roof is seen from at least five directions before you fly.</div>{/if}
+        </div>
+      {/if}
       {#if tallest.length}
         <div class="muted small">Tallest things around (click one to correct it):</div>
         {#each tallest as o}<button class="list small" onclick={() => (selected = o.id)}>{o.name} · {Math.round(o.height)} m{o.estimated ? ' (estimate)' : ''}</button>{/each}
@@ -548,7 +591,7 @@
       subjectLL={kind === 'subject' ? p.subject?.polyLL ?? null : kind === 'area' ? p.shapeLL ?? null : null}
       lineLL={kind === 'corridor' || (kind === 'pano' && panoKind === 'line') ? p.shapeLL ?? null : null}
       draft={session.draft} takeoff={p.takeoff?.pos ?? null} courtyard={kind === 'subject' ? p.subject?.courtyard ?? null : kind === 'pano' && panoKind === 'spot' && p.shapeLL?.[0] ? { centre: p.shapeLL[0], radius: 4 } : null}
-      plan={session.planFor === p.id ? session.plan : null} visible={session.visible} {onpick} flyNonce={session.flyNonce} />
+      plan={session.planFor === p.id ? session.plan : null} visible={session.visible} {onpick} flyNonce={session.flyNonce} coverage={covPts} />
     {#if p.origin && hint[session.mode]}<div class="hint">{hint[session.mode]}</div>{/if}
     {#if sel}
       {@const o = sel}
@@ -575,6 +618,13 @@
   .seg button:last-child { border-radius: 0 8px 8px 0; }
   .row.end { align-items: flex-end; }
   .seg.small2 button { font-size: 13px; padding: 4px 8px; }
+  .cov { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; display: grid; gap: 6px; }
+  .bar { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: var(--line); }
+  .bar span { display: block; height: 100%; }
+  .bar .g { background: #40c057; } .bar .t { background: #fab005; } .bar .n { background: #fa5252; }
+  .dotg, .dott, .dotn { display: inline-block; width: 9px; height: 9px; border-radius: 50%; }
+  .dotg { background: #40c057; } .dott { background: #fab005; } .dotn { background: #fa5252; }
+  .zone.none { border-left: 3px solid #fa5252; padding-left: 6px; } .zone.thin { border-left: 3px solid #fab005; padding-left: 6px; }
   .expo summary { cursor: pointer; font-size: 14px; }
   .expo { border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; display: grid; gap: 4px; }
   .mapwrap { position: relative; min-height: 0; }

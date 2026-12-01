@@ -18,7 +18,7 @@ Personal subject-to-mission planner for the **DJI Mavic 4 Pro** (RC Pro 2, DJI F
 | 8 | **3D view** (Google photorealistic 3D via Maps JavaScript): flight paths in the air, orbit, drone's-eye view per waypoint | ✅ built, needs a Google key |
 | 9 | **Android tablet build** (Tauri, same code; controller loading stays on Windows) | ✅ |
 | 10 | Panoramas (line/spot super-resolution), camera modes, fly-through capture, target detail, exposure advisor, sun extras, wind go/no-go, wind-aligned grids, subject types, KML/KMZ import, sharpness check, spirals, chained flights, WebODM/Postshot/RealityScan settings, dji.go.v6 | ✅ |
-| 11 | Splat coverage check from LiDAR | next |
+| 11 | **Splat coverage check**: LiDAR (or outline) 3D model, every wall/roof point counted for views from distinct directions, weak zones, one-click gap-fill flight, after-flight check from real photos | ✅ |
 | — | UI design | after the apps are finished (Bruno's design) |
 
 ## The engine
@@ -49,11 +49,12 @@ No UI and no platform code — it runs in the app and in Node tests.
 | `kml.ts` | KML/KMZ outline import. |
 | `sharpness.ts` | Laplacian sharpness and soft-photo detection for the gap check. |
 | `processing.ts` | WebODM presets (16 GB RAM) and Postshot / RealityScan settings written into each pack. |
+| `coverage.ts` | Splat coverage: height model (LiDAR or blocks), wall/roof samples, frustum + facing + detail + line-of-sight checks, distinct-direction tally, weak zones, greedy gap-fill viewpoints. |
 | `summary.ts` | Plain-text summary written into every pack. |
 | `export.ts` | Mission pack: KMZs, Google Earth KML with camera notes, GPX (take-off + ground-photo loop) for CoMaps, plan JSON. |
 
 ### Checks
 
-`npm test` — 80 tests, including a byte-for-byte match of the Alter do Chão splat mission against the hand-planned reference file, structural KMZ validation, the auto-planner on the real castle footprint (ring sizes, headings, height offset, no clearance dangers, splitting, presets), the full upload sequence on a simulated controller, and the input parsers.
+`npm test` — 87 tests, including a byte-for-byte match of the Alter do Chão splat mission against the hand-planned reference file, structural KMZ validation, the auto-planner on the real castle footprint (ring sizes, headings, height offset, no clearance dangers, splitting, presets), the full upload sequence on a simulated controller, and the input parsers.
 
 `npm run plan -- tests/fixtures/alter-project.json out` — plans a project file end to end and writes the pack.

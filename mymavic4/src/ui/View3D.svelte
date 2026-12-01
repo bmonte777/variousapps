@@ -92,6 +92,16 @@
       }
       const t = plan.takeoff.pos;
       add(new lib.Marker3DElement({ position: ll(t.x, t.y, ground + 2), altitudeMode: 'ABSOLUTE', label: 'Take-off', extruded: true, sizePreserved: true }));
+      // Weak spots from the splat coverage check (red: not seen, amber: thin).
+      const st = session.coverage;
+      if (st && session.showCoverage && st.planCreated === plan.createdAt) {
+        const weak = st.result.samples.map((smp, i) => ({ smp, c: st.result.cls[i] })).filter((q) => q.c !== 'good');
+        weak.sort((a, b) => (a.c === b.c ? 0 : a.c === 'none' ? -1 : 1));
+        for (const { smp, c } of weak.slice(0, 450)) {
+          const pts = smp.kind === 'wall' ? [ll(smp.x, smp.y, smp.z - 0.6), ll(smp.x, smp.y, smp.z + 0.6)] : [ll(smp.x - 0.6, smp.y, smp.z + 0.2), ll(smp.x + 0.6, smp.y, smp.z + 0.2)];
+          add(new lib.Polyline3DElement({ coordinates: pts, strokeColor: c === 'none' ? '#fa5252' : '#fab005', strokeWidth: 7, altitudeMode: 'ABSOLUTE', drawsOccludedSegments: false }));
+        }
+      }
     } else if (p?.takeoff && frame) {
       const t = frame.toXY(p.takeoff.pos);
       add(new lib.Marker3DElement({ position: ll(t.x, t.y, ground + 2), altitudeMode: 'ABSOLUTE', label: 'Take-off', extruded: true, sizePreserved: true }));
@@ -128,7 +138,7 @@
   function step(d: number) { if (!selM) return; wpIndex = Math.max(1, Math.min(selM.wps.length, wpIndex + d)); droneView(selM, wpIndex - 1); }
 
   $effect(() => { if (host && settings.googleKey && frame && !map3d) init(); });
-  $effect(() => { void session.visible; void wpMission; void showPoints; void plan; if (map3d) draw(); });
+  $effect(() => { void session.visible; void wpMission; void showPoints; void plan; void session.coverage; void session.showCoverage; if (map3d) draw(); });
   $effect(() => { if (map3d) map3d.mode = labels ? 'HYBRID' : 'SATELLITE'; });
   onDestroy(() => { clear(); map3d?.remove(); map3d = null; });
 </script>
@@ -177,6 +187,9 @@
         {/if}
       {:else}
         <p class="muted small">Plan the missions to see the flight paths here.</p>
+      {/if}
+      {#if session.coverage && plan && session.coverage.planCreated === plan.createdAt}
+        <label class="inline"><input type="checkbox" bind:checked={session.showCoverage} /> Show weak spots from the coverage check (red: not seen, amber: thin)</label>
       {/if}
       <p class="muted small">Heights are drawn above sea level from the take-off ground ({ground.toFixed(1)} m). 3D detail depends on Google's coverage; towns and cities are best.</p>
     {/if}
