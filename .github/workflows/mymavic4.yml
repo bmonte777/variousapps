@@ -1,4 +1,4 @@
-name: MyMavic4 — Windows
+name: MyMavic4 — Windows + Android
 
 on:
   push:
@@ -47,7 +47,7 @@ jobs:
         run: |
           gh release view "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
           gh release create "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" --title "MyMavic4 — latest build" --latest=false \
-            --notes "**Windows 11**: download **MyMavic4-Setup.exe** and run it. Every new build replaces this file. The Android tablet version follows later."
+            --notes "**Windows 11**: download **MyMavic4-Setup.exe** and run it. **Android tablet (Xiaomi Pad 7)**: download **MyMavic4.apk** on the tablet and open it. Every new build replaces these files."
 
   windows:
     name: Windows installer
@@ -81,3 +81,54 @@ jobs:
           cp src-tauri/target/release/bundle/nsis/*.exe MyMavic4-Setup.exe
           cp src-tauri/target/release/bundle/msi/*.msi MyMavic4.msi
           gh release upload "$RELEASE_TAG" MyMavic4-Setup.exe MyMavic4.msi --clobber -R "$GITHUB_REPOSITORY"
+
+  android:
+    name: Android APK (tablet)
+    needs: [test, release]
+    runs-on: ubuntu-latest
+    env: { GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm, cache-dependency-path: mymavic4/package-lock.json }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 17 }
+      - uses: dtolnay/rust-toolchain@stable
+        with: { targets: aarch64-linux-android }
+      - uses: swatinem/rust-cache@v2
+        with: { workspaces: mymavic4/src-tauri, key: android }
+      - name: Install
+        run: bash scripts/run.sh "npm ci" npm ci --no-audit --no-fund
+      - name: Build the app
+        run: bash scripts/run.sh "Web build" npm run build
+      - name: Set version
+        run: node -e "const f='src-tauri/tauri.conf.json';const fs=require('fs');const j=JSON.parse(fs.readFileSync(f));j.version=process.env.MM4_VERSION;fs.writeFileSync(f,JSON.stringify(j,null,2))"
+      - name: Create the Android project
+        run: |
+          echo "NDK_HOME=$ANDROID_NDK_LATEST_HOME" >> "$GITHUB_ENV"
+          export NDK_HOME="$ANDROID_NDK_LATEST_HOME"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          bash scripts/run.sh "Android init" npx tauri android init --ci
+          bash scripts/run.sh "Android icons" npx tauri icon src-tauri/icons/icon.png
+      - name: Build the APK (arm64)
+        run: bash scripts/run.sh "Android build" npx tauri android build --apk --target aarch64 --ci
+      - name: Sign and publish the APK
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          apk=$(find src-tauri/gen/android/app/build/outputs/apk -name "*.apk" | grep -i release | head -1)
+          echo "Built: $apk"
+          bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$bt/zipalign" -f -p 4 "$apk" aligned.apk
+          if [ -n "$KS" ]; then
+            echo "$KS" | tr -d ' \r\n' | base64 -d > release.jks
+            alias=$(keytool -list -keystore release.jks -storepass "$KS_PASS" 2>/dev/null | grep -i -E "PrivateKeyEntry" | head -1 | cut -d, -f1)
+            "$bt/apksigner" sign --ks release.jks --ks-pass env:KS_PASS --ks-key-alias "${alias:-release}" --out MyMavic4.apk aligned.apk
+          else
+            echo "::warning title=No signing key::Using a throw-away key; each APK will need the old one uninstalled first."
+            keytool -genkeypair -keystore tmp.jks -storepass android -keypass android -alias tmp -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=MyMavic4" >/dev/null
+            "$bt/apksigner" sign --ks tmp.jks --ks-pass pass:android --out MyMavic4.apk aligned.apk
+          fi
+          "$bt/apksigner" verify MyMavic4.apk
+          gh release upload "$RELEASE_TAG" MyMavic4.apk --clobber -R "$GITHUB_REPOSITORY"
