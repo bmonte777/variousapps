@@ -6,6 +6,8 @@ import { CAMERA_NOTES } from './drone';
 import { camFor, heightForGsd, gsdAt, flyThroughSpeed, missionStats, fmtGsd, fmtMB, type CameraMode } from './camera';
 import { bearing, centroid } from './geo';
 import { areaPattern, corridor, type AreaPattern } from './patterns2';
+import { linePano, spotPano, DEFAULT_PANO, type PanoOptions } from './pano';
+import { CAMERA_MODES } from './camera';
 import { testSquare } from './patterns';
 import { batteryBudget, splitMission } from './split';
 import { clearanceWarnings } from './clearance';
@@ -145,4 +147,23 @@ export function planCorridor(inp: AreaInput, c: Partial<CorridorOptions> = {}): 
   void bearing;
   m = applyCapture(m, co, opt, pitch, agl, notes);
   return finish(inp, opt, m, [{ level: 'info', message: `${passes.length} passes along ${Math.round(len)} m, ${wps.length} photo points.` }, ...notes]);
+}
+
+/** Super-resolution panorama (mission P): a line you draw (2 points) or one spot (1 point). */
+export function planPano(inp: AreaInput, po: Partial<PanoOptions> = {}): Plan {
+  const o = { ...DEFAULT_PANO, ...po };
+  const opt: PlanOptions = { ...DEFAULT_OPTIONS, ...inp.options, cinematic: DEFAULT_OPTIONS.cinematic };
+  if (!inp.shape.length) throw new Error('Click the panorama point (spot) or draw its line (two points).');
+  const kind = o.kind === 'line' && inp.shape.length >= 2 ? 'line' : 'spot';
+  const r = kind === 'line' ? linePano(inp.shape[0], inp.shape[inp.shape.length - 1], o, heightFn(inp)) : spotPano(inp.shape[0], o, heightFn(inp));
+  const cm = CAMERA_MODES[o.mode];
+  const mp = Math.round((r.widthPx * r.heightPx) / 1e6);
+  const m: Mission = {
+    id: 'P', name: `Panorama — ${kind === 'line' ? 'line' : 'spot'}, ${cm.label}, ${r.columns}×${r.rows.length}`, kind: 'photo', speed: 3, finish: 'goHome',
+    camera: cm.camera, cameraMode: o.mode, wps: r.wps,
+    cameraNote: `${cm.label}, RAW + JPEG, manual exposure fixed for all photos.`, fileName: `P_Panorama-${kind}_${r.photos}photos.kmz`,
+  };
+  const notes: Warning[] = r.notes.map((n) => ({ level: 'info' as const, message: n }));
+  notes.push({ level: 'info', message: `Finished picture about ${(r.widthPx / 1000).toFixed(0)}k × ${(r.heightPx / 1000).toFixed(0)}k pixels (${mp >= 1000 ? `${(mp / 1000).toFixed(1)} gigapixels` : `${mp} MP`}). Rows at ${r.rows.join('°, ')}°.` });
+  return finish(inp, opt, m, notes);
 }

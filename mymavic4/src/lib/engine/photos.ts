@@ -46,8 +46,7 @@ export function matchPhotos(m: Mission, photos: PhotoInfo[], frame: LocalFrame, 
   const pts = photos.map((p) => ({ p, xy: frame.toXY(p), used: false }));
   const missing: GapResult['missing'] = [];
   let matched = 0;
-  m.wps.forEach((w, index) => {
-    if (w.act !== 'photo') return;
+  const find = (w: Waypoint, pitch: number | null) => {
     let best: (typeof pts)[number] | null = null, bd = Infinity;
     for (const q of pts) {
       if (q.used) continue;
@@ -55,17 +54,34 @@ export function matchPhotos(m: Mission, photos: PhotoInfo[], frame: LocalFrame, 
       if (d > tol.xy) continue;
       if (q.p.relAlt != null && Math.abs(q.p.relAlt - w.h) > tol.h) continue;
       if (q.p.yaw != null && angDiff(q.p.yaw, w.head) > tol.yaw) continue;
+      if (pitch != null && q.p.pitch != null && Math.abs(q.p.pitch - pitch) > 6) continue;
       if (d < bd) { bd = d; best = q; }
     }
+    return best;
+  };
+  let planned = 0;
+  m.wps.forEach((w, index) => {
+    if (w.act !== 'photo') return;
+    if (w.shots?.length) {
+      // Panorama stop: one photo per row.
+      const lost: number[] = [];
+      for (const p of w.shots) { planned++; const b = find(w, p); if (b) { b.used = true; matched++; } else lost.push(p); }
+      if (lost.length) missing.push({ index, wp: { ...w, shots: lost, pitch: lost[0] } });
+      return;
+    }
+    planned++;
+    const best = find(w, null);
     if (best) { best.used = true; matched++; } else missing.push({ index, wp: w });
   });
-  return { mission: m.id, planned: m.wps.filter((w) => w.act === 'photo').length, matched, missing, unmatchedPhotos: pts.filter((q) => !q.used).map((q) => q.p.name) };
+  return { mission: m.id, planned, matched, missing, unmatchedPhotos: pts.filter((q) => !q.used).map((q) => q.p.name) };
 }
 
 /** Mission that flies only the missed photo points (keeps their order; at least two points). */
 export function reflyMission(m: Mission, gaps: GapResult): Mission | null {
   if (!gaps.missing.length) return null;
   let wps = gaps.missing.map((g) => g.wp);
+  const shots = gaps.missing.reduce((a, g) => a + (g.wp.shots?.length ?? 1), 0);
+  void shots;
   if (wps.length === 1) {
     const i = gaps.missing[0].index;
     const nb = m.wps[i + 1] ?? m.wps[i - 1];

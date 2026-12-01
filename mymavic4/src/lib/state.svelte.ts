@@ -1,5 +1,5 @@
 /** App state: settings and projects (persisted locally, projects synced through a Gist). */
-import type { DetailLevel, LatLon, Obstacle, PlanOptions, AreaOptions, CorridorOptions } from './engine';
+import type { DetailLevel, LatLon, Obstacle, PlanOptions, AreaOptions, CorridorOptions, PanoOptions } from './engine';
 
 export interface Settings {
   maptilerKey: string;
@@ -19,6 +19,11 @@ export interface Settings {
   /** Use LiDAR automatically when planning (when the account is set). */
   lidarAuto: boolean;
   presets: { name: string; options: ProjectOptions }[];
+  /** Filters owned (exposure advisor). */
+  nds: number[];
+  cpl: boolean;
+  /** Video frame rate for the exposure advice. */
+  fps: 24 | 25 | 30 | 50 | 60;
   defaults: Pick<PlanOptions, 'detail' | 'minClearance' | 'minLateral' | 'maxHeight' | 'rthHeight' | 'batteryMinutes' | 'mergeSplat' | 'minAgl'>;
 }
 
@@ -41,7 +46,7 @@ export type ProjectOptions = Omit<Partial<PlanOptions>, 'cinematic'> & { cinemat
 
 export interface UserObstacle { id: string; name: string; kind: Obstacle['kind']; polyLL: LatLon[]; height: number }
 
-export type ProjectKind = 'subject' | 'area' | 'corridor';
+export type ProjectKind = 'subject' | 'area' | 'corridor' | 'pano';
 
 export interface Project {
   id: string;
@@ -53,6 +58,13 @@ export interface Project {
   shapes?: Partial<Record<ProjectKind, LatLon[]>>;
   area?: Partial<AreaOptions>;
   corridor?: Partial<CorridorOptions>;
+  pano?: Partial<PanoOptions>;
+  /** Subject type preset chosen (castle, church…). */
+  presetId?: string;
+  /** Planned start, local "HH:MM" (sun, exposure and wind window). */
+  startTime?: string;
+  /** Direction the wind comes from at height (forecast), degrees. */
+  windDir?: number | null;
   /** Forecast-based battery conditions (null = not set). */
   tempC?: number | null;
   windKmh?: number | null;
@@ -77,6 +89,7 @@ const read = <T,>(k: string, d: T): T => { try { const v = localStorage.getItem(
 const DEFAULT_SETTINGS: Settings = {
   maptilerKey: '', githubToken: '', gistId: '', theme: 'day', presets: [],
   basemap: 'esri', labels: true, googleKey: '', dgtUser: '', dgtPassword: '', lidarRes: '2m', lidarAuto: true,
+  nds: [8, 16, 32, 64], cpl: true, fps: 25,
   defaults: { detail: 'high' as DetailLevel, minClearance: 10, minLateral: 10, maxHeight: 120, rthHeight: 60, batteryMinutes: 26, mergeSplat: true, minAgl: 10 },
 };
 

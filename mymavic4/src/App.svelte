@@ -8,6 +8,7 @@
   import View3D from './ui/View3D.svelte';
   import { settings, saveSettings, current, store, visibleProjects } from './lib/state.svelte';
   import { session } from './lib/session.svelte';
+  import { isAndroid } from './lib/platform';
 
   const TABS = [
     ['projects', 'Projects'], ['plan', 'Plan'], ['view3d', '3D view'], ['missions', 'Missions'], ['controller', 'Controller'], ['conditions', 'Light & weather'], ['settings', 'Settings'],
@@ -26,7 +27,7 @@
   <header>
     <b class="brand">MyMavic4</b>
     <nav>
-      {#each TABS as [id, label]}
+      {#each TABS.filter(([id]) => !(isAndroid && id === 'controller')) as [id, label]}
         <button class="tab" class:on={tab === id} onclick={() => (tab = id)}>{label}</button>
       {/each}
     </nav>

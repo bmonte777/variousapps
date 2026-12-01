@@ -67,3 +67,31 @@ export function resumeMission(m: Mission, fromIndex: number): Mission {
     fileName: m.fileName.replace(/\.kmz$/, `_resume-from-${from}.kmz`),
   };
 }
+
+/**
+ * Chained flights: merge consecutive short photo missions into one battery where they fit
+ * (same camera mode and capture style; never the loading test or video). Returns the new list
+ * and which ids were merged, so the caller can re-run the clearance check on the joined legs.
+ */
+export function packMissions(missions: Mission[], maxWp: number, maxMinutes: number, tp: TimingParams): { missions: Mission[]; merged: string[] } {
+  const maxSec = maxMinutes * 60;
+  const out: Mission[] = [];
+  const merged: string[] = [];
+  for (const m of missions) {
+    const prev = out[out.length - 1];
+    const can = prev && prev.kind === 'photo' && m.kind === 'photo' && prev.id !== 'T0' && m.id !== 'T0'
+      && (prev.cameraMode ?? prev.camera) === (m.cameraMode ?? m.camera) && (prev.capture ?? 'stop') === (m.capture ?? 'stop');
+    if (can) {
+      const wps = [...prev.wps, ...m.wps];
+      const joined: Mission = { ...prev, speed: Math.min(prev.speed, m.speed), wps };
+      if (fits(joined, wps, maxWp, maxSec, tp)) {
+        const id = `${prev.id}+${m.id}`;
+        out[out.length - 1] = { ...joined, id, name: `${prev.name} + ${m.name}`, fileName: `${id.replace(/\+/g, '-')}_Chained_${wps.length}wp.kmz` };
+        merged.push(id);
+        continue;
+      }
+    }
+    out.push(m);
+  }
+  return { missions: out, merged: merged.filter((id) => out.some((m) => m.id === id)) };
+}

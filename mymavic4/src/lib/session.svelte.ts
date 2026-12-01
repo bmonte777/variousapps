@@ -1,7 +1,7 @@
 /** Per-session (not synced) working state: fetched map data, last plan, map mode. */
 import type { Obstacle, OsmFeature, Plan, LatLon, DaySummary, HourRow, Mission } from './engine';
 
-export type MapMode = 'browse' | 'subject' | 'draw' | 'shape' | 'takeoff' | 'courtyard' | 'obstacle';
+export type MapMode = 'browse' | 'subject' | 'draw' | 'shape' | 'takeoff' | 'courtyard' | 'obstacle' | 'aim';
 
 export const session = $state<{
   features: OsmFeature[] | null;

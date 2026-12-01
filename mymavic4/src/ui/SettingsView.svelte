@@ -50,6 +50,18 @@
     <p class="muted small">Optional: MapTiler satellite, extra place search and 30 m terrain. A key limited to a website (like the one for Mytravels) is refused here — make a second key without that limit.</p>
   </section>
   <section>
+    <h3>My filters and video</h3>
+    <div class="row wrap">
+      {#each [8, 16, 32, 64] as n}
+        <label class="inline"><input type="checkbox" checked={settings.nds.includes(n)} onchange={(e) => { const on = (e.target as HTMLInputElement).checked; settings.nds = on ? [...new Set([...settings.nds, n])].sort((a, b) => a - b) : settings.nds.filter((x) => x !== n); saveSettings(); }} /> ND{n}</label>
+      {/each}
+      <label class="inline"><input type="checkbox" bind:checked={settings.cpl} onchange={saveSettings} /> CPL</label>
+      <label class="inline">Video frame rate
+        <select bind:value={settings.fps} onchange={saveSettings}>{#each [24, 25, 30, 50, 60] as f}<option value={f}>{f} fps</option>{/each}</select></label>
+    </div>
+    <p class="muted small">Used by the exposure advice on the Plan page and in each flight's camera notes.</p>
+  </section>
+  <section>
     <h3>Google 3D view</h3>
     <label>Google Maps API key <input type="password" bind:value={settings.googleKey} onchange={saveSettings} placeholder="AIza…" /></label>
     <p class="muted small">Needs “Maps JavaScript API” turned on for the key. Leave the key without website limits, or allow <code>http://tauri.localhost</code>.</p>

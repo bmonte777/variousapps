@@ -1,7 +1,9 @@
 /** Project → engine inputs → Plan. Keeps the fetched map data per project in memory. */
 import {
   LocalFrame, autoPlan, planArea, planCorridor, centroid, inside, toObstacles, tallPartsInside, subjectCandidates, lightDay, sunBehindCameraBearing, TerrainGrid,
-  measureObstacles, extraObstacles, measureSubject, lidarTerrain, radiusFrom,
+  measureObstacles, extraObstacles, measureSubject, lidarTerrain, radiusFrom, planPano, packMissions, clearanceWarnings, missionTiming,
+  advise, exposureLine, sceneEv, sunAt, hotspotLimit, shadowLength, bestStart, flightVerdict, rowsBetween, camFor, CAMERA_MODES, MAVIC4PRO,
+  type ShotKind, type LightJob,
   type OsmFeature, type Obstacle, type Plan, type Subject, type LatLon, type XY, type LidarModel, type Warning,
 } from './engine';
 import { elevations, fetchOsm } from './services';
@@ -157,7 +159,84 @@ function lidarObstacles(p: Project, model: LidarModel, base: Obstacle[], centre:
 }
 
 function conditions(p: Project) {
-  return { tempC: p.tempC ?? null, windKmh: p.windKmh ?? null };
+  return { tempC: p.tempC ?? null, windKmh: p.windKmh ?? null, shutter: plannedShutter(p) };
+}
+
+/** Local date-time of the planned start (or 11:00). */
+export function startDate(p: Project): Date {
+  return new Date(`${p.date}T${p.startTime ?? '11:00'}:00`);
+}
+export function lightJob(p: Project): LightJob {
+  const k = p.kind ?? 'subject';
+  return k === 'area' || k === 'corridor' ? 'map' : k === 'pano' ? 'pano' : 'splat';
+}
+/** Sun height at the planned start. */
+export function sunAtStart(p: Project) {
+  const at = p.origin ?? { lat: 39.5, lon: -8 };
+  return sunAt(startDate(p), at.lat, at.lon);
+}
+/** Fastest shutter that keeps ISO at or under 400 in the planned light (for the blur sums). */
+export function plannedShutter(p: Project): number {
+  const ev = sceneEv(sunAtStart(p).elevation, p.sunny ? 'clear' : 'overcast');
+  const t = 16 / (2 ** ev * 4);
+  return Math.max(1 / 4000, Math.min(1 / 250, t));
+}
+/** Suggested start for this project's job. */
+export function suggestStart(p: Project, minutes = 40) {
+  const at = p.origin ?? { lat: 39.5, lon: -8 };
+  const cam = MAVIC4PRO.cameras.wide;
+  return bestStart(new Date(`${p.date}T12:00:00`), at.lat, at.lon, lightJob(p), p.sunny, minutes, hotspotLimit(cam.hfov, cam.vfov));
+}
+const hhmm = (d: Date) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+
+/** After planning: chained flights, exposure notes per flight, sun and wind checks for the day. */
+function finishPlan(p: Project, plan: Plan, obstacles: Obstacle[]): Plan {
+  const opt = plan.options;
+  const tp = { takeoff: plan.takeoff.pos, rthHeight: opt.rthHeight };
+  if (opt.packFlights) {
+    const r = packMissions(plan.missions, opt.maxWaypoints, opt.batteryMinutes, tp);
+    if (r.merged.length) {
+      plan.missions = r.missions;
+      plan.warnings.push(...clearanceWarnings(plan.missions.filter((m) => r.merged.includes(m.id)), obstacles, plan.takeoff, opt));
+      plan.warnings.unshift({ level: 'info', message: `Chained flights: ${r.merged.join(', ')} now fly as one battery each.` });
+    }
+  }
+  const sun = sunAtStart(p);
+  const sky = p.sunny ? 'clear' : 'overcast';
+  for (const m of plan.missions) {
+    if (m.id === 'T0') continue;
+    const mode = m.cameraMode ?? (m.camera === 'medium' ? 'medium48' : m.camera === 'tele' ? 'tele50' : opt.cameraMode);
+    const kind: ShotKind = m.kind === 'video' ? 'video' : m.id.startsWith('P') ? 'pano' : /^(A|K)/.test(m.id) ? (m.capture === 'flythrough' ? 'map-fly' : 'map-stop') : 'splat';
+    const slant = m.wps.length ? Math.max(20, m.wps[0].h) : 60;
+    const gsd = camFor(mode) && ((2 * slant * Math.tan(((camFor(mode).hfov / 2) * Math.PI) / 180)) / CAMERA_MODES[mode].widthPx) * 1000;
+    const e = advise({ sunElevation: sun.elevation, sky, kind, mode, speed: m.speed, gsdMm: gsd, fps: settings.fps, nds: settings.nds, cpl: settings.cpl });
+    m.cameraNote = exposureLine(e) + (e.notes.length ? ` ${e.notes[0]}` : '');
+  }
+  // Sun.
+  const job = lightJob(p);
+  const cam = MAVIC4PRO.cameras.wide;
+  const hot = hotspotLimit(cam.hfov, cam.vfov);
+  const nadir = (p.kind === 'area' && ['grid', 'oblique5', 'spiral', 'spiral3d'].includes(p.area?.pattern ?? 'crosshatch')) || (p.kind === 'corridor' && p.corridor?.oblique === false);
+  const total = plan.missions.reduce((a, m) => a + missionTiming(m, tp).duration, 0) / 60 + 4 * Math.max(0, plan.missions.length - 1);
+  const end = new Date(startDate(p).getTime() + total * 60_000);
+  const endSun = sunAt(end, p.origin!.lat, p.origin!.lon);
+  const best = suggestStart(p, total);
+  if (sun.elevation <= 0) plan.warnings.unshift({ level: 'caution', message: `The sun is down at ${p.startTime ?? '11:00'}. Suggested start: ${hhmm(best.time)} — ${best.reason}.` });
+  else if (nadir && p.sunny && Math.max(sun.elevation, endSun.elevation) > hot) {
+    plan.warnings.unshift({ level: 'caution', message: `Hot spot: the sun reaches ${Math.max(sun.elevation, endSun.elevation).toFixed(0)}° during the flights; straight-down photos will show a washed-out spot (above ${hot.toFixed(0)}°). Suggested start: ${hhmm(best.time)} — ${best.reason}.` });
+  }
+  if (plan.subject.topHeight && sun.elevation > 0 && p.sunny && job !== 'map') {
+    const L = shadowLength(plan.subject.topHeight, sun.elevation);
+    const dir = Math.round((sun.azimuth + 180) % 360);
+    plan.warnings.push({ level: 'info', message: `At ${p.startTime ?? '11:00'} the sun is ${sun.elevation.toFixed(0)}° high: the top casts a ${Number.isFinite(L) ? Math.round(L) : '—'} m shadow towards ${dir}°. ${job === 'splat' ? `Shortest shadows around ${hhmm(best.time)}.` : ''}` });
+  }
+  // Wind and rain for the flight window.
+  if (session.hours?.length) {
+    const rows = rowsBetween(session.hours, p.date, p.startTime ?? '11:00', hhmm(end));
+    const v = flightVerdict(rows);
+    if (v) plan.warnings.unshift({ level: v.verdict === 'good' ? 'info' : v.verdict === 'marginal' ? 'caution' : 'danger', message: `Weather ${p.startTime ?? '11:00'}–${hhmm(end)}: ${v.label} — ${v.reasons.join('; ')}.` });
+  }
+  return plan;
 }
 
 export async function makePlan(p: Project): Promise<{ plan: Plan; obstacles: Obstacle[] }> {
@@ -168,6 +247,7 @@ export async function makePlan(p: Project): Promise<{ plan: Plan; obstacles: Obs
     const shape = (p.shapeLL ?? []).map((q) => fr.toXY(q));
     if (kind === 'area' && shape.length < 3) throw new Error('Draw the area first (at least three corners).');
     if (kind === 'corridor' && shape.length < 2) throw new Error('Draw the corridor line first (at least two points).');
+    if (kind === 'pano' && shape.length < 1) throw new Error('Click the panorama point, or draw its line (two points).');
     if (p.takeoff.ground == null) await refreshGrounds(p);
     const { feats, error: osmErr } = await loadAreaSafe(p);
     const c = centroid(shape);
@@ -191,9 +271,10 @@ export async function makePlan(p: Project): Promise<{ plan: Plan; obstacles: Obs
       origin: p.origin, name: p.title, shape, ground, takeoff: { pos: fr.toXY(p.takeoff.pos), ground: p.takeoff.ground!, name: p.takeoff.name },
       obstacles, terrain, sunny: p.sunny, options: { ...settings.defaults, ...p.options, ...conditions(p), cinematic: undefined } as never,
     };
-    const plan = kind === 'area' ? planArea(inp, p.area ?? {}) : planCorridor(inp, p.corridor ?? {});
+    const wind = { windFrom: p.windDir ?? null };
+    const plan = kind === 'area' ? planArea(inp, { ...(p.area ?? {}), ...wind }) : kind === 'corridor' ? planCorridor(inp, { ...(p.corridor ?? {}), ...wind }) : planPano(inp, p.pano ?? {});
     plan.warnings.unshift(...notes);
-    return { plan, obstacles };
+    return { plan: finishPlan(p, plan, obstacles), obstacles };
   }
   if (!p.subject) throw new Error('Choose the subject first.');
   if (p.subject.ground == null || p.takeoff.ground == null) await refreshGrounds(p);
@@ -229,7 +310,7 @@ export async function makePlan(p: Project): Promise<{ plan: Plan; obstacles: Obs
     sunBehindBearing: sunBehindCameraBearing(day), sunny: p.sunny,
   });
   plan.warnings.unshift(...notes);
-  return { plan, obstacles };
+  return { plan: finishPlan(p, plan, obstacles), obstacles };
 }
 
 /** Outline sides long enough for a façade scan, with the compass direction they face. */

@@ -4,11 +4,11 @@
  * the URL and reads the JSON.
  */
 export function forecastUrl(lat: number, lon: number, days = 14, tz = 'Europe/Lisbon'): string {
-  const hourly = 'cloud_cover,cloud_cover_low,wind_speed_10m,wind_gusts_10m,wind_speed_80m,precipitation_probability,precipitation,temperature_2m';
+  const hourly = 'cloud_cover,cloud_cover_low,wind_speed_10m,wind_gusts_10m,wind_speed_80m,wind_direction_80m,precipitation_probability,precipitation,temperature_2m';
   return `https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(5)}&longitude=${lon.toFixed(5)}&hourly=${hourly}&timezone=${encodeURIComponent(tz)}&forecast_days=${days}&wind_speed_unit=kmh`;
 }
 
-export interface HourRow { time: string; cloud: number; wind: number; gust: number; wind80: number; rainProb: number; rain: number; temp: number }
+export interface HourRow { time: string; cloud: number; wind: number; gust: number; wind80: number; rainProb: number; rain: number; temp: number; /** Direction the wind comes from at 80 m, degrees. */ dir80?: number }
 export type Verdict = 'best' | 'good' | 'marginal' | 'no';
 export interface DaySummary {
   date: string;
@@ -25,7 +25,7 @@ export function parseHours(j: OpenMeteo): HourRow[] {
   const v = (k: string, i: number) => Number((h[k] as (number | null)[] | undefined)?.[i] ?? 0);
   return h.time.map((time, i) => ({
     time, cloud: v('cloud_cover', i), wind: v('wind_speed_10m', i), gust: v('wind_gusts_10m', i),
-    wind80: v('wind_speed_80m', i), rainProb: v('precipitation_probability', i), rain: v('precipitation', i), temp: v('temperature_2m', i),
+    wind80: v('wind_speed_80m', i), rainProb: v('precipitation_probability', i), rain: v('precipitation', i), temp: v('temperature_2m', i), dir80: v('wind_direction_80m', i),
   }));
 }
 
@@ -70,4 +70,41 @@ export function videoVerdict(g: DaySummary['golden']): { verdict: Verdict; reaso
   if (g.cloud <= 30) return { verdict: g.gust <= 20 ? 'best' : 'good', reason: 'Clear for golden light' };
   if (g.cloud <= 60) return { verdict: 'marginal', reason: `Some cloud (${g.cloud}%)` };
   return { verdict: 'no', reason: `Cloudy (${g.cloud}%) — little golden light` };
+}
+
+export type GoNoGo = 'good' | 'marginal' | 'nogo';
+export interface FlightVerdict { verdict: GoNoGo; label: string; reasons: string[]; windKmh: number; gustKmh: number; windFrom: number | null; tempC: number }
+
+/** Mean direction of several bearings (handles the 359°/1° wrap). */
+export function meanBearing(ds: number[]): number | null {
+  if (!ds.length) return null;
+  const x = ds.reduce((a, d) => a + Math.sin((d * Math.PI) / 180), 0), y = ds.reduce((a, d) => a + Math.cos((d * Math.PI) / 180), 0);
+  return Math.round(((Math.atan2(x, y) * 180) / Math.PI + 360) % 360);
+}
+
+/**
+ * Plain call for a flight window: Good / Marginal / No-go, from wind at height, gusts, rain and
+ * cold. Mavic 4 Pro holds position to about 43 km/h (12 m/s); margins keep the return home safe.
+ */
+export function flightVerdict(rows: HourRow[]): FlightVerdict | null {
+  if (!rows.length) return null;
+  const wind = Math.max(...rows.map((r) => r.wind80)), gust = Math.max(...rows.map((r) => r.gust));
+  const rain = Math.max(...rows.map((r) => r.rainProb)), temp = Math.min(...rows.map((r) => r.temp));
+  const dirs = rows.map((r) => r.dir80).filter((d): d is number => d != null && Number.isFinite(d));
+  const reasons: string[] = [];
+  let v: GoNoGo = 'good';
+  const worse = (to: GoNoGo) => { if (to === 'nogo' || (to === 'marginal' && v === 'good')) v = to; };
+  if (wind >= 38 || gust >= 45) { worse('nogo'); reasons.push(`wind ${Math.round(wind)} km/h at height, gusts ${Math.round(gust)}`); }
+  else if (wind >= 25 || gust >= 35) { worse('marginal'); reasons.push(`breezy aloft: ${Math.round(wind)} km/h, gusts ${Math.round(gust)} — shorter flights, watch the battery`); }
+  if (rain >= 50) { worse('nogo'); reasons.push(`rain likely (${rain}%)`); } else if (rain >= 25) { worse('marginal'); reasons.push(`chance of showers (${rain}%)`); }
+  if (temp < 0) { worse('marginal'); reasons.push(`below freezing (${Math.round(temp)} °C) — warm the batteries`); }
+  else if (temp < 5) reasons.push(`cold (${Math.round(temp)} °C) — batteries drain faster`);
+  if (!reasons.length) reasons.push(`light wind (${Math.round(wind)} km/h at height), dry`);
+  return { verdict: v, label: v === 'good' ? 'Good' : v === 'marginal' ? 'Marginal' : 'No-go', reasons, windKmh: Math.round(wind), gustKmh: Math.round(gust), windFrom: meanBearing(dirs), tempC: Math.round(temp) };
+}
+
+/** Rows of one day between two local times ("HH:MM"). */
+export function rowsBetween(rows: HourRow[], date: string, from: string, to: string): HourRow[] {
+  const a = Number(from.slice(0, 2)), b = Number(to.slice(0, 2)) + (to.slice(3, 5) > '00' ? 1 : 0);
+  return rows.filter((r) => r.time.startsWith(date) && Number(r.time.slice(11, 13)) >= a && Number(r.time.slice(11, 13)) <= Math.max(a, b));
 }

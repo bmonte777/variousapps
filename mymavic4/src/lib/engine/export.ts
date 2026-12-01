@@ -3,6 +3,7 @@ import { LocalFrame, centroid, polar, bearing, dist } from './geo';
 import { missionTiming, type MissionTiming } from './timing';
 import { buildWpml, packKmz, validateKmz, DEFAULT_HEADER, type WpmlHeader } from './wpml';
 import type { Mission, Plan } from './types';
+import { webodmPresets, webodmJson, processingText } from './processing';
 import { summaryText } from './summary';
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' })[c]!);
@@ -68,7 +69,7 @@ export function buildPack(plan: Plan, title: string, header: WpmlHeader = DEFAUL
     const kmz = missionKmz(plan, m, header);
     files.push({ name: m.fileName, data: kmz, mime: 'application/vnd.google-earth.kmz' });
     reports.push({
-      id: m.id, name: m.name, file: m.fileName, waypoints: m.wps.length, photos: m.wps.filter((w) => w.act === 'photo').length,
+      id: m.id, name: m.name, file: m.fileName, waypoints: m.wps.length, photos: m.wps.reduce((a, w) => a + (w.act === 'photo' ? w.shots?.length ?? 1 : 0), 0),
       timing: timingFor(plan, m), hMin: Math.min(...m.wps.map((w) => w.h)), hMax: Math.max(...m.wps.map((w) => w.h)), problems: validateKmz(kmz),
     });
   }
@@ -76,6 +77,9 @@ export function buildPack(plan: Plan, title: string, header: WpmlHeader = DEFAUL
   files.push({ name: `${slug}_GoogleEarth.kml`, data: googleEarthKml(plan, title), mime: 'application/vnd.google-earth.kml+xml' });
   files.push({ name: `${slug}_ground-loop.gpx`, data: groundGpx(plan, title), mime: 'application/gpx+xml' });
   files.push({ name: `${slug}_summary.txt`, data: summaryText(plan, reports, title, new LocalFrame(plan.origin)), mime: 'text/plain' });
+  const odm = webodmPresets(plan);
+  if (odm.length) files.push({ name: `${slug}_webodm-presets.json`, data: webodmJson(plan), mime: 'application/json' });
+  files.push({ name: `${slug}_processing.txt`, data: processingText(plan, title), mime: 'text/plain' });
   files.push({ name: `${slug}_plan.json`, data: JSON.stringify({ title, plan, reports }, null, 1), mime: 'application/json' });
   return { files, reports };
 }

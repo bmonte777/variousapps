@@ -56,6 +56,7 @@
         <div class="strip">
           <div class="lab">Hour</div>{#each hours as h}<div class="hh">{h.time.slice(11, 13)}</div>{/each}
           <div class="lab">Wind 80 m</div>{#each hours as h}<div class="cell {windClass(h.wind80)}" title="{h.wind80} km/h at 80 m">{Math.round(h.wind80)}</div>{/each}
+          <div class="lab">From</div>{#each hours as h}<div class="cell" title="wind from {Math.round(h.dir80 ?? 0)}°"><span class="arrow" style:transform={`rotate(${(h.dir80 ?? 0) + 180}deg)`}>↑</span></div>{/each}
           <div class="lab">Gusts</div>{#each hours as h}<div class="cell {windClass(h.gust)}" title="gusts {h.gust} km/h">{Math.round(h.gust)}</div>{/each}
           <div class="lab">Cloud</div>{#each hours as h}<div class="cell" style:background={`color-mix(in srgb, var(--mute) ${Math.round(h.cloud * 0.7)}%, transparent)`}>{Math.round(h.cloud)}</div>{/each}
           <div class="lab">Rain</div>{#each hours as h}<div class="cell" class:wet={h.rainProb >= 40}>{Math.round(h.rainProb)}%</div>{/each}
@@ -81,6 +82,7 @@
   .w2 { background: rgba(250, 176, 5, 0.32); }
   .w3 { background: rgba(253, 126, 20, 0.4); }
   .w4 { background: rgba(250, 82, 82, 0.45); }
+  .arrow { display: inline-block; }
   .wet { background: rgba(77, 171, 247, 0.35); }
   table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 10px 0; }
   th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }

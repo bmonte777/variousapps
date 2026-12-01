@@ -2,8 +2,8 @@
   import exifr from 'exifr';
   import { current } from '../lib/state.svelte';
   import { session, busy } from '../lib/session.svelte';
-  import { buildPack, fmtDuration, missionKmz, resumeMission, photoFromExif, matchPhotos, reflyMission, LocalFrame, type Mission, type GapResult, type PhotoInfo } from '../lib/engine';
-  import { saveFilesToFolder, pickPhotoHeads } from '../lib/platform';
+  import { buildPack, fmtDuration, missionKmz, resumeMission, photoFromExif, matchPhotos, reflyMission, LocalFrame, laplacianVariance, softPhotos, missionStats, fmtMB, type Mission, type GapResult, type PhotoInfo } from '../lib/engine';
+  import { saveFilesToFolder, pickPhotoHeads, jpegSharpness, isAndroid } from '../lib/platform';
   import { missionColor } from '../lib/colors';
 
   let { goto }: { goto: (tab: string) => void } = $props();
@@ -24,6 +24,8 @@
   let gap = $state<GapResult | null>(null);
   let photoCount = $state(0);
   let noGps = $state(0);
+  let checkBlur = $state(true);
+  let soft = $state<string[]>([]);
   const gapM = $derived(plan?.missions.find((m) => m.id === gapId) ?? null);
   const photoMissions = $derived(plan?.missions.filter((m) => m.kind === 'photo' && m.id !== 'T0') ?? []);
 
@@ -47,7 +49,7 @@
 
   async function checkPhotos() {
     if (!plan || !gapM) return;
-    gap = null;
+    gap = null; soft = [];
     const r = await busy('Reading photo positions…', async () => {
       const heads = await pickPhotoHeads();
       if (!heads) return null;
@@ -60,11 +62,25 @@
           if (info) infos.push(info); else missing++;
         } catch { missing++; }
       }
-      return { infos, missing, total: heads.length };
+      // Sharpness: full-resolution crop from the middle of each JPEG, compared with the flight's median.
+      let blurry: string[] = [];
+      if (checkBlur) {
+        const jpgs = heads.filter((h) => /\.jpe?g$/i.test(h.name));
+        const scores: { name: string; score: number }[] = [];
+        let i = 0;
+        for (const h of jpgs) {
+          i++;
+          session.busy = `Checking sharpness ${i} of ${jpgs.length}…`;
+          try { scores.push({ name: h.name, score: await jpegSharpness(await h.readAll(), laplacianVariance) }); } catch { /* unreadable */ }
+        }
+        blurry = softPhotos(scores);
+      }
+      return { infos, missing, total: heads.length, blurry };
     });
     if (!r) return;
-    photoCount = r.total; noGps = r.missing;
-    gap = matchPhotos(gapM, r.infos, new LocalFrame(plan.origin));
+    photoCount = r.total; noGps = r.missing; soft = r.blurry;
+    // Soft photos count as missing, so their points go into the re-fly mission.
+    gap = matchPhotos(gapM, r.infos.filter((x) => !r.blurry.includes(x.name)), new LocalFrame(plan.origin));
   }
 
   async function saveExtra() {
@@ -83,13 +99,14 @@
     <h2>{title} — {plan.missions.length} missions</h2>
     <p class="muted">Take-off {plan.takeoff.name ? `(${plan.takeoff.name}) ` : ''}· heights above take-off · height shift {plan.heightOffset >= 0 ? '+' : ''}{plan.heightOffset.toFixed(1)} m · return-home height {plan.options.rthHeight} m</p>
     <table>
-      <thead><tr><th>Mission</th><th>File</th><th class="n">Points</th><th class="n">Photos</th><th class="n">Heights</th><th class="n">Time</th><th>Check</th></tr></thead>
+      <thead><tr><th>Mission</th><th>File</th><th class="n">Points</th><th class="n">Photos</th><th class="n">Card</th><th class="n">Heights</th><th class="n">Time</th><th>Check</th></tr></thead>
       <tbody>
         {#each pack.reports as r}
           <tr>
             <td><span class="dot" style:background={missionColor(r.id)}></span> <b>{r.id}</b> {r.name}</td>
             <td><code>{r.file}</code></td>
             <td class="n">{r.waypoints}</td><td class="n">{r.photos || 'video'}</td>
+            <td class="n">{r.photos ? fmtMB(missionStats(plan.missions.find((m) => m.id === r.id)!, plan.options.photoFormat ?? 'jpg').storageMB) : ''}</td>
             <td class="n">{r.hMin === r.hMax ? r.hMin : `${r.hMin}–${r.hMax}`} m</td>
             <td class="n">{fmtDuration(r.timing.duration)}</td>
             <td>{#if r.problems.length}<span class="bad">{r.problems.join('; ')}</span>{:else}<span class="good">OK</span>{/if}</td>
@@ -108,7 +125,7 @@
       <button class="primary" onclick={save}>Save mission pack to a folder</button>
       <button onclick={() => goto('controller')}>Load onto the controller</button>
     </div>
-    {#if saved}<p class="good">Saved to {saved}. It holds the KMZ files, a Google Earth file, a GPX for CoMaps and a plain-text summary (_summary.txt).</p>{/if}
+    {#if saved}<p class="good">Saved to {saved}. It holds the KMZ files, a Google Earth file, a GPX for CoMaps, a plain-text summary, the processing settings (_processing.txt) and WebODM presets (_webodm-presets.json).</p>{/if}
 
     <div class="cards">
       <div class="card">
@@ -135,11 +152,12 @@
               <option value="">— choose —</option>
               {#each photoMissions as m}<option value={m.id}>{m.id} · {m.wps.filter((w) => w.act === 'photo').length} photos</option>{/each}
             </select></label>
-          <button disabled={!gapM} onclick={checkPhotos}>Choose photo folder…</button>
+          <button disabled={!gapM} onclick={checkPhotos}>{isAndroid ? 'Select the photos…' : 'Choose photo folder…'}</button>
+          <label class="inline"><input type="checkbox" bind:checked={checkBlur} /> Also check sharpness (slower)</label>
         </div>
         {#if gap && gapM}
           <div class="warn {gap.missing.length ? 'caution' : 'info'}">
-            {photoCount} files read{noGps ? ` (${noGps} without position data)` : ''}. {gap.matched} of {gap.planned} planned photos found.
+            {photoCount} files read{noGps ? ` (${noGps} without position data)` : ''}. {gap.matched} of {gap.planned} planned photos found{soft.length ? `, ${soft.length} soft photo(s) set aside: ${soft.slice(0, 8).join(', ')}${soft.length > 8 ? '…' : ''}` : ''}.
             {#if gap.missing.length}
               Missing: {gap.missing.slice(0, 20).map((g) => g.index + 1).join(', ')}{gap.missing.length > 20 ? '…' : ''}.
               <div><button class="small" onclick={() => { const m = reflyMission(gapM, gap!); if (m) addExtra(m); }}>Make re-fly mission ({gap.missing.length} points)</button></div>

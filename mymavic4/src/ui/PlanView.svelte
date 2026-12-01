@@ -3,9 +3,14 @@
   import { current, touch, settings, saveSettings, type ProjectKind } from '../lib/state.svelte';
   import { session, busy } from '../lib/session.svelte';
   import { searchPlaces } from '../lib/services';
-  import { loadAreaSafe, candidatesAt, subjectFromFeature, refreshGrounds, makePlan, outlineSides, lidarFor, applySubjectLidar, polyCentroidLL } from '../lib/planner';
+  import { loadAreaSafe, candidatesAt, subjectFromFeature, refreshGrounds, makePlan, outlineSides, lidarFor, applySubjectLidar, polyCentroidLL, suggestStart, sunAtStart, startDate } from '../lib/planner';
   import { lidarReady } from '../lib/lidar';
-  import { fmtDuration, missionTiming, DEFAULT_AREA, DEFAULT_CORRIDOR, type Place, type OsmFeature, type LatLon, type Warning } from '../lib/engine';
+  import { pickFile } from '../lib/platform';
+  import {
+    fmtDuration, missionTiming, DEFAULT_AREA, DEFAULT_CORRIDOR, DEFAULT_PANO, CAMERA_MODES, FORMAT_LABEL, SUBJECT_PRESETS, LocalFrame, bearing, dist,
+    advise, flightVerdict, rowsBetween, meanBearing, parseKml, kmlText, gsdAt, distanceForGsd, heightForGsd, fmtGsd, panoRows,
+    type Place, type OsmFeature, type LatLon, type Warning, type CameraMode, type PhotoFormat, type ShotKind, type SubjectPreset,
+  } from '../lib/engine';
   import { missionColor } from '../lib/colors';
 
   let { goto }: { goto: (tab: string) => void } = $props();
@@ -20,7 +25,8 @@
 
   $effect(() => { if (p) query = p.query; });
   const kind = $derived<ProjectKind>(p?.kind ?? 'subject');
-  const minShape = $derived(kind === 'area' ? 3 : 2);
+  const panoKind = $derived(p?.pano?.kind ?? DEFAULT_PANO.kind);
+  const minShape = $derived(kind === 'area' ? 3 : kind === 'pano' ? (panoKind === 'spot' ? 1 : 2) : 2);
 
   async function search() {
     if (!p || !query.trim()) return;
@@ -65,9 +71,48 @@
     const old = p.kind ?? 'subject';
     if (old !== 'subject') p.shapes = { ...(p.shapes ?? {}), [old]: p.shapeLL ?? [] };
     if (k !== 'subject') p.shapeLL = p.shapes?.[k] ?? [];
-    p.kind = k; touch(p);
+    p.kind = k;
+    if (p.presetId && SUBJECT_PRESETS.find((x) => x.id === p.presetId)?.kind !== k) p.presetId = undefined;
+    touch(p);
     session.plan = null; session.draft = []; session.info = '';
-    session.mode = k === 'subject' ? (p.subject ? 'browse' : 'subject') : ((p.shapeLL?.length ?? 0) >= (k === 'area' ? 3 : 2) ? 'browse' : 'shape');
+    session.mode = k === 'subject' ? (p.subject ? 'browse' : 'subject') : ((p.shapeLL?.length ?? 0) >= (k === 'area' ? 3 : k === 'pano' ? 1 : 2) ? 'browse' : 'shape');
+  }
+
+  /** Subject type: sets the planning mode and sensible options. */
+  function applyType(id: string) {
+    if (!p) return;
+    const pr: SubjectPreset | undefined = SUBJECT_PRESETS.find((x) => x.id === id);
+    p.presetId = id || undefined;
+    if (!pr) { touch(p); return; }
+    if ((p.kind ?? 'subject') !== pr.kind) setKind(pr.kind);
+    const { cinematic, cameraMode, ...rest } = pr.options;
+    p.options = { ...p.options, ...rest, ...(cameraMode ? { cameraMode } : {}), ...(cinematic ? { cinematic: { orbit: false, reveal: false, topDown: false, pushIn: false, pullOut: false, truck: false, crane: false, arc: false, ...cinematic } } : {}) };
+    if (pr.facades && sides.length) {
+      const longest = [...sides].sort((a, b) => b.length - a.length).slice(0, pr.facades).map((x) => x.i);
+      p.options.facadeEdges = longest;
+    }
+    if (pr.area) p.area = { ...(p.area ?? {}), ...pr.area };
+    if (pr.corridor) p.corridor = { ...(p.corridor ?? {}), ...pr.corridor };
+    session.plan = null;
+    touch(p);
+  }
+
+  async function importKml() {
+    if (!p) return;
+    const f = await busy('Opening…', () => pickFile(['kml', 'kmz'], 'Choose a KML or KMZ outline'));
+    if (!f) return;
+    try {
+      const k = parseKml(kmlText(f.data));
+      const pts = kind === 'area' ? k.polygons[0]?.pts : (k.lines[0]?.pts ?? k.polygons[0]?.pts);
+      if (!pts?.length) { session.info = `No ${kind === 'area' ? 'polygon' : 'line'} found in ${f.name}.`; return; }
+      p.shapeLL = pts;
+      if (!p.origin) { const c = pts.reduce((a, q) => ({ lat: a.lat + q.lat / pts.length, lon: a.lon + q.lon / pts.length }), { lat: 0, lon: 0 }); p.origin = c; session.flyNonce++; }
+      else { p.origin = pts.reduce((a, q) => ({ lat: a.lat + q.lat / pts.length, lon: a.lon + q.lon / pts.length }), { lat: 0, lon: 0 }); session.flyNonce++; }
+      session.mode = 'browse'; session.plan = null;
+      session.info = `Imported ${pts.length} points from ${f.name}${(kind === 'area' ? k.polygons[0]?.name : k.lines[0]?.name) ? ` (“${kind === 'area' ? k.polygons[0].name : k.lines[0]?.name}”)` : ''}.`;
+      touch(p);
+      if (!session.features) { const r = await busy('Loading buildings around it…', () => loadAreaSafe(p, true)); if (r) session.features = r.feats; }
+    } catch (e) { session.info = `Could not read ${f.name}: ${(e as Error).message}`; }
   }
 
   function onpick(ll: LatLon, featureId: string | null) {
@@ -79,6 +124,14 @@
     if (m === 'subject' && session.features) {
       const f = featureId ? session.features.find((x) => x.id === featureId) : candidatesAt(p, session.features, ll)[0];
       if (f) { subjectFromFeature(p, f, session.features); session.plan = null; session.info = ''; }
+      return;
+    }
+    if (m === 'aim' && p.shapeLL?.length) {
+      const fr = new LocalFrame(p.origin!);
+      const a = fr.toXY(p.shapeLL[0]), b = fr.toXY(ll);
+      setPano('look', Math.round(((bearing(a, b) % 360) + 360) % 360));
+      setPano('sceneDistance', Math.max(50, Math.round(dist(a, b))));
+      session.mode = 'browse';
       return;
     }
     if (featureId && session.obstacles) selected = featureId;
@@ -152,6 +205,7 @@
     if (!rows.length) { session.info = `The loaded forecast does not cover ${p.date}.`; return; }
     p.tempC = Math.round(Math.min(...rows.map((r) => r.temp)));
     p.windKmh = Math.round(Math.max(...rows.map((r) => r.wind80)));
+    p.windDir = meanBearing(rows.map((r) => r.dir80).filter((d): d is number => d != null));
     touch(p);
   }
 
@@ -186,12 +240,32 @@
   }
   function setArea(k: string, v: unknown) { if (!p) return; p.area = { ...(p.area ?? {}), [k]: v }; touch(p); }
   function setCorr(k: string, v: unknown) { if (!p) return; p.corridor = { ...(p.corridor ?? {}), [k]: v }; touch(p); }
+  function setPano(k: string, v: unknown) { if (!p) return; p.pano = { ...(p.pano ?? {}), [k]: v }; touch(p); }
+  function setCapture(k: string, v: unknown) { if (kind === 'area') setArea(k, v); else if (kind === 'corridor') setCorr(k, v); }
+  const cap = $derived(kind === 'area' ? { ...DEFAULT_AREA, ...(p?.area ?? {}) } : { ...DEFAULT_CORRIDOR, ...(p?.corridor ?? {}) });
+  const camMode = $derived<CameraMode>((p?.options.cameraMode as CameraMode | undefined) ?? 'wide25');
+  const fmt = $derived<PhotoFormat>((p?.options.photoFormat as PhotoFormat | undefined) ?? 'jpg');
+  const pano = $derived({ ...DEFAULT_PANO, ...(p?.pano ?? {}) });
+
+  // Live readouts.
+  const aglNow = $derived(kind === 'area' || kind === 'corridor' ? (cap.targetGsdMm ? Math.round(heightForGsd(camMode, cap.targetGsdMm, kind === 'area' ? (cap as typeof DEFAULT_AREA).pattern === 'crosshatch' ? -60 : (cap as typeof DEFAULT_AREA).pattern === 'oblique4' ? -45 : -90 : (cap as typeof DEFAULT_CORRIDOR).oblique ? -45 : -90)) : cap.agl) : 0);
+  const gsdNow = $derived(kind === 'area' || kind === 'corridor' ? gsdAt(camMode, aglNow) : 0);
+  const panoRowsNow = $derived(kind === 'pano' ? panoRows(pano.mode, pano.topPitch, pano.bottomPitch, pano.overlap) : []);
+  const sunNow = $derived(p ? sunAtStart(p) : null);
+  const best = $derived(p?.origin ? suggestStart(p) : null);
+  const hhmm = (d: Date) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  const planMinutes = $derived(session.plan && session.planFor === p?.id ? session.plan.missions.reduce((t, m) => t + missionTiming(m, { takeoff: session.plan!.takeoff.pos, rthHeight: session.plan!.options.rthHeight }).duration, 0) / 60 + 4 * Math.max(0, session.plan.missions.length - 1) : 60);
+  const verdict = $derived(p && session.hours ? flightVerdict(rowsBetween(session.hours, p.date, p.startTime ?? '11:00', hhmm(new Date(startDate(p).getTime() + planMinutes * 60_000)))) : null);
+  const shotKind = $derived<ShotKind>(kind === 'pano' ? 'pano' : kind === 'subject' ? 'splat' : cap.capture === 'flythrough' ? 'map-fly' : 'map-stop');
+  const expo = $derived(sunNow ? advise({ sunElevation: sunNow.elevation, sky: p?.sunny ? 'clear' : 'overcast', kind: shotKind, mode: kind === 'pano' ? pano.mode : camMode, speed: 8, gsdMm: gsdNow || 20, nds: settings.nds, cpl: settings.cpl }) : null);
+  const expoVideo = $derived(sunNow && kind === 'subject' ? advise({ sunElevation: sunNow.elevation, sky: p?.sunny ? 'clear' : 'overcast', kind: 'video', mode: 'wide25', fps: settings.fps, nds: settings.nds, cpl: settings.cpl }) : null);
   const val = (e: Event) => (e.target as HTMLInputElement).value;
   const chk = (e: Event) => (e.target as HTMLInputElement).checked;
   const hint = $derived<Record<string, string>>({
     subject: 'Click the building on the map to make it the subject.',
     draw: 'Click the corners of the subject, then press Finish.',
-    shape: kind === 'area' ? 'Click the corners of the area, then press Finish.' : 'Click points along the centre line (e.g. along the bridge deck), then press Finish.',
+    shape: kind === 'area' ? 'Click the corners of the area, then press Finish.' : kind === 'pano' ? (panoKind === 'spot' ? 'Click where the drone should hover, then press Finish.' : 'Click the start and end of the line the drone slides along, then press Finish.') : 'Click points along the centre line (e.g. along the bridge deck), then press Finish.',
+    aim: 'Click the middle of the scene to face it.',
     takeoff: 'Click where you will take off.',
     courtyard: 'Click the middle of the open courtyard.',
     browse: session.obstacles ? 'Click a building to correct its height.' : '',
@@ -199,7 +273,7 @@
   });
   const CINE: [string, string][] = [['orbit', 'Orbit'], ['reveal', 'Reveal'], ['topDown', 'Top-down rise'], ['pushIn', 'Push-in'], ['pullOut', 'Pull-out'], ['truck', 'Truck (side slide)'], ['crane', 'Crane rise'], ['arc', '90° arc']];
   const cineOn = (k: string) => ((p?.options.cinematic as Record<string, boolean> | undefined)?.[k] ?? ['orbit', 'reveal', 'topDown'].includes(k));
-  const KINDS: [ProjectKind, string][] = [['subject', 'Subject'], ['area', 'Area'], ['corridor', 'Corridor']];
+  const KINDS: [ProjectKind, string][] = [['subject', 'Subject'], ['area', 'Area'], ['corridor', 'Corridor'], ['pano', 'Panorama']];
 </script>
 
 {#if !p}
@@ -216,9 +290,16 @@
       <div class="muted small">
         {#if kind === 'subject'}One building or monument — rings, cap, façades and video shots.
         {:else if kind === 'area'}A whole site — village, ruins, quarry. Grid or oblique passes that follow the terrain.
-        {:else}Something long — bridge, wall, aqueduct, river bank. Passes along a line you draw.{/if}
+        {:else if kind === 'corridor'}Something long — bridge, wall, aqueduct, river bank. Passes along a line you draw.
+        {:else}Super-resolution panorama with the 70 mm or 168 mm lens: a line the drone slides along, or one spot.{/if}
       </div>
-      <h3>1 · {kind === 'subject' ? 'Subject' : kind === 'area' ? 'Area' : 'Corridor'}</h3>
+      <label>Type
+        <select value={p.presetId ?? ''} onchange={(e) => applyType((e.target as HTMLSelectElement).value)}>
+          <option value="">— any —</option>
+          {#each SUBJECT_PRESETS as pr}<option value={pr.id}>{pr.label}</option>{/each}
+        </select></label>
+      {#if p.presetId}<div class="muted small">{SUBJECT_PRESETS.find((x) => x.id === p.presetId)?.hint}</div>{/if}
+      <h3>1 · {kind === 'subject' ? 'Subject' : kind === 'area' ? 'Area' : kind === 'corridor' ? 'Corridor' : 'Panorama'}</h3>
       <div class="row">
         <input placeholder="Name, coordinates or map link" bind:value={query} onkeydown={(e) => e.key === 'Enter' && search()} />
         <button onclick={search}>Find</button>
@@ -244,7 +325,14 @@
       {/if}
       {#if p.origin && kind !== 'subject'}
         <div class="row wrap">
-          <button class:on={session.mode === 'shape'} onclick={() => { session.mode = 'shape'; session.draft = []; }}>{shapeOk ? 'Redraw' : 'Draw'} {kind === 'area' ? 'area' : 'line'}</button>
+          {#if kind === 'pano'}
+            <div class="seg small2">
+              <button class:on={panoKind === 'line'} onclick={() => { setPano('kind', 'line'); session.mode = 'shape'; session.draft = []; }}>Line (slide sideways)</button>
+              <button class:on={panoKind === 'spot'} onclick={() => { setPano('kind', 'spot'); session.mode = 'shape'; session.draft = []; }}>Spot (turn around)</button>
+            </div>
+          {/if}
+          <button class:on={session.mode === 'shape'} onclick={() => { session.mode = 'shape'; session.draft = []; }}>{shapeOk ? 'Redraw' : 'Draw'} {kind === 'area' ? 'area' : kind === 'pano' && panoKind === 'spot' ? 'point' : 'line'}</button>
+          {#if kind === 'area' || kind === 'corridor'}<button onclick={importKml}>Import KML/KMZ</button>{/if}
           {#if session.mode === 'shape'}
             <button disabled={session.draft.length < minShape} onclick={finishDraw}>Finish ({session.draft.length})</button>
             <button disabled={!session.draft.length} onclick={() => (session.draft = session.draft.slice(0, -1))}>Undo point</button>
@@ -305,7 +393,22 @@
             {#each settings.presets as pr}<option value={pr.name}>{pr.name}</option>{/each}
           </select></label>
       {/if}
+      {#if kind !== 'pano'}
+        <div class="row wrap">
+          <label>Camera
+            <select value={camMode} onchange={(e) => setOpt('cameraMode', val(e))}>
+              {#each Object.values(CAMERA_MODES).filter((m) => kind === 'subject' ? m.camera === 'wide' : true) as m}<option value={m.id}>{m.label}</option>{/each}
+            </select></label>
+          <label>Format
+            <select value={fmt} onchange={(e) => setOpt('photoFormat', val(e))}>
+              {#each Object.entries(FORMAT_LABEL) as [k, l]}<option value={k}>{l}</option>{/each}
+            </select></label>
+        </div>
+        <div class="muted small">Up to one photo every {fmt === 'jpg' ? CAMERA_MODES[camMode].intervalJpg : CAMERA_MODES[camMode].intervalRaw} s · about {fmt === 'jpg' ? CAMERA_MODES[camMode].mbJpg : fmt === 'raw' ? CAMERA_MODES[camMode].mbRaw : CAMERA_MODES[camMode].mbJpg + CAMERA_MODES[camMode].mbRaw} MB each.</div>
+      {/if}
       {#if kind === 'subject'}
+        <label class="inline">Wanted detail on the walls <input class="num" type="number" min="1" step="0.5" value={p.options.targetGsdMm ? (p.options.targetGsdMm as number) / 10 : ''} placeholder="auto" onchange={(e) => setOpt('targetGsdMm', val(e) === '' ? null : +val(e) * 10)} /> cm/px
+          {#if p.options.targetGsdMm}<span class="muted small">→ about {Math.round(distanceForGsd(camMode, p.options.targetGsdMm as number))} m from the walls</span>{/if}</label>
         <label>Detail
           <select value={detail} onchange={(e) => setOpt('detail', val(e))}>
             <option value="quick">Quick (one battery, 2 rings)</option><option value="standard">Standard (3 rings)</option>
@@ -339,14 +442,50 @@
             <option value="crosshatch">Crosshatch (two passes, angled — 3D)</option>
             <option value="oblique4">Oblique, 4 directions (45° — best 3D)</option>
             <option value="oblique5">Oblique 4 + straight down (most complete)</option>
+            <option value="spiral">Spiral (straight down, round sites)</option>
+            <option value="spiral3d">Spiral 3D (straight down + 4 angled spirals)</option>
           </select></label>
-        <label class="inline">Height above ground <input class="num" type="number" min="20" max="120" value={p.area?.agl ?? DEFAULT_AREA.agl} onchange={(e) => setArea('agl', +val(e))} /> m</label>
-      {:else}
+        <label class="inline">Height above ground <input class="num" type="number" min="20" max="120" value={p.area?.agl ?? DEFAULT_AREA.agl} disabled={!!cap.targetGsdMm} onchange={(e) => setArea('agl', +val(e))} /> m</label>
+      {:else if kind === 'corridor'}
         <label class="inline">Corridor width <input class="num" type="number" min="5" value={p.corridor?.width ?? DEFAULT_CORRIDOR.width} onchange={(e) => setCorr('width', +val(e))} /> m</label>
         <label class="inline">Height above ground <input class="num" type="number" min="20" max="120" value={p.corridor?.agl ?? DEFAULT_CORRIDOR.agl} onchange={(e) => setCorr('agl', +val(e))} /> m</label>
         <label class="inline"><input type="checkbox" checked={p.corridor?.oblique ?? DEFAULT_CORRIDOR.oblique} onchange={(e) => setCorr('oblique', chk(e))} /> Angled from both sides (best for 3D)</label>
       {/if}
+      {#if kind === 'area' || kind === 'corridor'}
+        <label class="inline">Or wanted detail <input class="num" type="number" min="0.5" step="0.1" value={cap.targetGsdMm ? cap.targetGsdMm / 10 : ''} placeholder="—" onchange={(e) => setCapture('targetGsdMm', val(e) === '' ? null : +val(e) * 10)} /> cm/px <span class="muted small">(sets the height)</span></label>
+        <div class="muted small">At {aglNow} m: about {fmtGsd(gsdNow)} · {Math.round(cap.overlapFront * 100)} % front / {Math.round(cap.overlapSide * 100)} % side overlap.</div>
+        <div class="row wrap">
+          <label class="inline"><input type="radio" name="cap" checked={cap.capture !== 'flythrough'} onchange={() => setCapture('capture', 'stop')} /> Stop at each photo (safest)</label>
+          <label class="inline"><input type="radio" name="cap" checked={cap.capture === 'flythrough'} onchange={() => setCapture('capture', 'flythrough')} /> Fly through, timed photos (2–3× faster)</label>
+        </div>
+        <label class="inline"><input type="checkbox" checked={cap.windAware !== false} onchange={(e) => setCapture('windAware', chk(e))} /> Turn lines to fly with the wind when it is windy{p.windDir != null ? ` (forecast: from ${p.windDir}°)` : ''}</label>
+      {/if}
+      {#if kind === 'pano'}
+        <label>Camera
+          <select value={pano.mode} onchange={(e) => setPano('mode', val(e))}>
+            {#each Object.values(CAMERA_MODES) as m}<option value={m.id}>{m.label}</option>{/each}
+          </select></label>
+        <div class="row wrap">
+          <label class="inline">Height above ground <input class="num" type="number" min="10" max="120" value={pano.agl} onchange={(e) => setPano('agl', +val(e))} /> m</label>
+          <label class="inline">Overlap <input class="num" type="number" min="15" max="60" value={Math.round(pano.overlap * 100)} onchange={(e) => setPano('overlap', +val(e) / 100)} /> %</label>
+        </div>
+        <div class="row wrap">
+          <label class="inline">Facing <input class="num" type="number" min="0" max="359" value={pano.look ?? ''} placeholder={panoKind === 'line' ? 'square' : 'N'} onchange={(e) => setPano('look', val(e) === '' ? null : +val(e))} /> °</label>
+          <button disabled={!shapeOk} class:on={session.mode === 'aim'} onclick={() => (session.mode = 'aim')}>Aim at a point</button>
+          {#if panoKind === 'line' && pano.look == null}
+            <select value={pano.side} onchange={(e) => setPano('side', val(e))}><option value="right">right of the line</option><option value="left">left of the line</option></select>
+          {/if}
+        </div>
+        <label class="inline">Distance to the scene <input class="num" type="number" min="30" value={pano.sceneDistance} onchange={(e) => setPano('sceneDistance', +val(e))} /> m</label>
+        <div class="row wrap">
+          <label class="inline">Top edge <input class="num" type="number" min="-80" max="30" value={pano.topPitch} onchange={(e) => setPano('topPitch', +val(e))} /> °</label>
+          <label class="inline">Bottom edge <input class="num" type="number" min="-90" max="20" value={pano.bottomPitch} onchange={(e) => setPano('bottomPitch', +val(e))} /> °</label>
+          {#if panoKind === 'spot'}<label class="inline">Across <input class="num" type="number" min="10" max="360" value={pano.span} onchange={(e) => setPano('span', +val(e))} /> °</label>{/if}
+        </div>
+        <div class="muted small">{panoRowsNow.length} row(s) at {panoRowsNow.join('°, ')}°.</div>
+      {/if}
       <label class="inline"><input type="checkbox" checked={opt('test') ?? true} onchange={(e) => setOpt('test', chk(e))} /> Include 4-point loading test</label>
+      <label class="inline"><input type="checkbox" checked={!!p.options.packFlights} onchange={(e) => setOpt('packFlights', chk(e))} /> Chain short flights into fewer batteries</label>
 
       <div class="sub">Day and conditions</div>
       <div class="row">
@@ -354,11 +493,26 @@
         <label>Light <select bind:value={p.sunny} onchange={() => touch(p)}><option value={true}>Clear</option><option value={false}>Overcast</option></select></label>
       </div>
       <div class="row end">
+        <label>Start <input type="time" value={p.startTime ?? '11:00'} onchange={(e) => { p.startTime = val(e); touch(p); }} /></label>
+        {#if best}<button title={best.reason} onclick={() => { p.startTime = hhmm(best.time); touch(p); }}>Best: {hhmm(best.time)}</button>{/if}
+      </div>
+      {#if best}<div class="muted small">{best.reason}{sunNow ? ` · sun at your start: ${sunNow.elevation.toFixed(0)}° high` : ''}</div>{/if}
+      {#if verdict}<div class="warn {verdict.verdict === 'good' ? 'info' : verdict.verdict === 'marginal' ? 'caution' : 'danger'}"><b>{verdict.label}</b> — {verdict.reasons.join('; ')}{verdict.windFrom != null ? ` · wind from ${verdict.windFrom}°` : ''}</div>{/if}
+      <div class="row end">
         <label>Coldest (°C) <input type="number" value={p.tempC ?? ''} placeholder="—" onchange={(e) => { p.tempC = val(e) === '' ? null : +val(e); touch(p); }} /></label>
         <label>Wind at 80 m (km/h) <input type="number" value={p.windKmh ?? ''} placeholder="—" onchange={(e) => { p.windKmh = val(e) === '' ? null : +val(e); touch(p); }} /></label>
         <button disabled={!session.hours} title={session.hours ? 'Fill from the loaded forecast for this date' : 'Load the forecast on the Light & weather page first'} onclick={fromForecast}>From forecast</button>
       </div>
       <div class="muted small">Cold and wind shorten the battery time used to split the flights.</div>
+      {#if expo}
+        <details class="expo">
+          <summary>Camera settings for DJI Fly: {expo.shutterLabel}, f/{expo.aperture}, ISO {expo.iso}{expo.nd ? `, ND${expo.nd}` : ''}, {expo.whiteBalance} K</summary>
+          <div class="small">{expo.mode} · {expo.format === 'jpg' ? 'JPEG' : 'JPEG + RAW'} · CPL: {expo.cpl === 'no' ? 'no' : expo.cpl}</div>
+          <div class="small">{expo.focus}</div>
+          {#each expo.notes as n}<div class="small muted">{n}</div>{/each}
+          {#if expoVideo}<div class="small"><b>Video:</b> {expoVideo.shutterLabel}, f/{expoVideo.aperture}, ISO {expoVideo.iso}{expoVideo.nd ? `, ND${expoVideo.nd}` : ', no ND'}, {expoVideo.whiteBalance} K</div>{/if}
+        </details>
+      {/if}
       <button class="primary" disabled={!ready || !!session.busy} onclick={plan}>Plan the missions</button>
       <div class="row"><input placeholder="Save these settings as a preset…" bind:value={presetName} /><button disabled={!presetName.trim()} onclick={savePreset}>Save preset</button></div>
     </section>
@@ -392,8 +546,8 @@
   <div class="mapwrap">
     <MapView centre={p.origin} origin={p.origin} features={session.features} obstacles={session.planFor === p.id ? session.obstacles : null}
       subjectLL={kind === 'subject' ? p.subject?.polyLL ?? null : kind === 'area' ? p.shapeLL ?? null : null}
-      lineLL={kind === 'corridor' ? p.shapeLL ?? null : null}
-      draft={session.draft} takeoff={p.takeoff?.pos ?? null} courtyard={kind === 'subject' ? p.subject?.courtyard ?? null : null}
+      lineLL={kind === 'corridor' || (kind === 'pano' && panoKind === 'line') ? p.shapeLL ?? null : null}
+      draft={session.draft} takeoff={p.takeoff?.pos ?? null} courtyard={kind === 'subject' ? p.subject?.courtyard ?? null : kind === 'pano' && panoKind === 'spot' && p.shapeLL?.[0] ? { centre: p.shapeLL[0], radius: 4 } : null}
       plan={session.planFor === p.id ? session.plan : null} visible={session.visible} {onpick} flyNonce={session.flyNonce} />
     {#if p.origin && hint[session.mode]}<div class="hint">{hint[session.mode]}</div>{/if}
     {#if sel}
@@ -420,6 +574,9 @@
   .seg button:first-child { border-radius: 8px 0 0 8px; }
   .seg button:last-child { border-radius: 0 8px 8px 0; }
   .row.end { align-items: flex-end; }
+  .seg.small2 button { font-size: 13px; padding: 4px 8px; }
+  .expo summary { cursor: pointer; font-size: 14px; }
+  .expo { border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; display: grid; gap: 4px; }
   .mapwrap { position: relative; min-height: 0; }
   .hint { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 6px 12px; border-radius: 8px; font-size: 13px; z-index: 2; }
   .editor { position: absolute; bottom: 14px; left: 14px; right: 60px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; display: grid; gap: 6px; z-index: 2; }
