@@ -1,0 +1,67 @@
+/**
+ * Controller connection over ADB, through the Windows app's bundled adb.exe (Rust side:
+ * src-tauri/src/adb.rs). Implements the engine's Transport so detect/pair/upload/verify live in
+ * the engine and are covered by its tests.
+ */
+import { adb, parseAdbDevices, parseStatLines, type Transport } from './engine';
+import { isTauri } from './platform';
+
+interface AdbOut { code: number; stdout: string; stderr: string }
+
+async function invoke<T>(cmd: string, args?: Record<string, unknown> | Uint8Array, options?: { headers: Record<string, string> }): Promise<T> {
+  if (!isTauri) throw new Error('The controller connection works in the Windows app only.');
+  const { invoke: inv } = await import('@tauri-apps/api/core');
+  return inv<T>(cmd, args as never, options);
+}
+
+export async function adbRun(args: readonly string[], serial?: string): Promise<AdbOut> {
+  return invoke<AdbOut>('adb_run', { args: serial ? ['-s', serial, ...args] : [...args] });
+}
+
+export type ControllerState =
+  | { state: 'no-adb'; detail: string }
+  | { state: 'none' }
+  | { state: 'unauthorized'; serial: string }
+  | { state: 'ready'; serial: string; model: string; android: string; djiFly: boolean };
+
+export async function findController(): Promise<ControllerState> {
+  let out: AdbOut;
+  try { out = await adbRun(adb.devices); } catch (e) { return { state: 'no-adb', detail: (e as Error).message ?? String(e) }; }
+  if (out.code !== 0) return { state: 'no-adb', detail: out.stderr || out.stdout };
+  const d = parseAdbDevices(out.stdout);
+  if (d.ready.length) {
+    const serial = d.ready[0];
+    const [model, android, pkg] = await Promise.all([
+      adbRun(adb.model, serial), adbRun(adb.android, serial),
+      adbRun(['shell', 'pm', 'path', 'dji.go.v5'], serial),
+    ]);
+    return { state: 'ready', serial, model: model.stdout.trim() || 'Android device', android: android.stdout.trim(), djiFly: pkg.stdout.includes('package:') };
+  }
+  if (d.unauthorized.length) return { state: 'unauthorized', serial: d.unauthorized[0] };
+  return { state: 'none' };
+}
+
+export function adbTransport(serial: string): Transport {
+  return {
+    kind: 'adb',
+    async listKmz() {
+      const out = await adbRun(adb.listKmz, serial);
+      return parseStatLines(out.stdout);
+    },
+    async read(path) {
+      const buf = await invoke<ArrayBuffer>('adb_pull_bytes', { serial, remote: path });
+      return new Uint8Array(buf);
+    },
+    async write(path, data) {
+      await invoke<void>('adb_push_bytes', data, { headers: { 'x-serial': serial, 'x-remote': encodeURIComponent(path) } });
+    },
+    async size(path) {
+      const out = await adbRun(adb.size(path), serial);
+      const n = Number(out.stdout.trim());
+      if (!Number.isFinite(n)) throw new Error(out.stderr || 'could not read the file size');
+      return n;
+    },
+    async stopApp() { await adbRun(adb.stopApp, serial); },
+    async startApp() { await adbRun(adb.startApp, serial); },
+  };
+}

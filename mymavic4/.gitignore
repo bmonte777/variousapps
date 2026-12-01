@@ -1,3 +1,7 @@
 node_modules/
 dist/
 out/
+src-tauri/target/
+src-tauri/gen/
+src-tauri/resources/adb/*.exe
+src-tauri/resources/adb/*.dll

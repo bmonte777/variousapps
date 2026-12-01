@@ -1,0 +1,47 @@
+/* Working look until the UI design is chosen (designed last). Day / Night via data-theme. */
+:root { --bg: #f7f8fa; --panel: #ffffff; --ink: #15181d; --mute: #5f6773; --line: #dde2e8; --accent: #c2185b; --good: #157347; --bad: #b02a37; --cau: #a15c07; }
+:root[data-theme='night'] { --bg: #0f1216; --panel: #171b21; --ink: #e7ebf0; --mute: #98a2b0; --line: #2a3038; --accent: #ff5c9a; --good: #5fd39c; --bad: #ff7b86; --cau: #ffb35c; color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body, #app { height: 100%; margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.45 'Segoe UI', system-ui, sans-serif; }
+.app { display: grid; grid-template-rows: auto auto auto 1fr; height: 100%; }
+header { display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-bottom: 1px solid var(--line); background: var(--panel); }
+.brand { font-size: 17px; margin-right: 8px; }
+nav { display: flex; gap: 2px; flex-wrap: wrap; }
+.tab { border: 0; background: transparent; padding: 7px 12px; border-radius: 8px; }
+.tab.on { background: var(--bg); color: var(--accent); font-weight: 600; }
+.proj { text-align: right; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.busy { font-size: 13px; color: var(--accent); }
+main { min-height: 0; overflow: hidden; }
+button { font: inherit; padding: 6px 12px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 8px; cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--accent); }
+button:disabled { opacity: .5; cursor: default; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+button.on { border-color: var(--accent); color: var(--accent); }
+button.list { display: block; width: 100%; text-align: left; }
+button.x { padding: 2px 8px; }
+button.link { border: 0; background: none; color: var(--accent); padding: 0; text-decoration: underline; }
+input, select, textarea { font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); width: 100%; }
+input[type='checkbox'] { width: auto; }
+input.num { width: 76px; }
+label { display: grid; gap: 3px; font-size: 13px; color: var(--mute); }
+label.inline { display: inline-flex; align-items: center; gap: 6px; }
+.checks label { display: flex; gap: 6px; align-items: center; color: var(--ink); }
+.row { display: flex; gap: 8px; align-items: center; }
+.row.wrap { flex-wrap: wrap; }
+.row > label { flex: 1; }
+.grow { flex: 1; }
+.muted { color: var(--mute); }
+.small { font-size: 13px; }
+.good { color: var(--good); }
+.bad { color: var(--bad); }
+.warn { border-left: 4px solid var(--mute); background: var(--panel); padding: 7px 10px; border-radius: 0 8px 8px 0; font-size: 14px; }
+.warn.danger { border-color: var(--bad); }
+.warn.caution { border-color: var(--cau); }
+.warn.info { border-color: #4dabf7; }
+.error { background: var(--bad); color: #fff; padding: 8px 14px; display: flex; justify-content: space-between; align-items: center; }
+.error button { background: transparent; color: #fff; border-color: #fff8; }
+.note { padding: 6px 14px; font-size: 13px; background: var(--panel); border-bottom: 1px solid var(--line); }
+code { font-size: 12.5px; }
+h2 { margin: 0 0 8px; font-size: 22px; }
+h3 { font-size: 16px; margin: 16px 0 6px; }

@@ -45,7 +45,7 @@ export interface AutoPlanInput {
   takeoff: TakeOff;
   /** Surroundings (the subject itself excluded; its tall parts come from subject.tallParts). */
   obstacles: Obstacle[];
-  options?: Partial<PlanOptions>;
+  options?: Omit<Partial<PlanOptions>, 'cinematic'> & { cinematic?: Partial<PlanOptions['cinematic']> };
   /** Override the camera target (default: footprint centroid). */
   centre?: XY;
   /** Compass bearing from the subject that puts the golden-hour sun behind the camera. */

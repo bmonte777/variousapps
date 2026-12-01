@@ -1,0 +1,83 @@
+name: MyMavic4 — Windows
+
+on:
+  push:
+    branches: [main, mymavic4-engine]
+    paths: ["mymavic4/**", ".github/workflows/mymavic4.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mymavic4-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  MM4_VERSION: 0.1.${{ github.run_number }}
+  RELEASE_TAG: mymavic4-latest
+
+defaults:
+  run:
+    shell: bash
+    working-directory: mymavic4
+
+jobs:
+  test:
+    name: Engine tests + type check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm, cache-dependency-path: mymavic4/package-lock.json }
+      - name: Install
+        run: npm ci --no-audit --no-fund
+      - name: Engine tests (KMZ format, auto-planner, controller upload)
+        run: npx vitest run
+      - name: Type check
+        run: npx svelte-check --tsconfig ./tsconfig.json --threshold error
+
+  release:
+    name: Prepare the download page
+    runs-on: ubuntu-latest
+    env: { GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - name: Make sure the mymavic4-latest release exists
+        working-directory: .
+        run: |
+          gh release view "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+          gh release create "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" --title "MyMavic4 — latest build" --latest=false \
+            --notes "**Windows 11**: download **MyMavic4-Setup.exe** and run it. Every new build replaces this file. The Android tablet version follows later."
+
+  windows:
+    name: Windows installer
+    needs: [test, release]
+    runs-on: windows-latest
+    env: { GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm, cache-dependency-path: mymavic4/package-lock.json }
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+        with: { workspaces: mymavic4/src-tauri }
+      - name: Install
+        run: bash scripts/run.sh "npm ci" npm ci --no-audit --no-fund
+      - name: Bundle adb (Google platform-tools) for the controller connection
+        run: |
+          curl -sSL -o "$RUNNER_TEMP/pt.zip" https://dl.google.com/android/repository/platform-tools-latest-windows.zip
+          unzip -q -o "$RUNNER_TEMP/pt.zip" -d "$RUNNER_TEMP/pt"
+          cp "$RUNNER_TEMP"/pt/platform-tools/adb.exe "$RUNNER_TEMP"/pt/platform-tools/AdbWinApi.dll "$RUNNER_TEMP"/pt/platform-tools/AdbWinUsbApi.dll src-tauri/resources/adb/
+          rm -f src-tauri/resources/adb/.gitkeep
+          ls -la src-tauri/resources/adb
+      - name: Build the app
+        run: bash scripts/run.sh "Web build" npm run build
+      - name: Set version
+        run: node -e "const f='src-tauri/tauri.conf.json';const fs=require('fs');const j=JSON.parse(fs.readFileSync(f));j.version=process.env.MM4_VERSION;fs.writeFileSync(f,JSON.stringify(j,null,2))"
+      - name: Build Windows installer
+        run: bash scripts/run.sh "Tauri build" npx tauri build
+      - name: Name and publish the installers
+        run: |
+          cp src-tauri/target/release/bundle/nsis/*.exe MyMavic4-Setup.exe
+          cp src-tauri/target/release/bundle/msi/*.msi MyMavic4.msi
+          gh release upload "$RELEASE_TAG" MyMavic4-Setup.exe MyMavic4.msi --clobber -R "$GITHUB_REPOSITORY"
