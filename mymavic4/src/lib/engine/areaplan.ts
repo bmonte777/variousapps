@@ -2,7 +2,8 @@
  * Area and corridor planning — for sites that are not one building: villages, ruins fields,
  * coastline, bridges, walls. Heights follow the terrain when a TerrainGrid is given.
  */
-import { CAMERA_NOTES, MAVIC4PRO } from './drone';
+import { CAMERA_NOTES } from './drone';
+import { camFor, heightForGsd, gsdAt, flyThroughSpeed, missionStats, fmtGsd, fmtMB, type CameraMode } from './camera';
 import { bearing, centroid } from './geo';
 import { areaPattern, corridor, type AreaPattern } from './patterns2';
 import { testSquare } from './patterns';
@@ -26,11 +27,54 @@ export interface AreaInput {
   sunny?: boolean;
 }
 
-export interface AreaOptions { pattern: AreaPattern; agl: number; overlapFront: number; overlapSide: number; obliquePitch: number; direction?: number | null }
-export interface CorridorOptions { width: number; agl: number; oblique: boolean; obliquePitch: number; overlapFront: number; overlapSide: number }
+export interface CaptureOptions {
+  /** Stop at every photo, or timed photos while flying straight lines. */
+  capture: 'stop' | 'flythrough';
+  /** Wanted detail, mm per pixel; when set it decides the height above ground. */
+  targetGsdMm: number | null;
+  /** Turn the lines to fly into / with the wind when it is stronger than 12 km/h. */
+  windAware: boolean;
+  /** Direction the wind comes FROM, degrees (forecast). */
+  windFrom?: number | null;
+}
+export interface AreaOptions extends CaptureOptions { pattern: AreaPattern; agl: number; overlapFront: number; overlapSide: number; obliquePitch: number; direction?: number | null }
+export interface CorridorOptions extends CaptureOptions { width: number; agl: number; oblique: boolean; obliquePitch: number; overlapFront: number; overlapSide: number }
 
-export const DEFAULT_AREA: AreaOptions = { pattern: 'crosshatch', agl: 60, overlapFront: 0.8, overlapSide: 0.7, obliquePitch: -45, direction: null };
-export const DEFAULT_CORRIDOR: CorridorOptions = { width: 40, agl: 60, oblique: true, obliquePitch: -45, overlapFront: 0.8, overlapSide: 0.7 };
+const CAPTURE: CaptureOptions = { capture: 'stop', targetGsdMm: null, windAware: true, windFrom: null };
+export const DEFAULT_AREA: AreaOptions = { ...CAPTURE, pattern: 'crosshatch', agl: 60, overlapFront: 0.8, overlapSide: 0.7, obliquePitch: -45, direction: null };
+export const DEFAULT_CORRIDOR: CorridorOptions = { ...CAPTURE, width: 40, agl: 60, oblique: true, obliquePitch: -45, overlapFront: 0.8, overlapSide: 0.7 };
+
+/** Main pitch of a pattern (for the detail / height sums). */
+const mainPitch = (p: AreaPattern, oblique: number) => (p === 'crosshatch' ? -60 : p === 'oblique4' ? oblique : -90);
+
+/** Camera mode, target detail → height, fly-through speed, and readouts for an area/corridor mission. */
+function applyCapture(m: Mission, co: CaptureOptions, opt: PlanOptions, pitch: number, agl: number, notes: Warning[]): Mission {
+  const mode: CameraMode = opt.cameraMode;
+  const slant = agl / Math.sin(((Math.max(20, Math.abs(pitch))) * Math.PI) / 180);
+  const gsd = gsdAt(mode, slant);
+  const out: Mission = { ...m, cameraMode: mode };
+  // Typical photo spacing along a pass.
+  const gaps: number[] = [];
+  for (let i = 1; i < m.wps.length; i++) if (m.wps[i].tag === m.wps[i - 1].tag) gaps.push(Math.hypot(m.wps[i].x - m.wps[i - 1].x, m.wps[i].y - m.wps[i - 1].y));
+  gaps.sort((a, b) => a - b);
+  const spacing = gaps.length ? gaps[Math.floor(gaps.length / 2)] : 10;
+  if (co.capture === 'flythrough') {
+    const f = flyThroughSpeed(spacing, mode, opt.photoFormat, gsd, opt.shutter);
+    if (f.ok) { out.capture = 'flythrough'; out.speed = f.speed; notes.push({ level: 'info', message: f.reason }); }
+    else notes.push({ level: 'caution', message: f.reason });
+  }
+  const st = missionStats(out, opt.photoFormat);
+  notes.push({ level: 'info', message: `Detail about ${fmtGsd(gsd)} · photos every ${spacing.toFixed(1)} m · ${st.photos} photos ≈ ${fmtMB(st.storageMB)} on the card.` });
+  return out;
+}
+
+function lineDirection(co: CaptureOptions, opt: PlanOptions, fallback: number | undefined, notes: Warning[]): number | undefined {
+  if (co.windAware && co.windFrom != null && (opt.windKmh ?? 0) >= 12) {
+    notes.push({ level: 'info', message: `Lines turned to run with the wind (from ${Math.round(co.windFrom)}°), so the drone flies straight into it or with it — no crabbing.` });
+    return co.windFrom;
+  }
+  return fallback;
+}
 
 function finish(inp: AreaInput, opt: PlanOptions, mission: Mission, extraWarnings: Warning[]): Plan {
   const { takeoff } = inp;
@@ -61,29 +105,44 @@ const heightFn = (inp: AreaInput) => (p: XY, agl: number) => agl + (inp.terrain 
 export function planArea(inp: AreaInput, a: Partial<AreaOptions> = {}): Plan {
   const ao = { ...DEFAULT_AREA, ...a };
   const opt: PlanOptions = { ...DEFAULT_OPTIONS, ...inp.options, cinematic: DEFAULT_OPTIONS.cinematic };
+  const notes: Warning[] = [];
+  const pitch = mainPitch(ao.pattern, ao.obliquePitch);
+  let agl = ao.agl;
+  if (ao.targetGsdMm) {
+    agl = Math.round(heightForGsd(opt.cameraMode, ao.targetGsdMm, pitch));
+    if (agl < opt.minAgl + 10) notes.push({ level: 'caution', message: `${fmtGsd(ao.targetGsdMm)} needs only ${agl} m above ground — raised to ${opt.minAgl + 10} m. Use a tele mode for finer detail.` });
+    agl = Math.min(120, Math.max(opt.minAgl + 10, agl));
+  }
+  const direction = lineDirection(ao, opt, ao.direction ?? undefined, notes);
   const passes = areaPattern(ao.pattern, {
-    poly: inp.shape, h: ao.agl, direction: ao.direction ?? undefined, overlapFront: ao.overlapFront, overlapSide: ao.overlapSide, hAt: heightFn(inp), cam: MAVIC4PRO.cameras.wide,
+    poly: inp.shape, h: agl, direction, overlapFront: ao.overlapFront, overlapSide: ao.overlapSide, hAt: heightFn(inp), cam: camFor(opt.cameraMode),
   }, ao.obliquePitch);
   const wps: Waypoint[] = passes.flat();
-  const label = { grid: 'grid', crosshatch: 'crosshatch', oblique4: 'oblique, 4 directions', oblique5: 'oblique, 4 directions + straight down' }[ao.pattern];
-  const m: Mission = {
-    id: 'A', name: `Area ${label} at ${ao.agl} m above ground`, kind: 'photo', speed: 5, finish: 'goHome', camera: 'wide', wps,
+  const label = { grid: 'grid', crosshatch: 'crosshatch', oblique4: 'oblique, 4 directions', oblique5: 'oblique, 4 directions + straight down', spiral: 'spiral', spiral3d: 'spiral 3D (straight down + 4 angled spirals)' }[ao.pattern];
+  let m: Mission = {
+    id: 'A', name: `Area ${label} at ${agl} m above ground`, kind: 'photo', speed: 5, finish: 'goHome', camera: camFor(opt.cameraMode).id, wps,
     cameraNote: CAMERA_NOTES.splat(inp.sunny ?? true), fileName: `A_Area-${ao.pattern}_${wps.length}wp.kmz`,
   };
-  return finish(inp, opt, m, [{ level: 'info', message: `${wps.length} photos over the area (${Math.round(ao.overlapFront * 100)} % front / ${Math.round(ao.overlapSide * 100)} % side overlap).${inp.terrain ? ' Heights follow the terrain.' : ''}` }]);
+  m = applyCapture(m, ao, opt, pitch, agl, notes);
+  return finish(inp, opt, m, [{ level: 'info', message: `${wps.length} photo points over the area (${Math.round(ao.overlapFront * 100)} % front / ${Math.round(ao.overlapSide * 100)} % side overlap).${inp.terrain ? ' Heights follow the terrain.' : ''}` }, ...notes]);
 }
 
 export function planCorridor(inp: AreaInput, c: Partial<CorridorOptions> = {}): Plan {
   const co = { ...DEFAULT_CORRIDOR, ...c };
   const opt: PlanOptions = { ...DEFAULT_OPTIONS, ...inp.options, cinematic: DEFAULT_OPTIONS.cinematic };
   if (inp.shape.length < 2) throw new Error('Draw the corridor line with at least two points.');
-  const passes = corridor({ line: inp.shape, width: co.width, h: co.agl, pitch: co.oblique ? co.obliquePitch : -90, overlapFront: co.overlapFront, overlapSide: co.overlapSide, hAt: heightFn(inp) });
+  const notes: Warning[] = [];
+  const pitch = co.oblique ? co.obliquePitch : -90;
+  let agl = co.agl;
+  if (co.targetGsdMm) agl = Math.min(120, Math.max(opt.minAgl + 10, Math.round(heightForGsd(opt.cameraMode, co.targetGsdMm, pitch))));
+  const passes = corridor({ line: inp.shape, width: co.width, h: agl, pitch, overlapFront: co.overlapFront, overlapSide: co.overlapSide, hAt: heightFn(inp), cam: camFor(opt.cameraMode) });
   const wps = passes.flat();
   const len = inp.shape.slice(1).reduce((s, p, i) => s + Math.hypot(p.x - inp.shape[i].x, p.y - inp.shape[i].y), 0);
-  const m: Mission = {
-    id: 'K', name: `Corridor ${Math.round(len)} m, ${co.oblique ? 'oblique both sides' : 'straight down'}, ${co.agl} m above ground`, kind: 'photo', speed: 5, finish: 'goHome', camera: 'wide', wps,
+  let m: Mission = {
+    id: 'K', name: `Corridor ${Math.round(len)} m, ${co.oblique ? 'oblique both sides' : 'straight down'}, ${agl} m above ground`, kind: 'photo', speed: 5, finish: 'goHome', camera: camFor(opt.cameraMode).id, wps,
     cameraNote: CAMERA_NOTES.splat(inp.sunny ?? true), fileName: `K_Corridor_${wps.length}wp.kmz`,
   };
   void bearing;
-  return finish(inp, opt, m, [{ level: 'info', message: `${passes.length} passes along ${Math.round(len)} m, ${wps.length} photos.` }]);
+  m = applyCapture(m, co, opt, pitch, agl, notes);
+  return finish(inp, opt, m, [{ level: 'info', message: `${passes.length} passes along ${Math.round(len)} m, ${wps.length} photo points.` }, ...notes]);
 }

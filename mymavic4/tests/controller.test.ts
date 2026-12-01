@@ -29,6 +29,7 @@ describe('controller upload', () => {
     const f = parseStatLines(`${WAYPOINT_DIR}/U1/U1.kmz|16350|1764590000\r\nfind: something\n`);
     expect(f).toEqual([{ path: `${WAYPOINT_DIR}/U1/U1.kmz`, size: 16350, mtime: 1764590000 }]);
     expect(adb.listKmz[1]).toContain('dji.go.v5/files/waypoint');
+    expect(adb.listKmz[1]).toContain('dji.go.v6/files/waypoint');
   });
 
   it('lists placeholders newest first and pairs them in mission order', async () => {

@@ -4,7 +4,7 @@
  * (terrain following: returns the take-off-relative height for a point).
  */
 import { MAVIC4PRO, type CameraSpec } from './drone';
-import { bearing, dist, polar, rad } from './geo';
+import { bearing, centroid, dist, inside, polar, polyDist, rad } from './geo';
 import type { Waypoint, XY } from './types';
 
 export interface Footprint { across: number; along: number }
@@ -124,12 +124,23 @@ export function areaGrid(s: GridSpec): Waypoint[] {
   return out;
 }
 
-export type AreaPattern = 'grid' | 'crosshatch' | 'oblique4' | 'oblique5';
+export type AreaPattern = 'grid' | 'crosshatch' | 'oblique4' | 'oblique5' | 'spiral' | 'spiral3d';
 
 /** Grid, crosshatch (two perpendicular passes) or oblique 4/5 (four looking directions ± a nadir pass). */
 export function areaPattern(pattern: AreaPattern, base: GridSpec, obliquePitch = -45): Waypoint[][] {
   const dir = base.direction ?? longestEdgeBearing(base.poly);
   if (pattern === 'grid') return [areaGrid({ ...base, direction: dir, tag: 'G' })];
+  if (pattern === 'spiral') return [spiralPass({ ...base, tag: 'SP' })];
+  if (pattern === 'spiral3d') {
+    const off = base.h / Math.tan(rad(Math.abs(obliquePitch)));
+    const out = [spiralPass({ ...base, tag: 'SP' })];
+    ['N', 'E', 'S', 'W'].forEach((t, i) => {
+      const look = dir + i * 90;
+      const back = polar({ x: 0, y: 0 }, off, look + 180);
+      out.push(spiralPass({ ...base, poly: shiftPoly(base.poly, back.x, back.y), pitch: obliquePitch, lookHeading: ((look + 540) % 360) - 180, tag: `S${t}` }));
+    });
+    return out;
+  }
   if (pattern === 'crosshatch') {
     const p = base.pitch ?? -60;
     return [areaGrid({ ...base, direction: dir, pitch: p, tag: 'X' }), areaGrid({ ...base, direction: dir + 90, pitch: p, tag: 'Y' })];
@@ -143,6 +154,39 @@ export function areaPattern(pattern: AreaPattern, base: GridSpec, obliquePitch =
   });
   if (pattern === 'oblique5') passes.push(areaGrid({ ...base, direction: dir, pitch: -90, tag: 'G' }));
   return passes;
+}
+
+/**
+ * Spiral from the outside in (Archimedean), line spacing from the side overlap, photo spacing from
+ * the front overlap; points are kept inside the area. Good for round sites and quarries; smoother
+ * for the drone than a lawn-mower grid.
+ */
+export function spiralPass(s: GridSpec): Waypoint[] {
+  const cam = s.cam ?? MAVIC4PRO.cameras.wide;
+  const pitch = s.pitch ?? -90;
+  const slant = s.h / Math.sin(rad(Math.max(20, Math.abs(pitch))));
+  const fp = footprint(cam, slant);
+  const front = fp.along * (1 - (s.overlapFront ?? 0.8));
+  const side = fp.across * (1 - (s.overlapSide ?? 0.7));
+  const c = centroid(s.poly);
+  const rMax = Math.max(...s.poly.map((p) => Math.hypot(p.x - c.x, p.y - c.y))) + side / 2;
+  const out: Waypoint[] = [];
+  let th = 0;
+  const keep = (p: XY) => inside(p, s.poly) || polyDist(p, s.poly) < side / 2;
+  for (let guard = 0; guard < 20000; guard++) {
+    const r = rMax - (side * th) / (2 * Math.PI);
+    if (r < side / 3) break;
+    const p = { x: c.x + r * Math.sin(th), y: c.y + r * Math.cos(th) };
+    // Tangent direction (clockwise as θ grows, radius shrinking).
+    const dth = 0.01, r2 = rMax - (side * (th + dth)) / (2 * Math.PI);
+    const q = { x: c.x + r2 * Math.sin(th + dth), y: c.y + r2 * Math.cos(th + dth) };
+    if (keep(p)) {
+      const head = s.lookHeading ?? bearing(p, q);
+      out.push({ x: p.x, y: p.y, h: Math.round(s.hAt ? s.hAt(p, s.h) : s.h), pitch, head: ((head + 540) % 360) - 180, tag: s.tag ?? 'SP', act: 'photo' });
+    }
+    th += front / Math.max(r, 1);
+  }
+  return out;
 }
 
 // ---------------------------------------------------------------- corridor

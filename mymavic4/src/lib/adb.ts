@@ -3,7 +3,7 @@
  * src-tauri/src/adb.rs). Implements the engine's Transport so detect/pair/upload/verify live in
  * the engine and are covered by its tests.
  */
-import { adb, parseAdbDevices, parseStatLines, type Transport } from './engine';
+import { adb, DJI_FLY_PACKAGES, parseAdbDevices, parseStatLines, type Transport } from './engine';
 import { isTauri } from './platform';
 
 interface AdbOut { code: number; stdout: string; stderr: string }
@@ -22,7 +22,7 @@ export type ControllerState =
   | { state: 'no-adb'; detail: string }
   | { state: 'none' }
   | { state: 'unauthorized'; serial: string }
-  | { state: 'ready'; serial: string; model: string; android: string; djiFly: boolean };
+  | { state: 'ready'; serial: string; model: string; android: string; djiFly: boolean; packages: string[] };
 
 export async function findController(): Promise<ControllerState> {
   let out: AdbOut;
@@ -31,17 +31,18 @@ export async function findController(): Promise<ControllerState> {
   const d = parseAdbDevices(out.stdout);
   if (d.ready.length) {
     const serial = d.ready[0];
-    const [model, android, pkg] = await Promise.all([
+    const [model, android, ...pk] = await Promise.all([
       adbRun(adb.model, serial), adbRun(adb.android, serial),
-      adbRun(['shell', 'pm', 'path', 'dji.go.v5'], serial),
+      ...DJI_FLY_PACKAGES.map((p) => adbRun(adb.hasPackage(p), serial)),
     ]);
-    return { state: 'ready', serial, model: model.stdout.trim() || 'Android device', android: android.stdout.trim(), djiFly: pkg.stdout.includes('package:') };
+    const packages = DJI_FLY_PACKAGES.filter((_, i) => pk[i].stdout.includes('package:'));
+    return { state: 'ready', serial, model: model.stdout.trim() || 'Android device', android: android.stdout.trim(), djiFly: packages.length > 0, packages: [...packages] };
   }
   if (d.unauthorized.length) return { state: 'unauthorized', serial: d.unauthorized[0] };
   return { state: 'none' };
 }
 
-export function adbTransport(serial: string): Transport {
+export function adbTransport(serial: string, packages: string[] = [...DJI_FLY_PACKAGES]): Transport {
   return {
     kind: 'adb',
     async listKmz() {
@@ -61,8 +62,8 @@ export function adbTransport(serial: string): Transport {
       if (!Number.isFinite(n)) throw new Error(out.stderr || 'could not read the file size');
       return n;
     },
-    async stopApp() { await adbRun(adb.stopApp, serial); },
-    async startApp() { await adbRun(adb.startApp, serial); },
+    async stopApp() { for (const p of packages) await adbRun(adb.stopApp(p), serial); },
+    async startApp() { if (packages[0]) await adbRun(adb.startApp(packages[0]), serial); },
   };
 }
 

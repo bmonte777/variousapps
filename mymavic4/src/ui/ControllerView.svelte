@@ -33,7 +33,7 @@
     try {
       if (method === 'adb') {
         ctl = await findController();
-        if (ctl.state === 'ready') transport = adbTransport(ctl.serial);
+        if (ctl.state === 'ready') transport = adbTransport(ctl.serial, ctl.packages);
       } else {
         const t = mtpTransport();
         mtpDevices = await t.devices();

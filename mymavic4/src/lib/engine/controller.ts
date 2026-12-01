@@ -2,7 +2,9 @@
  * Loading missions onto the DJI RC Pro 2 (or any Android DJI Fly device).
  *
  * DJI Fly has no import button. Each waypoint mission lives in
- *   /sdcard/Android/data/dji.go.v5/files/waypoint/<UUID>/<UUID>.kmz
+ *   /sdcard/Android/data/dji.go.v5/files/waypoint/<UUID>/<UUID>.kmz   (DJI Fly up to 2025)
+ *   /sdcard/Android/data/dji.go.v6/files/waypoint/<UUID>/<UUID>.kmz   (newer DJI Fly)
+ * Both folders are searched; each mission is written back to the folder it came from.
  * so the pilot saves one simple placeholder mission per file in DJI Fly, and we replace those
  * KMZs. The Windows app talks to the controller through ADB (USB debugging) — which can reach
  * Android/data even on newer Android versions — or, as a fallback, Windows file transfer (MTP).
@@ -13,8 +15,13 @@
  */
 import { headerFromKmz, parseKmz, type WpmlHeader } from './wpml';
 
+/** DJI Fly package names, newest first. */
+export const DJI_FLY_PACKAGES = ['dji.go.v6', 'dji.go.v5'] as const;
 export const DJI_FLY_PACKAGE = 'dji.go.v5';
-export const WAYPOINT_DIR = `/sdcard/Android/data/${DJI_FLY_PACKAGE}/files/waypoint`;
+export const waypointDir = (pkg: string) => `/sdcard/Android/data/${pkg}/files/waypoint`;
+export const WAYPOINT_DIR = waypointDir(DJI_FLY_PACKAGE);
+/** The DJI Fly package a mission path belongs to. */
+export const packageOf = (path: string) => path.match(/Android\/data\/(dji\.go\.v\d+)\//)?.[1] ?? DJI_FLY_PACKAGE;
 
 export interface RemoteFile { path: string; size: number; mtime: number }
 
@@ -36,12 +43,13 @@ export const adb = {
   model: ['shell', 'getprop', 'ro.product.model'],
   android: ['shell', 'getprop', 'ro.build.version.release'],
   /** One line per KMZ: path|size|mtime(epoch s). Toybox find + stat exist on all modern Android builds. */
-  listKmz: ['shell', `find ${WAYPOINT_DIR} -maxdepth 2 -name '*.kmz' -exec stat -c '%n|%s|%Y' {} \\;`],
+  listKmz: ['shell', `for d in ${DJI_FLY_PACKAGES.map(waypointDir).join(' ')}; do [ -d "$d" ] && find "$d" -maxdepth 2 -name '*.kmz' -exec stat -c '%n|%s|%Y' {} \\; ; done; true`],
+  hasPackage: (pkg: string) => ['shell', 'pm', 'path', pkg],
   pull: (remote: string, local: string) => ['pull', remote, local],
   push: (local: string, remote: string) => ['push', local, remote],
   size: (remote: string) => ['shell', 'stat', '-c', '%s', remote],
-  stopApp: ['shell', 'am', 'force-stop', DJI_FLY_PACKAGE],
-  startApp: ['shell', 'monkey', '-p', DJI_FLY_PACKAGE, '-c', 'android.intent.category.LAUNCHER', '1'],
+  stopApp: (pkg: string = DJI_FLY_PACKAGE) => ['shell', 'am', 'force-stop', pkg],
+  startApp: (pkg: string = DJI_FLY_PACKAGE) => ['shell', 'monkey', '-p', pkg, '-c', 'android.intent.category.LAUNCHER', '1'],
 } as const;
 
 /** Parse `adb devices -l` → device serials that are authorised. Also reports unauthorised ones. */

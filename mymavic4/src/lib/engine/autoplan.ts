@@ -9,9 +9,10 @@
  * With the Alter do Chão castle (≈25 m radius, 12 m walls) this reproduces the hand-made plan.
  */
 import { CAMERA_NOTES, MAVIC4PRO } from './drone';
-import { bearing, centroid, LocalFrame, norm360, polar, radiusFrom } from './geo';
+import { bearing, centroid, dist, LocalFrame, norm360, polar, radiusFrom } from './geo';
 import { cap, radial, ring, rise, testSquare } from './patterns';
 import { clearanceWarnings, maxTopNearPath, maxTopNearRing } from './clearance';
+import { distanceForGsd, missionStats, fmtGsd, fmtMB, CAMERA_MODES, FORMAT_LABEL } from './camera';
 import { missionTiming } from './timing';
 import { batteryBudget, splitMission } from './split';
 import { facadeScan, pushIn, pullOut, truck, crane, arc, type RecipeCtx } from './patterns2';
@@ -39,6 +40,7 @@ export const DEFAULT_OPTIONS: PlanOptions = {
   maxWaypoints: MAVIC4PRO.maxWaypoints,
   mergeSplat: true,
   photoSpeed: 4,
+  cameraMode: 'wide25', photoFormat: 'jpg', shutter: 1 / 1000, targetGsdMm: null, packFlights: false,
 };
 
 const PRESETS: Record<PlanOptions['detail'], { elev: number[]; counts: number[]; cap: number }> = {
@@ -113,7 +115,14 @@ export function autoPlan(inp: AutoPlanInput): Plan {
   // ---------------- Splat rings ----------------
   if (opt.splat) {
     const pre = PRESETS[opt.detail];
-    const D0 = Math.max(30, Rs * 1.4 + 15);
+    let D0 = Math.max(30, Rs * 1.4 + 15);
+    if (opt.targetGsdMm) {
+      const want = distanceForGsd(opt.cameraMode, opt.targetGsdMm);
+      // D is measured from the subject's middle; the walls are Rs closer.
+      const D = want + Rs * 0.8;
+      if (D < minRadius + 3) warnings.push({ level: 'caution', message: `${fmtGsd(opt.targetGsdMm)} would need the drone ${want.toFixed(0)} m from the walls — closer than the safe distance. Using the closest safe ring; pick the 70 mm mode for finer detail.` });
+      D0 = Math.max(minRadius + 3, D);
+    }
     const n = pre.elev.length;
     const groups: Waypoint[][] = [];
     let lastHs = 0;
@@ -150,7 +159,7 @@ export function autoPlan(inp: AutoPlanInput): Plan {
     }
     // One mission if it fits; otherwise split between ring groups.
     const mk = (id: string, wps: Waypoint[], name: string): Mission => ({
-      id, name, kind: 'photo', speed: opt.photoSpeed, finish: 'goHome', camera: 'wide', wps,
+      id, name, kind: 'photo', speed: opt.photoSpeed, finish: 'goHome', camera: CAMERA_MODES[opt.cameraMode].camera, cameraMode: opt.cameraMode, wps,
       cameraNote: CAMERA_NOTES.splat(inp.sunny ?? true), fileName: `${id}_Splat-${name.replace(/[^A-Za-z0-9]+/g, '-')}_${wps.length}wp.kmz`,
     });
     const fits = (wps: Waypoint[]) =>
@@ -263,6 +272,17 @@ export function autoPlan(inp: AutoPlanInput): Plan {
   const est = all.filter((o) => o.estimated).length;
   if (est) warnings.push({ level: 'info', message: `${est} of ${all.length} obstacle heights are estimates (no height in the map data). Enter real heights for tall ones you can see on site.` });
   if (Math.abs(offset) >= 2) warnings.push({ level: 'info', message: `Take-off ground is ${Math.abs(offset).toFixed(0)} m ${offset > 0 ? 'below' : 'above'} the subject base, so all heights are shifted by ${offset > 0 ? '+' : ''}${offset.toFixed(0)} m.` });
+
+  // Detail and storage per photo flight.
+  const wallDist = (w: Waypoint) => Math.hypot(Math.max(1, dist(w, C) - Rs), w.h - tk(aimH));
+  let totalMB = 0;
+  for (const m of missions) {
+    if (m.kind !== 'photo' || m.id === 'T0') continue;
+    const st = missionStats(m, opt.photoFormat, (i) => wallDist(m.wps[i]));
+    totalMB += st.storageMB;
+    if (st.gsdMm) warnings.push({ level: 'info', mission: m.id, message: `${m.id}: ${st.photos} photos, detail on the walls about ${fmtGsd(st.gsdMm)}, ≈ ${fmtMB(st.storageMB)}.` });
+  }
+  if (totalMB) warnings.push({ level: 'info', message: `All photo flights ≈ ${fmtMB(totalMB)} (${FORMAT_LABEL[opt.photoFormat]}, ${CAMERA_MODES[opt.cameraMode].label}). Start with an empty card.` });
 
   void frame;
   return { origin: inp.origin, subject, centre: C, takeoff, heightOffset: offset, missions, warnings, options: opt, createdAt: new Date().toISOString() };

@@ -29,13 +29,15 @@ export function missionTiming(m: Mission, p: TimingParams): MissionTiming {
   if (!w.length) return { distance: 0, duration: 0 };
   let distance = 0;
   let t = w[0].h / climb + dist(p.takeoff, w[0]) / transit;
+  const fly = m.kind === 'photo' && m.capture === 'flythrough';
   for (let i = 1; i < w.length; i++) {
     const d = Math.hypot(w[i].x - w[i - 1].x, w[i].y - w[i - 1].y, w[i].h - w[i - 1].h);
     distance += d;
     t += d / m.speed;
-    if (m.kind === 'photo') t += settle;
+    // Fly-through only stops where a pass turns.
+    if (m.kind === 'photo' && (!fly || w[i].tag !== w[i - 1].tag || Math.abs(((w[i].head - w[i - 1].head + 540) % 360) - 180) >= 3)) t += settle;
   }
-  if (m.kind === 'photo') t += w.length * photo;
+  if (m.kind === 'photo') t += fly ? 0 : w.reduce((a, q) => a + (q.shots?.length ?? (q.act === 'photo' ? 1 : 0)), 0) * photo;
   const last = w[w.length - 1];
   t += Math.max(0, p.rthHeight - last.h) / climb + dist(p.takeoff, last) / rthV + p.rthHeight / descent;
   return { distance: Math.round(distance), duration: Math.round(t) };

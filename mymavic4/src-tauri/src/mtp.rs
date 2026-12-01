@@ -2,7 +2,7 @@
 //! is not available. Uses the Windows Shell (the same engine as File Explorer) from a hidden
 //! PowerShell process. DJI Fly cannot be restarted this way — the pilot closes and reopens it.
 //!
-//! Path on the device: <device>\<storage>\Android\data\dji.go.v5\files\waypoint\<UUID>\<UUID>.kmz
+//! Path on the device: <device>\<storage>\Android\data\dji.go.v5 (or dji.go.v6)\files\waypoint\<UUID>\<UUID>.kmz
 
 use std::path::PathBuf;
 use std::process::Command;
@@ -27,10 +27,12 @@ function Dirs() {
       if (-not $st.IsFolder) { continue }
       $a = Kid $st.GetFolder 'Android'; if ($a -eq $null) { continue }
       $d = Kid $a.GetFolder 'data'; if ($d -eq $null) { continue }
-      $j = Kid $d.GetFolder 'dji.go.v5'; if ($j -eq $null) { continue }
-      $f = Kid $j.GetFolder 'files'; if ($f -eq $null) { continue }
-      $w = Kid $f.GetFolder 'waypoint'; if ($w -eq $null) { continue }
-      $res += ,@($dev.Name, $st.Name, $w.GetFolder)
+      foreach ($pkg in @('dji.go.v6', 'dji.go.v5')) {
+        $j = Kid $d.GetFolder $pkg; if ($j -eq $null) { continue }
+        $f = Kid $j.GetFolder 'files'; if ($f -eq $null) { continue }
+        $w = Kid $f.GetFolder 'waypoint'; if ($w -eq $null) { continue }
+        $res += ,@($dev.Name, $st.Name, $w.GetFolder, $pkg)
+      }
     }
   }
   return ,$res

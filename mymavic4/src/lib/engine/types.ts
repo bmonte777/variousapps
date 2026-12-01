@@ -19,6 +19,8 @@ export interface Waypoint {
   /** Ring / segment label, e.g. "R1", "Cap", "C1". */
   tag: string;
   act: WaypointAction;
+  /** Several photos at this stop, one per gimbal pitch (panoramas). */
+  shots?: number[];
 }
 
 export type MissionKind = 'photo' | 'video';
@@ -36,6 +38,10 @@ export interface Mission {
   /** Plain-language camera settings to set in DJI Fly (KMZ files cannot store them). */
   cameraNote: string;
   fileName: string;
+  /** Resolution / lens mode (default from `camera`). */
+  cameraMode?: import('./camera').CameraMode;
+  /** Photo missions: stop at each photo (default) or take timed photos while flying straight lines. */
+  capture?: 'stop' | 'flythrough';
 }
 
 /** Something the drone must not hit: a building, tower, tree group or user-drawn zone. */
@@ -110,6 +116,15 @@ export interface PlanOptions {
   /** Keep the whole splat capture in one KMZ when it fits one battery and the waypoint limit. */
   mergeSplat: boolean;
   photoSpeed: number;
+  /** Main camera mode for photo missions. */
+  cameraMode: import('./camera').CameraMode;
+  photoFormat: import('./camera').PhotoFormat;
+  /** Planned shutter for photo missions, seconds (blur checks; from the exposure advisor). */
+  shutter: number;
+  /** Subject: wanted detail on the walls, mm per pixel (null = from the safety distance). */
+  targetGsdMm: number | null;
+  /** Merge short flights into fewer batteries where they fit. */
+  packFlights: boolean;
 }
 
 export interface Warning {

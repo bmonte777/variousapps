@@ -81,20 +81,44 @@ function group(gid: number, start: number, end: number, actions: string): string
         </wpml:actionGroup>`;
 }
 
+/** Fly-through: is waypoint i in the middle of a straight pass (same tag and heading as both neighbours)? */
+function midPass(m: Mission, i: number): boolean {
+  const w = m.wps[i], a = m.wps[i - 1], b = m.wps[i + 1];
+  if (!a || !b) return false;
+  const same = (p: Waypoint) => p.tag === w.tag && Math.abs(((p.head - w.head + 540) % 360) - 180) < 3 && p.pitch === w.pitch;
+  return same(a) && same(b);
+}
+
 function placemark(i: number, n: number, w: Waypoint, next: Waypoint | undefined, m: Mission, frame: LocalFrame, ids: { a: number; g: number }): string {
   const ll = frame.toLL(w);
   const video = m.kind === 'video';
-  const turn = video && i > 0 && i < n - 1 ? 'toPointAndPassWithContinuityCurvature' : 'toPointAndStopWithContinuityCurvature';
-  let acts = gimbal(ids.a++, w.pitch);
-  if (!video) {
-    if (w.act === 'photo') {
+  const fly = !video && m.capture === 'flythrough';
+  const pass = (video && i > 0 && i < n - 1) || (fly && midPass(m, i));
+  const turn = pass ? 'toPointAndPassWithContinuityCurvature' : 'toPointAndStopWithContinuityCurvature';
+  const prev = m.wps[i - 1];
+  let acts = '';
+  if (!video && w.shots?.length) {
+    // Panorama stop: one row per gimbal angle, in order.
+    for (const p of w.shots) {
+      acts += gimbal(ids.a++, p);
       acts += action(ids.a++, 'hover', [['hoverTime', 1]]);
       acts += action(ids.a++, 'takePhoto', [['payloadPositionIndex', 0], ['useGlobalPayloadLensIndex', 0]]);
     }
-  } else if (i === 0) {
-    acts += action(ids.a++, 'startRecord', [['payloadPositionIndex', 0], ['useGlobalPayloadLensIndex', 0]]);
-  } else if (i === n - 1) {
-    acts += action(ids.a++, 'stopRecord', [['payloadPositionIndex', 0]]);
+  } else if (fly && w.act === 'photo') {
+    if (!prev || prev.pitch !== w.pitch || !pass) acts += gimbal(ids.a++, w.pitch);
+    acts += action(ids.a++, 'takePhoto', [['payloadPositionIndex', 0], ['useGlobalPayloadLensIndex', 0]]);
+  } else {
+    acts = gimbal(ids.a++, w.pitch);
+    if (!video) {
+      if (w.act === 'photo') {
+        acts += action(ids.a++, 'hover', [['hoverTime', 1]]);
+        acts += action(ids.a++, 'takePhoto', [['payloadPositionIndex', 0], ['useGlobalPayloadLensIndex', 0]]);
+      }
+    } else if (i === 0) {
+      acts += action(ids.a++, 'startRecord', [['payloadPositionIndex', 0], ['useGlobalPayloadLensIndex', 0]]);
+    } else if (i === n - 1) {
+      acts += action(ids.a++, 'stopRecord', [['payloadPositionIndex', 0]]);
+    }
   }
   let groups = group(ids.g++, i, i, acts);
   if (video && next && next.pitch !== w.pitch) {

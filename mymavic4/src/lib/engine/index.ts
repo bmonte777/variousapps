@@ -21,3 +21,4 @@ export * from './photos';
 export * from './summary';
 export * from './areaplan';
 export * from './lidar';
+export * from './camera';
