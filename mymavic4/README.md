@@ -16,9 +16,10 @@ Personal subject-to-mission planner for the **DJI Mavic 4 Pro** (RC Pro 2, DJI F
 | 6 | Maps: Esri / DGT OrtoSat 2023 / MapTiler / OSM switcher, search via Esri + OSM + MapTiler, “Test connections” | ✅ |
 | 7 | **LiDAR heights** from DGT's 2024 national survey (signed-in download, disk cache): measured buildings, unmapped trees/poles, subject walls/top/towers, 5 m ground grid | ✅ built, to be tried with a DGT account |
 | 8 | **3D view** (Google photorealistic 3D via Maps JavaScript): flight paths in the air, orbit, drone's-eye view per waypoint | ✅ built, needs a Google key |
-| 9 | Android tablet build | next |
-| 10 | Photo-coverage map | later |
-| — | UI design | last (chosen with a design skill) |
+| 9 | **Android tablet build** (Tauri, same code; controller loading stays on Windows) | ✅ |
+| 10 | Panoramas (line/spot super-resolution), camera modes, fly-through capture, target detail, exposure advisor, sun extras, wind go/no-go, wind-aligned grids, subject types, KML/KMZ import, sharpness check, spirals, chained flights, WebODM/Postshot/RealityScan settings, dji.go.v6 | ✅ |
+| 11 | Splat coverage check from LiDAR | next |
+| — | UI design | after the apps are finished (Bruno's design) |
 
 ## The engine
 
@@ -41,11 +42,18 @@ No UI and no platform code — it runs in the app and in Node tests.
 | `split.ts` | Battery budget shortened for cold and wind; splits long missions between ring/pass groups; resume-from-point copies. |
 | `photos.ts` | Reads DJI photo metadata, matches photos to planned points, builds a re-fly mission for the gaps. |
 | `lidar.ts` | PT-TM06 (EPSG:3763) projection, DGT MDS/MDT tiles as one surface, measured obstacle heights, unmapped trees/poles/cranes as new obstacles, subject wall/top/tall-part measurement, ground grid. |
+| `camera.ts` | Camera modes (100/25 MP, 70 mm, 168 mm): interval, file size, detail (mm/px), height/distance for a wanted detail, blur limit, fly-through speed, storage. |
+| `exposure.ts` | Exposure advisor: shutter, aperture, ISO, ND, CPL, white balance, format and focus from the sun, sky and kind of shot. |
+| `pano.ts` | Super-resolution panoramas: line (slide sideways, rows per stop) and spot (columns on a tiny circle). |
+| `presets.ts` | Subject types (castle, church, tower, statue, house, ruins, tree, façade, bridge, wall, village, quarry). |
+| `kml.ts` | KML/KMZ outline import. |
+| `sharpness.ts` | Laplacian sharpness and soft-photo detection for the gap check. |
+| `processing.ts` | WebODM presets (16 GB RAM) and Postshot / RealityScan settings written into each pack. |
 | `summary.ts` | Plain-text summary written into every pack. |
 | `export.ts` | Mission pack: KMZs, Google Earth KML with camera notes, GPX (take-off + ground-photo loop) for CoMaps, plan JSON. |
 
 ### Checks
 
-`npm test` — 61 tests, including a byte-for-byte match of the Alter do Chão splat mission against the hand-planned reference file, structural KMZ validation, the auto-planner on the real castle footprint (ring sizes, headings, height offset, no clearance dangers, splitting, presets), the full upload sequence on a simulated controller, and the input parsers.
+`npm test` — 80 tests, including a byte-for-byte match of the Alter do Chão splat mission against the hand-planned reference file, structural KMZ validation, the auto-planner on the real castle footprint (ring sizes, headings, height offset, no clearance dangers, splitting, presets), the full upload sequence on a simulated controller, and the input parsers.
 
 `npm run plan -- tests/fixtures/alter-project.json out` — plans a project file end to end and writes the pack.

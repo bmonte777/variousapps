@@ -126,11 +126,11 @@ export async function pickPhotoHeads(): Promise<FileHead[] | null> {
     for (const p of paths) {
       const n = nameOf(p);
       if (!keep.has(n)) continue;
-      let cache: Uint8Array | null = null;
-      const readAll = async () => (cache ??= await fs.readFile(p));
-      const all = await readAll();
-      out.push({ name: n, data: all.subarray(0, size(n)), readAll });
-      if (!/\.jpe?g$/i.test(n)) cache = null;
+      // Android cannot read part of a picked file, so read it once and keep only the start
+      // (a copy, so the full photo can be freed); the sharpness check reads it again later.
+      const readAll = () => fs.readFile(p);
+      const head = (await readAll()).slice(0, size(n));
+      out.push({ name: n, data: head, readAll });
     }
     return out;
   }
