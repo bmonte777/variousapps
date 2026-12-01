@@ -70,6 +70,7 @@ export function clearanceWarnings(missions: Mission[], obstacles: Obstacle[], ta
         level, mission: m.id, wp: hit.wp ?? undefined,
         message: `${m.id}: passes ${hit.lateral.toFixed(0)} m from ${hit.obstacle.name || hit.obstacle.kind} ${where}, ${v}${hit.obstacle.estimated ? ' (its height is an estimate)' : ''}.`,
         fix: `Raise ${m.id} by ${Math.ceil(opt.minClearance - hit.vertical)} m, or enter the real height of ${hit.obstacle.name || 'this obstacle'}.`,
+        action: { kind: 'raise', mission: m.id, by: Math.ceil(opt.minClearance - hit.vertical) },
       });
     }
     if (ceiling.length) out.push({ level: 'danger', mission: m.id, message: `${m.id}: ${ceiling.length} waypoint(s) above the ${opt.maxHeight} m ceiling.`, fix: 'Lower the top rings or the cap.' });

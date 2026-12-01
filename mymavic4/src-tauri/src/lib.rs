@@ -1,4 +1,5 @@
 mod adb;
+mod mtp;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -7,7 +8,7 @@ pub fn run() {
         .plugin(tauri_plugin_fs::init())
         .plugin(tauri_plugin_http::init())
         .plugin(tauri_plugin_opener::init())
-        .invoke_handler(tauri::generate_handler![adb::adb_run, adb::adb_pull_bytes, adb::adb_push_bytes])
+        .invoke_handler(tauri::generate_handler![adb::adb_run, adb::adb_pull_bytes, adb::adb_push_bytes, mtp::mtp_list, mtp::mtp_read, mtp::mtp_write])
         .run(tauri::generate_context!())
         .expect("error while running MyMavic4");
 }

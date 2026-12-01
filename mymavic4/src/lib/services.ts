@@ -3,7 +3,7 @@ import {
   parseCoords, maptilerGeocodeUrl, parseMaptilerGeocode, nominatimUrl, parseNominatim, type Place,
   OVERPASS_URL, overpassQuery, parseOverpass, LocalFrame, type OsmFeature, type LatLon,
   tileFor, maptilerTerrainUrl, elevationFromPixels, openMeteoElevationUrl, parseOpenMeteoElevation,
-  forecastUrl, parseHours, summarise, type DaySummary, type OpenMeteo,
+  forecastUrl, parseHours, summarise, type DaySummary, type OpenMeteo, type HourRow,
 } from './engine';
 import { http, httpBytes } from './platform';
 import { settings } from './state.svelte';
@@ -21,13 +21,22 @@ export async function searchPlaces(q: string, near?: LatLon): Promise<Place[]> {
   return r.ok ? parseNominatim(r.json()) : [];
 }
 
+const OVERPASS_MIRRORS = [OVERPASS_URL, 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
+
+/** Buildings, towers, trees and lines around a point. Tries three Overpass servers in turn. */
 export async function fetchOsm(at: LatLon, frame: LocalFrame, radius = 250): Promise<OsmFeature[]> {
-  const r = await http(OVERPASS_URL, {
-    method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'MyMavic4' },
-    body: 'data=' + encodeURIComponent(overpassQuery(at, radius)), timeoutMs: 60000,
-  });
-  if (!r.ok) throw new Error(`OpenStreetMap server answered ${r.status}. Try again in a minute.`);
-  return parseOverpass(r.json(), frame);
+  const body = 'data=' + encodeURIComponent(overpassQuery(at, radius));
+  let last = '';
+  for (const url of OVERPASS_MIRRORS) {
+    try {
+      const r = await http(url, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'MyMavic4' }, body, timeoutMs: 45000 });
+      if (r.ok) return parseOverpass(r.json(), frame);
+      last = `${new URL(url).host} answered ${r.status}`;
+    } catch (e) {
+      last = `${new URL(url).host}: ${(e as Error).message || 'no answer'}`;
+    }
+  }
+  throw new Error(`Could not load the map data (${last}). Check the internet connection and try again.`);
 }
 
 // ---------- Terrain ----------
@@ -68,8 +77,9 @@ export async function elevations(points: LatLon[]): Promise<{ values: number[]; 
   return { values: out, source: 'Open-Meteo (90 m)' };
 }
 
-export async function forecast(at: LatLon): Promise<DaySummary[]> {
+export async function forecast(at: LatLon): Promise<{ days: DaySummary[]; hours: HourRow[] }> {
   const r = await http(forecastUrl(at.lat, at.lon));
   if (!r.ok) throw new Error(`Forecast server answered ${r.status}`);
-  return summarise(parseHours(r.json<OpenMeteo>()));
+  const hours = parseHours(r.json<OpenMeteo>());
+  return { days: summarise(hours), hours };
 }

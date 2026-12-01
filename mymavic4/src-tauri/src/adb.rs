@@ -44,7 +44,7 @@ fn temp_file(tag: &str) -> PathBuf {
     std::env::temp_dir().join(format!("mymavic4-{tag}-{n}.kmz"))
 }
 
-fn decode(s: &str) -> String {
+pub fn decode(s: &str) -> String {
     // Minimal percent-decoding for the header values sent by the app.
     let b = s.as_bytes();
     let mut out = Vec::with_capacity(b.len());

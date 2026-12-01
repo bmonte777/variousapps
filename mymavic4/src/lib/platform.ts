@@ -86,6 +86,50 @@ export async function readBackup(path: string): Promise<Uint8Array> {
   return readFile(path);
 }
 
+export interface FileHead { name: string; data: Uint8Array }
+
+/**
+ * Pick the folder with one flight's photos and read the start of each file (enough for the
+ * EXIF/XMP block — DJI writes position, height above take-off and gimbal angles there).
+ * When a photo exists as both JPG and DNG, only the JPG is read.
+ */
+export async function pickPhotoHeads(): Promise<FileHead[] | null> {
+  const want = (names: string[]) => {
+    const jpg = new Set(names.filter((n) => /\.jpe?g$/i.test(n)).map((n) => n.replace(/\.[^.]+$/, '').toLowerCase()));
+    return names.filter((n) => /\.jpe?g$/i.test(n) || (/\.dng$/i.test(n) && !jpg.has(n.replace(/\.[^.]+$/, '').toLowerCase())));
+  };
+  const size = (n: string) => (/\.dng$/i.test(n) ? 524288 : 262144);
+  if (isTauri) {
+    const { open } = await import('@tauri-apps/plugin-dialog');
+    const fs = await import('@tauri-apps/plugin-fs');
+    const dir = await open({ directory: true, title: 'Choose the folder with the photos from this flight' });
+    if (!dir || Array.isArray(dir)) return null;
+    const entries = await fs.readDir(dir);
+    const out: FileHead[] = [];
+    for (const n of want(entries.filter((e) => e.isFile).map((e) => e.name))) {
+      const fh = await fs.open(`${dir}\\${n}`, { read: true });
+      try {
+        const buf = new Uint8Array(size(n));
+        const got = (await fh.read(buf)) ?? 0;
+        out.push({ name: n, data: buf.subarray(0, got) });
+      } finally { await fh.close(); }
+    }
+    return out;
+  }
+  return new Promise((resolve) => {
+    const input = document.createElement('input');
+    input.type = 'file'; input.multiple = true; input.accept = '.jpg,.jpeg,.dng';
+    input.onchange = async () => {
+      const files = [...(input.files ?? [])];
+      const keep = new Set(want(files.map((f) => f.name)));
+      const out: FileHead[] = [];
+      for (const f of files) if (keep.has(f.name)) out.push({ name: f.name, data: new Uint8Array(await f.slice(0, size(f.name)).arrayBuffer()) });
+      resolve(out);
+    };
+    input.click();
+  });
+}
+
 export async function openExternal(url: string) {
   if (isTauri) (await import('@tauri-apps/plugin-opener')).openUrl(url);
   else window.open(url, '_blank');

@@ -1,10 +1,19 @@
 <script lang="ts">
-  import { settings, saveSettings } from '../lib/state.svelte';
+  import { settings, saveSettings, type ProjectOptions } from '../lib/state.svelte';
   import { busy } from '../lib/session.svelte';
   import { syncNow } from '../lib/sync';
   import { platformName } from '../lib/platform';
 
   let msg = $state('');
+  function describe(o: ProjectOptions) {
+    const bits: string[] = [];
+    if (o.detail) bits.push(String(o.detail));
+    if (o.splat === false) bits.push('no splat');
+    if (o.teleDetail === false) bits.push('no 70 mm');
+    const c = Object.entries(o.cinematic ?? {}).filter(([, v]) => v === true).map(([k]) => k);
+    if (c.length) bits.push(`video: ${c.join(', ')}`);
+    return bits.join(' · ');
+  }
   async function sync() {
     saveSettings();
     const r = await busy('Syncing…', () => syncNow());
@@ -32,14 +41,27 @@
       <label>Side distance from obstacles (m) <input type="number" min="5" bind:value={settings.defaults.minLateral} onchange={saveSettings} /></label>
       <label>Height ceiling (m) <input type="number" min="30" max="500" bind:value={settings.defaults.maxHeight} onchange={saveSettings} /></label>
       <label>Return-home height (m) <input type="number" min="20" bind:value={settings.defaults.rthHeight} onchange={saveSettings} /></label>
+      <label>Lowest height above ground (m) <input type="number" min="5" bind:value={settings.defaults.minAgl} onchange={saveSettings} /></label>
       <label>Usable minutes per battery <input type="number" min="5" max="45" bind:value={settings.defaults.batteryMinutes} onchange={saveSettings} /></label>
     </div>
-    <p class="muted small">Set DJI Fly's return-home height to the same value as above.</p>
+    <p class="muted small">Set DJI Fly's return-home height to the same value as above. Usable minutes are for a warm, calm day — the Plan page shortens them for cold and wind.</p>
+  </section>
+  <section>
+    <h3>Capture presets</h3>
+    {#if settings.presets.length}
+      {#each settings.presets as pr, i}
+        <div class="row"><span class="grow"><b>{pr.name}</b> <span class="muted small">{describe(pr.options)}</span></span>
+          <button class="x" title="Delete preset" onclick={() => { settings.presets = settings.presets.filter((_, j) => j !== i); saveSettings(); }}>✕</button></div>
+      {/each}
+    {:else}
+      <p class="muted small">None yet. Set up the capture options on the Plan page and press “Save preset”.</p>
+    {/if}
   </section>
   <p class="muted small">MyMavic4 {__APP_VERSION__} · {platformName}</p>
 </div>
 
 <style>
-  .page { padding: 18px 22px; overflow-y: auto; height: 100%; max-width: 900px; }
+  .page { position: absolute; inset: 0; padding: 18px 22px; overflow-y: auto; }
+  .page > * { max-width: 900px; }
   section { border-bottom: 1px solid var(--line); padding: 10px 0 16px; display: grid; gap: 8px; }
 </style>

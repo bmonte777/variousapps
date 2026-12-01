@@ -12,7 +12,7 @@ export const OVERPASS_URL = 'https://overpass-api.de/api/interpreter';
 export function overpassQuery(c: LatLon, radius = 250): string {
   const a = `(around:${radius},${c.lat.toFixed(6)},${c.lon.toFixed(6)})`;
   return `[out:json][timeout:30];(way${a}[building];way${a}[historic];way${a}[man_made];way${a}["building:part"];` +
-    `relation${a}[building];relation${a}[historic];node${a}[natural=tree];way${a}[natural=tree_row];way${a}[natural=wood];way${a}[landuse=forest];` +
+    `relation${a}[building];relation${a}[historic];relation${a}[man_made];way${a}[bridge=yes][!highway];node${a}[natural=tree];way${a}[natural=tree_row];way${a}[natural=wood];way${a}[landuse=forest];` +
     `node${a}[man_made~"tower|mast|chimney|crane"];way${a}[power=line];node${a}[power=tower];node${a}[power=pole];);out tags geom;`;
 }
 
@@ -99,7 +99,7 @@ export function toObstacles(features: OsmFeature[], ground: number): Obstacle[] 
     });
 }
 
-const SUBJECT_TAGS = ['historic', 'tourism', 'amenity', 'building', 'man_made'];
+const SUBJECT_TAGS = ['historic', 'tourism', 'amenity', 'building', 'man_made', 'bridge', 'leisure'];
 
 /** Features that could be the subject at a tapped/searched point: containing it, or within 40 m. */
 export function subjectCandidates(features: OsmFeature[], at: XY): OsmFeature[] {
@@ -108,6 +108,7 @@ export function subjectCandidates(features: OsmFeature[], at: XY): OsmFeature[] 
     if (f.tags.historic === 'castle' || f.tags.historic === 'fort') s += 50;
     if (f.tags.historic) s += 20;
     if (f.tags.building === 'church' || f.tags.building === 'cathedral') s += 15;
+    if (f.tags.man_made === 'bridge' || f.tags.man_made === 'lighthouse' || f.tags.man_made === 'tower') s += 15;
     if (f.name) s += 10;
     if (inside(at, f.poly)) s += 30;
     s -= polyDist(at, f.poly);
@@ -115,7 +116,7 @@ export function subjectCandidates(features: OsmFeature[], at: XY): OsmFeature[] 
   };
   return features
     .filter((f) => f.closed && f.poly.length >= 3 && SUBJECT_TAGS.some((k) => f.tags[k]))
-    .filter((f) => polyDist(at, f.poly) <= 40)
+    .filter((f) => polyDist(at, f.poly) <= 60)
     .sort((a, b) => score(b) - score(a));
 }
 

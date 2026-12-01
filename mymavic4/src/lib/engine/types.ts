@@ -80,7 +80,18 @@ export interface PlanOptions {
   splat: boolean;
   courtyardRing: boolean;
   teleDetail: boolean;
-  cinematic: { orbit: boolean; reveal: boolean; topDown: boolean; revealBearing?: number | null };
+  cinematic: { orbit: boolean; reveal: boolean; topDown: boolean; pushIn?: boolean; pullOut?: boolean; truck?: boolean; crane?: boolean; arc?: boolean; revealBearing?: number | null };
+  /** Outline edges (index i = from vertex i to i+1) to scan as façades. */
+  facadeEdges: number[];
+  /** Distance from the façade, metres (0 = automatic from the wall height). */
+  facadeStandoff: number;
+  /** Extra metres added to a mission (one-click fixes). */
+  extraHeight: Record<string, number>;
+  /** Lowest allowed height above the ground directly below the drone, metres. */
+  minAgl: number;
+  /** Forecast conditions for the battery budget (null = not known). */
+  tempC: number | null;
+  windKmh: number | null;
   test: boolean;
   /** Minimum clearance above any obstacle top, metres. */
   minClearance: number;
@@ -105,7 +116,11 @@ export interface Warning {
   wp?: number;
   message: string;
   fix?: string;
+  /** One-click fix the app can apply. */
+  action?: { kind: 'raise'; mission: string; by: number } | { kind: 'option'; key: keyof PlanOptions; value: number | boolean };
 }
+
+export type CineRecipe = 'orbit' | 'reveal' | 'topDown' | 'pushIn' | 'pullOut' | 'truck' | 'crane' | 'arc';
 
 export interface Plan {
   origin: LatLon;

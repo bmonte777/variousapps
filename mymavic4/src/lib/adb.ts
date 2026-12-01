@@ -65,3 +65,29 @@ export function adbTransport(serial: string): Transport {
     async startApp() { await adbRun(adb.startApp, serial); },
   };
 }
+
+// ---------- Windows file transfer (MTP) fallback ----------
+const enc = encodeURIComponent, dec = decodeURIComponent;
+const mtpPath = (dev: string, stor: string, uuid: string) => `mtp://${enc(dev)}/${enc(stor)}/${uuid}/${uuid}.kmz`;
+function mtpParts(path: string) {
+  const [, , dev, stor, uuid] = path.split('/');
+  return { dev: dec(dev), stor: dec(stor), uuid };
+}
+
+export function mtpTransport(): Transport & { devices(): Promise<string[]> } {
+  const list = async () => {
+    const out = await invoke<string>('mtp_list');
+    return out.split(/\r?\n/).map((l) => l.trim()).filter(Boolean).map((l) => {
+      const [dev, stor, uuid, size, mtime] = l.split('|');
+      return { dev, stor, path: mtpPath(dev, stor, uuid), size: Number(size), mtime: Number(mtime) };
+    });
+  };
+  return {
+    kind: 'mtp',
+    async devices() { return [...new Set((await list()).map((f) => `${f.dev} › ${f.stor}`))]; },
+    async listKmz() { return (await list()).map(({ path, size, mtime }) => ({ path, size, mtime })); },
+    async read(path) { const p = mtpParts(path); return new Uint8Array(await invoke<ArrayBuffer>('mtp_read', { dev: p.dev, stor: p.stor, uuid: p.uuid })); },
+    async write(path, data) { const p = mtpParts(path); await invoke<void>('mtp_write', data, { headers: { 'x-dev': enc(p.dev), 'x-stor': enc(p.stor), 'x-uuid': enc(p.uuid) } }); },
+    async size(path) { const f = (await list()).find((x) => x.path === path); if (!f) throw new Error('file not found after copying'); return f.size; },
+  };
+}

@@ -1,12 +1,13 @@
 /** App state: settings and projects (persisted locally, projects synced through a Gist). */
-import type { DetailLevel, LatLon, Obstacle, PlanOptions } from './engine';
+import type { DetailLevel, LatLon, Obstacle, PlanOptions, AreaOptions, CorridorOptions } from './engine';
 
 export interface Settings {
   maptilerKey: string;
   githubToken: string;
   gistId: string;
   theme: 'day' | 'night';
-  defaults: Pick<PlanOptions, 'detail' | 'minClearance' | 'minLateral' | 'maxHeight' | 'rthHeight' | 'batteryMinutes' | 'mergeSplat'>;
+  presets: { name: string; options: ProjectOptions }[];
+  defaults: Pick<PlanOptions, 'detail' | 'minClearance' | 'minLateral' | 'maxHeight' | 'rthHeight' | 'batteryMinutes' | 'mergeSplat' | 'minAgl'>;
 }
 
 export interface ProjectSubject {
@@ -24,9 +25,21 @@ export type ProjectOptions = Omit<Partial<PlanOptions>, 'cinematic'> & { cinemat
 
 export interface UserObstacle { id: string; name: string; kind: Obstacle['kind']; polyLL: LatLon[]; height: number }
 
+export type ProjectKind = 'subject' | 'area' | 'corridor';
+
 export interface Project {
   id: string;
   title: string;
+  kind?: ProjectKind;
+  /** Area polygon or corridor centre line. */
+  shapeLL?: LatLon[];
+  /** Shapes kept per kind, so switching Area ↔ Corridor does not lose a drawing. */
+  shapes?: Partial<Record<ProjectKind, LatLon[]>>;
+  area?: Partial<AreaOptions>;
+  corridor?: Partial<CorridorOptions>;
+  /** Forecast-based battery conditions (null = not set). */
+  tempC?: number | null;
+  windKmh?: number | null;
   createdAt: string;
   updatedAt: string;
   query: string;
@@ -46,11 +59,12 @@ const SKEY = 'mm4-settings', PKEY = 'mm4-projects';
 const read = <T,>(k: string, d: T): T => { try { const v = localStorage.getItem(k); return v ? { ...d, ...JSON.parse(v) } : d; } catch { return d; } };
 
 const DEFAULT_SETTINGS: Settings = {
-  maptilerKey: '', githubToken: '', gistId: '', theme: 'day',
-  defaults: { detail: 'high' as DetailLevel, minClearance: 10, minLateral: 10, maxHeight: 120, rthHeight: 60, batteryMinutes: 26, mergeSplat: true },
+  maptilerKey: '', githubToken: '', gistId: '', theme: 'day', presets: [],
+  defaults: { detail: 'high' as DetailLevel, minClearance: 10, minLateral: 10, maxHeight: 120, rthHeight: 60, batteryMinutes: 26, mergeSplat: true, minAgl: 10 },
 };
 
-export const settings = $state<Settings>(read(SKEY, DEFAULT_SETTINGS));
+const loaded = read(SKEY, DEFAULT_SETTINGS);
+export const settings = $state<Settings>({ ...loaded, presets: loaded.presets ?? [], defaults: { ...DEFAULT_SETTINGS.defaults, ...loaded.defaults } });
 export function saveSettings() { localStorage.setItem(SKEY, JSON.stringify(settings)); }
 
 function loadProjects(): Project[] {

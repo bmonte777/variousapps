@@ -13,6 +13,9 @@ import { bearing, centroid, LocalFrame, norm360, polar, radiusFrom } from './geo
 import { cap, radial, ring, rise, testSquare } from './patterns';
 import { clearanceWarnings, maxTopNearPath, maxTopNearRing } from './clearance';
 import { missionTiming } from './timing';
+import { batteryBudget, splitMission } from './split';
+import { facadeScan, pushIn, pullOut, truck, crane, arc, type RecipeCtx } from './patterns2';
+import { aglWarnings, type TerrainGrid } from './terrain';
 import type { LatLon, Mission, Obstacle, Plan, PlanOptions, Subject, TakeOff, Warning, Waypoint, XY } from './types';
 
 export const DEFAULT_OPTIONS: PlanOptions = {
@@ -20,7 +23,13 @@ export const DEFAULT_OPTIONS: PlanOptions = {
   splat: true,
   courtyardRing: true,
   teleDetail: true,
-  cinematic: { orbit: true, reveal: true, topDown: true, revealBearing: null },
+  cinematic: { orbit: true, reveal: true, topDown: true, pushIn: false, pullOut: false, truck: false, crane: false, arc: false, revealBearing: null },
+  facadeEdges: [],
+  facadeStandoff: 0,
+  extraHeight: {},
+  minAgl: 10,
+  tempC: null,
+  windKmh: null,
   test: true,
   minClearance: 10,
   minLateral: 10,
@@ -51,6 +60,8 @@ export interface AutoPlanInput {
   /** Compass bearing from the subject that puts the golden-hour sun behind the camera. */
   sunBehindBearing?: number | null;
   sunny?: boolean;
+  /** Ground heights around the site for the height-above-ground check. */
+  terrain?: TerrainGrid | null;
 }
 
 const r1 = (v: number) => Math.round(v);
@@ -70,6 +81,10 @@ export function autoPlan(inp: AutoPlanInput): Plan {
   const start = norm360(bearing(C, takeoff.pos));
   const tk = (hs: number) => r1(hs + offset); // subject-relative → take-off-relative
   const ceilingHs = opt.maxHeight - offset;
+  const budget = batteryBudget(opt.batteryMinutes, opt.tempC, opt.windKmh);
+  if (budget.reason) warnings.push({ level: 'info', message: budget.reason });
+  const tp = { takeoff: takeoff.pos, rthHeight: opt.rthHeight };
+  const addSplit = (m: Mission) => missions.push(...splitMission(m, opt.maxWaypoints, budget.minutes, tp));
 
   /** Lowest subject-relative height that keeps minClearance over obstacles near a circle. */
   // Full clearance within minLateral; half clearance out to twice that (matches the caution rule).
@@ -139,7 +154,7 @@ export function autoPlan(inp: AutoPlanInput): Plan {
       cameraNote: CAMERA_NOTES.splat(inp.sunny ?? true), fileName: `${id}_Splat-${name.replace(/[^A-Za-z0-9]+/g, '-')}_${wps.length}wp.kmz`,
     });
     const fits = (wps: Waypoint[]) =>
-      wps.length <= opt.maxWaypoints && missionTiming(mk('x', wps, 'x'), { takeoff: takeoff.pos, rthHeight: opt.rthHeight }).duration <= opt.batteryMinutes * 60;
+      wps.length <= opt.maxWaypoints && missionTiming(mk('x', wps, 'x'), tp).duration <= budget.minutes * 60;
     const allWps = groups.flat();
     if (opt.mergeSplat && fits(allWps)) {
       missions.push({ ...mk('S', allWps, 'all-rings'), name: 'Splat — all rings, top cap' + (opt.courtyardRing && subject.courtyard ? ' and courtyard' : '') });
@@ -168,7 +183,20 @@ export function autoPlan(inp: AutoPlanInput): Plan {
     const fp = 2 * D * Math.tan(rad(cam.hfov / 2));
     const count = Math.min(90, Math.max(24, Math.ceil((2 * Math.PI * r) / (0.18 * fp))));
     const wps = ring({ tag: 'R5', centre: C, radius: r, h: tk(hs), pitch: pitchFor(hs, r, 3), count, start, clockwise: true });
-    missions.push({ id: 'D', name: 'Detail ring — 70 mm camera', kind: 'photo', speed: opt.photoSpeed, finish: 'goHome', camera: 'medium', wps, cameraNote: CAMERA_NOTES.tele, fileName: `D_Detail-70mm_${wps.length}wp.kmz` });
+    addSplit({ id: 'D', name: 'Detail ring — 70 mm camera', kind: 'photo', speed: opt.photoSpeed, finish: 'goHome', camera: 'medium', wps, cameraNote: CAMERA_NOTES.tele, fileName: `D_Detail-70mm_${wps.length}wp.kmz` });
+  }
+
+  // ---------------- Façade scans ----------------
+  if (opt.facadeEdges.length) {
+    const n = subject.poly.length;
+    const standoff = opt.facadeStandoff > 0 ? opt.facadeStandoff : Math.min(30, Math.max(12, subject.wallHeight * 0.8));
+    const wps: Waypoint[] = [];
+    for (const i of [...new Set(opt.facadeEdges)].filter((i) => i >= 0 && i < n)) {
+      const a = subject.poly[i], b = subject.poly[(i + 1) % n];
+      if (Math.hypot(b.x - a.x, b.y - a.y) < 4) continue;
+      wps.push(...facadeScan({ a, b, inside: C, standoff, hLow: tk(Math.max(4, subject.wallHeight * 0.2)), hHigh: tk(subject.wallHeight + 2), tag: `F${i + 1}` }));
+    }
+    if (wps.length >= 2) addSplit({ id: 'F', name: `Façade scan — ${new Set(wps.map((w) => w.tag)).size} side(s), ${standoff.toFixed(0)} m out`, kind: 'photo', speed: 3, finish: 'goHome', camera: 'wide', wps, cameraNote: CAMERA_NOTES.splat(inp.sunny ?? true), fileName: `F_Facade_${wps.length}wp.kmz` });
   }
 
   // ---------------- Cinematic ----------------
@@ -201,6 +229,20 @@ export function autoPlan(inp: AutoPlanInput): Plan {
     missions.push({ id: 'C3', name: 'Cinematic — top-down rise and spin', kind: 'video', speed: 2, finish: 'goHome', camera: 'wide', wps, cameraNote: CAMERA_NOTES.video, fileName: 'C3_Topdown-spin_video.kmz' });
   }
 
+  // ---------------- Cinematic recipes ----------------
+  const ctx: RecipeCtx = {
+    C, Rs, aimH, bearing: opt.cinematic.revealBearing ?? inp.sunBehindBearing ?? norm360(start + 45), toTk: tk, ceilingHs,
+    minHs: (path) => reqPath([...path, takeoff.pos]),
+  };
+  const recipes: [keyof PlanOptions['cinematic'], string, string, (c: RecipeCtx) => Waypoint[]][] = [
+    ['pushIn', 'C4', 'push-in', pushIn], ['pullOut', 'C5', 'pull-out', pullOut], ['truck', 'C6', 'truck (side slide)', truck], ['crane', 'C7', 'crane rise', crane], ['arc', 'C8', '90° arc', arc],
+  ];
+  for (const [key, id, label, fn] of recipes) {
+    if (!opt.cinematic[key]) continue;
+    const wps = fn(ctx);
+    missions.push({ id, name: `Cinematic — ${label}`, kind: 'video', speed: key === 'crane' ? 2 : 3, finish: 'goHome', camera: 'wide', wps, cameraNote: CAMERA_NOTES.video, fileName: `${id}_${label.replace(/[^A-Za-z0-9]+/g, '-')}_video.kmz` });
+  }
+
   // ---------------- Loading test ----------------
   if (opt.test) {
     const away = bearing(C, takeoff.pos);
@@ -211,8 +253,13 @@ export function autoPlan(inp: AutoPlanInput): Plan {
     missions.unshift({ id: 'T0', name: 'Loading test — 4 waypoints over the take-off point', kind: 'photo', speed: 3, finish: 'noAction', camera: 'wide', wps: sq.map((w) => ({ ...w, h })), cameraNote: CAMERA_NOTES.test, fileName: 'T0_Loading-test_4wp.kmz' });
   }
 
-  // ---------------- Checks ----------------
+  // ---------------- One-click raises, then checks ----------------
+  for (const m of missions) {
+    const extra = opt.extraHeight[m.id] ?? opt.extraHeight[m.id.replace(/\d+$/, '')] ?? 0;
+    if (extra) m.wps = m.wps.map((w) => ({ ...w, h: Math.min(opt.maxHeight, w.h + extra) }));
+  }
   warnings.push(...clearanceWarnings(missions, all, takeoff, opt));
+  if (inp.terrain) warnings.push(...aglWarnings(missions, inp.terrain, takeoff, opt.minAgl));
   const est = all.filter((o) => o.estimated).length;
   if (est) warnings.push({ level: 'info', message: `${est} of ${all.length} obstacle heights are estimates (no height in the map data). Enter real heights for tall ones you can see on site.` });
   if (Math.abs(offset) >= 2) warnings.push({ level: 'info', message: `Take-off ground is ${Math.abs(offset).toFixed(0)} m ${offset > 0 ? 'below' : 'above'} the subject base, so all heights are shifted by ${offset > 0 ? '+' : ''}${offset.toFixed(0)} m.` });

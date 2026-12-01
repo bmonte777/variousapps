@@ -30,9 +30,9 @@
       {/each}
     </nav>
     <span class="grow muted small proj">{current()?.title ?? ''}</span>
-    {#if session.busy}<span class="busy">{session.busy}</span>{/if}
     <button onclick={toggleTheme}>{settings.theme === 'day' ? 'Night' : 'Day'}</button>
   </header>
+  {#if session.busy}<div class="busybar">{session.busy}</div>{/if}
   {#if session.error}<div class="error" role="alert">{session.error} <button onclick={() => (session.error = '')}>✕</button></div>{/if}
   {#if !settings.maptilerKey && tab !== 'settings'}<div class="note">Add your MapTiler key in <button class="link" onclick={() => (tab = 'settings')}>Settings</button> for satellite maps and accurate terrain.</div>{/if}
   <main>

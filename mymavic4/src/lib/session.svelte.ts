@@ -1,7 +1,7 @@
 /** Per-session (not synced) working state: fetched map data, last plan, map mode. */
-import type { Obstacle, OsmFeature, Plan, LatLon, DaySummary } from './engine';
+import type { Obstacle, OsmFeature, Plan, LatLon, DaySummary, HourRow, Mission } from './engine';
 
-export type MapMode = 'browse' | 'subject' | 'draw' | 'takeoff' | 'courtyard' | 'obstacle';
+export type MapMode = 'browse' | 'subject' | 'draw' | 'shape' | 'takeoff' | 'courtyard' | 'obstacle';
 
 export const session = $state<{
   features: OsmFeature[] | null;
@@ -15,7 +15,10 @@ export const session = $state<{
   info: string;
   visible: Record<string, boolean>;
   forecast: DaySummary[] | null;
-}>({ features: null, obstacles: null, plan: null, planFor: null, mode: 'browse', draft: [], busy: '', error: '', info: '', visible: {}, forecast: null });
+  hours: HourRow[] | null;
+  /** Resume and re-fly files made after planning (also offered on the Controller page). */
+  extra: Mission[];
+}>({ features: null, obstacles: null, plan: null, planFor: null, mode: 'browse', draft: [], busy: '', error: '', info: '', visible: {}, forecast: null, hours: null, extra: [] });
 
 export async function busy<T>(label: string, fn: () => Promise<T>): Promise<T | undefined> {
   session.busy = label;

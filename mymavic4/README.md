@@ -8,12 +8,13 @@ Personal subject-to-mission planner for the **DJI Mavic 4 Pro** (RC Pro 2, DJI F
 
 | Phase | What | State |
 |---|---|---|
-| 1 | **Planning engine** (this folder's `src/lib/engine`) | ✅ built and tested |
-| 2 | Planner screens: subject search, footprint pick, take-off pick, options, checks, export | next |
-| 3 | Controller upload from Windows (ADB over USB debugging, MTP fallback) — engine logic done, Tauri side next | in progress |
-| 4 | Light & weather screens (engine done) | after 2 |
-| 5 | More capture types: façade scan, area grid, resume-from-waypoint | later |
-| 6 | 3D preview and photo-coverage map | later |
+| 1 | **Planning engine** (`src/lib/engine`) | ✅ built and tested |
+| 2 | Windows app: subject / area / corridor planning, take-off, options, checks with one-click fixes, export | ✅ |
+| 3 | Controller upload from Windows — USB debugging (bundled adb) or Windows file transfer (MTP) | ✅ built, to be tried on the real RC Pro 2 |
+| 4 | Light & weather: sun times, 14-day verdicts, hour-by-hour wind strip | ✅ |
+| 5 | Façade scan, area grid / crosshatch / oblique, corridor, extra video shots, terrain following, cold/wind battery splitting, resume-from-point, post-flight photo gap check | ✅ |
+| 6 | Android tablet build | next |
+| 7 | 3D preview and photo-coverage map | later |
 | — | UI design | last (chosen with a design skill) |
 
 ## The engine
@@ -31,10 +32,16 @@ No UI and no platform code — it runs in the app and in Node tests.
 | `geocode.ts` | Coordinates in any format / map links; MapTiler and Nominatim search. |
 | `sun.ts` | Sunrise/noon/sunset, splat window (sun within 3° of its highest), golden windows, sun-behind-camera bearing. |
 | `weather.ts` | Open-Meteo forecast → splat verdict (clear or even overcast, calm) and golden-hour verdict per day. |
+| `patterns2.ts` | Façade scan (serpentine rows square-on to chosen sides), area grid / crosshatch / oblique 4 and 5, corridor passes, and the push-in, pull-out, truck, crane and arc video shots. |
+| `areaplan.ts` | Area (mission A) and corridor (mission K) plans with terrain-following heights. |
+| `terrain.ts` | Terrain grid around the flights; warns (with a raise fix) where a point gets too close to the ground. |
+| `split.ts` | Battery budget shortened for cold and wind; splits long missions between ring/pass groups; resume-from-point copies. |
+| `photos.ts` | Reads DJI photo metadata, matches photos to planned points, builds a re-fly mission for the gaps. |
+| `summary.ts` | Plain-text summary written into every pack. |
 | `export.ts` | Mission pack: KMZs, Google Earth KML with camera notes, GPX (take-off + ground-photo loop) for CoMaps, plan JSON. |
 
 ### Checks
 
-`npm test` — 37 tests, including a byte-for-byte match of the Alter do Chão splat mission against the hand-planned reference file, structural KMZ validation, the auto-planner on the real castle footprint (ring sizes, headings, height offset, no clearance dangers, splitting, presets), the full upload sequence on a simulated controller, and the input parsers.
+`npm test` — 55 tests, including a byte-for-byte match of the Alter do Chão splat mission against the hand-planned reference file, structural KMZ validation, the auto-planner on the real castle footprint (ring sizes, headings, height offset, no clearance dangers, splitting, presets), the full upload sequence on a simulated controller, and the input parsers.
 
 `npm run plan -- tests/fixtures/alter-project.json out` — plans a project file end to end and writes the pack.

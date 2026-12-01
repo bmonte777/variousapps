@@ -3,6 +3,7 @@ import { LocalFrame, centroid, polar, bearing, dist } from './geo';
 import { missionTiming, type MissionTiming } from './timing';
 import { buildWpml, packKmz, validateKmz, DEFAULT_HEADER, type WpmlHeader } from './wpml';
 import type { Mission, Plan } from './types';
+import { summaryText } from './summary';
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' })[c]!);
 
@@ -74,6 +75,7 @@ export function buildPack(plan: Plan, title: string, header: WpmlHeader = DEFAUL
   const slug = title.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'mission';
   files.push({ name: `${slug}_GoogleEarth.kml`, data: googleEarthKml(plan, title), mime: 'application/vnd.google-earth.kml+xml' });
   files.push({ name: `${slug}_ground-loop.gpx`, data: groundGpx(plan, title), mime: 'application/gpx+xml' });
+  files.push({ name: `${slug}_summary.txt`, data: summaryText(plan, reports, title, new LocalFrame(plan.origin)), mime: 'text/plain' });
   files.push({ name: `${slug}_plan.json`, data: JSON.stringify({ title, plan, reports }, null, 1), mime: 'application/json' });
   return { files, reports };
 }

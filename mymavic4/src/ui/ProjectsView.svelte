@@ -29,7 +29,7 @@
 </div>
 
 <style>
-  .page { padding: 18px 22px; overflow-y: auto; height: 100%; }
+  .page { position: absolute; inset: 0; padding: 18px 22px; overflow-y: auto; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
   .card { border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: grid; gap: 6px; background: var(--panel); }
   .card.on { outline: 2px solid var(--accent); }

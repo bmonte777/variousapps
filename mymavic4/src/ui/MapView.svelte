@@ -15,6 +15,7 @@
     features?: OsmFeature[] | null;
     obstacles?: Obstacle[] | null;
     subjectLL?: LatLon[] | null;
+    lineLL?: LatLon[] | null;
     draft?: LatLon[] | null;
     takeoff?: LatLon | null;
     courtyard?: { centre: LatLon; radius: number } | null;
@@ -22,7 +23,7 @@
     visible?: Record<string, boolean>;
     onpick?: (ll: LatLon, featureId: string | null) => void;
   }
-  let { centre, origin, features = null, obstacles = null, subjectLL = null, draft = null, takeoff = null, courtyard = null, plan = null, visible = {}, onpick }: Props = $props();
+  let { centre, origin, features = null, obstacles = null, subjectLL = null, lineLL = null, draft = null, takeoff = null, courtyard = null, plan = null, visible = {}, onpick }: Props = $props();
 
   let el: HTMLDivElement;
   let map: MlMap | null = null;
@@ -42,11 +43,12 @@
 
   function addLayers(m: MlMap) {
     const empty = fc([]);
-    for (const id of ['area', 'subject', 'draft', 'courtyard', 'takeoff', 'paths', 'wps']) m.addSource(id, { type: 'geojson', data: empty });
+    for (const id of ['area', 'subject', 'line', 'draft', 'courtyard', 'takeoff', 'paths', 'wps']) m.addSource(id, { type: 'geojson', data: empty });
     m.addLayer({ id: 'area-fill', type: 'fill', source: 'area', paint: { 'fill-color': ['case', ['get', 'estimated'], '#f59f00', '#4dabf7'], 'fill-opacity': 0.18 } });
     m.addLayer({ id: 'area-line', type: 'line', source: 'area', paint: { 'line-color': ['case', ['get', 'estimated'], '#f59f00', '#4dabf7'], 'line-width': 1 } });
     m.addLayer({ id: 'subject-fill', type: 'fill', source: 'subject', paint: { 'fill-color': '#ffd43b', 'fill-opacity': 0.25 } });
     m.addLayer({ id: 'subject-line', type: 'line', source: 'subject', paint: { 'line-color': '#ffd43b', 'line-width': 2.5 } });
+    m.addLayer({ id: 'line', type: 'line', source: 'line', paint: { 'line-color': '#ffd43b', 'line-width': 4, 'line-opacity': 0.8 } });
     m.addLayer({ id: 'draft-line', type: 'line', source: 'draft', paint: { 'line-color': '#ffffff', 'line-width': 2, 'line-dasharray': [2, 2] } });
     m.addLayer({ id: 'draft-pts', type: 'circle', source: 'draft', filter: ['==', '$type', 'Point'], paint: { 'circle-radius': 4, 'circle-color': '#fff' } });
     m.addLayer({ id: 'courtyard', type: 'line', source: 'courtyard', paint: { 'line-color': '#69db7c', 'line-width': 2, 'line-dasharray': [1, 1] } });
@@ -101,6 +103,7 @@
       src('area').setData(fc(features.filter((f) => f.closed && f.poly.length >= 3).map((f) => ({ type: 'Feature', properties: { id: f.id, name: f.name || f.tags.building || f.tags.historic || 'feature', height: '?', estimated: true }, geometry: { type: 'Polygon', coordinates: [ring(f.poly.map((q) => fr.toLL(q)))] } }))));
     } else src('area').setData(fc([]));
     src('subject').setData(fc(subjectLL && subjectLL.length >= 3 ? [{ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [ring(subjectLL)] } }] : []));
+    src('line').setData(fc(lineLL && lineLL.length >= 2 ? [{ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: lineLL.map((p) => [p.lon, p.lat]) } }] : []));
     src('draft').setData(fc(draft && draft.length ? [
       { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: draft.map((p) => [p.lon, p.lat]) } },
       ...draft.map((p) => ({ type: 'Feature' as const, properties: {}, geometry: { type: 'Point' as const, coordinates: [p.lon, p.lat] } })),
@@ -113,7 +116,7 @@
     src('takeoff').setData(fc(takeoff ? [{ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: [takeoff.lon, takeoff.lat] } }] : []));
     if (plan) {
       const pf = new LocalFrame(plan.origin);
-      const ms = plan.missions.filter((m) => visible[m.id] ?? (m.id.startsWith('S') || m.id === 'T0'));
+      const ms = plan.missions.filter((m) => visible[m.id] ?? /^(S|A|K|F|T0)/.test(m.id));
       src('paths').setData(fc(ms.map((m) => ({ type: 'Feature', properties: { color: missionColor(m.id) }, geometry: { type: 'LineString', coordinates: m.wps.map((w) => { const q = pf.toLL(w); return [q.lon, q.lat]; }) } }))));
       src('wps').setData(fc(ms.flatMap((m) => m.wps.map((w, i) => { const q = pf.toLL(w); return { type: 'Feature' as const, properties: { color: missionColor(m.id), label: `${m.id}-${i + 1} ${w.tag}`, h: w.h, pitch: w.pitch, head: Math.round(w.head) }, geometry: { type: 'Point' as const, coordinates: [q.lon, q.lat] } }; }))));
     } else { src('paths').setData(fc([])); src('wps').setData(fc([])); }

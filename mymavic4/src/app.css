@@ -4,7 +4,7 @@
 * { box-sizing: border-box; }
 html, body, #app { height: 100%; margin: 0; }
 body { background: var(--bg); color: var(--ink); font: 15px/1.45 'Segoe UI', system-ui, sans-serif; }
-.app { display: grid; grid-template-rows: auto auto auto 1fr; height: 100%; }
+.app { display: flex; flex-direction: column; height: 100%; }
 header { display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-bottom: 1px solid var(--line); background: var(--panel); }
 .brand { font-size: 17px; margin-right: 8px; }
 nav { display: flex; gap: 2px; flex-wrap: wrap; }
@@ -12,7 +12,10 @@ nav { display: flex; gap: 2px; flex-wrap: wrap; }
 .tab.on { background: var(--bg); color: var(--accent); font-weight: 600; }
 .proj { text-align: right; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .busy { font-size: 13px; color: var(--accent); }
-main { min-height: 0; overflow: hidden; }
+main { flex: 1 1 auto; min-height: 0; overflow: hidden; position: relative; }
+.busybar { background: var(--accent); color: #fff; padding: 6px 14px; font-size: 14px; display: flex; gap: 10px; align-items: center; }
+.busybar::before { content: ''; width: 12px; height: 12px; border: 2px solid #fff; border-right-color: transparent; border-radius: 50%; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
 button { font: inherit; padding: 6px 12px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 8px; cursor: pointer; }
 button:hover:not(:disabled) { border-color: var(--accent); }
 button:disabled { opacity: .5; cursor: default; }

@@ -1,7 +1,7 @@
 /** Project → engine inputs → Plan. Keeps the fetched map data per project in memory. */
 import {
-  LocalFrame, autoPlan, centroid, inside, toObstacles, tallPartsInside, subjectCandidates, lightDay, sunBehindCameraBearing,
-  type OsmFeature, type Obstacle, type Plan, type Subject, type LatLon,
+  LocalFrame, autoPlan, planArea, planCorridor, centroid, inside, toObstacles, tallPartsInside, subjectCandidates, lightDay, sunBehindCameraBearing, TerrainGrid,
+  type OsmFeature, type Obstacle, type Plan, type Subject, type LatLon, type XY,
 } from './engine';
 import { elevations, fetchOsm } from './services';
 import { settings, touch, type Project } from './state.svelte';
@@ -80,11 +80,45 @@ export async function buildObstacles(p: Project, feats: OsmFeature[]): Promise<O
   return [...base, ...user];
 }
 
+/** Ground heights on a grid around the flights (MapTiler terrain, cached tiles). Null if unavailable. */
+export async function terrainAround(p: Project, pts: XY[], margin: number): Promise<TerrainGrid | null> {
+  try {
+    const fr = frameOf(p);
+    let step = 15;
+    let grid = TerrainGrid.around(pts, margin, step);
+    while (grid.nx * grid.ny > 2500) { step += 5; grid = TerrainGrid.around(pts, margin, step); }
+    const { values } = await elevations(grid.nodes().map((n) => fr.toLL(n)));
+    return values.every((v) => Number.isFinite(v)) ? grid.fill(values) : null;
+  } catch { return null; }
+}
+
+function conditions(p: Project) {
+  return { tempC: p.tempC ?? null, windKmh: p.windKmh ?? null };
+}
+
 export async function makePlan(p: Project): Promise<{ plan: Plan; obstacles: Obstacle[] }> {
-  if (!p.origin || !p.subject || !p.takeoff) throw new Error('Choose the subject and the take-off point first.');
+  const kind = p.kind ?? 'subject';
+  if (!p.origin || !p.takeoff) throw new Error('Choose the place and the take-off point first.');
+  const fr = frameOf(p);
+  if (kind !== 'subject') {
+    const shape = (p.shapeLL ?? []).map((q) => fr.toXY(q));
+    if (kind === 'area' && shape.length < 3) throw new Error('Draw the area first (at least three corners).');
+    if (kind === 'corridor' && shape.length < 2) throw new Error('Draw the corridor line first (at least two points).');
+    if (p.takeoff.ground == null) await refreshGrounds(p);
+    const feats = await loadArea(p);
+    const ground = (await elevations([fr.toLL(centroid(shape))])).values[0];
+    const obstacles = toObstacles(feats, ground);
+    const terrain = await terrainAround(p, [...shape, fr.toXY(p.takeoff.pos)], 150);
+    const inp = {
+      origin: p.origin, name: p.title, shape, ground, takeoff: { pos: fr.toXY(p.takeoff.pos), ground: p.takeoff.ground!, name: p.takeoff.name },
+      obstacles, terrain, sunny: p.sunny, options: { ...settings.defaults, ...p.options, ...conditions(p), cinematic: undefined } as never,
+    };
+    const plan = kind === 'area' ? planArea(inp, p.area ?? {}) : planCorridor(inp, p.corridor ?? {});
+    return { plan, obstacles };
+  }
+  if (!p.subject) throw new Error('Choose the subject first.');
   if (p.subject.ground == null || p.takeoff.ground == null) await refreshGrounds(p);
   const feats = await loadArea(p);
-  const fr = frameOf(p);
   const obstacles = await buildObstacles(p, feats);
   const sg = p.subject.ground!;
   const subject: Subject = {
@@ -93,11 +127,30 @@ export async function makePlan(p: Project): Promise<{ plan: Plan; obstacles: Obs
     tallParts: p.subject.tallParts.map((t, i) => ({ id: `tp${i}`, name: t.name, kind: 'tower', poly: t.polyLL.map((q) => fr.toXY(q)), ground: sg, height: t.height, estimated: false })),
   };
   const day = lightDay(new Date(`${p.date}T12:00:00`), p.origin.lat, p.origin.lon);
+  const terrain = await terrainAround(p, [...subject.poly, fr.toXY(p.takeoff.pos)], 200);
   const plan = autoPlan({
-    origin: p.origin, subject, obstacles,
+    origin: p.origin, subject, obstacles, terrain,
     takeoff: { pos: fr.toXY(p.takeoff.pos), ground: p.takeoff.ground!, name: p.takeoff.name },
-    options: { ...settings.defaults, ...p.options, cinematic: { orbit: true, reveal: true, topDown: true, revealBearing: null, ...(p.options.cinematic ?? {}) } },
+    options: { ...settings.defaults, ...p.options, ...conditions(p), cinematic: { orbit: true, reveal: true, topDown: true, revealBearing: null, ...(p.options.cinematic ?? {}) } },
     sunBehindBearing: sunBehindCameraBearing(day), sunny: p.sunny,
   });
   return { plan, obstacles };
+}
+
+/** Outline sides long enough for a façade scan, with the compass direction they face. */
+export function outlineSides(p: Project): { i: number; length: number; faces: string }[] {
+  if (!p.subject || !p.origin) return [];
+  const fr = frameOf(p);
+  const poly = p.subject.polyLL.map((q) => fr.toXY(q));
+  const c = centroid(poly);
+  const names = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+  return poly.map((a, i) => {
+    const b = poly[(i + 1) % poly.length];
+    const L = Math.hypot(b.x - a.x, b.y - a.y);
+    let nx = -(b.y - a.y) / L, ny = (b.x - a.x) / L;
+    const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+    if ((c.x - mid.x) * nx + (c.y - mid.y) * ny > 0) { nx = -nx; ny = -ny; }
+    const brg = ((Math.atan2(nx, ny) * 180) / Math.PI + 360) % 360;
+    return { i, length: L, faces: names[Math.round(brg / 45) % 8] };
+  }).filter((s) => s.length >= 6).sort((x, y) => y.length - x.length);
 }
