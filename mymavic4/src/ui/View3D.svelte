@@ -79,7 +79,7 @@
     clear();
     const add = (el: any) => { map3d.append(el); drawn.push(el); };
     if (plan) {
-      const ms = plan.missions.filter((m) => session.visible[m.id] ?? /^(S|A|K|F|T0)/.test(m.id));
+      const ms = plan.missions.filter((m) => session.visible[m.id] ?? /^(S|A|K|F|P|G|T0)/.test(m.id));
       for (const m of ms) {
         add(new lib.Polyline3DElement({
           coordinates: m.wps.map((w) => ll(w.x, w.y, ground + w.h)), strokeColor: missionColor(m.id), strokeWidth: 3,
@@ -166,7 +166,7 @@
       {#if plan}
         <div class="sub">Missions shown</div>
         {#each plan.missions as m}
-          <label class="mission"><input type="checkbox" checked={session.visible[m.id] ?? /^(S|A|K|F|T0)/.test(m.id)} onchange={(e) => (session.visible[m.id] = (e.target as HTMLInputElement).checked)} />
+          <label class="mission"><input type="checkbox" checked={session.visible[m.id] ?? /^(S|A|K|F|P|G|T0)/.test(m.id)} onchange={(e) => (session.visible[m.id] = (e.target as HTMLInputElement).checked)} />
             <span class="dot" style:background={missionColor(m.id)}></span><b>{m.id}</b> <span class="small">{m.name}</span></label>
         {/each}
         <div class="sub">Drone's-eye view</div>

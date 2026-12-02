@@ -174,6 +174,7 @@
   });
   const covRes = $derived(session.coverage && session.plan && session.coverage.planCreated === session.plan.createdAt ? session.coverage.result : null);
   const pct = (v: number) => `${Math.round(v * 100)} %`;
+  const w = (v: number) => `${(v * 100).toFixed(1)}%`;
 
   let lidarMsg = $state('');
   async function measureLidar() {
@@ -626,7 +627,7 @@
             {#if covRes}<label class="inline small"><input type="checkbox" bind:checked={session.showCoverage} /> show on map</label>{/if}
           </div>
           {#if covRes}
-            <div class="bar"><span class="g" style:width={pct(covRes.good)}></span><span class="t" style:width={pct(covRes.thin)}></span><span class="n" style:width={pct(covRes.none)}></span></div>
+            <div class="bar"><span class="g" style:width={w(covRes.good)}></span><span class="t" style:width={w(covRes.thin)}></span><span class="n" style:width={w(covRes.none)}></span></div>
             <div class="small"><span class="dotg"></span> {pct(covRes.good)} seen from 5+ angles · <span class="dott"></span> {pct(covRes.thin)} 2–4 · <span class="dotn"></span> {pct(covRes.none)} not seen
               <span class="muted">— {Math.round(covRes.totalArea)} m² of surface, {covRes.views} photos, {covRes.source === 'lidar' ? 'LiDAR model' : 'outline model'}</span></div>
             {#if covRes.zones.length}
@@ -653,7 +654,7 @@
     <div class="strip glass" role="group" aria-label="Missions">
       <div class="chips">
         {#each pl.missions as m}
-          {@const on = session.visible[m.id] ?? /^(S|A|K|F|T0)/.test(m.id)}
+          {@const on = session.visible[m.id] ?? /^(S|A|K|F|P|G|T0)/.test(m.id)}
           <button class="mchip" class:off={!on} aria-pressed={on} title="{m.name} — tap to {on ? 'hide' : 'show'}" onclick={() => (session.visible[m.id] = !on)}>
             <span class="dot" style:background={missionColor(m.id)}></span>
             <span class="mtxt"><span class="mt"><b>{m.id}</b> {m.name}</span><small>{m.wps.length} pts · {fmtDuration(missionTiming(m, { takeoff: pl.takeoff.pos, rthHeight: pl.options.rthHeight }).duration)}</small></span>

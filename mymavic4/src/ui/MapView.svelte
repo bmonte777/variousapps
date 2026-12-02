@@ -170,7 +170,7 @@
     src('takeoff').setData(fc(takeoff ? [{ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: [takeoff.lon, takeoff.lat] } }] : []));
     if (plan) {
       const pf = new LocalFrame(plan.origin);
-      const ms = plan.missions.filter((m) => visible[m.id] ?? /^(S|A|K|F|T0)/.test(m.id));
+      const ms = plan.missions.filter((m) => visible[m.id] ?? /^(S|A|K|F|P|G|T0)/.test(m.id));
       src('paths').setData(fc(ms.map((m) => ({ type: 'Feature', properties: { color: missionColor(m.id) }, geometry: { type: 'LineString', coordinates: m.wps.map((w) => { const q = pf.toLL(w); return [q.lon, q.lat]; }) } }))));
       src('wps').setData(fc(ms.flatMap((m) => m.wps.map((w, i) => { const q = pf.toLL(w); return { type: 'Feature' as const, properties: { color: missionColor(m.id), label: `${m.id}-${i + 1} ${w.tag}`, h: w.h, pitch: w.pitch, head: Math.round(w.head) }, geometry: { type: 'Point' as const, coordinates: [q.lon, q.lat] } }; }))));
     } else { src('paths').setData(fc([])); src('wps').setData(fc([])); }
@@ -204,7 +204,7 @@
   .map :global(.maplibregl-ctrl-bottom-left) { left: var(--map-pad-left, 0px); bottom: var(--map-pad-bottom, 0px); }
   .map :global(.maplibregl-ctrl-bottom-right) { right: var(--map-pad-right, 0px); bottom: var(--map-pad-bottom, 0px); }
   .mapctl {
-    position: absolute; z-index: 4; left: var(--gap); bottom: calc(var(--gap) + var(--safe-bottom));
+    position: absolute; z-index: 7; left: var(--gap); bottom: calc(var(--gap) + var(--safe-bottom));
     display: grid; gap: 2px; padding: 6px; border-radius: 999px;
   }
   .mapctl button { width: 40px; height: 40px; padding: 0; border: 0; background: transparent; display: grid; place-items: center; }
@@ -213,7 +213,7 @@
   .needle { display: inline-grid; transition: transform 0.15s; }
   .needle.tilt { color: var(--accent-ink); }
   .layers {
-    position: absolute; z-index: 5; left: calc(var(--gap) + 64px); bottom: calc(var(--gap) + var(--safe-bottom));
+    position: absolute; z-index: 9; left: calc(var(--gap) + 64px); bottom: calc(var(--gap) + var(--safe-bottom));
     width: 240px; padding: 12px; border-radius: 18px; display: grid; gap: 4px;
   }
   .lt { font-size: 13px; color: var(--mute); padding: 0 4px 4px; }
