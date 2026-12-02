@@ -1,4 +1,4 @@
-// The 31 aircraft. Data stays in the units of the original tables (nm, ft, lb, kt);
+// The 32 aircraft. Data stays in the units of the original tables (nm, ft, lb, kt);
 // everything shown to the user goes through units.ts (kg, m, nm, kt/Mach, ft).
 
 export interface Aircraft {
@@ -29,6 +29,7 @@ export const AIRCRAFT: Aircraft[] = [
   { name: "Bombardier Dash 8 Q400", rangeNm: 1100, minRunwayFt: 4200, cruiseKt: 360, cargo: false, paved: true, fuelCapLb: 11700, fuelPph: 3000, cruiseAltFt: 25000 },
   { name: "Fokker 70", rangeNm: 1840, minRunwayFt: 4500, cruiseKt: 440, cargo: false, paved: true, fuelCapLb: 23650, fuelPph: 4800, cruiseAltFt: 35000 },
   { name: "Fokker 100", rangeNm: 1710, minRunwayFt: 6000, cruiseKt: 440, cargo: false, paved: true, fuelCapLb: 23650, fuelPph: 5300, cruiseAltFt: 35000 },
+  { name: "Bombardier Global 6000", rangeNm: 6000, minRunwayFt: 6500, cruiseKt: 487, cargo: false, paved: true, fuelCapLb: 45050, fuelPph: 3300, cruiseAltFt: 43000 },
   { name: "Gulfstream G650ER", rangeNm: 7500, minRunwayFt: 6000, cruiseKt: 488, cargo: false, paved: true, fuelCapLb: 48200, fuelPph: 2900, cruiseAltFt: 45000 },
   { name: "Airbus A310-300", rangeNm: 5150, minRunwayFt: 7500, cruiseKt: 460, cargo: false, paved: true, fuelCapLb: 133000, fuelPph: 10500, cruiseAltFt: 37000 },
   { name: "Airbus A400M", rangeNm: 1800, minRunwayFt: 3000, cruiseKt: 410, cargo: true, paved: false, fuelCapLb: 111300, fuelPph: 12000, cruiseAltFt: 31000 },
@@ -57,7 +58,7 @@ export const CATEGORIES: Record<string, string[]> = {
   'GA & Light': ['Cessna 182', 'Diamond DA-50', 'Draco X', 'Cessna C337 Skymaster', 'Cessna 208B Grand Caravan'],
   Turboprop: ['Daher TBM 930', 'Piaggio P-180 Avanti', 'Bombardier Dash 8 Q400', 'Cessna 208B Grand Caravan'],
   Narrowbody: ['Fokker 70', 'Fokker 100', 'Boeing 727-200', 'Boeing 757-200', 'Airbus A320-212', 'Airbus A320-200neo', 'Airbus A321-200', 'Airbus A321neo XLR', 'Concorde'],
-  Widebody: ['Boeing 767-300ER', 'Boeing 777-200ER', 'Boeing 777-300ER', 'Airbus A310-300', 'Airbus A330-900neo', 'Airbus A340-300', 'Airbus A340-600', 'Airbus A350-900', 'Airbus A380', 'Lockheed L-1011 Tristar 500', 'Gulfstream G650ER'],
+  Widebody: ['Boeing 767-300ER', 'Boeing 777-200ER', 'Boeing 777-300ER', 'Airbus A310-300', 'Airbus A330-900neo', 'Airbus A340-300', 'Airbus A340-600', 'Airbus A350-900', 'Airbus A380', 'Lockheed L-1011 Tristar 500', 'Gulfstream G650ER', 'Bombardier Global 6000'],
   Cargo: ['Boeing 777F', 'Lockheed C-130 Hercules', 'Airbus A400M', 'Cessna 208B Grand Caravan'],
   Special: ['Concorde', 'Draco X'],
 };
