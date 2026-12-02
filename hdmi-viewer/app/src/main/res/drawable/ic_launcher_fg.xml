@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- screen frame -->
+    <path android:fillColor="#F2F2F2"
+        android:pathData="M30,36 h48 a4,4 0 0 1 4,4 v28 a4,4 0 0 1 -4,4 h-48 a4,4 0 0 1 -4,-4 v-28 a4,4 0 0 1 4,-4 z" />
+    <!-- screen glass -->
+    <path android:fillColor="#3A3D42"
+        android:pathData="M31,40 h46 v28 h-46 z" />
+    <!-- horizon / landscape line -->
+    <path android:fillColor="#8A8F96"
+        android:pathData="M31,62 l10,-8 l8,5 l10,-9 l18,12 v6 h-46 z" />
+    <!-- stand -->
+    <path android:fillColor="#F2F2F2"
+        android:pathData="M50,72 h8 v4 h6 v3 h-20 v-3 h6 z" />
+    <!-- live dot -->
+    <path android:fillColor="#FF7A1A"
+        android:pathData="M72,45 m-3.5,0 a3.5,3.5 0 1 0 7,0 a3.5,3.5 0 1 0 -7,0" />
+</vector>
