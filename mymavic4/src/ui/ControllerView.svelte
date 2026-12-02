@@ -158,13 +158,9 @@
 </div>
 
 <style>
-  .page { position: absolute; inset: 0; padding: 18px 22px; overflow-y: auto; }
-  .seg { display: flex; max-width: 560px; margin: 6px 0 10px; }
-  .seg button { flex: 1; border-radius: 0; }
-  .seg button:first-child { border-radius: 8px 0 0 8px; }
-  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .seg { max-width: 560px; margin: 6px 0 10px; }
   .steps li { margin: 4px 0; }
   table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0; }
   th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
-  .log { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px; font-size: 13px; white-space: pre-wrap; }
+  .log { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 10px; font-size: 13px; white-space: pre-wrap; }
 </style>

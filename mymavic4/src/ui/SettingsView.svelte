@@ -133,8 +133,7 @@
 </div>
 
 <style>
-  .page { position: absolute; inset: 0; padding: 18px 22px; overflow-y: auto; }
-  .page > * { max-width: 900px; }
+  .page > :global(*) { max-width: 900px; }
   section { border-bottom: 1px solid var(--line); padding: 10px 0 16px; display: grid; gap: 8px; }
   .checks { border-collapse: collapse; font-size: 14px; }
   .checks td { padding: 4px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }

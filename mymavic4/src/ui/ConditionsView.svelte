@@ -72,7 +72,6 @@
 </div>
 
 <style>
-  .page { position: absolute; inset: 0; padding: 18px 22px; overflow-y: auto; }
   h3 { font-size: 15px; margin: 16px 0 6px; }
   .strip { display: grid; grid-template-columns: 90px repeat(16, minmax(34px, 1fr)); gap: 2px; font-size: 12px; overflow-x: auto; }
   .lab { color: var(--mute); padding: 4px 0; }
@@ -83,7 +82,7 @@
   .w3 { background: rgba(253, 126, 20, 0.4); }
   .w4 { background: rgba(250, 82, 82, 0.45); }
   .arrow { display: inline-block; }
-  .wet { background: rgba(77, 171, 247, 0.35); }
+  .wet { background: rgba(140, 140, 140, 0.35); }
   table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 10px 0; }
   th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
   .n { text-align: right; white-space: nowrap; }

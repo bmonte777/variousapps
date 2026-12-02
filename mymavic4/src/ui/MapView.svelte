@@ -9,6 +9,7 @@
   import { settings, saveSettings, type Basemap } from '../lib/state.svelte';
   import { missionColor } from '../lib/colors';
   import { BASEMAPS, LABEL_TILES, registerProtocols } from '../lib/basemaps';
+  import Icon from './Icon.svelte';
 
   interface Props {
     centre: LatLon | null;
@@ -35,6 +36,11 @@
   let el: HTMLDivElement;
   let map: MlMap | null = null;
   let ready = $state(false);
+  let layersOpen = $state(false);
+  let bearing = $state(0);
+  let tilted = $state(false);
+  const resetNorth = () => map?.easeTo({ bearing: 0, pitch: 0 });
+  const recentre = () => { if (map && centre) map.flyTo({ center: [centre.lon, centre.lat], zoom: Math.max(map.getZoom(), 17), speed: 1.8 }); };
 
   const fc = (features: Feature[]): FeatureCollection => ({ type: 'FeatureCollection', features });
   const ring = (pts: LatLon[]) => { const r = pts.map((p) => [p.lon, p.lat]); if (r.length) r.push(r[0]); return r; };
@@ -64,7 +70,7 @@
   function addLayers(m: MlMap) {
     const empty = fc([]);
     for (const id of ['cov', 'area', 'subject', 'line', 'draft', 'courtyard', 'takeoff', 'paths', 'wps']) m.addSource(id, { type: 'geojson', data: empty });
-    const obsColor: maplibregl.ExpressionSpecification = ['case', ['get', 'lidar'], '#51cf66', ['get', 'estimated'], '#f59f00', '#4dabf7'];
+    const obsColor: maplibregl.ExpressionSpecification = ['case', ['get', 'lidar'], '#51cf66', ['get', 'estimated'], '#f59f00', '#dee2e6'];
     m.addLayer({ id: 'area-fill', type: 'fill', source: 'area', filter: ['==', '$type', 'Polygon'], paint: { 'fill-color': obsColor, 'fill-opacity': 0.18 } });
     m.addLayer({ id: 'area-line', type: 'line', source: 'area', filter: ['==', '$type', 'Polygon'], paint: { 'line-color': obsColor, 'line-width': 1 } });
     m.addLayer({ id: 'area-pts', type: 'circle', source: 'area', filter: ['==', '$type', 'Point'], paint: { 'circle-radius': 5, 'circle-color': obsColor, 'circle-opacity': 0.5, 'circle-stroke-color': obsColor, 'circle-stroke-width': 1 } });
@@ -106,13 +112,14 @@
     maplibregl.setWorkerUrl(new URL(workerUrl, document.baseURI).href);
     registerProtocols(maplibregl);
     const m = new maplibregl.Map({ container: el, style: emptyStyle, center: centre ? [centre.lon, centre.lat] : [-8.2, 39.6], zoom: centre ? 17 : 6, maxZoom: 21, attributionControl: { compact: true } });
-    m.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
+    m.on('rotate', () => (bearing = m.getBearing()));
+    m.on('pitch', () => (tilted = m.getPitch() > 1));
     m.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-left');
     m.on('load', () => { addLayers(m); setBase(m, settings.basemap, settings.labels); ready = true; });
     m.on('error', (e) => {
       const sid = (e as unknown as { sourceId?: string }).sourceId;
       if (sid !== 'base') return;
-      if (++baseErrors >= 4) baseError = `${BASEMAPS[settings.basemap]?.label ?? 'The imagery'} is not loading here. Pick another map above, or use “Test connections” in Settings.`;
+      if (++baseErrors >= 4) baseError = `${BASEMAPS[settings.basemap]?.label ?? 'The imagery'} is not loading here. Pick another map with the layers button, or use “Test connections” in Settings.`;
     });
     map = m;
   });
@@ -171,20 +178,47 @@
 </script>
 
 <div class="map" bind:this={el}></div>
-<div class="basepick">
-  <select value={settings.basemap} onchange={(e) => pickBase((e.target as HTMLSelectElement).value)} title="Map imagery">
-    {#each Object.entries(BASEMAPS) as [k, d]}
-      {#if !d.needsMaptiler || settings.maptilerKey}<option value={k}>{d.label}</option>{/if}
-    {/each}
-  </select>
-  <label title="Place names and roads"><input type="checkbox" checked={settings.labels} onchange={(e) => { settings.labels = (e.target as HTMLInputElement).checked; saveSettings(); }} /> Names</label>
+<div class="mapctl glass" role="toolbar" aria-label="Map">
+  <button class:on={layersOpen} onclick={() => (layersOpen = !layersOpen)} title="Map imagery" aria-label="Map imagery" aria-expanded={layersOpen}><Icon name="stack" /></button>
+  <span class="sep"></span>
+  <button onclick={() => map?.zoomIn()} title="Zoom in" aria-label="Zoom in"><Icon name="plus" /></button>
+  <button onclick={() => map?.zoomOut()} title="Zoom out" aria-label="Zoom out"><Icon name="minus" /></button>
+  <button onclick={resetNorth} title="North up, flat" aria-label="North up"><span class="needle" style:transform="rotate({-bearing}deg)" class:tilt={tilted}><Icon name="compass" /></span></button>
+  {#if centre}<button onclick={recentre} title="Back to the subject" aria-label="Back to the subject"><Icon name="focus" /></button>{/if}
 </div>
+{#if layersOpen}
+  <div class="layers glass">
+    <div class="lt">Map imagery</div>
+    {#each Object.entries(BASEMAPS) as [k, d]}
+      {#if !d.needsMaptiler || settings.maptilerKey}
+        <button class="opt" class:on={settings.basemap === k} onclick={() => pickBase(k)}>{d.label}</button>
+      {/if}
+    {/each}
+    <label class="names"><input type="checkbox" checked={settings.labels} onchange={(e) => { settings.labels = (e.target as HTMLInputElement).checked; saveSettings(); }} /> Place names and roads</label>
+  </div>
+{/if}
 {#if baseError}<div class="baseerr">{baseError}</div>{/if}
 
 <style>
   .map { position: absolute; inset: 0; }
-  .basepick { position: absolute; top: 10px; left: 10px; z-index: 3; display: flex; gap: 8px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px; font-size: 13px; }
-  .basepick select { padding: 3px 6px; font-size: 13px; }
-  .basepick label { display: flex; gap: 4px; align-items: center; white-space: nowrap; }
-  .baseerr { position: absolute; top: 52px; left: 10px; right: 60px; z-index: 3; background: var(--panel); border-left: 4px solid #f59f00; padding: 6px 10px; font-size: 13px; border-radius: 6px; }
+  .map :global(.maplibregl-ctrl-bottom-left) { left: var(--map-pad-left, 0px); bottom: var(--map-pad-bottom, 0px); }
+  .map :global(.maplibregl-ctrl-bottom-right) { right: var(--map-pad-right, 0px); bottom: var(--map-pad-bottom, 0px); }
+  .mapctl {
+    position: absolute; z-index: 4; left: var(--gap); bottom: calc(var(--gap) + var(--safe-bottom));
+    display: grid; gap: 2px; padding: 6px; border-radius: 999px;
+  }
+  .mapctl button { width: 40px; height: 40px; padding: 0; border: 0; background: transparent; display: grid; place-items: center; }
+  .mapctl button:hover, .mapctl button.on { background: var(--chip); color: var(--accent-ink); }
+  .sep { height: 1px; background: var(--line); margin: 2px 6px; }
+  .needle { display: inline-grid; transition: transform 0.15s; }
+  .needle.tilt { color: var(--accent-ink); }
+  .layers {
+    position: absolute; z-index: 5; left: calc(var(--gap) + 64px); bottom: calc(var(--gap) + var(--safe-bottom));
+    width: 240px; padding: 12px; border-radius: 18px; display: grid; gap: 4px;
+  }
+  .lt { font-size: 13px; color: var(--mute); padding: 0 4px 4px; }
+  .opt { text-align: left; border-radius: 12px; border: 1px solid transparent; background: transparent; }
+  .opt.on { border-color: var(--accent); background: var(--chip); color: var(--ink); }
+  .names { display: flex; gap: 8px; align-items: center; color: var(--ink); padding: 8px 4px 0; border-top: 1px solid var(--line); margin-top: 4px; }
+  .baseerr { position: absolute; top: calc(var(--top-h) + 58px); left: var(--map-pad-left, var(--gap)); right: var(--map-pad-right, var(--gap)); max-width: 560px; margin: 0 auto; z-index: 3; background: var(--glass-solid); border: 1px solid var(--line); border-left: 4px solid var(--cau); padding: 8px 12px; font-size: 13.5px; border-radius: 14px; box-shadow: var(--shadow); }
 </style>

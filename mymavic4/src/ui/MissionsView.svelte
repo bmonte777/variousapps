@@ -210,14 +210,13 @@
 </div>
 
 <style>
-  .page { position: absolute; inset: 0; padding: 18px 22px; overflow-y: auto; }
   table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 10px 0; }
   th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
   .n { text-align: right; white-space: nowrap; }
   .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
   .cam { font-size: 14px; margin: 4px 0; }
   .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; margin: 18px 0; }
-  .card { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: grid; gap: 8px; align-content: start; }
+  .card { border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px; background: var(--panel); display: grid; gap: 8px; align-content: start; }
   .card h3 { margin: 0; font-size: 15px; }
   .row.end { align-items: flex-end; }
 </style>

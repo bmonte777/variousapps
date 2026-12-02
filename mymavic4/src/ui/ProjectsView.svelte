@@ -29,9 +29,8 @@
 </div>
 
 <style>
-  .page { position: absolute; inset: 0; padding: 18px 22px; overflow-y: auto; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
-  .card { border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: grid; gap: 6px; background: var(--panel); }
+  .card { border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px; display: grid; gap: 6px; background: var(--panel); }
   .card.on { outline: 2px solid var(--accent); }
-  .title { font-weight: 600; font-size: 16px; }
+  .title { font-weight: 600; font-size: 17px; }
 </style>

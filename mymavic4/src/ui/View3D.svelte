@@ -144,7 +144,8 @@
 </script>
 
 <div class="v3d">
-  <aside class="panel">
+  <div class="host" bind:this={host}></div>
+  <aside class="panel glass">
     <h3>3D view</h3>
     {#if !settings.googleKey}
       <p>This page shows Google's photorealistic 3D city and landscape with your flight paths drawn in the air.</p>
@@ -194,15 +195,18 @@
       <p class="muted small">Heights are drawn above sea level from the take-off ground ({ground.toFixed(1)} m). 3D detail depends on Google's coverage; towns and cities are best.</p>
     {/if}
   </aside>
-  <div class="host" bind:this={host}></div>
 </div>
 
 <style>
-  .v3d { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(300px, 360px) 1fr; }
-  .panel { overflow-y: auto; padding: 12px 14px; border-right: 1px solid var(--line); display: grid; gap: 8px; align-content: start; }
-  h3 { margin: 0; font-size: 15px; }
-  .sub { font-size: 13px; font-weight: 600; margin-top: 6px; }
-  .host { position: relative; min-height: 0; background: #111; }
-  .mission { display: flex; gap: 6px; align-items: center; font-size: 14px; }
-  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .v3d { position: absolute; inset: 0; background: var(--bg); }
+  .host { position: absolute; inset: 0; }
+  .panel {
+    position: absolute; z-index: 5; top: var(--top-h); right: var(--gap); bottom: calc(var(--gap) + var(--safe-bottom));
+    width: min(360px, 40vw); min-width: 300px; overflow-y: auto; padding: 16px 18px; border-radius: var(--r-card);
+    display: grid; gap: 9px; align-content: start; background: var(--glass-solid);
+  }
+  h3 { margin: 0; font-size: 17px; font-weight: 600; }
+  .sub { font-size: 14px; font-weight: 600; margin-top: 8px; }
+  .mission { display: flex; gap: 8px; align-items: center; font-size: 14px; color: var(--ink); }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none; }
 </style>

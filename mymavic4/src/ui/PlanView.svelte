@@ -12,6 +12,8 @@
     type Place, type OsmFeature, type LatLon, type Warning, type CameraMode, type PhotoFormat, type ShotKind, type SubjectPreset,
   } from '../lib/engine';
   import { missionColor } from '../lib/colors';
+  import Icon, { type IconName } from './Icon.svelte';
+  import type { MapMode } from '../lib/session.svelte';
 
   let { goto }: { goto: (tab: string) => void } = $props();
   const p = $derived(current());
@@ -298,13 +300,76 @@
   const CINE: [string, string][] = [['orbit', 'Orbit'], ['reveal', 'Reveal'], ['topDown', 'Top-down rise'], ['pushIn', 'Push-in'], ['pullOut', 'Pull-out'], ['truck', 'Truck (side slide)'], ['crane', 'Crane rise'], ['arc', '90° arc']];
   const cineOn = (k: string) => ((p?.options.cinematic as Record<string, boolean> | undefined)?.[k] ?? ['orbit', 'reveal', 'topDown'].includes(k));
   const KINDS: [ProjectKind, string][] = [['subject', 'Subject'], ['area', 'Area'], ['corridor', 'Corridor'], ['pano', 'Panorama']];
+
+  // Floating layout: tool rail (left), plan card (right), mission strip (bottom).
+  let collapsed = $state(false);
+  type Tool = { mode: MapMode; icon: IconName; label: string; title: string };
+  const tools = $derived.by<Tool[]>(() => {
+    if (!p?.origin) return [];
+    const t: Tool[] = [{ mode: 'browse', icon: 'pointer', label: 'Move', title: 'Move the map; tap a building to correct its height' }];
+    if (kind === 'subject') {
+      t.push({ mode: 'subject', icon: 'mapPin', label: 'Pick', title: 'Pick the subject outline on the map' });
+      t.push({ mode: 'draw', icon: 'pencil', label: 'Outline', title: 'Draw the subject outline' });
+      if (p.subject) t.push({ mode: 'courtyard', icon: 'circleDashed', label: 'Courtyard', title: 'Place the open courtyard' });
+    } else {
+      const spot = kind === 'pano' && panoKind === 'spot';
+      t.push({ mode: 'shape', icon: kind === 'area' ? 'polygon' : spot ? 'crosshair' : 'route', label: kind === 'area' ? 'Area' : spot ? 'Spot' : 'Line', title: hint.shape });
+      if (kind === 'pano' && shapeOk) t.push({ mode: 'aim', icon: 'target', label: 'Aim', title: 'Aim the camera at a point' });
+    }
+    if (kind === 'subject' ? !!p.subject : shapeOk) t.push({ mode: 'takeoff', icon: 'planeDeparture', label: 'Take-off', title: 'Set where you take off' });
+    return t;
+  });
+  function useTool(m: MapMode) {
+    if (session.mode !== m && (m === 'draw' || m === 'shape')) session.draft = [];
+    session.mode = m;
+  }
+  const drawing = $derived(session.mode === 'draw' || session.mode === 'shape');
+  const hasPlan = $derived(!!session.plan && session.planFor === p?.id);
 </script>
 
 {#if !p}
-  <div class="empty"><p>Open or create a project first.</p><button onclick={() => goto('projects')}>Projects</button></div>
+  <div class="empty glass"><p>Open or create a project first.</p><button class="primary" onclick={() => goto('projects')}>Projects</button></div>
 {:else}
-<div class="plan">
-  <aside class="panel">
+<div class="plan" class:collapsed class:hasplan={hasPlan}>
+  <div class="mapwrap">
+    <MapView centre={p.origin} origin={p.origin} features={session.features} obstacles={session.planFor === p.id ? session.obstacles : null}
+      subjectLL={kind === 'subject' ? p.subject?.polyLL ?? null : kind === 'area' ? p.shapeLL ?? null : null}
+      lineLL={kind === 'corridor' || (kind === 'pano' && panoKind === 'line') ? p.shapeLL ?? null : null}
+      draft={session.draft} takeoff={p.takeoff?.pos ?? null} courtyard={kind === 'subject' ? p.subject?.courtyard ?? null : kind === 'pano' && panoKind === 'spot' && p.shapeLL?.[0] ? { centre: p.shapeLL[0], radius: 4 } : null}
+      plan={hasPlan ? session.plan : null} visible={session.visible} {onpick} flyNonce={session.flyNonce} coverage={covPts} />
+  </div>
+
+  {#if tools.length > 1}
+    <div class="rail glass" role="toolbar" aria-label="Map tools">
+      {#each tools as t}
+        <button class:on={session.mode === t.mode} onclick={() => useTool(t.mode)} title={t.title} aria-pressed={session.mode === t.mode}>
+          <Icon name={t.icon} size={19} /><span>{t.label}</span>
+        </button>
+      {/each}
+    </div>
+  {/if}
+
+  {#if p.origin && hint[session.mode]}
+    <div class="hintwrap"><div class="hint glass" role="status">
+      <span>{hint[session.mode]}</span>
+      {#if drawing}
+        <button class="pill" disabled={!session.draft.length} onclick={() => (session.draft = session.draft.slice(0, -1))}><Icon name="undo" size={15} /> Undo</button>
+        <button class="pill primary" disabled={session.draft.length < minShape} onclick={finishDraw}><Icon name="check" size={15} /> Finish ({session.draft.length})</button>
+      {/if}
+      {#if session.mode !== 'browse'}<button class="pill icon" title="Stop" aria-label="Stop" onclick={() => { session.mode = 'browse'; session.draft = []; }}><Icon name="x" size={15} /></button>{/if}
+    </div></div>
+  {/if}
+
+  {#if collapsed}
+    <button class="reopen glass" onclick={() => (collapsed = false)} title="Show the plan panel"><Icon name="expand" size={18} /> Plan</button>
+  {/if}
+
+  <aside class="card glass" aria-label="Plan">
+    <div class="cardhead">
+      <b>{p.title || 'Plan'}</b>
+      <button class="pill icon" onclick={() => (collapsed = true)} title="Hide the plan panel" aria-label="Hide the plan panel"><Icon name="collapse" size={18} /></button>
+    </div>
+    <div class="cardbody">
     <section>
       <div class="seg">
         {#each KINDS as [k, label]}
@@ -538,18 +603,14 @@
         </details>
       {/if}
       <button class="primary" disabled={!ready || !!session.busy} onclick={plan}>Plan the missions</button>
-      <div class="row"><input placeholder="Save these settings as a preset…" bind:value={presetName} /><button disabled={!presetName.trim()} onclick={savePreset}>Save preset</button></div>
+      <div class="row"><input placeholder="Save these settings as a preset…" bind:value={presetName} /><button style:white-space="nowrap" disabled={!presetName.trim()} onclick={savePreset}>Save preset</button></div>
     </section>
     {/if}
 
     {#if session.plan && session.planFor === p.id}
     <section>
       <h3>Result</h3>
-      {#each session.plan.missions as m}
-        <label class="mission"><input type="checkbox" checked={session.visible[m.id] ?? /^(S|A|K|F|T0)/.test(m.id)} onchange={(e) => (session.visible[m.id] = chk(e))} />
-          <span class="dot" style:background={missionColor(m.id)}></span><b>{m.id}</b> {m.name}
-          <span class="muted small">{m.wps.length} pts · {fmtDuration(missionTiming(m, { takeoff: session.plan.takeoff.pos, rthHeight: session.plan.options.rthHeight }).duration)}</span></label>
-      {/each}
+      <div class="muted small">{session.plan.missions.length} missions, about {Math.round(planMinutes)} min with battery swaps. Tap a mission along the bottom of the map to show or hide it.</div>
       {#each session.plan.warnings as w}
         <div class="warn {w.level}">{w.message}{#if w.fix}<div class="small">{w.fix}</div>{/if}
           {#if w.action}<div><button class="small" onclick={() => apply(w)}>{w.action.kind === 'raise' ? `Raise ${baseId(w.action.mission)} by ${Math.ceil(w.action.by)} m and replan` : 'Apply fix and replan'}</button></div>{/if}</div>
@@ -584,56 +645,129 @@
       <div class="row wrap"><button class="primary" onclick={() => goto('missions')}>Export</button><button onclick={() => goto('view3d')}>3D view</button><button onclick={() => goto('controller')}>Load onto controller</button></div>
     </section>
     {/if}
+    </div>
   </aside>
 
-  <div class="mapwrap">
-    <MapView centre={p.origin} origin={p.origin} features={session.features} obstacles={session.planFor === p.id ? session.obstacles : null}
-      subjectLL={kind === 'subject' ? p.subject?.polyLL ?? null : kind === 'area' ? p.shapeLL ?? null : null}
-      lineLL={kind === 'corridor' || (kind === 'pano' && panoKind === 'line') ? p.shapeLL ?? null : null}
-      draft={session.draft} takeoff={p.takeoff?.pos ?? null} courtyard={kind === 'subject' ? p.subject?.courtyard ?? null : kind === 'pano' && panoKind === 'spot' && p.shapeLL?.[0] ? { centre: p.shapeLL[0], radius: 4 } : null}
-      plan={session.planFor === p.id ? session.plan : null} visible={session.visible} {onpick} flyNonce={session.flyNonce} coverage={covPts} />
-    {#if p.origin && hint[session.mode]}<div class="hint">{hint[session.mode]}</div>{/if}
-    {#if sel}
-      {@const o = sel}
-      <div class="editor">
-        <b>{o.name}</b> <span class="muted small">{o.kind}{o.estimated ? ' · height is an estimate' : ''}</span>
-        <div class="row"><label class="inline">Height <input class="num" type="number" value={Math.round(o.height)} id="ovh" /> m</label>
-          <button onclick={() => setOverride(o.id, Number((document.getElementById('ovh') as HTMLInputElement).value))}>Save &amp; replan</button>
-          <button onclick={() => setOverride(o.id, null, true)}>Ignore it</button><button onclick={() => (selected = null)}>Close</button></div>
+  {#if hasPlan && session.plan}
+    {@const pl = session.plan}
+    <div class="strip glass" role="group" aria-label="Missions">
+      <div class="chips">
+        {#each pl.missions as m}
+          {@const on = session.visible[m.id] ?? /^(S|A|K|F|T0)/.test(m.id)}
+          <button class="mchip" class:off={!on} aria-pressed={on} title="{m.name} — tap to {on ? 'hide' : 'show'}" onclick={() => (session.visible[m.id] = !on)}>
+            <span class="dot" style:background={missionColor(m.id)}></span>
+            <span class="mtxt"><span class="mt"><b>{m.id}</b> {m.name}</span><small>{m.wps.length} pts · {fmtDuration(missionTiming(m, { takeoff: pl.takeoff.pos, rthHeight: pl.options.rthHeight }).duration)}</small></span>
+            <Icon name={on ? 'eye' : 'eyeOff'} size={15} />
+          </button>
+        {/each}
       </div>
-    {/if}
-  </div>
+      <button class="primary export" onclick={() => goto('missions')}><Icon name="download" size={16} /> Export</button>
+    </div>
+  {/if}
+
+  {#if sel}
+    {@const o = sel}
+    <div class="editor glass">
+      <b>{o.name}</b> <span class="muted small">{o.kind}{o.estimated ? ' · height is an estimate' : ''}</span>
+      <div class="row wrap"><label class="inline">Height <input class="num" type="number" value={Math.round(o.height)} id="ovh" /> m</label>
+        <button onclick={() => setOverride(o.id, Number((document.getElementById('ovh') as HTMLInputElement).value))}>Save &amp; replan</button>
+        <button onclick={() => setOverride(o.id, null, true)}>Ignore it</button><button onclick={() => (selected = null)}>Close</button></div>
+    </div>
+  {/if}
 </div>
 {/if}
 
 <style>
-  .plan { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(330px, 420px) 1fr; }
-  .panel { overflow-y: auto; padding: 12px 14px; border-right: 1px solid var(--line); }
-  section { border-bottom: 1px solid var(--line); padding: 10px 0 14px; display: grid; gap: 8px; }
-  h3 { margin: 0; font-size: 15px; }
-  .sub { font-size: 13px; font-weight: 600; margin-top: 4px; }
-  .seg { display: flex; }
-  .seg button { flex: 1; border-radius: 0; }
-  .seg button:first-child { border-radius: 8px 0 0 8px; }
-  .seg button:last-child { border-radius: 0 8px 8px 0; }
+  .plan {
+    position: absolute; inset: 0;
+    --card-w: min(400px, 40vw);
+    --rail-w: 62px;
+    --right-in: calc(var(--card-w) + 2 * var(--gap));
+    --strip-h: 64px;
+    --map-pad-left: calc(2 * var(--gap) + var(--rail-w));
+    --map-pad-right: var(--right-in);
+    --map-pad-bottom: calc(var(--safe-bottom) + var(--gap));
+  }
+  .plan.collapsed { --right-in: var(--gap); }
+  .plan.hasplan { --map-pad-bottom: calc(var(--safe-bottom) + 2 * var(--gap) + var(--strip-h)); }
+  .mapwrap { position: absolute; inset: 0; }
+
+  /* Tool rail */
+  .rail { position: absolute; z-index: 6; top: var(--top-h); left: var(--gap); width: var(--rail-w); padding: 6px; border-radius: 999px; display: grid; gap: 4px; }
+  .rail button { border: 0; background: transparent; border-radius: 999px; padding: 9px 0 7px; display: grid; justify-items: center; gap: 2px; color: var(--ink); }
+  .rail button span { font-size: 11px; font-weight: 500; line-height: 1.1; }
+  .rail button:hover { background: var(--chip); }
+  .rail button.on { background: var(--accent); color: var(--on-accent); }
+
+  /* Hint / drawing pill */
+  .hintwrap { position: absolute; z-index: 7; top: var(--top-h); left: calc(2 * var(--gap) + var(--rail-w)); right: var(--right-in); display: flex; justify-content: center; pointer-events: none; }
+  .hint {
+    pointer-events: auto;
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center;
+    padding: 6px 6px 6px 16px; border-radius: 999px; font-size: 14px;
+  }
+  .pill { padding: 5px 12px; display: inline-flex; align-items: center; gap: 5px; font-size: 14px; }
+  .pill.icon { padding: 6px; width: 34px; height: 34px; justify-content: center; }
+
+  /* Plan card */
+  .card {
+    position: absolute; z-index: 6; top: var(--top-h); right: var(--gap); bottom: calc(var(--gap) + var(--safe-bottom));
+    width: var(--card-w); min-width: 320px; border-radius: var(--r-card); display: flex; flex-direction: column; overflow: hidden;
+    background: var(--glass-solid);
+  }
+  .plan.collapsed .card { display: none; }
+  .cardhead { display: flex; align-items: center; gap: 8px; padding: 10px 10px 8px 18px; border-bottom: 1px solid var(--line); }
+  .cardhead b { flex: 1; font-size: 17px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cardhead .pill.icon { border: 0; background: transparent; }
+  .cardhead .pill.icon:hover { background: var(--chip); }
+  .cardbody { overflow-y: auto; padding: 4px 18px 18px; flex: 1; overscroll-behavior: contain; }
+  .reopen { position: absolute; z-index: 6; top: var(--top-h); right: var(--gap); display: flex; align-items: center; gap: 6px; padding: 9px 16px 9px 12px; }
+
+  section { border-bottom: 1px solid var(--line); padding: 14px 0 16px; display: grid; gap: 9px; }
+  section:last-child { border-bottom: 0; }
+  h3 { margin: 0; font-size: 16px; font-weight: 600; }
+  .sub { font-size: 14px; font-weight: 600; margin-top: 6px; }
   .row.end { align-items: flex-end; }
-  .seg.small2 button { font-size: 13px; padding: 4px 8px; }
-  .cov { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; display: grid; gap: 6px; }
+  .seg.small2 button { font-size: 13.5px; padding: 5px 8px; }
+  .cov { border: 1px solid var(--line); border-radius: 16px; padding: 10px 12px; display: grid; gap: 7px; background: var(--chip); }
   .bar { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: var(--line); }
   .bar span { display: block; height: 100%; }
   .bar .g { background: #40c057; } .bar .t { background: #fab005; } .bar .n { background: #fa5252; }
   .dotg, .dott, .dotn { display: inline-block; width: 9px; height: 9px; border-radius: 50%; }
   .dotg { background: #40c057; } .dott { background: #fab005; } .dotn { background: #fa5252; }
-  .zone.none { border-left: 3px solid #fa5252; padding-left: 6px; } .zone.thin { border-left: 3px solid #fab005; padding-left: 6px; }
+  .zone.none { border-left: 3px solid #fa5252; padding-left: 8px; } .zone.thin { border-left: 3px solid #fab005; padding-left: 8px; }
   .expo summary { cursor: pointer; font-size: 14px; }
-  .expo { border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; display: grid; gap: 4px; }
-  .mapwrap { position: relative; min-height: 0; }
-  .hint { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 6px 12px; border-radius: 8px; font-size: 13px; z-index: 2; }
-  .editor { position: absolute; bottom: 14px; left: 14px; right: 60px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; display: grid; gap: 6px; z-index: 2; }
-  .checks { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; font-size: 14px; }
-  .mission { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; font-size: 14px; }
-  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .expo { border: 1px solid var(--line); border-radius: 14px; padding: 8px 12px; display: grid; gap: 4px; background: var(--chip); }
+  .checks { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 10px; font-size: 14px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none; box-shadow: 0 0 0 2px var(--chip); }
   .warn button { margin-top: 6px; }
-  .link { background: none; border: none; color: var(--accent, #4dabf7); padding: 0 4px; text-decoration: underline; cursor: pointer; }
-  .empty { padding: 40px; }
+  .link { background: none; border: none; color: var(--accent-ink); padding: 0 4px; text-decoration: underline; cursor: pointer; }
+
+  /* Mission strip */
+  .strip {
+    position: absolute; z-index: 5; left: calc(2 * var(--gap) + var(--rail-w)); right: var(--right-in);
+    bottom: calc(var(--gap) + var(--safe-bottom)); height: var(--strip-h);
+    border-radius: 22px; padding: 8px; display: flex; gap: 8px; align-items: stretch;
+  }
+  .chips { flex: 1; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: thin; min-width: 0; }
+  .mchip { flex: none; display: flex; align-items: center; gap: 9px; border-radius: 16px; padding: 4px 12px 4px 12px; max-width: 250px; text-align: left; font-weight: 400; }
+  .mchip.off { opacity: 0.5; background: transparent; }
+  .mtxt { display: grid; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13.5px; line-height: 1.25; }
+  .mt { overflow: hidden; text-overflow: ellipsis; }
+  .mtxt b { font-weight: 600; margin-right: 3px; }
+  .mtxt small { color: var(--mute); font-size: 12px; }
+  .export { flex: none; display: flex; align-items: center; gap: 6px; border-radius: 16px; }
+
+  .editor {
+    position: absolute; z-index: 7; left: calc(2 * var(--gap) + var(--rail-w)); right: var(--right-in);
+    bottom: var(--map-pad-bottom); margin-bottom: 0;
+    border-radius: 18px; padding: 12px 14px; display: grid; gap: 8px; max-width: 620px;
+  }
+  .empty { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); padding: 26px 32px; border-radius: var(--r-card); text-align: center; }
+
+  @media (max-width: 860px) {
+    .plan { --card-w: calc(100vw - 3 * var(--gap) - var(--rail-w)); }
+    .strip { right: var(--gap); bottom: calc(var(--gap) + var(--safe-bottom)); }
+    .plan:not(.collapsed) .strip { display: none; }
+  }
 </style>
