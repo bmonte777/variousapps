@@ -1,6 +1,6 @@
 [package]
 name = "notebook"
-version = "1.0.0"
+version = "1.1.0"
 description = "Notebook with Navios para Fotografar inside"
 authors = ["Bruno Monte"]
 edition = "2021"
@@ -14,6 +14,11 @@ tauri-plugin-dialog = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 base64 = "0.22"
+
+# Windows Share window for "Share as PDF"
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", features = ["ApplicationModel_DataTransfer", "Storage", "Storage_Streams", "Foundation", "Foundation_Collections", "Win32_Foundation", "Win32_UI_Shell", "Win32_System_WinRT"] }
+windows-collections = "0.3"
 
 [profile.release]
 codegen-units = 1

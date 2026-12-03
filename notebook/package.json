@@ -1,6 +1,6 @@
 {
   "name": "bruno-notebook",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Notebook with Navios para Fotografar inside — Android and Windows",
   "scripts": {
     "sync": "cap sync android",

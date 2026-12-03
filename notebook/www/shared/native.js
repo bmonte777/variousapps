@@ -29,8 +29,14 @@
     if (me) document.write('<script src="' + me.replace(/native\.js(\?.*)?$/, 'sync.js') + '" data-shell><\/script>');
   }
 
-  var N = window.FieldToolsNative;
-  var TAURI = window.__TAURI__;
+  // Pages run inside the tabs page's frames: use the parent's bridges if a
+  // frame didn't get its own copy.
+  function fromParent(name) {
+    if (window[name]) return window[name];
+    try { return window.parent && window.parent !== window ? window.parent[name] : null; } catch (e) { return null; }
+  }
+  var N = fromParent('FieldToolsNative');
+  var TAURI = fromParent('__TAURI__');
 
   function pageToast(msg) {
     var t = document.createElement('div');

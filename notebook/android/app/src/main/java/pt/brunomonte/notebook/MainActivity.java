@@ -30,7 +30,7 @@ import java.io.OutputStream;
 /**
  * Hosts Notebook and Navios para Fotografar. Adds a small bridge (window.FieldToolsNative)
  * for the browser features Android's WebView leaves out: saving downloads,
- * printing, and the clipboard. www/shared/native.js is the web side.
+ * printing, the clipboard and sharing PDFs. www/shared/native.js is the web side.
  */
 public class MainActivity extends BridgeActivity {
 
@@ -124,6 +124,36 @@ public class MainActivity extends BridgeActivity {
                 ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
                 cm.setPrimaryClip(ClipData.newPlainText("Notebook", text));
             });
+        }
+
+        /** "Share as PDF": writes the PDF to the app cache and opens the Android share sheet. */
+        @JavascriptInterface
+        public void sharePdf(String name, String base64, final String title) {
+            final String fileName = sanitize(name);
+            try {
+                byte[] data = Base64.decode(base64, Base64.DEFAULT);
+                File dir = new File(getCacheDir(), "shared");
+                if (!dir.exists() && !dir.mkdirs()) throw new Exception("could not create folder");
+                File[] old = dir.listFiles();
+                if (old != null) for (File o : old) { if (!o.getName().equals(fileName)) o.delete(); }
+                File f = new File(dir, fileName);
+                try (FileOutputStream out = new FileOutputStream(f)) { out.write(data); }
+                final Uri uri = FileProvider.getUriForFile(MainActivity.this,
+                        getPackageName() + ".fileprovider", f);
+                final String subject = (title == null || title.isEmpty()) ? fileName : title;
+                runOnUiThread(() -> {
+                    Intent send = new Intent(Intent.ACTION_SEND);
+                    send.setType("application/pdf");
+                    send.putExtra(Intent.EXTRA_STREAM, uri);
+                    send.putExtra(Intent.EXTRA_SUBJECT, subject);
+                    send.putExtra(Intent.EXTRA_TITLE, subject);
+                    send.setClipData(ClipData.newRawUri(subject, uri));
+                    send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    startActivity(Intent.createChooser(send, "Share " + subject));
+                });
+            } catch (Exception e) {
+                toastOnUi("Could not share " + fileName + ": " + e.getMessage());
+            }
         }
 
         /** Opens an http(s) link in the default browser. */
