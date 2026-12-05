@@ -106,38 +106,65 @@ private fun SignInPane(cloud: PCloud, notice: String?, onDismiss: () -> Unit, on
     var email by remember { mutableStateOf(cloud.email.orEmpty()) }
     var password by remember { mutableStateOf("") }
     var code by remember { mutableStateOf("") }
-    var tfa by remember { mutableStateOf<TwoFactorNeeded?>(null) }
+    var needed by remember { mutableStateOf<CodeNeeded?>(null) }
     var working by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf(notice) }
+    var info by remember { mutableStateOf<String?>(null) }
+
+    fun handle(result: Result<Unit>) {
+        result.onSuccess {
+            password = ""
+            onSignedIn()
+        }.onFailure { e ->
+            when (e) {
+                is CodeNeeded -> {
+                    needed = e
+                    code = ""
+                    error = if (e.rejected) "pCloud didn't accept that code (${e.pcloudMessage}). Check it, or send a new one." else null
+                }
+                is PCloudException -> error = when (e.code) {
+                    2000 -> "Wrong e-mail or password."
+                    4000 -> "Too many tries. Wait a few minutes and try again."
+                    else -> "${e.message ?: "pCloud refused the sign-in."} (pCloud error ${e.code})"
+                }
+                else -> error = "Couldn't reach pCloud. Check the connection."
+            }
+        }
+    }
 
     fun submit() {
         if (working) return
-        val pending = tfa
+        val pending = needed
         if (pending == null && (email.isBlank() || password.isEmpty())) return
         if (pending != null && code.isBlank()) return
         working = true
         error = null
+        info = null
         scope.launch {
             val result = withContext(Dispatchers.IO) {
                 runCatching {
-                    if (pending == null) cloud.signIn(email.trim(), password) else cloud.finishTwoFactor(pending, email.trim(), code)
+                    when {
+                        pending == null -> cloud.signIn(email.trim(), password)
+                        pending.tfaToken != null -> cloud.finishTwoFactor(pending, email.trim(), code)
+                        else -> cloud.signIn(email.trim(), password, code, onlyHost = pending.host)
+                    }
                 }
             }
             working = false
-            result.onSuccess {
-                password = ""
-                onSignedIn()
-            }.onFailure { e ->
-                when (e) {
-                    is TwoFactorNeeded -> tfa = e
-                    is PCloudException -> error = when (e.code) {
-                        2000 -> "Wrong e-mail or password."
-                        4000 -> "Too many tries. Wait a few minutes and try again."
-                        else -> e.message ?: "pCloud refused the sign-in."
-                    }
-                    else -> error = "Couldn't reach pCloud. Check the connection."
-                }
-            }
+            handle(result)
+        }
+    }
+
+    /** Signs in again without a code, so pCloud sends a fresh one. */
+    fun resend() {
+        if (working) return
+        working = true
+        error = null
+        scope.launch {
+            val result = withContext(Dispatchers.IO) { runCatching { cloud.signIn(email.trim(), password, onlyHost = needed?.host) } }
+            working = false
+            handle(result)
+            if (result.exceptionOrNull() is CodeNeeded) info = "Asked pCloud for a new code."
         }
     }
 
@@ -156,13 +183,14 @@ private fun SignInPane(cloud: PCloud, notice: String?, onDismiss: () -> Unit, on
         ) {
             Icon(InkIcons.Cloud, contentDescription = null, Modifier.size(56.dp), tint = MaterialTheme.colorScheme.primary)
             Text(
-                if (tfa == null) "Sign in to your pCloud account to open your PDFs from it."
-                else "pCloud sent you a security code. Type it here.",
+                if (needed == null) "Sign in to your pCloud account to open your PDFs from it."
+                else if (needed?.tfaToken != null) "Your account uses two-step sign-in. Type the code from your authenticator app, text message or pCloud notification."
+                else "pCloud wants to confirm it's you signing in on this device. It sends a code to your e-mail (${email.trim()}) — check your inbox and spam folder, then type the code here.",
                 textAlign = TextAlign.Center,
                 style = MaterialTheme.typography.bodyLarge,
             )
             val fieldWidth = Modifier.fillMaxWidth().widthIn(max = 480.dp)
-            if (tfa == null) {
+            if (needed == null) {
                 OutlinedTextField(
                     value = email,
                     onValueChange = { email = it },
@@ -187,21 +215,23 @@ private fun SignInPane(cloud: PCloud, notice: String?, onDismiss: () -> Unit, on
                 OutlinedTextField(
                     value = code,
                     onValueChange = { code = it },
-                    label = { Text("Security code") },
+                    label = { Text("Code") },
                     singleLine = true,
                     enabled = !working,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii, imeAction = ImeAction.Done),
                     keyboardActions = KeyboardActions(onDone = { submit() }),
                     modifier = fieldWidth,
                 )
             }
             error?.let { Text(it, color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center) }
+            info?.let { Text(it, color = MaterialTheme.colorScheme.primary, textAlign = TextAlign.Center) }
             if (working) {
                 CircularProgressIndicator()
             } else {
-                Button(onClick = ::submit, modifier = fieldWidth) { Text(if (tfa == null) "Sign in" else "Confirm") }
-                if (tfa != null) {
-                    TextButton(onClick = { tfa = null; code = "" }) { Text("Back") }
+                Button(onClick = ::submit, modifier = fieldWidth) { Text(if (needed == null) "Sign in" else "Confirm") }
+                if (needed != null) {
+                    TextButton(onClick = ::resend) { Text("Send a new code") }
+                    TextButton(onClick = { needed = null; code = ""; error = null; info = null }) { Text("Back") }
                 }
             }
             Text(

@@ -34,13 +34,21 @@ data class CloudRef(val fileId: Long, val folderId: Long, val name: String) {
 }
 
 /** pCloud said something went wrong. [code] is pCloud's error number. */
-class PCloudException(val code: Int, message: String) : IOException(message) {
+class PCloudException(val code: Int, message: String, val tfaToken: String? = null) : IOException(message) {
+    /** pCloud wants (or rejected) a verification code: "Please provide 'code'", invalid or expired code. */
+    val asksForCode get() = code == 1022 || code == 2012 || code == 2064 || code == 2074 ||
+        (code != 2297 && message?.contains("code", ignoreCase = true) == true)
+
     /** The saved sign-in no longer works. */
     val signedOut get() = code == 1000 || code == 2000 || code == 2094 || code == 2095
 }
 
-/** Two-factor sign-in: pCloud sent a code; finish with [PCloud.finishTwoFactor]. */
-class TwoFactorNeeded(val host: String, val token: String) : Exception()
+/**
+ * pCloud wants a code before it signs you in: a two-factor code ([tfaToken] set, finish with
+ * [PCloud.finishTwoFactor]) or a new-device / e-mail verification code (sign in again with the code).
+ * [rejected] = a code was sent with the request and pCloud said it was wrong or expired.
+ */
+class CodeNeeded(val host: String, val tfaToken: String?, val rejected: Boolean, val pcloudMessage: String) : Exception(pcloudMessage)
 
 /**
  * Small pCloud client over the plain HTTPS JSON API (https://docs.pcloud.com).
@@ -64,16 +72,27 @@ class PCloud(context: Context) {
 
     // ---- Signing in ---------------------------------------------------------------------------
 
-    /** Throws [TwoFactorNeeded] when the account uses two-factor sign-in. */
-    fun signIn(email: String, password: String) {
+    /**
+     * Signs in with e-mail and password (plus [code] when pCloud asked for one).
+     * Throws [CodeNeeded] when pCloud wants a code first.
+     */
+    fun signIn(email: String, password: String, code: String? = null, onlyHost: String? = null) {
         var last: PCloudException? = null
-        for (h in HOSTS) {
+        for (h in onlyHost?.let { listOf(it) } ?: HOSTS) {
             try {
-                val res = call(h, "userinfo", mapOf("getauth" to "1", "username" to email, "password" to password), post = true)
+                val params = buildMap {
+                    put("getauth", "1")
+                    put("username", email)
+                    put("password", password)
+                    put("device", DEVICE_NAME)
+                    if (!code.isNullOrBlank()) put("code", code.trim())
+                }
+                val res = call(h, "userinfo", params, post = true)
                 saveAuth(h, email, res.getString("auth"))
                 return
             } catch (e: PCloudException) {
-                if (e.code == TFA_REQUIRED) throw TwoFactorNeeded(h, e.message ?: "")
+                if (e.code == TFA_REQUIRED) throw CodeNeeded(h, e.tfaToken, rejected = false, e.message ?: "")
+                if (e.asksForCode) throw CodeNeeded(h, null, rejected = !code.isNullOrBlank() && e.code != 1022, e.message ?: "")
                 last = e
                 // "Log in failed" on one region may mean the account lives in the other: try it.
                 if (e.code != 2000 && e.code != 2321) throw e
@@ -82,11 +101,17 @@ class PCloud(context: Context) {
         throw last ?: PCloudException(2000, "Log in failed.")
     }
 
-    fun finishTwoFactor(tfa: TwoFactorNeeded, email: String, code: String) {
-        val res = call(tfa.host, "tfa_login", mapOf("token" to tfa.token, "code" to code.trim(), "trustdevice" to "1"), post = true)
+    fun finishTwoFactor(needed: CodeNeeded, email: String, code: String) {
+        val token = needed.tfaToken ?: error("Not a two-factor sign-in")
+        val res = try {
+            call(needed.host, "tfa_login", mapOf("token" to token, "code" to code.trim(), "trustdevice" to "1", "device" to DEVICE_NAME), post = true)
+        } catch (e: PCloudException) {
+            if (e.asksForCode) throw CodeNeeded(needed.host, token, rejected = true, e.message ?: "")
+            throw e
+        }
         val auth = res.optString("auth").ifEmpty { res.optString("token") }
         if (auth.isEmpty()) throw PCloudException(-1, "pCloud didn't accept the code.")
-        saveAuth(tfa.host, email, auth)
+        saveAuth(needed.host, email, auth)
     }
 
     private fun saveAuth(h: String, email: String, auth: String) {
@@ -249,8 +274,7 @@ class PCloud(context: Context) {
         val result = json.optInt("result", -1)
         if (result != 0) {
             val msg = json.optString("error", "pCloud error $result")
-            if (result == TFA_REQUIRED) throw PCloudException(result, json.optString("token"))
-            throw PCloudException(result, msg)
+            throw PCloudException(result, msg, json.optString("token").ifEmpty { null })
         }
         return json
     }
@@ -266,5 +290,6 @@ class PCloud(context: Context) {
         /** EU first (this app's owner is in Portugal), then US. */
         val HOSTS = listOf("eapi.pcloud.com", "api.pcloud.com")
         private const val TFA_REQUIRED = 2297
+        private const val DEVICE_NAME = "PDF Viewer (Android)"
     }
 }
