@@ -85,14 +85,15 @@
 </script>
 
 <div class="page">
-  <h2>Load onto the RC Pro 2</h2>
+  <div class="pagehead"><h2>Load onto the RC Pro 2</h2></div>
   {#if !plan}
-    <p>No plan yet. <button onclick={() => goto('plan')}>Plan the missions</button></p>
+    <div class="panel empty"><p>No plan yet.</p><button class="primary" onclick={() => goto('plan')}>Plan the missions</button></div>
   {:else}
     <div class="seg">
       <button class:on={method === 'adb'} onclick={() => setMethod('adb')}>USB debugging (recommended)</button>
       <button class:on={method === 'mtp'} onclick={() => setMethod('mtp')}>Windows file transfer</button>
     </div>
+    <div class="panel setup">
     <ol class="steps">
       <li>In DJI Fly, save one simple 2-point waypoint mission for <b>each</b> file you want to load, in this order: <b>{ids.filter((i) => chosen[i]).join(', ')}</b>.</li>
       <li>Connect the controller to this PC with a USB-C cable and unlock its screen.</li>
@@ -104,22 +105,23 @@
       {/if}
     </ol>
     {#if method === 'mtp'}<p class="muted small">Use this when USB debugging is not available. In this mode the app cannot close and reopen DJI Fly for you — it reminds you when to do it.</p>{/if}
-    {#if !isTauri}<p class="warn caution">The controller connection works in the Windows app.</p>{/if}
+    {#if !isTauri}<div class="warn caution">The controller connection works in the Windows app.</div>{/if}
     <div class="row"><button class="primary" disabled={working} onclick={detect}>Detect controller</button></div>
+    </div>
 
-    {#if method === 'mtp' && mtpDevices.length}<p class="good">Seen by Windows: {mtpDevices.join(' · ')}</p>{/if}
+    {#if method === 'mtp' && mtpDevices.length}<div class="warn good">Seen by Windows: {mtpDevices.join(' · ')}</div>{/if}
     {#if method === 'adb' && ctl}
       {#if ctl.state === 'no-adb'}<div class="warn danger">The controller tool could not start: {ctl.detail}</div>
       {:else if ctl.state === 'none'}<div class="warn caution">No controller found. Check the cable, unlock the screen, and make sure <b>USB debugging</b> is on: Settings → About → tap the build number 7 times → Developer options → USB debugging. If it still isn't seen, Windows may need the Android USB driver (Device Manager shows the controller with a yellow mark).</div>
       {:else if ctl.state === 'unauthorized'}<div class="warn caution">The controller is asking for permission. Look at its screen, tick “Always allow from this computer” and press Allow, then Detect again.</div>
       {:else}
-        <p class="good">Connected: {ctl.model} (Android {ctl.android}). {ctl.djiFly ? 'DJI Fly found.' : 'DJI Fly not found on this device!'}</p>
+        <div class="warn {ctl.djiFly ? 'good' : 'caution'}">Connected: {ctl.model} (Android {ctl.android}). {ctl.djiFly ? 'DJI Fly found.' : 'DJI Fly not found on this device!'}</div>
       {/if}
     {/if}
 
     {#if slots.length}
       <h3>Missions → placeholders</h3>
-      <table>
+      <div class="tablewrap"><table>
         <thead><tr><th>Load</th><th>Mission</th><th>Placeholder on the controller</th></tr></thead>
         <tbody>
           {#each all as m}
@@ -135,7 +137,7 @@
             </tr>
           {/each}
         </tbody>
-      </table>
+      </table></div>
       <div class="row"><button class="primary" disabled={working} onclick={go}>Back up and load {ids.filter((i) => chosen[i] && pick[i]).length} mission(s)</button></div>
     {/if}
 
@@ -144,7 +146,7 @@
 
     {#if manifest.length}
       <h3>Loaded before (with backups)</h3>
-      <table>
+      <div class="tablewrap"><table>
         <thead><tr><th>When</th><th>Mission</th><th>Placeholder</th><th></th></tr></thead>
         <tbody>
           {#each [...manifest].reverse().slice(0, 30) as r}
@@ -152,15 +154,26 @@
               <td><button disabled={working || !slots.some((s) => s.uuid === r.uuid)} onclick={() => undo(r)}>Restore original</button></td></tr>
           {/each}
         </tbody>
-      </table>
+      </table></div>
     {/if}
   {/if}
 </div>
 
 <style>
-  .seg { max-width: 560px; margin: 6px 0 10px; }
-  .steps li { margin: 4px 0; }
-  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0; }
-  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
-  .log { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 10px; font-size: 13px; white-space: pre-wrap; }
+  .empty { display: grid; justify-items: start; gap: 4px; max-width: 560px; margin-top: 12px; }
+  .seg { max-width: 560px; margin: 14px 0 12px; }
+  .setup { display: grid; gap: 12px; max-width: 860px; }
+  .steps { margin: 0; padding: 0; list-style: none; counter-reset: step; display: grid; gap: 10px; }
+  .steps li { counter-increment: step; position: relative; padding-left: 34px; min-height: 22px; line-height: 1.5; }
+  .steps li::before {
+    content: counter(step); position: absolute; left: 0; top: 0; width: 22px; height: 22px; border-radius: var(--r-sm); display: grid; place-items: center;
+    font-size: var(--fs-xs); font-weight: 650; color: var(--ink-2); background: var(--panel-2); border: 1px solid var(--line-strong);
+  }
+  .setup p { margin: 0; }
+  .warn { margin: 10px 0; max-width: 860px; }
+  td select { min-width: 280px; }
+  .log {
+    background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 12px 14px; margin: 12px 0;
+    font: 500 12px/1.55 ui-monospace, 'Cascadia Mono', Consolas, monospace; white-space: pre-wrap; color: var(--ink-2); max-height: 320px; overflow: auto;
+  }
 </style>

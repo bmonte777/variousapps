@@ -5,7 +5,10 @@ export interface Settings {
   maptilerKey: string;
   githubToken: string;
   gistId: string;
-  theme: 'day' | 'night';
+  /** Day, Night, or Auto (follows the system). */
+  theme: 'day' | 'night' | 'auto';
+  /** Named theme: tint of the panels and the accent colour. */
+  palette: Palette;
   /** Flat map imagery on the Plan page. */
   basemap: Basemap;
   /** Place and road names over the imagery. */
@@ -28,6 +31,15 @@ export interface Settings {
 }
 
 export type Basemap = 'esri' | 'dgt' | 'maptiler' | 'osm';
+
+export type Palette = 'graphite' | 'ortho' | 'splat' | 'alentejo' | 'atlantico';
+export const PALETTES: { id: Palette; label: string; note: string }[] = [
+  { id: 'graphite', label: 'Graphite', note: 'neutral grey, blue accent' },
+  { id: 'ortho', label: 'Ortho', note: 'cool survey grey, cyan accent' },
+  { id: 'splat', label: 'Splat', note: 'point-cloud violet' },
+  { id: 'alentejo', label: 'Alentejo', note: 'warm stone, ochre accent' },
+  { id: 'atlantico', label: 'Atlântico', note: 'deep sea grey, teal accent' },
+];
 
 export interface ProjectSubject {
   name: string;
@@ -87,7 +99,7 @@ const SKEY = 'mm4-settings', PKEY = 'mm4-projects';
 const read = <T,>(k: string, d: T): T => { try { const v = localStorage.getItem(k); return v ? { ...d, ...JSON.parse(v) } : d; } catch { return d; } };
 
 const DEFAULT_SETTINGS: Settings = {
-  maptilerKey: '', githubToken: '', gistId: '', theme: 'day', presets: [],
+  maptilerKey: '', githubToken: '', gistId: '', theme: 'day', palette: 'graphite', presets: [],
   basemap: 'esri', labels: true, googleKey: '', dgtUser: '', dgtPassword: '', lidarRes: '2m', lidarAuto: true,
   nds: [8, 16, 32, 64], cpl: true, fps: 25,
   defaults: { detail: 'high' as DetailLevel, minClearance: 10, minLateral: 10, maxHeight: 120, rthHeight: 60, batteryMinutes: 26, mergeSplat: true, minAgl: 10 },

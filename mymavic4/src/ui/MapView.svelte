@@ -45,7 +45,7 @@
   const fc = (features: Feature[]): FeatureCollection => ({ type: 'FeatureCollection', features });
   const ring = (pts: LatLon[]) => { const r = pts.map((p) => [p.lon, p.lat]); if (r.length) r.push(r[0]); return r; };
 
-  const emptyStyle: maplibregl.StyleSpecification = { version: 8, sources: {}, layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#20252b' } }] };
+  const emptyStyle: maplibregl.StyleSpecification = { version: 8, sources: {}, layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#1c2026' } }] };
 
   /** Swap the imagery under the planning layers. */
   function setBase(m: MlMap, which: Basemap, labels: boolean) {
@@ -122,8 +122,21 @@
       if (++baseErrors >= 4) baseError = `${BASEMAPS[settings.basemap]?.label ?? 'The imagery'} is not loading here. Pick another map with the layers button, or use “Test connections” in Settings.`;
     });
     map = m;
+    // Keep the map's centre in the part not covered by the floating panels.
+    const fit = () => {
+      if (!probe) return;
+      const a = el.getBoundingClientRect(), b = probe.getBoundingClientRect();
+      if (!b.width || !b.height) return;
+      m.setPadding({ top: Math.max(0, b.top - a.top), left: Math.max(0, b.left - a.left), right: Math.max(0, a.right - b.right), bottom: Math.max(0, a.bottom - b.bottom) });
+    };
+    const ro = new ResizeObserver(fit);
+    ro.observe(el); if (probe) ro.observe(probe);
+    fit();
+    stopFit = () => ro.disconnect();
   });
-  onDestroy(() => map?.remove());
+  let probe = $state<HTMLDivElement>();
+  let stopFit = () => {};
+  onDestroy(() => { stopFit(); map?.remove(); });
 
   // Fly to a new centre.
   let lastCentre = '';
@@ -178,7 +191,8 @@
 </script>
 
 <div class="map" bind:this={el}></div>
-<div class="mapctl glass" role="toolbar" aria-label="Map">
+<div class="freearea" bind:this={probe} aria-hidden="true"></div>
+<div class="mapctl float" role="toolbar" aria-label="Map">
   <button class:on={layersOpen} onclick={() => (layersOpen = !layersOpen)} title="Map imagery" aria-label="Map imagery" aria-expanded={layersOpen}><Icon name="stack" /></button>
   <span class="sep"></span>
   <button onclick={() => map?.zoomIn()} title="Zoom in" aria-label="Zoom in"><Icon name="plus" /></button>
@@ -187,7 +201,7 @@
   {#if centre}<button onclick={recentre} title="Back to the subject" aria-label="Back to the subject"><Icon name="focus" /></button>{/if}
 </div>
 {#if layersOpen}
-  <div class="layers glass">
+  <div class="layers float">
     <div class="lt">Map imagery</div>
     {#each Object.entries(BASEMAPS) as [k, d]}
       {#if !d.needsMaptiler || settings.maptilerKey}
@@ -197,28 +211,39 @@
     <label class="names"><input type="checkbox" checked={settings.labels} onchange={(e) => { settings.labels = (e.target as HTMLInputElement).checked; saveSettings(); }} /> Place names and roads</label>
   </div>
 {/if}
-{#if baseError}<div class="baseerr">{baseError}</div>{/if}
+{#if baseError}<div class="baseerr warn caution" role="status">{baseError}</div>{/if}
 
 <style>
-  .map { position: absolute; inset: 0; }
+  .map { position: absolute; inset: 0; background: var(--bg); }
   .map :global(.maplibregl-ctrl-bottom-left) { left: var(--map-pad-left, 0px); bottom: var(--map-pad-bottom, 0px); }
   .map :global(.maplibregl-ctrl-bottom-right) { right: var(--map-pad-right, 0px); bottom: var(--map-pad-bottom, 0px); }
   .mapctl {
-    position: absolute; z-index: 7; left: var(--gap); bottom: calc(var(--gap) + var(--safe-bottom));
-    display: grid; gap: 2px; padding: 6px; border-radius: 999px;
+    position: absolute; z-index: 7; left: var(--gap); bottom: var(--map-pad-bottom, calc(var(--gap) + var(--safe-bottom)));
+    display: grid; gap: 2px; padding: 4px; border-radius: var(--r-lg);
   }
-  .mapctl button { width: 40px; height: 40px; padding: 0; border: 0; background: transparent; display: grid; place-items: center; }
-  .mapctl button:hover, .mapctl button.on { background: var(--chip); color: var(--accent-ink); }
+  .mapctl button { width: 40px; height: 40px; min-height: 0; padding: 0; border: 1px solid transparent; background: transparent; color: var(--ink-2); }
+  .mapctl button:hover:not(:disabled) { background: var(--hover); color: var(--ink); }
+  .mapctl button.on { background: var(--accent-soft); border-color: var(--accent-line); color: var(--accent-ink); }
+  .freearea {
+    position: absolute; visibility: hidden; pointer-events: none;
+    top: calc(var(--top-h) + 48px); left: var(--map-pad-left, 0px); right: var(--map-pad-right, 0px); bottom: var(--map-pad-bottom, 0px);
+  }
   .sep { height: 1px; background: var(--line); margin: 2px 6px; }
-  .needle { display: inline-grid; transition: transform 0.15s; }
+  .needle { display: inline-grid; transition: transform 0.15s var(--ease); }
   .needle.tilt { color: var(--accent-ink); }
   .layers {
-    position: absolute; z-index: 9; left: calc(var(--gap) + 64px); bottom: calc(var(--gap) + var(--safe-bottom));
-    width: 240px; padding: 12px; border-radius: 18px; display: grid; gap: 4px;
+    position: absolute; z-index: 9; left: calc(var(--gap) + 58px); bottom: var(--map-pad-bottom, calc(var(--gap) + var(--safe-bottom)));
+    width: 250px; padding: 6px; border-radius: var(--r-lg); display: grid; gap: 2px;
+    animation: pop 0.16s var(--ease);
   }
-  .lt { font-size: 13px; color: var(--mute); padding: 0 4px 4px; }
-  .opt { text-align: left; border-radius: 12px; border: 1px solid transparent; background: transparent; }
-  .opt.on { border-color: var(--accent); background: var(--chip); color: var(--ink); }
-  .names { display: flex; gap: 8px; align-items: center; color: var(--ink); padding: 8px 4px 0; border-top: 1px solid var(--line); margin-top: 4px; }
-  .baseerr { position: absolute; top: calc(var(--top-h) + 58px); left: var(--map-pad-left, var(--gap)); right: var(--map-pad-right, var(--gap)); max-width: 560px; margin: 0 auto; z-index: 3; background: var(--glass-solid); border: 1px solid var(--line); border-left: 4px solid var(--cau); padding: 8px 12px; font-size: 13.5px; border-radius: 14px; box-shadow: var(--shadow); }
+  .lt { font-size: var(--fs-xs); font-weight: 600; color: var(--mute); padding: 6px 8px 4px; }
+  .opt { justify-content: flex-start; text-align: left; border-color: transparent; background: transparent; font-weight: 480; }
+  .opt:hover:not(:disabled) { background: var(--hover); }
+  .opt.on { border-color: var(--accent-line); background: var(--accent-soft); color: var(--ink); font-weight: 600; }
+  .names { display: flex; gap: 8px; align-items: center; color: var(--ink); padding: 10px 8px 6px; border-top: 1px solid var(--line); margin-top: 4px; font-weight: 450; }
+  .baseerr {
+    position: absolute; top: calc(var(--top-h) + 52px); left: var(--map-pad-left, var(--gap)); right: var(--map-pad-right, var(--gap));
+    max-width: 560px; margin: 0 auto; z-index: 3; box-shadow: var(--shadow);
+  }
+  @keyframes pop { from { opacity: 0; transform: translateY(4px); } }
 </style>

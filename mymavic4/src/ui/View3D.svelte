@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Icon from './Icon.svelte';
   /* eslint-disable @typescript-eslint/no-explicit-any */
   import { onDestroy } from 'svelte';
   import { current, settings } from '../lib/state.svelte';
@@ -145,7 +146,7 @@
 
 <div class="v3d">
   <div class="host" bind:this={host}></div>
-  <aside class="panel glass">
+  <aside class="panel float">
     <h3>3D view</h3>
     {#if !settings.googleKey}
       <p>This page shows Google's photorealistic 3D city and landscape with your flight paths drawn in the air.</p>
@@ -179,9 +180,9 @@
         {#if selM}
           <label class="inline"><input type="checkbox" bind:checked={showPoints} /> Show numbered points</label>
           <div class="row">
-            <button onclick={() => step(-1)}>◀</button>
+            <button class="icon step" title="Previous point" aria-label="Previous point" onclick={() => step(-1)}><Icon name="chevronLeft" /></button>
             <label class="inline">Point <input class="num" type="number" min="1" max={selM.wps.length} bind:value={wpIndex} onchange={() => droneView(selM!, wpIndex - 1)} /> of {selM.wps.length}</label>
-            <button onclick={() => step(1)}>▶</button>
+            <button class="icon step" title="Next point" aria-label="Next point" onclick={() => step(1)}><Icon name="chevronRight" /></button>
           </div>
           {@const w = selM.wps[Math.max(0, wpIndex - 1)]}
           {#if w}<div class="muted small">{w.tag} · {w.h} m above take-off · gimbal {w.pitch}° · heading {Math.round(w.head)}°</div>{/if}
@@ -201,12 +202,19 @@
   .v3d { position: absolute; inset: 0; background: var(--bg); }
   .host { position: absolute; inset: 0; }
   .panel {
-    position: absolute; z-index: 5; top: var(--top-h); right: var(--gap); bottom: calc(var(--gap) + var(--safe-bottom));
-    width: min(360px, 40vw); min-width: 300px; overflow-y: auto; padding: 16px 18px; border-radius: var(--r-card);
-    display: grid; gap: 9px; align-content: start; background: var(--glass-solid);
+    position: absolute; z-index: 5; top: var(--top-h); right: var(--gap); max-height: calc(100% - 2 * var(--gap) - var(--safe-bottom));
+    width: clamp(320px, 28vw, 380px); overflow-y: auto; padding: 0 16px 16px; border-radius: var(--r-lg);
+    display: grid; gap: 10px; align-content: start;
   }
-  h3 { margin: 0; font-size: 17px; font-weight: 600; }
-  .sub { font-size: 14px; font-weight: 600; margin-top: 8px; }
-  .mission { display: flex; gap: 8px; align-items: center; font-size: 14px; color: var(--ink); }
-  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none; }
+  .panel > h3:first-child {
+    margin: 0 -16px 4px; padding: 0 16px; min-height: 46px; display: flex; align-items: center;
+    font-size: 15px; font-weight: 650; background: var(--panel-2); border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; z-index: 1;
+  }
+  .sub { font-size: var(--fs-sm); font-weight: 620; color: var(--ink-2); margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .mission { display: flex; gap: 8px; align-items: center; font-size: var(--fs-md); color: var(--ink); font-weight: 450; }
+  .step { border-color: var(--line-strong); background: var(--raised); color: var(--ink); }
+  @media (orientation: portrait) and (max-width: 1200px), (max-width: 760px) {
+    .panel { top: auto; bottom: calc(var(--gap) + var(--safe-bottom)); left: var(--gap); width: auto; max-height: 46%; }
+  }
 </style>

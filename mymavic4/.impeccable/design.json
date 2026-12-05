@@ -1,0 +1,625 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-05T00:00:00Z",
+  "title": "Design System: MyMavic4",
+  "extensions": {
+    "colorMeta": {
+      "accent": {
+        "role": "primary",
+        "displayName": "Survey Blue (Graphite accent)",
+        "canonical": "oklch(var(--acc-d) var(--acc-c) var(--acc-h))",
+        "tonalRamp": [
+          "oklch(0.15 0.075 256)",
+          "oklch(0.27 0.102 256)",
+          "oklch(0.39 0.129 256)",
+          "oklch(0.51 0.156 256)",
+          "oklch(0.63 0.147 256)",
+          "oklch(0.75 0.12 256)",
+          "oklch(0.86 0.0953 256)",
+          "oklch(0.95 0.075 256)"
+        ]
+      },
+      "accent-ortho": {
+        "role": "primary",
+        "displayName": "Survey Cyan (Ortho accent)",
+        "canonical": "oklch(0.57 0.115 222)",
+        "tonalRamp": [
+          "oklch(0.15 0.0523 222)",
+          "oklch(0.27 0.0711 222)",
+          "oklch(0.39 0.0899 222)",
+          "oklch(0.51 0.1087 222)",
+          "oklch(0.63 0.1025 222)",
+          "oklch(0.75 0.0836 222)",
+          "oklch(0.86 0.0664 222)",
+          "oklch(0.95 0.0523 222)"
+        ]
+      },
+      "accent-splat": {
+        "role": "primary",
+        "displayName": "Point-cloud Violet (Splat accent)",
+        "canonical": "oklch(0.54 0.17 296)",
+        "tonalRamp": [
+          "oklch(0.15 0.0773 296)",
+          "oklch(0.27 0.1051 296)",
+          "oklch(0.39 0.1329 296)",
+          "oklch(0.51 0.1607 296)",
+          "oklch(0.63 0.1515 296)",
+          "oklch(0.75 0.1236 296)",
+          "oklch(0.86 0.0981 296)",
+          "oklch(0.95 0.0773 296)"
+        ]
+      },
+      "accent-alentejo": {
+        "role": "primary",
+        "displayName": "Ochre (Alentejo accent)",
+        "canonical": "oklch(0.74 0.135 74)",
+        "tonalRamp": [
+          "oklch(0.15 0.0614 74)",
+          "oklch(0.27 0.0835 74)",
+          "oklch(0.39 0.1055 74)",
+          "oklch(0.51 0.1276 74)",
+          "oklch(0.63 0.1203 74)",
+          "oklch(0.75 0.0982 74)",
+          "oklch(0.86 0.0779 74)",
+          "oklch(0.95 0.0614 74)"
+        ]
+      },
+      "accent-atlantico": {
+        "role": "primary",
+        "displayName": "Teal (Atlântico accent)",
+        "canonical": "oklch(0.55 0.105 192)",
+        "tonalRamp": [
+          "oklch(0.15 0.0477 192)",
+          "oklch(0.27 0.0649 192)",
+          "oklch(0.39 0.0821 192)",
+          "oklch(0.51 0.0993 192)",
+          "oklch(0.63 0.0935 192)",
+          "oklch(0.75 0.0764 192)",
+          "oklch(0.86 0.0606 192)",
+          "oklch(0.95 0.0477 192)"
+        ]
+      },
+      "surface-bg": {
+        "role": "neutral",
+        "displayName": "Background",
+        "canonical": "oklch(0.952 calc(var(--tint) * 1.1) var(--hue))",
+        "tonalRamp": [
+          "oklch(0.15 0.0055 255)",
+          "oklch(0.27 0.0074 255)",
+          "oklch(0.39 0.0094 255)",
+          "oklch(0.51 0.0113 255)",
+          "oklch(0.63 0.0107 255)",
+          "oklch(0.75 0.0087 255)",
+          "oklch(0.86 0.0069 255)",
+          "oklch(0.95 0.0055 255)"
+        ]
+      },
+      "surface-panel": {
+        "role": "neutral",
+        "displayName": "Panel",
+        "canonical": "oklch(0.995 calc(var(--tint) * 0.35) var(--hue))",
+        "tonalRamp": [
+          "oklch(0.15 0.0055 255)",
+          "oklch(0.27 0.0074 255)",
+          "oklch(0.39 0.0094 255)",
+          "oklch(0.51 0.0113 255)",
+          "oklch(0.63 0.0107 255)",
+          "oklch(0.75 0.0087 255)",
+          "oklch(0.86 0.0069 255)",
+          "oklch(0.95 0.0055 255)"
+        ]
+      },
+      "surface-panel-2": {
+        "role": "neutral",
+        "displayName": "Panel Recess",
+        "canonical": "oklch(0.968 var(--tint) var(--hue))",
+        "tonalRamp": [
+          "oklch(0.15 0.0055 255)",
+          "oklch(0.27 0.0074 255)",
+          "oklch(0.39 0.0094 255)",
+          "oklch(0.51 0.0113 255)",
+          "oklch(0.63 0.0107 255)",
+          "oklch(0.75 0.0087 255)",
+          "oklch(0.86 0.0069 255)",
+          "oklch(0.95 0.0055 255)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "oklch(0.9 calc(var(--tint) * 1.4) var(--hue))",
+        "tonalRamp": [
+          "oklch(0.15 0.0055 255)",
+          "oklch(0.27 0.0074 255)",
+          "oklch(0.39 0.0094 255)",
+          "oklch(0.51 0.0113 255)",
+          "oklch(0.63 0.0107 255)",
+          "oklch(0.75 0.0087 255)",
+          "oklch(0.86 0.0069 255)",
+          "oklch(0.95 0.0055 255)"
+        ]
+      },
+      "line-strong": {
+        "role": "neutral",
+        "displayName": "Hairline Strong",
+        "canonical": "oklch(0.82 calc(var(--tint) * 1.6) var(--hue))",
+        "tonalRamp": [
+          "oklch(0.15 0.0055 255)",
+          "oklch(0.27 0.0074 255)",
+          "oklch(0.39 0.0094 255)",
+          "oklch(0.51 0.0113 255)",
+          "oklch(0.63 0.0107 255)",
+          "oklch(0.75 0.0087 255)",
+          "oklch(0.86 0.0069 255)",
+          "oklch(0.95 0.0055 255)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "oklch(0.23 calc(var(--tint) * 2.2) var(--hue))",
+        "tonalRamp": [
+          "oklch(0.15 0.0055 255)",
+          "oklch(0.27 0.0074 255)",
+          "oklch(0.39 0.0094 255)",
+          "oklch(0.51 0.0113 255)",
+          "oklch(0.63 0.0107 255)",
+          "oklch(0.75 0.0087 255)",
+          "oklch(0.86 0.0069 255)",
+          "oklch(0.95 0.0055 255)"
+        ]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Ink 2",
+        "canonical": "oklch(0.37 calc(var(--tint) * 2) var(--hue))",
+        "tonalRamp": [
+          "oklch(0.15 0.0055 255)",
+          "oklch(0.27 0.0074 255)",
+          "oklch(0.39 0.0094 255)",
+          "oklch(0.51 0.0113 255)",
+          "oklch(0.63 0.0107 255)",
+          "oklch(0.75 0.0087 255)",
+          "oklch(0.86 0.0069 255)",
+          "oklch(0.95 0.0055 255)"
+        ]
+      },
+      "mute": {
+        "role": "neutral",
+        "displayName": "Mute",
+        "canonical": "oklch(0.49 calc(var(--tint) * 1.8) var(--hue))",
+        "tonalRamp": [
+          "oklch(0.15 0.0055 255)",
+          "oklch(0.27 0.0074 255)",
+          "oklch(0.39 0.0094 255)",
+          "oklch(0.51 0.0113 255)",
+          "oklch(0.63 0.0107 255)",
+          "oklch(0.75 0.0087 255)",
+          "oklch(0.86 0.0069 255)",
+          "oklch(0.95 0.0055 255)"
+        ]
+      },
+      "good": {
+        "role": "state",
+        "displayName": "Ready Green",
+        "canonical": "oklch(0.52 0.13 152)",
+        "tonalRamp": [
+          "oklch(0.15 0.0591 152)",
+          "oklch(0.27 0.0804 152)",
+          "oklch(0.39 0.1016 152)",
+          "oklch(0.51 0.1229 152)",
+          "oklch(0.63 0.1158 152)",
+          "oklch(0.75 0.0945 152)",
+          "oklch(0.86 0.075 152)",
+          "oklch(0.95 0.0591 152)"
+        ]
+      },
+      "caution": {
+        "role": "state",
+        "displayName": "Caution Amber",
+        "canonical": "oklch(0.5 0.12 62)",
+        "tonalRamp": [
+          "oklch(0.15 0.0545 62)",
+          "oklch(0.27 0.0742 62)",
+          "oklch(0.39 0.0938 62)",
+          "oklch(0.51 0.1135 62)",
+          "oklch(0.63 0.1069 62)",
+          "oklch(0.75 0.0873 62)",
+          "oklch(0.86 0.0693 62)",
+          "oklch(0.95 0.0545 62)"
+        ]
+      },
+      "danger": {
+        "role": "state",
+        "displayName": "Danger Red",
+        "canonical": "oklch(0.53 0.19 26)",
+        "tonalRamp": [
+          "oklch(0.15 0.0864 26)",
+          "oklch(0.27 0.1175 26)",
+          "oklch(0.39 0.1485 26)",
+          "oklch(0.51 0.1796 26)",
+          "oklch(0.63 0.1693 26)",
+          "oklch(0.75 0.1382 26)",
+          "oklch(0.86 0.1097 26)",
+          "oklch(0.95 0.0864 26)"
+        ]
+      },
+      "mission-t0": {
+        "role": "data",
+        "displayName": "T0 loading test (fixed mission colour)",
+        "canonical": "#f08c00"
+      },
+      "mission-s1": {
+        "role": "data",
+        "displayName": "S1 splat ring (fixed mission colour)",
+        "canonical": "#e0245e"
+      },
+      "mission-s2": {
+        "role": "data",
+        "displayName": "S2 splat ring (fixed mission colour)",
+        "canonical": "#ff8fab"
+      },
+      "mission-s3": {
+        "role": "data",
+        "displayName": "S3 splat ring (fixed mission colour)",
+        "canonical": "#c9184a"
+      },
+      "mission-d": {
+        "role": "data",
+        "displayName": "D detail ring (fixed mission colour)",
+        "canonical": "#13a06a"
+      },
+      "mission-c1": {
+        "role": "data",
+        "displayName": "C1 golden-hour orbit (fixed mission colour)",
+        "canonical": "#e0a800"
+      },
+      "mission-c2": {
+        "role": "data",
+        "displayName": "C2 rising reveal (fixed mission colour)",
+        "canonical": "#20c997"
+      },
+      "mission-c3": {
+        "role": "data",
+        "displayName": "C3 top-down rise (fixed mission colour)",
+        "canonical": "#adb5bd"
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page titles on non-map pages."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Section headings on pages."
+      },
+      "title-panel": {
+        "displayName": "Panel title",
+        "purpose": "Plan panel header and numbered sections, card and settings section heads."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Running text; 13px in tables. Tabular figures."
+      },
+      "control": {
+        "displayName": "Control",
+        "purpose": "Buttons; primary at 620."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Field labels above inputs."
+      },
+      "table-head": {
+        "displayName": "Table head",
+        "purpose": "Column heads, mute, sentence case."
+      },
+      "code": {
+        "displayName": "Code",
+        "purpose": "Inline paths and values."
+      }
+    },
+    "themes": {
+      "axis": "data-palette on :root; data-theme='night' for Night; Auto follows prefers-color-scheme",
+      "palettes": [
+        {
+          "id": "graphite",
+          "label": "Graphite",
+          "hue": 255,
+          "tint": 0.007,
+          "accent": {
+            "h": 256,
+            "c": 0.165,
+            "dayL": 0.56,
+            "nightL": 0.68,
+            "onAccentDay": "#fff",
+            "onAccentNight": "#08152b"
+          },
+          "default": true
+        },
+        {
+          "id": "ortho",
+          "label": "Ortho",
+          "hue": 228,
+          "tint": 0.012,
+          "accent": {
+            "h": 222,
+            "c": 0.115,
+            "dayL": 0.57,
+            "nightL": 0.74,
+            "onAccentDay": "#fff",
+            "onAccentNight": "#061a26"
+          }
+        },
+        {
+          "id": "splat",
+          "label": "Splat",
+          "hue": 300,
+          "tint": 0.011,
+          "accent": {
+            "h": 296,
+            "c": 0.17,
+            "dayL": 0.54,
+            "nightL": 0.7,
+            "onAccentDay": "#fff",
+            "onAccentNight": "#1c0b2b"
+          }
+        },
+        {
+          "id": "alentejo",
+          "label": "Alentejo",
+          "hue": 72,
+          "tint": 0.014,
+          "accent": {
+            "h": 74,
+            "c": 0.135,
+            "dayL": 0.74,
+            "nightL": 0.78,
+            "onAccentDay": "#2a1c02",
+            "onAccentNight": "#2a1c02"
+          }
+        },
+        {
+          "id": "atlantico",
+          "label": "Atlântico",
+          "hue": 205,
+          "tint": 0.015,
+          "accent": {
+            "h": 192,
+            "c": 0.105,
+            "dayL": 0.55,
+            "nightL": 0.74,
+            "onAccentDay": "#fff",
+            "onAccentNight": "#022321"
+          }
+        }
+      ],
+      "derived": {
+        "hover": "color-mix(in oklab, var(--ink) 6%, transparent)",
+        "press": "color-mix(in oklab, var(--ink) 11%, transparent)",
+        "accent-soft": "color-mix(in oklab, var(--accent) 13%, var(--panel))",
+        "accent-line": "color-mix(in oklab, var(--accent) 55%, var(--panel))",
+        "good-soft": "color-mix(in oklab, var(--good) 11%, var(--panel))",
+        "cau-soft": "color-mix(in oklab, var(--cau) 13%, var(--panel))",
+        "bad-soft": "color-mix(in oklab, var(--bad) 11%, var(--panel))"
+      }
+    },
+    "shadows": [
+      {
+        "name": "float-day",
+        "value": "0 1px 2px oklch(0.2 0.02 var(--hue) / 0.1), 0 8px 24px -6px oklch(0.2 0.02 var(--hue) / 0.18)",
+        "purpose": "Every surface floating over the map (Day)."
+      },
+      {
+        "name": "float-night",
+        "value": "0 1px 2px oklch(0 0 0 / 0.35), 0 10px 28px -6px oklch(0 0 0 / 0.5)",
+        "purpose": "Every surface floating over the map (Night)."
+      },
+      {
+        "name": "segment-lift",
+        "value": "0 1px 2px oklch(0 0 0 / 0.12)",
+        "purpose": "Selected segment."
+      },
+      {
+        "name": "focus-halo",
+        "value": "0 0 0 3px color-mix(in oklab, var(--accent) 22%, transparent)",
+        "purpose": "Focused inputs and selects."
+      },
+      {
+        "name": "focus-ring",
+        "value": "outline: 2px solid var(--accent); outline-offset: 2px",
+        "purpose": "Keyboard focus on everything else."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "purpose": "All state transitions."
+      },
+      {
+        "name": "state",
+        "value": "0.15s",
+        "purpose": "Background, border, colour, shadow changes on controls and rows."
+      },
+      {
+        "name": "tab-underline",
+        "value": "transform 0.18s",
+        "purpose": "Accent underline scales in from the centre."
+      },
+      {
+        "name": "toast-rise",
+        "value": "0.2s, translateY(6px) to 0",
+        "purpose": "Toasts entering."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "transition: none; animation: none",
+        "purpose": "prefers-reduced-motion disables all motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "coarse-pointer",
+        "value": "(pointer: coarse)",
+        "purpose": "Controls 48px, bar 56px."
+      },
+      {
+        "name": "sheet",
+        "value": "(orientation: portrait) and (max-width: 1200px), (max-width: 760px)",
+        "purpose": "Plan panel and 3D panel become a 52% bottom sheet."
+      },
+      {
+        "name": "bar-project",
+        "value": "1240px",
+        "purpose": "Project name leaves the top bar below this."
+      },
+      {
+        "name": "bar-brand",
+        "value": "1020px",
+        "purpose": "Brand word leaves; mark stays."
+      },
+      {
+        "name": "bar-theme",
+        "value": "640px",
+        "purpose": "Theme select hides."
+      }
+    ],
+    "icons": {
+      "set": "Tabler outline",
+      "strokeWidth": 1.75,
+      "defaultSize": "18px",
+      "delivery": "inlined SVG via src/ui/Icon.svelte"
+    },
+    "platform": {
+      "android": "Controller page hidden."
+    }
+  },
+  "components": [
+    {
+      "name": "Default Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Raised secondary action used throughout panels and pages.",
+      "html": "<button class=\"ds-btn\">Pick outline on map</button>",
+      "css": ".ds-btn { font: inherit; font-family: 'Archivo Variable', 'Archivo', system-ui, sans-serif; font-size: 14px; font-weight: 560; line-height: 1.2; min-height: var(--ctl-h, 32px); padding: 5px 12px; display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line-strong); background: var(--raised); color: var(--ink); border-radius: var(--r, 6px); cursor: pointer; transition: background-color .15s cubic-bezier(.2,.8,.2,1); } .ds-btn:hover { background: color-mix(in oklab, var(--ink) 5%, var(--raised)); } .ds-btn:active { background: color-mix(in oklab, var(--ink) 10%, var(--raised)); } .ds-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }"
+    },
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one next action: Plan the missions, Export.",
+      "html": "<button class=\"ds-btn-primary\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2\"/><path d=\"M7 11l5 5l5 -5\"/><path d=\"M12 4l0 12\"/></svg>Export</button>",
+      "css": ".ds-btn-primary { font: inherit; font-family: 'Archivo Variable', 'Archivo', system-ui, sans-serif; font-size: 14px; font-weight: 620; line-height: 1.2; min-height: var(--ctl-h, 32px); padding: 5px 16px; display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent); border-radius: var(--r, 6px); cursor: pointer; transition: background-color .15s cubic-bezier(.2,.8,.2,1); } .ds-btn-primary:hover { background: color-mix(in oklab, var(--accent) 88%, var(--ink)); } .ds-btn-primary:active { background: color-mix(in oklab, var(--accent) 78%, var(--ink)); } .ds-btn-primary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Labelled input with accent focus border and halo.",
+      "html": "<label class=\"ds-label\">Name<input class=\"ds-input\" value=\"Castelo de Alter do Chão\"></label>",
+      "css": ".ds-label { font: inherit; font-family: 'Archivo Variable', 'Archivo', system-ui, sans-serif; display: grid; gap: 4px; font-size: 13px; font-weight: 520; color: var(--ink-2); } .ds-input { font: inherit; font-family: 'Archivo Variable', 'Archivo', system-ui, sans-serif; font-size: 14px; min-height: var(--ctl-h, 32px); padding: 5px 10px; border: 1px solid var(--line-strong); border-radius: var(--r, 6px); background: var(--field); color: var(--ink); transition: border-color .15s, box-shadow .15s; } .ds-input:hover { border-color: color-mix(in oklab, var(--ink) 35%, var(--line-strong)); } .ds-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 22%, transparent); }"
+    },
+    {
+      "name": "Segmented Control",
+      "kind": "chip",
+      "refersTo": "segmented",
+      "description": "Exclusive choice: plan kind, Day / Night / Auto.",
+      "html": "<div class=\"ds-seg\"><button class=\"on\">Subject</button><button>Area</button><button>Corridor</button><button>Panorama</button></div>",
+      "css": ".ds-seg { display: flex; padding: 2px; gap: 2px; border-radius: var(--r, 6px); background: var(--panel-2); border: 1px solid var(--line); } .ds-seg button { font: inherit; font-family: 'Archivo Variable', 'Archivo', system-ui, sans-serif; flex: 1; font-size: 14px; min-height: calc(var(--ctl-h, 32px) - 4px); border: 1px solid transparent; background: transparent; padding: 3px 10px; border-radius: var(--r-sm, 4px); color: var(--ink-2); font-weight: 520; cursor: pointer; } .ds-seg button:hover:not(.on) { background: var(--hover); color: var(--ink); } .ds-seg button.on { background: var(--raised); border-color: var(--line); color: var(--accent-ink); font-weight: 640; box-shadow: 0 1px 2px oklch(0 0 0 / .12); } .ds-seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }"
+    },
+    {
+      "name": "Top Bar Tabs",
+      "kind": "nav",
+      "refersTo": "top-bar",
+      "description": "Page tabs in the solid top bar with the accent underline.",
+      "html": "<nav class=\"ds-tabs\"><button>Projects</button><button class=\"on\">Plan</button><button>3D view</button><button>Missions</button></nav>",
+      "css": ".ds-tabs { display: flex; gap: 2px; height: 48px; background: var(--panel); border-bottom: 1px solid var(--line); padding: 0 8px; } .ds-tabs button { font: inherit; font-family: 'Archivo Variable', 'Archivo', system-ui, sans-serif; position: relative; border: 0; background: transparent; padding: 0 12px; font-size: 14px; color: var(--ink-2); font-weight: 540; cursor: pointer; } .ds-tabs button::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: -1px; height: 2px; border-radius: 2px 2px 0 0; background: var(--accent); transform: scaleX(0); transition: transform .18s cubic-bezier(.2,.8,.2,1); } .ds-tabs button:hover { color: var(--ink); } .ds-tabs button.on { color: var(--ink); font-weight: 640; } .ds-tabs button.on::after { transform: scaleX(1); } .ds-tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }"
+    },
+    {
+      "name": "Notice",
+      "kind": "custom",
+      "refersTo": "notice",
+      "description": "Tinted state box with a leading state mark (danger shown); carries its fix.",
+      "html": "<div class=\"ds-warn danger\">Waypoint 14 passes 3 m from the keep.<br><button class=\"ds-fix\">Raise the ring to 52 m</button></div>",
+      "css": ".ds-warn { font: inherit; font-family: 'Archivo Variable', 'Archivo', system-ui, sans-serif; position: relative; border: 1px solid color-mix(in oklab, var(--bad) 35%, var(--panel)); background: color-mix(in oklab, var(--bad) 11%, var(--panel)); padding: 8px 12px 8px 30px; border-radius: var(--r, 6px); font-size: 13px; color: var(--ink); } .ds-warn::before { content: ''; position: absolute; left: 12px; top: 13px; width: 8px; height: 8px; border-radius: 2px; background: var(--bad); transform: rotate(45deg); } .ds-fix { font: inherit; font-family: 'Archivo Variable', 'Archivo', system-ui, sans-serif; margin-top: 8px; font-size: 13px; font-weight: 560; min-height: 28px; padding: 3px 10px; border: 1px solid var(--line-strong); background: var(--raised); color: var(--ink); border-radius: 6px; cursor: pointer; } .ds-fix:hover { background: color-mix(in oklab, var(--ink) 5%, var(--raised)); }"
+    },
+    {
+      "name": "Mission Chip",
+      "kind": "chip",
+      "refersTo": "mission-chip",
+      "description": "Mission strip chip with the fixed mission colour as a square mark.",
+      "html": "<button class=\"ds-mchip\"><span class=\"ds-dot\" style=\"background:#e0245e\"></span><span class=\"ds-mtxt\"><b>S1</b><small>102 pts · 13:51</small></span></button>",
+      "css": ".ds-mchip { font: inherit; font-family: 'Archivo Variable', 'Archivo', system-ui, sans-serif; display: flex; align-items: center; gap: 6px; border-radius: 6px; padding: 3px 6px 3px 8px; border: 1px solid var(--line); background: var(--panel-2); color: var(--ink); cursor: pointer; } .ds-mchip:hover { background: color-mix(in oklab, var(--ink) 5%, var(--panel-2)); } .ds-mchip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; } .ds-dot { width: 10px; height: 10px; border-radius: 2px; box-shadow: inset 0 0 0 1px oklch(0 0 0 / .15); } .ds-mtxt { display: grid; font-size: 13px; line-height: 1.25; text-align: left; font-variant-numeric: tabular-nums; } .ds-mtxt b { font-weight: 680; } .ds-mtxt small { color: var(--mute); font-size: 11.5px; }"
+    },
+    {
+      "name": "Floating Panel",
+      "kind": "card",
+      "refersTo": "float-panel",
+      "description": "Opaque panel floating over the map: recessed header, body, footer.",
+      "html": "<div class=\"ds-float\"><div class=\"ds-head\">Castelo de Alter do Chão</div><div class=\"ds-body\"><b>2 · Take-off</b><p>39.198293, -7.658732</p></div></div>",
+      "css": ".ds-float { font: inherit; font-family: 'Archivo Variable', 'Archivo', system-ui, sans-serif; width: 320px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-lg, 8px); box-shadow: var(--shadow); overflow: hidden; color: var(--ink); font-size: 14px; } .ds-head { min-height: 46px; display: flex; align-items: center; padding: 0 16px; font-size: 15px; font-weight: 650; background: var(--panel-2); border-bottom: 1px solid var(--line); } .ds-body { padding: 14px 16px; } .ds-body b { font-size: 15px; font-weight: 650; } .ds-body p { margin: 6px 0 0; color: var(--ink-2); font-variant-numeric: tabular-nums; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Flight Desk",
+    "overview": "MyMavic4 reads at a glance as a professional drone mission planner: the DJI FlightHub 2 / Pilot 2 category standard, played straight and finished with care. The map is the ground; everything else is an opaque, tightly cornered instrument panel sitting on it. A solid top bar carries the brand mark, the page tabs and the theme controls. Below it, Plan and 3D view are full-bleed maps with a floating tool rail on the left, the plan panel on the right and the mission strip along the bottom. The other pages (Projects, Missions, Controller, Light & weather, Settings) are one scrolling column of bordered panels and dense tables on the tinted background.\n\nDensity is high and calm. One workhorse sans with tabular figures, a 14px base, hairline dividers and square colour chips carry the information load. One accent marks selection and the primary action, and nothing else. State colours (good, caution, danger) are fixed in hue in every theme, and the mission-ID colours are a data encoding that never changes. Five named themes vary only the tint of the neutrals and the accent, each with Day and Night.\n\nThe system rejects the frosted-pill consumer look this app used before, decorative glass and gradients, display faces in labels, and novelty worlds.",
+    "keyCharacteristics": [
+      "Full-bleed map with opaque floating panels; solid 48px top bar on every page.",
+      "Neutrals derived in OKLCH from one theme hue and tint; derived mixes in `color-mix(in oklab, ...)`.",
+      "One accent, used for selection and primary actions only.",
+      "Archivo variable for everything, tabular figures throughout.",
+      "Tight corners (4 / 6 / 8px), hairline 1px borders, one soft shadow for floating surfaces.",
+      "32px controls at the desk, 48px under a coarse pointer (the Pad 7)."
+    ],
+    "rules": [
+      {
+        "name": "The Two Knobs Rule",
+        "body": "A theme sets only the neutral hue and tint (`--hue`, `--tint`) and the accent (`--acc-h`, `--acc-c` and its Day/Night lightness and on-accent colour). Every other colour is derived. A new theme adds one `:root[data-palette]` block and nothing else.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Accent Rule",
+        "body": "The accent means \"selected\" or \"do this next\". It never decorates, never fills a section, and never stands in for a state colour.",
+        "section": "colors"
+      },
+      {
+        "name": "The Data Is Not Palette Rule",
+        "body": "Mission colours and map layer colours are fixed encodings. They never follow the theme, and no theme accent may be chosen to collide with them (this is why Graphite is blue: orange and gold are T0 and C1).",
+        "section": "colors"
+      },
+      {
+        "name": "The Weight Not Size Rule",
+        "body": "Hierarchy inside panels comes from weight steps (450 / 520 / 560 / 620 / 650) on a tight 12 to 16px range, not from large sizes. The type scale tops out at 22px.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Rule",
+        "body": "`font-variant-numeric: tabular-nums` is on at the body. Every number in the app sits on a fixed-width figure.",
+        "section": "typography"
+      },
+      {
+        "name": "The Opaque Panel Rule",
+        "body": "Floating panels are solid. No backdrop blur, no translucency on panels; only the small MapLibre scale and attribution chips sit at 88% panel.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** derive every new colour from the theme tokens, mixing in `color-mix(in oklab, ...)`; a new theme is one `:root[data-palette]` block setting hue, tint and accent.",
+      "**Do** keep the accent for selection and primary actions only.",
+      "**Do** use the fixed state colours (good, caution, danger) for state, and the mission colours from `src/lib/colors.ts` for missions, in every theme.",
+      "**Do** make floating surfaces opaque panels with a hairline and the float shadow; 8px corners for panels, 6px for controls.",
+      "**Do** size controls from the control-height token so the coarse-pointer 48px applies automatically.",
+      "**Do** use Tabler outline icons at stroke 1.75, inlined through the Icon component.",
+      "**Do** attach the fix to any notice that reports a problem."
+    ],
+    "donts": [
+      "**Don't** use backdrop blur, translucent panels or decorative gradients. (A functional mask fade on an overflowing row is allowed.)",
+      "**Don't** introduce a second typeface or a display face for labels.",
+      "**Don't** theme the mission colours or pick an accent that collides with them.",
+      "**Don't** mark notices with a side stripe; use the tinted box with its leading state mark.",
+      "**Don't** use unicode glyphs as icons.",
+      "**Don't** open modals for planning work; edits happen in the panel or in place on the map."
+    ]
+  }
+}

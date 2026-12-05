@@ -326,10 +326,18 @@
   }
   const drawing = $derived(session.mode === 'draw' || session.mode === 'shape');
   const hasPlan = $derived(!!session.plan && session.planFor === p?.id);
+  // Fade the mission strip's right edge only when it scrolls.
+  let chipsOver = $state(false);
+  function overflow(node: HTMLElement) {
+    const check = () => (chipsOver = node.scrollWidth > node.clientWidth + 1 && node.scrollLeft + node.clientWidth < node.scrollWidth - 1);
+    const ro = new ResizeObserver(check); ro.observe(node);
+    node.addEventListener('scroll', check, { passive: true });
+    return { destroy: () => { ro.disconnect(); node.removeEventListener('scroll', check); } };
+  }
 </script>
 
 {#if !p}
-  <div class="empty glass"><p>Open or create a project first.</p><button class="primary" onclick={() => goto('projects')}>Projects</button></div>
+  <div class="empty float"><p>Open or create a project first.</p><button class="primary" onclick={() => goto('projects')}>Projects</button></div>
 {:else}
 <div class="plan" class:collapsed class:hasplan={hasPlan}>
   <div class="mapwrap">
@@ -341,7 +349,7 @@
   </div>
 
   {#if tools.length > 1}
-    <div class="rail glass" role="toolbar" aria-label="Map tools">
+    <div class="rail float" role="toolbar" aria-label="Map tools">
       {#each tools as t}
         <button class:on={session.mode === t.mode} onclick={() => useTool(t.mode)} title={t.title} aria-pressed={session.mode === t.mode}>
           <Icon name={t.icon} size={19} /><span>{t.label}</span>
@@ -351,7 +359,7 @@
   {/if}
 
   {#if p.origin && hint[session.mode]}
-    <div class="hintwrap"><div class="hint glass" role="status">
+    <div class="hintwrap"><div class="hint float" role="status">
       <span>{hint[session.mode]}</span>
       {#if drawing}
         <button class="pill" disabled={!session.draft.length} onclick={() => (session.draft = session.draft.slice(0, -1))}><Icon name="undo" size={15} /> Undo</button>
@@ -362,13 +370,13 @@
   {/if}
 
   {#if collapsed}
-    <button class="reopen glass" onclick={() => (collapsed = false)} title="Show the plan panel"><Icon name="expand" size={18} /> Plan</button>
+    <button class="reopen float" onclick={() => (collapsed = false)} title="Show the plan panel"><Icon name="expand" size={18} /> Plan</button>
   {/if}
 
-  <aside class="card glass" aria-label="Plan">
+  <aside class="card float" aria-label="Plan">
     <div class="cardhead">
       <b>{p.title || 'Plan'}</b>
-      <button class="pill icon" onclick={() => (collapsed = true)} title="Hide the plan panel" aria-label="Hide the plan panel"><Icon name="collapse" size={18} /></button>
+      <button class="icon" onclick={() => (collapsed = true)} title="Hide the plan panel" aria-label="Hide the plan panel"><Icon name="collapse" size={18} /></button>
     </div>
     <div class="cardbody">
     <section>
@@ -392,7 +400,7 @@
       <h3>1 · {kind === 'subject' ? 'Subject' : kind === 'area' ? 'Area' : kind === 'corridor' ? 'Corridor' : 'Panorama'}</h3>
       <div class="row">
         <input placeholder="Name, coordinates or map link" bind:value={query} onkeydown={(e) => e.key === 'Enter' && search()} />
-        <button onclick={search}>Find</button>
+        <button onclick={search}><Icon name="search" size={16} /> Find</button>
       </div>
       {#each results as r}<button class="list" onclick={() => choosePlace(r)}>{r.name}</button>{/each}
       {#if session.info}<div class="warn info">{session.info}</div>{/if}
@@ -438,7 +446,7 @@
         </div>
         {#each p.subject.tallParts as t, i}
           <div class="row"><span class="grow">{t.name || 'Tower'}</span><input class="num" type="number" bind:value={t.height} onchange={() => touch(p)} /> m
-            <button class="x" onclick={() => { p.subject!.tallParts.splice(i, 1); touch(p); }}>✕</button></div>
+            <button class="x" title="Remove" aria-label="Remove {t.name || 'tower'}" onclick={() => { p.subject!.tallParts.splice(i, 1); touch(p); }}><Icon name="x" size={16} /></button></div>
         {/each}
         <div class="row wrap">
           <button disabled={!lidarReady().ok || !!session.busy} title={lidarReady().why} onclick={measureLidar}>Measure with LiDAR</button>
@@ -450,7 +458,7 @@
           <button class:on={session.mode === 'courtyard'} onclick={() => (session.mode = 'courtyard')}>{p.subject.courtyard ? 'Move courtyard' : 'Has a courtyard'}</button>
           {#if p.subject.courtyard}
             <label class="inline">radius <input class="num" type="number" min="3" bind:value={p.subject.courtyard.radius} onchange={() => touch(p)} /> m</label>
-            <button class="x" onclick={() => { p.subject!.courtyard = null; touch(p); }}>✕</button>
+            <button class="x" title="Remove the courtyard" aria-label="Remove the courtyard" onclick={() => { p.subject!.courtyard = null; touch(p); }}><Icon name="x" size={16} /></button>
           {/if}
         </div>
       {/if}
@@ -587,7 +595,7 @@
         {#if best}<button title={best.reason} onclick={() => { p.startTime = hhmm(best.time); touch(p); }}>Best: {hhmm(best.time)}</button>{/if}
       </div>
       {#if best}<div class="muted small">{best.reason}{sunNow ? ` · sun at your start: ${sunNow.elevation.toFixed(0)}° high` : ''}</div>{/if}
-      {#if verdict}<div class="warn {verdict.verdict === 'good' ? 'info' : verdict.verdict === 'marginal' ? 'caution' : 'danger'}"><b>{verdict.label}</b> — {verdict.reasons.join('; ')}{verdict.windFrom != null ? ` · wind from ${verdict.windFrom}°` : ''}</div>{/if}
+      {#if verdict}<div class="warn {verdict.verdict === 'good' ? 'good' : verdict.verdict === 'marginal' ? 'caution' : 'danger'}"><b>{verdict.label}</b> — {verdict.reasons.join('; ')}{verdict.windFrom != null ? ` · wind from ${verdict.windFrom}°` : ''}</div>{/if}
       <div class="row end">
         <label>Coldest (°C) <input type="number" value={p.tempC ?? ''} placeholder="—" onchange={(e) => { p.tempC = val(e) === '' ? null : +val(e); touch(p); }} /></label>
         <label>Wind at 80 m (km/h) <input type="number" value={p.windKmh ?? ''} placeholder="—" onchange={(e) => { p.windKmh = val(e) === '' ? null : +val(e); touch(p); }} /></label>
@@ -603,7 +611,6 @@
           {#if expoVideo}<div class="small"><b>Video:</b> {expoVideo.shutterLabel}, f/{expoVideo.aperture}, ISO {expoVideo.iso}{expoVideo.nd ? `, ND${expoVideo.nd}` : ', no ND'}, {expoVideo.whiteBalance} K</div>{/if}
         </details>
       {/if}
-      <button class="primary" disabled={!ready || !!session.busy} onclick={plan}>Plan the missions</button>
       <div class="row"><input placeholder="Save these settings as a preset…" bind:value={presetName} /><button style:white-space="nowrap" disabled={!presetName.trim()} onclick={savePreset}>Save preset</button></div>
     </section>
     {/if}
@@ -612,10 +619,12 @@
     <section>
       <h3>Result</h3>
       <div class="muted small">{session.plan.missions.length} missions, about {Math.round(planMinutes)} min with battery swaps. Tap a mission along the bottom of the map to show or hide it.</div>
+      {#if session.plan.warnings.length}<div class="notes">
       {#each session.plan.warnings as w}
         <div class="warn {w.level}">{w.message}{#if w.fix}<div class="small">{w.fix}</div>{/if}
           {#if w.action}<div><button class="small" onclick={() => apply(w)}>{w.action.kind === 'raise' ? `Raise ${baseId(w.action.mission)} by ${Math.ceil(w.action.by)} m and replan` : 'Apply fix and replan'}</button></div>{/if}</div>
       {/each}
+      </div>{/if}
       {#if p.options.extraHeight && Object.values(p.options.extraHeight).some((v) => v)}
         <div class="muted small">Raised by fixes: {Object.entries(p.options.extraHeight).filter(([, v]) => v).map(([k, v]) => `${k} +${v} m`).join(', ')}
           <button class="link" onclick={() => { p.options.extraHeight = {}; touch(p); plan(); }}>reset</button></div>
@@ -641,24 +650,27 @@
       {/if}
       {#if tallest.length}
         <div class="muted small">Tallest things around (click one to correct it):</div>
-        {#each tallest as o}<button class="list small" onclick={() => (selected = o.id)}>{o.name} · {Math.round(o.height)} m{o.estimated ? ' (estimate)' : ''}</button>{/each}
+        <div class="listgroup">{#each tallest as o}<button class="list small" onclick={() => (selected = o.id)}><span class="grow">{o.name}</span><span class="muted">{Math.round(o.height)} m{o.estimated ? ' (estimate)' : ''}</span></button>{/each}</div>
       {/if}
       <div class="row wrap"><button class="primary" onclick={() => goto('missions')}>Export</button><button onclick={() => goto('view3d')}>3D view</button><button onclick={() => goto('controller')}>Load onto controller</button></div>
     </section>
     {/if}
     </div>
+    {#if p.origin && (kind === 'subject' ? !!p.subject : shapeOk)}
+      <div class="cardfoot"><button class="go" class:primary={!hasPlan} disabled={!ready || !!session.busy} onclick={plan}>Plan the missions</button></div>
+    {/if}
   </aside>
 
   {#if hasPlan && session.plan}
     {@const pl = session.plan}
-    <div class="strip glass" role="group" aria-label="Missions">
-      <div class="chips">
+    <div class="strip float" role="group" aria-label="Missions">
+      <div class="chips" class:over={chipsOver} use:overflow>
         {#each pl.missions as m}
           {@const on = session.visible[m.id] ?? /^(S|A|K|F|P|G|T0)/.test(m.id)}
-          <button class="mchip" class:off={!on} aria-pressed={on} title="{m.name} — tap to {on ? 'hide' : 'show'}" onclick={() => (session.visible[m.id] = !on)}>
+          <button class="mchip" class:off={!on} aria-pressed={on} title="{m.id} {m.name} — tap to {on ? 'hide' : 'show'}" aria-label="{m.id} {m.name}, {on ? 'shown' : 'hidden'}" onclick={() => (session.visible[m.id] = !on)}>
             <span class="dot" style:background={missionColor(m.id)}></span>
-            <span class="mtxt"><span class="mt"><b>{m.id}</b> {m.name}</span><small>{m.wps.length} pts · {fmtDuration(missionTiming(m, { takeoff: pl.takeoff.pos, rthHeight: pl.options.rthHeight }).duration)}</small></span>
-            <Icon name={on ? 'eye' : 'eyeOff'} size={15} />
+            <span class="mtxt"><b>{m.id}</b><small>{m.wps.length} pts · {fmtDuration(missionTiming(m, { takeoff: pl.takeoff.pos, rthHeight: pl.options.rthHeight }).duration)}</small></span>
+            <Icon name={on ? 'eye' : 'eyeOff'} size={14} />
           </button>
         {/each}
       </div>
@@ -668,7 +680,7 @@
 
   {#if sel}
     {@const o = sel}
-    <div class="editor glass">
+    <div class="editor float">
       <b>{o.name}</b> <span class="muted small">{o.kind}{o.estimated ? ' · height is an estimate' : ''}</span>
       <div class="row wrap"><label class="inline">Height <input class="num" type="number" value={Math.round(o.height)} id="ovh" /> m</label>
         <button onclick={() => setOverride(o.id, Number((document.getElementById('ovh') as HTMLInputElement).value))}>Save &amp; replan</button>
@@ -681,94 +693,128 @@
 <style>
   .plan {
     position: absolute; inset: 0;
-    --card-w: min(400px, 40vw);
-    --rail-w: 62px;
+    --card-w: clamp(340px, 30vw, 400px);
+    --rail-w: 56px;
     --right-in: calc(var(--card-w) + 2 * var(--gap));
-    --strip-h: 64px;
+    --strip-h: 58px;
+    --sheet-h: 0px;
     --map-pad-left: calc(2 * var(--gap) + var(--rail-w));
     --map-pad-right: var(--right-in);
-    --map-pad-bottom: calc(var(--safe-bottom) + var(--gap));
+    --map-pad-bottom: calc(var(--safe-bottom) + var(--gap) + var(--sheet-h));
   }
   .plan.collapsed { --right-in: var(--gap); }
-  .plan.hasplan { --map-pad-bottom: calc(var(--safe-bottom) + 2 * var(--gap) + var(--strip-h)); }
+  .plan.hasplan { --map-pad-bottom: calc(var(--safe-bottom) + 2 * var(--gap) + var(--strip-h) + var(--sheet-h)); }
   .mapwrap { position: absolute; inset: 0; }
 
   /* Tool rail */
-  .rail { position: absolute; z-index: 6; top: var(--top-h); left: var(--gap); width: var(--rail-w); padding: 6px; border-radius: 999px; display: grid; gap: 4px; }
-  .rail button { border: 0; background: transparent; border-radius: 999px; padding: 9px 0 7px; display: grid; justify-items: center; gap: 2px; color: var(--ink); }
-  .rail button span { font-size: 11px; font-weight: 500; line-height: 1.1; }
-  .rail button:hover { background: var(--chip); }
+  .rail {
+    position: absolute; z-index: 6; top: var(--top-h); left: var(--gap); width: var(--rail-w);
+    padding: 4px; border-radius: var(--r-lg); display: grid; gap: 2px;
+  }
+  .rail button {
+    min-height: 50px; border: 1px solid transparent; background: transparent; border-radius: var(--r);
+    padding: 6px 0 5px; display: grid; justify-items: center; align-content: center; gap: 3px; color: var(--ink-2);
+  }
+  .rail button span { font-size: 10.5px; font-weight: 560; line-height: 1.1; }
+  .rail button:hover:not(:disabled):not(.on) { background: var(--hover); color: var(--ink); }
   .rail button.on { background: var(--accent); color: var(--on-accent); }
 
-  /* Hint / drawing pill */
-  .hintwrap { position: absolute; z-index: 7; top: var(--top-h); left: calc(2 * var(--gap) + var(--rail-w)); right: var(--right-in); display: flex; justify-content: center; pointer-events: none; }
+  /* Hint / drawing bar */
+  .hintwrap { position: absolute; z-index: 7; top: var(--top-h); left: calc(2 * var(--gap) + var(--rail-w)); right: var(--right-in); display: flex; justify-content: center; pointer-events: none; padding: 0 var(--gap); }
   .hint {
     pointer-events: auto;
     display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center;
-    padding: 6px 6px 6px 16px; border-radius: 999px; font-size: 14px;
+    padding: 5px 5px 5px 14px; border-radius: var(--r-lg); font-size: var(--fs-md);
   }
-  .pill { padding: 5px 12px; display: inline-flex; align-items: center; gap: 5px; font-size: 14px; }
-  .pill.icon { padding: 6px; width: 34px; height: 34px; justify-content: center; }
+  .pill { padding: 3px 10px; font-size: var(--fs-sm); min-height: calc(var(--ctl-h) - 2px); }
+  .pill.icon { padding: 0; width: calc(var(--ctl-h) - 2px); min-width: 0; }
 
-  /* Plan card */
+  /* Plan panel */
   .card {
     position: absolute; z-index: 6; top: var(--top-h); right: var(--gap); bottom: calc(var(--gap) + var(--safe-bottom));
-    width: var(--card-w); min-width: 320px; border-radius: var(--r-card); display: flex; flex-direction: column; overflow: hidden;
-    background: var(--glass-solid);
+    width: var(--card-w); border-radius: var(--r-lg); display: flex; flex-direction: column; overflow: hidden;
   }
   .plan.collapsed .card { display: none; }
-  .cardhead { display: flex; align-items: center; gap: 8px; padding: 10px 10px 8px 18px; border-bottom: 1px solid var(--line); }
-  .cardhead b { flex: 1; font-size: 17px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .cardhead .pill.icon { border: 0; background: transparent; }
-  .cardhead .pill.icon:hover { background: var(--chip); }
-  .cardbody { overflow-y: auto; padding: 4px 18px 18px; flex: 1; overscroll-behavior: contain; }
-  .reopen { position: absolute; z-index: 6; top: var(--top-h); right: var(--gap); display: flex; align-items: center; gap: 6px; padding: 9px 16px 9px 12px; }
+  .cardhead {
+    display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 6px 0 16px;
+    border-bottom: 1px solid var(--line); background: var(--panel-2);
+  }
+  .cardhead b { flex: 1; font-size: 15px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cardbody { overflow-y: auto; padding: 0 16px 16px; flex: 1; overscroll-behavior: contain; }
+  .cardfoot { padding: 10px 16px calc(12px); border-top: 1px solid var(--line); background: var(--panel-2); }
+  .notes, .listgroup { display: grid; border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; }
+  .notes > :global(.warn) { border: 0; border-radius: 0; border-bottom: 1px solid var(--line); }
+  .notes > :global(.warn:last-child), .listgroup > button:last-child { border-bottom: 0; }
+  .listgroup > button { border: 0; border-radius: 0; border-bottom: 1px solid var(--line); gap: 10px; }
+  .reopen { position: absolute; z-index: 6; top: var(--top-h); right: var(--gap); border-radius: var(--r-lg); padding: 5px 14px 5px 10px; background: var(--panel); }
 
-  section { border-bottom: 1px solid var(--line); padding: 14px 0 16px; display: grid; gap: 9px; }
+  section { border-bottom: 1px solid var(--line); padding: 14px 0 16px; display: grid; gap: 10px; }
   section:last-child { border-bottom: 0; }
-  h3 { margin: 0; font-size: 16px; font-weight: 600; }
-  .sub { font-size: 14px; font-weight: 600; margin-top: 6px; }
-  .row.end { align-items: flex-end; }
-  .seg.small2 button { font-size: 13.5px; padding: 5px 8px; }
-  .cov { border: 1px solid var(--line); border-radius: 16px; padding: 10px 12px; display: grid; gap: 7px; background: var(--chip); }
-  .bar { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: var(--line); }
+  h3 { margin: 4px 0 0; font-size: 15px; font-weight: 650; }
+  .sub { font-size: var(--fs-sm); font-weight: 620; color: var(--ink-2); margin-top: 6px; }
+  .seg.small2 button { font-size: var(--fs-sm); padding: 3px 8px; }
+  .cov { border: 1px solid var(--line); border-radius: var(--r-lg); padding: 12px; display: grid; gap: 8px; background: var(--panel-2); }
+  .bar { display: flex; height: 8px; border-radius: 2px; overflow: hidden; background: var(--line); gap: 1px; }
   .bar span { display: block; height: 100%; }
-  .bar .g { background: #40c057; } .bar .t { background: #fab005; } .bar .n { background: #fa5252; }
-  .dotg, .dott, .dotn { display: inline-block; width: 9px; height: 9px; border-radius: 50%; }
-  .dotg { background: #40c057; } .dott { background: #fab005; } .dotn { background: #fa5252; }
-  .zone.none { border-left: 3px solid #fa5252; padding-left: 8px; } .zone.thin { border-left: 3px solid #fab005; padding-left: 8px; }
-  .expo summary { cursor: pointer; font-size: 14px; }
-  .expo { border: 1px solid var(--line); border-radius: 14px; padding: 8px 12px; display: grid; gap: 4px; background: var(--chip); }
-  .checks { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 10px; font-size: 14px; }
-  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none; box-shadow: 0 0 0 2px var(--chip); }
-  .warn button { margin-top: 6px; }
-  .link { background: none; border: none; color: var(--accent-ink); padding: 0 4px; text-decoration: underline; cursor: pointer; }
+  .bar .g, .dotg { background: var(--good); }
+  .bar .t, .dott { background: var(--cau); }
+  .bar .n, .dotn { background: var(--bad); }
+  .dotg, .dott, .dotn { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 2px; }
+  .zone { display: flex; align-items: baseline; gap: 8px; }
+  .zone::before { content: ''; width: 7px; height: 7px; border-radius: 2px; flex: none; transform: translateY(-1px); }
+  .zone.none::before { background: var(--bad); }
+  .zone.thin::before { background: var(--cau); }
+  .expo { border: 1px solid var(--line); border-radius: var(--r-lg); padding: 9px 12px; display: grid; gap: 4px; background: var(--panel-2); }
+  .expo summary { cursor: pointer; font-size: var(--fs-sm); font-weight: 560; }
+  .expo summary::marker { color: var(--mute); }
+  .checks { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 12px; font-size: var(--fs-md); }
+  .warn button { margin-top: 8px; }
+  .link { padding: 0 4px; }
+  .go { width: 100%; min-height: calc(var(--ctl-h) + 6px); font-size: 15px; }
 
   /* Mission strip */
   .strip {
     position: absolute; z-index: 5; left: calc(2 * var(--gap) + var(--rail-w)); right: var(--right-in);
-    bottom: calc(var(--gap) + var(--safe-bottom)); height: var(--strip-h);
-    border-radius: 22px; padding: 8px; display: flex; gap: 8px; align-items: stretch;
+    bottom: calc(var(--gap) + var(--safe-bottom) + var(--sheet-h)); height: var(--strip-h);
+    border-radius: var(--r-lg); padding: 6px; display: flex; gap: 6px; align-items: stretch;
   }
-  .chips { flex: 1; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: thin; min-width: 0; }
-  .mchip { flex: none; display: flex; align-items: center; gap: 9px; border-radius: 16px; padding: 4px 12px 4px 12px; max-width: 250px; text-align: left; font-weight: 400; }
-  .mchip.off { opacity: 0.5; background: transparent; }
-  .mtxt { display: grid; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13.5px; line-height: 1.25; }
-  .mt { overflow: hidden; text-overflow: ellipsis; }
-  .mtxt b { font-weight: 600; margin-right: 3px; }
-  .mtxt small { color: var(--mute); font-size: 12px; }
-  .export { flex: none; display: flex; align-items: center; gap: 6px; border-radius: 16px; }
+  .chips {
+    flex: 1; display: flex; gap: 4px; overflow-x: auto; min-width: 0; scrollbar-width: none;
+  }
+  .chips.over {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+  }
+  .chips::-webkit-scrollbar { display: none; }
+  .mchip {
+    flex: none; display: flex; align-items: center; gap: 6px; border-radius: var(--r); padding: 3px 6px 3px 8px;
+    text-align: left; font-weight: 400; border-color: var(--line); background: var(--panel-2);
+  }
+  .mchip:hover:not(:disabled) { background: color-mix(in oklab, var(--ink) 5%, var(--panel-2)); }
+  .mchip.off { background: transparent; border-style: dashed; color: var(--mute); }
+  .mchip.off .dot { opacity: 0.4; }
+  .mchip :global(.ico) { color: var(--mute); }
+  .mtxt { display: grid; white-space: nowrap; font-size: var(--fs-sm); line-height: 1.25; }
+  .mtxt b { font-weight: 680; }
+  .mtxt small { color: var(--mute); font-size: 11.5px; }
+  .export { flex: none; padding: 0 16px; }
 
   .editor {
     position: absolute; z-index: 7; left: calc(2 * var(--gap) + var(--rail-w)); right: var(--right-in);
-    bottom: var(--map-pad-bottom); margin-bottom: 0;
-    border-radius: 18px; padding: 12px 14px; display: grid; gap: 8px; max-width: 620px;
+    bottom: var(--map-pad-bottom); margin: 0 auto 0 0;
+    border-radius: var(--r-lg); padding: 12px 14px; display: grid; gap: 8px; max-width: 620px;
   }
-  .empty { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); padding: 26px 32px; border-radius: var(--r-card); text-align: center; }
+  .empty { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); padding: 24px 28px; border-radius: var(--r-lg); text-align: center; display: grid; gap: 4px; justify-items: center; }
 
-  @media (max-width: 860px) {
-    .plan { --card-w: calc(100vw - 3 * var(--gap) - var(--rail-w)); }
-    .strip { right: var(--gap); bottom: calc(var(--gap) + var(--safe-bottom)); }
-    .plan:not(.collapsed) .strip { display: none; }
+  /* Portrait tablet and phone: the plan panel becomes a bottom sheet. */
+  @media (orientation: portrait) and (max-width: 1200px), (max-width: 760px) {
+    .plan { --card-w: auto; --right-in: var(--gap); --sheet-h: 52%; }
+    .plan.collapsed { --sheet-h: 0px; }
+    .card { top: auto; left: var(--gap); height: calc(52% - var(--gap)); }
+    .reopen { top: auto; bottom: calc(var(--gap) + var(--safe-bottom)); }
+    .plan.hasplan.collapsed .reopen { bottom: calc(2 * var(--gap) + var(--safe-bottom) + var(--strip-h)); }
+    .plan:not(.collapsed) .strip { bottom: calc(var(--sheet-h) + var(--gap) + var(--safe-bottom)); }
+    .plan:not(.collapsed) { --map-pad-bottom: calc(var(--safe-bottom) + 2 * var(--gap) + var(--sheet-h)); }
+    .plan.hasplan:not(.collapsed) { --map-pad-bottom: calc(var(--safe-bottom) + 3 * var(--gap) + var(--strip-h) + var(--sheet-h)); }
   }
 </style>
