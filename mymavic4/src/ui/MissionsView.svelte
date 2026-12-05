@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Icon from './Icon.svelte';
   import exifr from 'exifr';
   import { current } from '../lib/state.svelte';
   import { runCoverage, viewsFromPhotos, fillGaps } from '../lib/planner';
@@ -108,12 +109,20 @@
 
 <div class="page">
   {#if !plan || !pack}
-    <p>No plan yet. Plan the missions on the Plan page first.</p>
-    <button onclick={() => goto('plan')}>Go to Plan</button>
+    <div class="pagehead"><h2>Missions</h2></div>
+    <div class="panel empty">
+      <p>No plan yet. Plan the missions on the Plan page first.</p>
+      <button class="primary" onclick={() => goto('plan')}>Go to Plan</button>
+    </div>
   {:else}
-    <h2>{title} — {plan.missions.length} missions</h2>
-    <p class="muted">Take-off {plan.takeoff.name ? `(${plan.takeoff.name}) ` : ''}· heights above take-off · height shift {plan.heightOffset >= 0 ? '+' : ''}{plan.heightOffset.toFixed(1)} m · return-home height {plan.options.rthHeight} m</p>
-    <table>
+    <div class="pagehead">
+      <h2>{title} — {plan.missions.length} missions</h2>
+      <button onclick={() => goto('controller')}>Load onto the controller</button>
+      <button class="primary" onclick={save}><Icon name="download" size={16} /> Save mission pack to a folder</button>
+    </div>
+    <p class="lede">Take-off {plan.takeoff.name ? `(${plan.takeoff.name}) ` : ''}· heights above take-off · height shift {plan.heightOffset >= 0 ? '+' : ''}{plan.heightOffset.toFixed(1)} m · return-home height {plan.options.rthHeight} m</p>
+    {#if saved}<div class="warn info">Saved to {saved}. It holds the KMZ files, a Google Earth file, a GPX for CoMaps, a plain-text summary, the processing settings (_processing.txt) and WebODM presets (_webodm-presets.json).</div>{/if}
+    <div class="tablewrap"><table>
       <thead><tr><th>Mission</th><th>File</th><th class="n">Points</th><th class="n">Photos</th><th class="n">Card</th><th class="n">Heights</th><th class="n">Time</th><th>Check</th></tr></thead>
       <tbody>
         {#each pack.reports as r}
@@ -124,26 +133,27 @@
             <td class="n">{r.photos ? fmtMB(missionStats(plan.missions.find((m) => m.id === r.id)!, plan.options.photoFormat ?? 'jpg').storageMB) : ''}</td>
             <td class="n">{r.hMin === r.hMax ? r.hMin : `${r.hMin}–${r.hMax}`} m</td>
             <td class="n">{fmtDuration(r.timing.duration)}</td>
-            <td>{#if r.problems.length}<span class="bad">{r.problems.join('; ')}</span>{:else}<span class="good">OK</span>{/if}</td>
+            <td>{#if r.problems.length}<span class="state bad"><Icon name="alertTriangle" size={15} /> {r.problems.join('; ')}</span>{:else}<span class="state good"><Icon name="circleCheck" size={15} /> OK</span>{/if}</td>
           </tr>
         {/each}
       </tbody>
-    </table>
-    <h3>Camera settings to set in DJI Fly</h3>
-    <p class="muted small">Mission files cannot store camera settings — set these before pressing start.</p>
-    {#each plan.missions as m}<div class="cam"><b>{m.id}</b> {m.cameraNote}</div>{/each}
-    {#if plan.warnings.length}
-      <h3>Checks</h3>
-      {#each plan.warnings as w}<div class="warn {w.level}">{w.message}{#if w.fix}<div class="small">{w.fix}</div>{/if}</div>{/each}
-    {/if}
-    <div class="row">
-      <button class="primary" onclick={save}>Save mission pack to a folder</button>
-      <button onclick={() => goto('controller')}>Load onto the controller</button>
+    </table></div>
+    <div class="two">
+      <div class="panel">
+        <h3>Camera settings to set in DJI Fly</h3>
+        <p class="muted small">Mission files cannot store camera settings — set these before pressing start.</p>
+        <dl class="cams">{#each plan.missions as m}<dt><span class="dot" style:background={missionColor(m.id)}></span>{m.id}</dt><dd>{m.cameraNote}</dd>{/each}</dl>
+      </div>
+      {#if plan.warnings.length}
+        <div class="panel">
+          <h3>Checks</h3>
+          <div class="warns">{#each plan.warnings as w}<div class="warn {w.level}">{w.message}{#if w.fix}<div class="small">{w.fix}</div>{/if}</div>{/each}</div>
+        </div>
+      {/if}
     </div>
-    {#if saved}<p class="good">Saved to {saved}. It holds the KMZ files, a Google Earth file, a GPX for CoMaps, a plain-text summary, the processing settings (_processing.txt) and WebODM presets (_webodm-presets.json).</p>{/if}
 
     <div class="cards">
-      <div class="card">
+      <div class="panel card">
         <h3>Resume after a battery swap</h3>
         <p class="muted small">If a flight stopped part-way, make a copy that starts at the point where it stopped. DJI Fly shows the point number it reached.</p>
         <div class="row wrap end">
@@ -158,7 +168,7 @@
         {#if resumeM}<div class="muted small">Point {resumeFrom}: {resumeM.wps[Math.max(0, resumeFrom - 1)]?.tag ?? ''} · {resumeM.wps[Math.max(0, resumeFrom - 1)]?.h ?? ''} m</div>{/if}
       </div>
 
-      <div class="card">
+      <div class="panel card">
         <h3>Photo gap check (after the flight)</h3>
         <p class="muted small">Copy the photos from the drone's card to the PC, then choose that folder. Each planned photo point is matched to a photo taken within 5 m and 25° of it; missing points become a short re-fly mission.</p>
         <div class="row wrap end">
@@ -194,29 +204,34 @@
 
     {#if session.extra.length}
       <h3>Extra missions</h3>
-      <table>
+      <div class="tablewrap"><table>
         <thead><tr><th>Mission</th><th>File</th><th class="n">Points</th><th></th></tr></thead>
         <tbody>
           {#each session.extra as m}
             <tr><td><b>{m.id}</b> {m.name}</td><td><code>{m.fileName}</code></td><td class="n">{m.wps.length}</td>
-              <td><button class="x" onclick={() => (session.extra = session.extra.filter((x) => x.id !== m.id))}>✕</button></td></tr>
+              <td class="n"><button class="x" title="Remove" aria-label="Remove {m.id}" onclick={() => (session.extra = session.extra.filter((x) => x.id !== m.id))}><Icon name="x" size={16} /></button></td></tr>
           {/each}
         </tbody>
-      </table>
+      </table></div>
       <div class="row"><button onclick={saveExtra}>Save extra missions to a folder</button><button onclick={() => goto('controller')}>Load onto the controller</button></div>
-      {#if savedExtra}<p class="good">Saved to {savedExtra}.</p>{/if}
+      {#if savedExtra}<div class="warn info">Saved to {savedExtra}.</div>{/if}
     {/if}
   {/if}
 </div>
 
 <style>
-  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 10px 0; }
-  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
-  .n { text-align: right; white-space: nowrap; }
-  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
-  .cam { font-size: 14px; margin: 4px 0; }
-  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; margin: 18px 0; }
-  .card { border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px; background: var(--panel); display: grid; gap: 8px; align-content: start; }
+  .empty { display: grid; justify-items: start; gap: 4px; max-width: 560px; margin-top: 12px; }
+  .lede { margin-top: 2px; }
+  .state { display: inline-flex; align-items: center; gap: 5px; font-weight: 560; }
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 12px; margin: 16px 0; align-items: start; }
+  .cams { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; margin: 10px 0 0; font-size: var(--fs-md); }
+  .cams dt { font-weight: 650; display: flex; align-items: center; gap: 7px; white-space: nowrap; height: 1.45em; }
+  .cams dd { margin: 0; color: var(--ink-2); }
+  .warns { display: grid; gap: 6px; margin-top: 10px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 12px; margin: 4px 0 18px; }
+  .card { display: grid; gap: 10px; align-content: start; }
   .card h3 { margin: 0; font-size: 15px; }
-  .row.end { align-items: flex-end; }
+  .card p { margin: 0; }
+  .card .row > label.inline { flex: none; min-height: var(--ctl-h); flex-wrap: nowrap; }
+  td code { white-space: nowrap; }
 </style>

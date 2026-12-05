@@ -7,7 +7,7 @@
   import SettingsView from './ui/SettingsView.svelte';
   import View3D from './ui/View3D.svelte';
   import Icon from './ui/Icon.svelte';
-  import { settings, saveSettings, current, store, visibleProjects } from './lib/state.svelte';
+  import { settings, saveSettings, current, store, visibleProjects, PALETTES } from './lib/state.svelte';
   import { session } from './lib/session.svelte';
   import { isAndroid } from './lib/platform';
 
@@ -20,11 +20,45 @@
 
   if (!store.currentId && visibleProjects()[0]) store.currentId = visibleProjects()[0].id;
 
-  $effect(() => { document.documentElement.dataset.theme = settings.theme; });
-  function toggleTheme() { settings.theme = settings.theme === 'day' ? 'night' : 'day'; saveSettings(); }
+  // Day / Night / Auto and the named theme, applied to <html>.
+  const dark = matchMedia('(prefers-color-scheme: dark)');
+  let systemDark = $state(dark.matches);
+  dark.addEventListener('change', (e) => (systemDark = e.matches));
+  const resolved = $derived(settings.theme === 'auto' ? (systemDark ? 'night' : 'day') : settings.theme);
+  $effect(() => {
+    const root = document.documentElement;
+    root.dataset.theme = resolved;
+    root.dataset.palette = settings.palette ?? 'graphite';
+    const meta = document.querySelector('meta[name="theme-color"]');
+    meta?.setAttribute('content', resolved === 'night' ? '#1b1e23' : '#fbfbfc');
+  });
+  const MODES = [['day', 'sun', 'Day'], ['night', 'moon', 'Night'], ['auto', 'deviceDesktop', 'Auto (follows the system)']] as const;
+  function setMode(m: 'day' | 'night' | 'auto') { settings.theme = m; saveSettings(); }
 </script>
 
 <div class="app" class:onmap={tab === 'plan' || tab === 'view3d'}>
+  <header class="bar">
+    <button class="brand" onclick={() => (tab = 'projects')} title="Projects">
+      <span class="mark"><Icon name="drone" size={17} /></span><b>MyMavic4</b>
+      {#if current()?.title}<span class="slash" aria-hidden="true">/</span><span class="proj">{current()?.title}</span>{/if}
+    </button>
+    <nav class="tabs" aria-label="Pages">
+      {#each TABS.filter(([id]) => !(isAndroid && id === 'controller')) as [id, label]}
+        <button class="tab" class:on={tab === id} aria-current={tab === id ? 'page' : undefined} onclick={() => (tab = id)}>{label}</button>
+      {/each}
+    </nav>
+    <div class="tools">
+      <select class="palette" aria-label="Theme" title="Theme" bind:value={settings.palette} onchange={saveSettings}>
+        {#each PALETTES as t}<option value={t.id}>{t.label}</option>{/each}
+      </select>
+      <div class="seg modes" role="group" aria-label="Day or Night">
+        {#each MODES as [m, icon, label]}
+          <button class:on={settings.theme === m} aria-pressed={settings.theme === m} title={label} aria-label={label} onclick={() => setMode(m)}><Icon name={icon} size={16} /></button>
+        {/each}
+      </div>
+    </div>
+  </header>
+
   <main>
     {#if tab === 'projects'}<ProjectsView {goto} />
     {:else if tab === 'plan'}<PlanView {goto} />
@@ -35,73 +69,75 @@
     {:else}<SettingsView />{/if}
   </main>
 
-  <header>
-    <button class="crumb glass" onclick={() => (tab = 'projects')} title="Projects">
-      <span class="mark"></span><b>MyMavic4</b>
-      {#if current()?.title}<span class="proj">/ {current()?.title}</span>{/if}
-    </button>
-    <nav class="tabs glass" aria-label="Pages">
-      {#each TABS.filter(([id]) => !(isAndroid && id === 'controller')) as [id, label]}
-        <button class="tab" class:on={tab === id} aria-current={tab === id ? 'page' : undefined} onclick={() => (tab = id)}>{label}</button>
-      {/each}
-    </nav>
-    <button class="mode glass" onclick={toggleTheme} aria-label={settings.theme === 'day' ? 'Switch to Night' : 'Switch to Day'}>
-      <Icon name={settings.theme === 'day' ? 'moon' : 'sun'} size={17} />{settings.theme === 'day' ? 'Night' : 'Day'}
-    </button>
-  </header>
-
   <div class="toasts">
-    {#if session.busy}<div class="toast glass busy" role="status">{session.busy}</div>{/if}
-    {#if session.error}<div class="toast glass err" role="alert"><span>{session.error}</span><button class="x" aria-label="Close" onclick={() => (session.error = '')}><Icon name="x" size={15} /></button></div>{/if}
+    {#if session.busy}<div class="toast float busy" role="status">{session.busy}</div>{/if}
+    {#if session.error}<div class="toast float err" role="alert"><span>{session.error}</span><button class="x" aria-label="Close" onclick={() => (session.error = '')}><Icon name="x" size={15} /></button></div>{/if}
   </div>
 </div>
 
 <style>
   .app { position: relative; height: 100%; }
-  main { position: absolute; inset: 0; overflow: hidden; }
+  main { position: absolute; top: var(--head-h); left: 0; right: 0; bottom: 0; overflow: hidden; }
 
-  header {
-    position: absolute; z-index: 20;
-    top: calc(var(--safe-top) + var(--gap)); left: var(--gap); right: var(--gap);
-    height: var(--bar-h);
-    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px;
-    pointer-events: none;
+  /* Top bar: solid, full width, the shell of every page. */
+  .bar {
+    position: absolute; z-index: 20; top: 0; left: 0; right: 0;
+    height: var(--head-h); padding: var(--safe-top) 12px 0 8px;
+    display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr) auto; align-items: stretch; gap: 16px;
+    background: var(--panel); border-bottom: 1px solid var(--line);
   }
-  header > * { pointer-events: auto; }
-  .crumb {
-    justify-self: start; max-width: 100%; min-width: 0;
-    display: flex; align-items: center; gap: 8px; height: var(--bar-h);
-    padding: 0 18px 0 14px; color: var(--ink); font-weight: 400;
+  .brand {
+    min-width: 0; max-width: 340px; align-self: center;
+    border: 0; background: transparent; padding: 4px 8px 4px 4px; gap: 9px; font-weight: 450;
   }
-  .crumb b { font-weight: 600; letter-spacing: 0.01em; }
-  .mark { width: 11px; height: 11px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--chip); flex: none; }
-  .proj { color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-  .tabs {
-    display: flex; gap: 2px; padding: 4px; border-radius: 999px; height: var(--bar-h);
-    overflow-x: auto; scrollbar-width: none; max-width: calc(100vw - 2 * var(--gap));
+  .brand:hover:not(:disabled) { background: var(--hover); }
+  .mark {
+    width: 28px; height: 28px; border-radius: var(--r); flex: none;
+    display: grid; place-items: center; background: var(--accent); color: var(--on-accent);
   }
-  .tab { border: 0; background: transparent; padding: 0 15px; white-space: nowrap; color: var(--ink); }
-  .tab:hover:not(.on) { background: var(--chip); }
-  .tab.on { background: var(--accent); color: var(--on-accent); font-weight: 600; }
-  .mode { justify-self: end; display: flex; align-items: center; gap: 7px; height: var(--bar-h); padding: 0 16px; color: var(--ink); }
+  .brand b { font-size: 15px; font-weight: 680; letter-spacing: -0.01em; white-space: nowrap; }
+  .slash { color: var(--line-strong); font-weight: 300; }
+  .proj { color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+
+  .tabs { display: flex; align-items: stretch; gap: 2px; overflow-x: auto; scrollbar-width: none; min-width: 0; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    position: relative; min-height: 0; border: 0; border-radius: 0; background: transparent;
+    padding: 0 12px; white-space: nowrap; color: var(--ink-2); font-weight: 540;
+  }
+  .tab::after {
+    content: ''; position: absolute; left: 10px; right: 10px; bottom: -1px; height: 2px; border-radius: 2px 2px 0 0;
+    background: var(--accent); transform: scaleX(0); transition: transform 0.18s var(--ease);
+  }
+  .tab:hover:not(:disabled):not(.on) { background: transparent; color: var(--ink); }
+  .tab.on, .tab.on:hover:not(:disabled) { background: transparent; border-color: transparent; color: var(--ink); font-weight: 640; }
+  .tab.on::after { transform: scaleX(1); }
+
+  .tools { display: flex; align-items: center; gap: 8px; }
+  .palette { width: auto; min-width: 128px; font-weight: 540; }
+  .modes button { flex: none; width: calc(var(--ctl-h) - 2px); padding: 0; }
 
   .toasts {
     position: absolute; z-index: 30; left: 50%; transform: translateX(-50%);
-    bottom: calc(var(--safe-bottom) + 84px);
+    bottom: calc(var(--safe-bottom) + 92px);
     display: grid; gap: 8px; justify-items: center; width: min(640px, calc(100% - 2 * var(--gap)));
     pointer-events: none;
   }
-  .toast { pointer-events: auto; border-radius: 999px; padding: 9px 18px; font-size: 14.5px; display: flex; align-items: center; gap: 10px; }
-  .busy::before { content: ''; width: 13px; height: 13px; border: 2px solid var(--accent); border-right-color: transparent; border-radius: 50%; animation: spin 0.8s linear infinite; flex: none; }
-  .err { border-color: var(--bad); border-radius: 18px; padding-right: 8px; }
+  .toast {
+    pointer-events: auto; border-radius: var(--r-lg); padding: 9px 14px; font-size: var(--fs-md);
+    display: flex; align-items: center; gap: 10px; animation: rise 0.2s var(--ease);
+  }
+  .busy::before { content: ''; width: 14px; height: 14px; border: 2px solid var(--accent); border-right-color: transparent; border-radius: 50%; animation: spin 0.8s linear infinite; flex: none; }
+  .err { background: var(--bad-soft); border-color: color-mix(in oklab, var(--bad) 40%, var(--panel)); padding-right: 6px; }
   .err span { flex: 1; }
   @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes rise { from { opacity: 0; transform: translateY(6px); } }
 
-  @media (max-width: 1180px) { .proj { display: none; } .crumb { padding-right: 14px; } }
-  @media (max-width: 980px) {
-    header { grid-template-columns: auto 1fr auto; }
-    .crumb b { display: none; }
-    .mode { padding: 0 13px; font-size: 0; gap: 0; }
-    .tabs { justify-self: center; max-width: 100%; }
+  @media (max-width: 1240px) { .proj, .slash { display: none; } }
+  @media (max-width: 1020px) {
+    .brand b { display: none; }
+    .palette { min-width: 0; }
+    .bar { gap: 8px; }
   }
+  @media (max-width: 640px) { .palette { display: none; } }
 </style>
