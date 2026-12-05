@@ -657,7 +657,7 @@
     {/if}
     </div>
     {#if p.origin && (kind === 'subject' ? !!p.subject : shapeOk)}
-      <div class="cardfoot"><button class="primary go" disabled={!ready || !!session.busy} onclick={plan}>Plan the missions</button></div>
+      <div class="cardfoot"><button class="go" class:primary={!hasPlan} disabled={!ready || !!session.busy} onclick={plan}>Plan the missions</button></div>
     {/if}
   </aside>
 
@@ -770,7 +770,7 @@
   .checks { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 12px; font-size: var(--fs-md); }
   .warn button { margin-top: 8px; }
   .link { padding: 0 4px; }
-  .primary.go { width: 100%; min-height: calc(var(--ctl-h) + 6px); font-size: 15px; }
+  .go { width: 100%; min-height: calc(var(--ctl-h) + 6px); font-size: 15px; }
 
   /* Mission strip */
   .strip {
