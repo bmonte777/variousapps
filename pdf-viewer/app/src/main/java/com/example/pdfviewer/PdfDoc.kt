@@ -14,16 +14,20 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.Closeable
 import java.io.File
+import java.io.FileNotFoundException
 import java.io.FileOutputStream
 import kotlin.math.roundToInt
 
-class PasswordProtectedException : Exception()
+/** The PDF needs a password. [wrong] = one was given but didn't work. */
+class PasswordProtectedException(val wrong: Boolean = false) : Exception()
 
 /** An open PDF: renders pages to bitmaps (cached) with Android's built-in PdfRenderer. */
 class PdfDoc private constructor(
     private val fd: ParcelFileDescriptor,
     private val renderer: PdfRenderer,
     val name: String,
+    /** A readable copy we made (decrypted or repaired); deleted when the document closes. */
+    private val tempFile: File?,
 ) : Closeable {
 
     val pageCount: Int = renderer.pageCount
@@ -66,58 +70,110 @@ class PdfDoc private constructor(
         synchronized(this) {
             if (closed) return
             closed = true
-            renderer.close()
-            fd.close()
+            runCatching { renderer.close() }
+            runCatching { fd.close() }
             cache.evictAll()
+            tempFile?.delete()
         }
     }
 
     companion object {
         private const val MAX_RENDER_WIDTH = 2048
 
-        fun open(context: Context, uri: Uri): PdfDoc {
-            val fd = openSeekable(context, uri)
-            val renderer = try {
-                PdfRenderer(fd)
-            } catch (e: SecurityException) {
-                fd.close()
-                throw PasswordProtectedException()
+        /**
+         * Opens [uri] for reading.
+         *
+         * Android's PdfRenderer is much stricter than desktop readers: it refuses every encrypted PDF
+         * (even ones that only carry "no printing / no copying" restrictions and open without a
+         * password everywhere else) and many slightly malformed files. When it says no, the file is
+         * passed through PDFBox, which decrypts or repairs it into a clean copy that PdfRenderer accepts.
+         */
+        fun open(context: Context, uri: Uri, password: String? = null): PdfDoc {
+            val name = displayName(context, uri)
+            if (password == null) {
+                // Fast path: the provider gives a seekable file descriptor and PdfRenderer likes the file.
+                directFd(context, uri)?.let { fd -> tryOpen(fd, name, null).getOrNull()?.let { return it } }
+            }
+            val local = localCopy(context, uri)
+            try {
+                if (password == null && local.temporary) {
+                    // The provider only streams (cloud apps, mail, "Share"): try our own copy.
+                    val fd = ParcelFileDescriptor.open(local.file, ParcelFileDescriptor.MODE_READ_ONLY)
+                    tryOpen(fd, name, local.file).getOrNull()?.let { return it }
+                }
+                // PdfRenderer refused the file itself: decrypt / repair it with PDFBox and try again.
+                val readable = PdfRepair.readableCopy(context, local.file, password)
+                if (local.temporary) local.file.delete()
+                val fd = ParcelFileDescriptor.open(readable, ParcelFileDescriptor.MODE_READ_ONLY)
+                return tryOpen(fd, name, readable).getOrElse { e ->
+                    readable.delete()
+                    throw e
+                }
             } catch (e: Exception) {
-                fd.close()
+                if (local.temporary) local.file.delete()
                 throw e
             }
-            val doc = try {
-                PdfDoc(fd, renderer, displayName(context, uri))
-            } catch (e: Exception) {
-                renderer.close()
-                fd.close()
-                throw e
-            }
-            check(doc.pageCount > 0) { doc.close(); "PDF has no pages" }
-            return doc
         }
 
-        /** PdfRenderer needs a seekable file; some providers hand out pipes, so copy those to cache. */
-        private fun openSeekable(context: Context, uri: Uri): ParcelFileDescriptor {
-            context.contentResolver.openFileDescriptor(uri, "r")?.let { pfd ->
-                val seekable = runCatching { Os.lseek(pfd.fileDescriptor, 0, OsConstants.SEEK_CUR) }.isSuccess
-                if (seekable) return pfd
-                pfd.close()
+        /** PdfRenderer on [fd]. On failure everything is closed (but [temp] is left for the caller). */
+        private fun tryOpen(fd: ParcelFileDescriptor, name: String, temp: File?): Result<PdfDoc> {
+            var renderer: PdfRenderer? = null
+            return runCatching {
+                renderer = PdfRenderer(fd)
+                val doc = PdfDoc(fd, renderer!!, name, temp)
+                if (doc.pageCount <= 0) error("PDF has no pages")
+                doc
+            }.onFailure {
+                runCatching { renderer?.close() }
+                runCatching { fd.close() }
             }
-            val copy = File(context.cacheDir, "opened.pdf")
-            copy.delete()
-            context.contentResolver.openInputStream(uri)!!.use { input ->
-                FileOutputStream(copy).use { input.copyTo(it) }
+        }
+
+        /** A seekable descriptor straight from the provider, or null if it can't give one. */
+        private fun directFd(context: Context, uri: Uri): ParcelFileDescriptor? {
+            val pfd = runCatching { context.contentResolver.openFileDescriptor(uri, "r") }.getOrNull() ?: return null
+            val seekable = runCatching { Os.lseek(pfd.fileDescriptor, 0, OsConstants.SEEK_CUR) }.isSuccess
+            if (seekable) return pfd
+            runCatching { pfd.close() }
+            return null
+        }
+
+        private class Local(val file: File, val temporary: Boolean)
+
+        /**
+         * A real file we can hand to PdfRenderer and PDFBox. Files of our own (pCloud downloads) are
+         * used as they are; everything else is copied into the cache, because many providers (cloud
+         * apps, mail, messengers, "Share") hand out pipes or refuse file descriptors altogether.
+         */
+        private fun localCopy(context: Context, uri: Uri): Local {
+            if (uri.scheme == "file") {
+                val f = File(uri.path ?: "")
+                if (f.canRead()) return Local(f, temporary = false)
             }
-            return ParcelFileDescriptor.open(copy, ParcelFileDescriptor.MODE_READ_ONLY)
+            val dir = File(context.cacheDir, "open").apply { mkdirs() }
+            // Leftovers from a crash; never the files of documents still open (those are < 1 day old).
+            dir.listFiles()?.filter { System.currentTimeMillis() - it.lastModified() > 86_400_000L }?.forEach { it.delete() }
+            val copy = File(dir, "doc-${System.nanoTime()}.pdf")
+            try {
+                val input = context.contentResolver.openInputStream(uri) ?: throw FileNotFoundException(uri.toString())
+                input.use { FileOutputStream(copy).use { out -> it.copyTo(out, 256 * 1024) } }
+            } catch (e: Exception) {
+                copy.delete()
+                throw e
+            }
+            if (copy.length() == 0L) {
+                copy.delete()
+                throw FileNotFoundException("Empty file")
+            }
+            return Local(copy, temporary = true)
         }
 
         fun displayName(context: Context, uri: Uri): String {
-            val name = runCatching {
+            val name = if (uri.scheme == "file") null else runCatching {
                 context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
                     ?.use { c -> if (c.moveToFirst()) c.getString(0) else null }
             }.getOrNull()
-            return name ?: uri.lastPathSegment ?: "Document"
+            return name ?: uri.lastPathSegment?.substringAfterLast('/') ?: "Document"
         }
     }
 }
@@ -128,13 +184,17 @@ enum class ReadingMode(val label: String, val shortLabel: String) {
     VERTICAL("Scroll: up and down", "Scroll ↕"),
 }
 
-/** The document being shown. [remember] = reopen it on next launch (it came from our own picker). */
-data class Source(val uri: Uri, val remember: Boolean)
+/**
+ * The document being shown. [remember] = reopen it on next launch (it came from our own picker or pCloud).
+ * [password] = typed in this session for a password-protected PDF (never stored).
+ */
+data class Source(val uri: Uri, val remember: Boolean, val password: String? = null)
 
 sealed interface DocState {
     data object Empty : DocState
     data object Loading : DocState
     data class Failed(val message: String) : DocState
+    data class NeedsPassword(val wrong: Boolean) : DocState
     data class Ready(val doc: PdfDoc, val notes: AnnotationStore) : DocState
 }
 
