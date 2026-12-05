@@ -91,11 +91,17 @@
   .lab { color: var(--mute); padding: 5px 0; font-weight: 560; }
   .hh { text-align: center; color: var(--mute); padding: 5px 0; font-weight: 560; }
   .cell { text-align: center; padding: 5px 0; border-radius: 2px; color: var(--ink); }
-  .w1 { background: color-mix(in oklab, var(--good) 22%, transparent); }
-  .w2 { background: color-mix(in oklab, oklch(0.8 0.15 95) 34%, transparent); }
-  .w3 { background: color-mix(in oklab, oklch(0.72 0.16 55) 40%, transparent); }
-  .w4 { background: color-mix(in oklab, var(--bad) 40%, transparent); }
+  /* Wind bands: solid fills with dark figures, so green / yellow / orange / red read the same in Day and Night. */
+  .w1, .w2, .w3, .w4, .wet { color: oklch(0.2 0.02 60); font-weight: 560; }
+  .w1 { background: oklch(0.82 0.11 150); }
+  .w2 { background: oklch(0.88 0.13 96); }
+  .w3 { background: oklch(0.79 0.14 60); }
+  .w4 { background: oklch(0.72 0.15 25); }
+  :global([data-theme='night']) .w1 { background: oklch(0.74 0.12 150); }
+  :global([data-theme='night']) .w2 { background: oklch(0.82 0.13 96); }
+  :global([data-theme='night']) .w3 { background: oklch(0.73 0.14 60); }
+  :global([data-theme='night']) .w4 { background: oklch(0.68 0.15 25); }
   .arrow { display: inline-grid; color: var(--ink-2); }
-  .wet { background: color-mix(in oklab, oklch(0.6 0.1 240) 30%, transparent); }
+  .wet { background: oklch(0.8 0.07 240); }
   .stripwrap + p, .stripwrap ~ p { margin-top: 10px; }
 </style>

@@ -109,13 +109,13 @@
     <div class="row"><button class="primary" disabled={working} onclick={detect}>Detect controller</button></div>
     </div>
 
-    {#if method === 'mtp' && mtpDevices.length}<div class="warn info">Seen by Windows: {mtpDevices.join(' · ')}</div>{/if}
+    {#if method === 'mtp' && mtpDevices.length}<div class="warn good">Seen by Windows: {mtpDevices.join(' · ')}</div>{/if}
     {#if method === 'adb' && ctl}
       {#if ctl.state === 'no-adb'}<div class="warn danger">The controller tool could not start: {ctl.detail}</div>
       {:else if ctl.state === 'none'}<div class="warn caution">No controller found. Check the cable, unlock the screen, and make sure <b>USB debugging</b> is on: Settings → About → tap the build number 7 times → Developer options → USB debugging. If it still isn't seen, Windows may need the Android USB driver (Device Manager shows the controller with a yellow mark).</div>
       {:else if ctl.state === 'unauthorized'}<div class="warn caution">The controller is asking for permission. Look at its screen, tick “Always allow from this computer” and press Allow, then Detect again.</div>
       {:else}
-        <div class="warn {ctl.djiFly ? 'info' : 'caution'}">Connected: {ctl.model} (Android {ctl.android}). {ctl.djiFly ? 'DJI Fly found.' : 'DJI Fly not found on this device!'}</div>
+        <div class="warn {ctl.djiFly ? 'good' : 'caution'}">Connected: {ctl.model} (Android {ctl.android}). {ctl.djiFly ? 'DJI Fly found.' : 'DJI Fly not found on this device!'}</div>
       {/if}
     {/if}
 
@@ -167,7 +167,7 @@
   .steps li { counter-increment: step; position: relative; padding-left: 34px; min-height: 22px; line-height: 1.5; }
   .steps li::before {
     content: counter(step); position: absolute; left: 0; top: 0; width: 22px; height: 22px; border-radius: var(--r-sm); display: grid; place-items: center;
-    font-size: var(--fs-xs); font-weight: 650; color: var(--accent-ink); background: var(--accent-soft); border: 1px solid var(--accent-line);
+    font-size: var(--fs-xs); font-weight: 650; color: var(--ink-2); background: var(--panel-2); border: 1px solid var(--line-strong);
   }
   .setup p { margin: 0; }
   .warn { margin: 10px 0; max-width: 860px; }

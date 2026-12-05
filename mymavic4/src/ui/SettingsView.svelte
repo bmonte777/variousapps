@@ -174,6 +174,7 @@
   section { display: grid; gap: 10px; margin-bottom: 12px; }
   section h3 { margin: 0 0 2px; font-size: 15px; }
   section p { margin: 0; }
+  section .row.wrap { align-items: flex-end; }
   .themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; }
   .theme {
     display: grid; justify-items: stretch; align-content: start; gap: 8px; padding: 8px; text-align: left;

@@ -121,7 +121,7 @@
       <button class="primary" onclick={save}><Icon name="download" size={16} /> Save mission pack to a folder</button>
     </div>
     <p class="lede">Take-off {plan.takeoff.name ? `(${plan.takeoff.name}) ` : ''}· heights above take-off · height shift {plan.heightOffset >= 0 ? '+' : ''}{plan.heightOffset.toFixed(1)} m · return-home height {plan.options.rthHeight} m</p>
-    {#if saved}<div class="warn info">Saved to {saved}. It holds the KMZ files, a Google Earth file, a GPX for CoMaps, a plain-text summary, the processing settings (_processing.txt) and WebODM presets (_webodm-presets.json).</div>{/if}
+    {#if saved}<div class="warn good">Saved to {saved}. It holds the KMZ files, a Google Earth file, a GPX for CoMaps, a plain-text summary, the processing settings (_processing.txt) and WebODM presets (_webodm-presets.json).</div>{/if}
     <div class="tablewrap"><table>
       <thead><tr><th>Mission</th><th>File</th><th class="n">Points</th><th class="n">Photos</th><th class="n">Card</th><th class="n">Heights</th><th class="n">Time</th><th>Check</th></tr></thead>
       <tbody>
@@ -181,7 +181,7 @@
           <label class="inline"><input type="checkbox" bind:checked={checkBlur} /> Also check sharpness (slower)</label>
         </div>
         {#if gap && gapM}
-          <div class="warn {gap.missing.length ? 'caution' : 'info'}">
+          <div class="warn {gap.missing.length ? 'caution' : 'good'}">
             {photoCount} files read{noGps ? ` (${noGps} without position data)` : ''}. {gap.matched} of {gap.planned} planned photos found{soft.length ? `, ${soft.length} soft photo(s) set aside: ${soft.slice(0, 8).join(', ')}${soft.length > 8 ? '…' : ''}` : ''}.
             {#if gap.missing.length}
               Missing: {gap.missing.slice(0, 20).map((g) => g.index + 1).join(', ')}{gap.missing.length > 20 ? '…' : ''}.
@@ -214,7 +214,7 @@
         </tbody>
       </table></div>
       <div class="row"><button onclick={saveExtra}>Save extra missions to a folder</button><button onclick={() => goto('controller')}>Load onto the controller</button></div>
-      {#if savedExtra}<div class="warn info">Saved to {savedExtra}.</div>{/if}
+      {#if savedExtra}<div class="warn good">Saved to {savedExtra}.</div>{/if}
     {/if}
   {/if}
 </div>
@@ -227,7 +227,9 @@
   .cams { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; margin: 10px 0 0; font-size: var(--fs-md); }
   .cams dt { font-weight: 650; display: flex; align-items: center; gap: 7px; white-space: nowrap; height: 1.45em; }
   .cams dd { margin: 0; color: var(--ink-2); }
-  .warns { display: grid; gap: 6px; margin-top: 10px; }
+  .warns { display: grid; margin-top: 10px; border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; }
+  .warns > .warn { border: 0; border-radius: 0; border-bottom: 1px solid var(--line); }
+  .warns > .warn:last-child { border-bottom: 0; }
   .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 12px; margin: 4px 0 18px; }
   .card { display: grid; gap: 10px; align-content: start; }
   .card h3 { margin: 0; font-size: 15px; }

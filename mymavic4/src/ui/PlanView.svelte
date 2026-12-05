@@ -326,6 +326,14 @@
   }
   const drawing = $derived(session.mode === 'draw' || session.mode === 'shape');
   const hasPlan = $derived(!!session.plan && session.planFor === p?.id);
+  // Fade the mission strip's right edge only when it scrolls.
+  let chipsOver = $state(false);
+  function overflow(node: HTMLElement) {
+    const check = () => (chipsOver = node.scrollWidth > node.clientWidth + 1 && node.scrollLeft + node.clientWidth < node.scrollWidth - 1);
+    const ro = new ResizeObserver(check); ro.observe(node);
+    node.addEventListener('scroll', check, { passive: true });
+    return { destroy: () => { ro.disconnect(); node.removeEventListener('scroll', check); } };
+  }
 </script>
 
 {#if !p}
@@ -587,7 +595,7 @@
         {#if best}<button title={best.reason} onclick={() => { p.startTime = hhmm(best.time); touch(p); }}>Best: {hhmm(best.time)}</button>{/if}
       </div>
       {#if best}<div class="muted small">{best.reason}{sunNow ? ` · sun at your start: ${sunNow.elevation.toFixed(0)}° high` : ''}</div>{/if}
-      {#if verdict}<div class="warn {verdict.verdict === 'good' ? 'info' : verdict.verdict === 'marginal' ? 'caution' : 'danger'}"><b>{verdict.label}</b> — {verdict.reasons.join('; ')}{verdict.windFrom != null ? ` · wind from ${verdict.windFrom}°` : ''}</div>{/if}
+      {#if verdict}<div class="warn {verdict.verdict === 'good' ? 'good' : verdict.verdict === 'marginal' ? 'caution' : 'danger'}"><b>{verdict.label}</b> — {verdict.reasons.join('; ')}{verdict.windFrom != null ? ` · wind from ${verdict.windFrom}°` : ''}</div>{/if}
       <div class="row end">
         <label>Coldest (°C) <input type="number" value={p.tempC ?? ''} placeholder="—" onchange={(e) => { p.tempC = val(e) === '' ? null : +val(e); touch(p); }} /></label>
         <label>Wind at 80 m (km/h) <input type="number" value={p.windKmh ?? ''} placeholder="—" onchange={(e) => { p.windKmh = val(e) === '' ? null : +val(e); touch(p); }} /></label>
@@ -603,7 +611,6 @@
           {#if expoVideo}<div class="small"><b>Video:</b> {expoVideo.shutterLabel}, f/{expoVideo.aperture}, ISO {expoVideo.iso}{expoVideo.nd ? `, ND${expoVideo.nd}` : ', no ND'}, {expoVideo.whiteBalance} K</div>{/if}
         </details>
       {/if}
-      <button class="primary go" disabled={!ready || !!session.busy} onclick={plan}>Plan the missions</button>
       <div class="row"><input placeholder="Save these settings as a preset…" bind:value={presetName} /><button style:white-space="nowrap" disabled={!presetName.trim()} onclick={savePreset}>Save preset</button></div>
     </section>
     {/if}
@@ -612,10 +619,12 @@
     <section>
       <h3>Result</h3>
       <div class="muted small">{session.plan.missions.length} missions, about {Math.round(planMinutes)} min with battery swaps. Tap a mission along the bottom of the map to show or hide it.</div>
+      {#if session.plan.warnings.length}<div class="notes">
       {#each session.plan.warnings as w}
         <div class="warn {w.level}">{w.message}{#if w.fix}<div class="small">{w.fix}</div>{/if}
           {#if w.action}<div><button class="small" onclick={() => apply(w)}>{w.action.kind === 'raise' ? `Raise ${baseId(w.action.mission)} by ${Math.ceil(w.action.by)} m and replan` : 'Apply fix and replan'}</button></div>{/if}</div>
       {/each}
+      </div>{/if}
       {#if p.options.extraHeight && Object.values(p.options.extraHeight).some((v) => v)}
         <div class="muted small">Raised by fixes: {Object.entries(p.options.extraHeight).filter(([, v]) => v).map(([k, v]) => `${k} +${v} m`).join(', ')}
           <button class="link" onclick={() => { p.options.extraHeight = {}; touch(p); plan(); }}>reset</button></div>
@@ -641,24 +650,27 @@
       {/if}
       {#if tallest.length}
         <div class="muted small">Tallest things around (click one to correct it):</div>
-        {#each tallest as o}<button class="list small" onclick={() => (selected = o.id)}>{o.name} · {Math.round(o.height)} m{o.estimated ? ' (estimate)' : ''}</button>{/each}
+        <div class="listgroup">{#each tallest as o}<button class="list small" onclick={() => (selected = o.id)}><span class="grow">{o.name}</span><span class="muted">{Math.round(o.height)} m{o.estimated ? ' (estimate)' : ''}</span></button>{/each}</div>
       {/if}
       <div class="row wrap"><button class="primary" onclick={() => goto('missions')}>Export</button><button onclick={() => goto('view3d')}>3D view</button><button onclick={() => goto('controller')}>Load onto controller</button></div>
     </section>
     {/if}
     </div>
+    {#if p.origin && (kind === 'subject' ? !!p.subject : shapeOk)}
+      <div class="cardfoot"><button class="primary go" disabled={!ready || !!session.busy} onclick={plan}>Plan the missions</button></div>
+    {/if}
   </aside>
 
   {#if hasPlan && session.plan}
     {@const pl = session.plan}
     <div class="strip float" role="group" aria-label="Missions">
-      <div class="chips">
+      <div class="chips" class:over={chipsOver} use:overflow>
         {#each pl.missions as m}
           {@const on = session.visible[m.id] ?? /^(S|A|K|F|P|G|T0)/.test(m.id)}
-          <button class="mchip" class:off={!on} aria-pressed={on} title="{m.name} — tap to {on ? 'hide' : 'show'}" onclick={() => (session.visible[m.id] = !on)}>
+          <button class="mchip" class:off={!on} aria-pressed={on} title="{m.id} {m.name} — tap to {on ? 'hide' : 'show'}" aria-label="{m.id} {m.name}, {on ? 'shown' : 'hidden'}" onclick={() => (session.visible[m.id] = !on)}>
             <span class="dot" style:background={missionColor(m.id)}></span>
-            <span class="mtxt"><span class="mt"><b>{m.id}</b> {m.name}</span><small>{m.wps.length} pts · {fmtDuration(missionTiming(m, { takeoff: pl.takeoff.pos, rthHeight: pl.options.rthHeight }).duration)}</small></span>
-            <Icon name={on ? 'eye' : 'eyeOff'} size={15} />
+            <span class="mtxt"><b>{m.id}</b><small>{m.wps.length} pts · {fmtDuration(missionTiming(m, { takeoff: pl.takeoff.pos, rthHeight: pl.options.rthHeight }).duration)}</small></span>
+            <Icon name={on ? 'eye' : 'eyeOff'} size={14} />
           </button>
         {/each}
       </div>
@@ -729,6 +741,11 @@
   }
   .cardhead b { flex: 1; font-size: 15px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .cardbody { overflow-y: auto; padding: 0 16px 16px; flex: 1; overscroll-behavior: contain; }
+  .cardfoot { padding: 10px 16px calc(12px); border-top: 1px solid var(--line); background: var(--panel-2); }
+  .notes, .listgroup { display: grid; border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; }
+  .notes > :global(.warn) { border: 0; border-radius: 0; border-bottom: 1px solid var(--line); }
+  .notes > :global(.warn:last-child), .listgroup > button:last-child { border-bottom: 0; }
+  .listgroup > button { border: 0; border-radius: 0; border-bottom: 1px solid var(--line); gap: 10px; }
   .reopen { position: absolute; z-index: 6; top: var(--top-h); right: var(--gap); border-radius: var(--r-lg); padding: 5px 14px 5px 10px; background: var(--panel); }
 
   section { border-bottom: 1px solid var(--line); padding: 14px 0 16px; display: grid; gap: 10px; }
@@ -761,19 +778,25 @@
     bottom: calc(var(--gap) + var(--safe-bottom) + var(--sheet-h)); height: var(--strip-h);
     border-radius: var(--r-lg); padding: 6px; display: flex; gap: 6px; align-items: stretch;
   }
-  .chips { flex: 1; display: flex; gap: 4px; overflow-x: auto; min-width: 0; }
+  .chips {
+    flex: 1; display: flex; gap: 4px; overflow-x: auto; min-width: 0; scrollbar-width: none;
+  }
+  .chips.over {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+  }
+  .chips::-webkit-scrollbar { display: none; }
   .mchip {
-    flex: none; display: flex; align-items: center; gap: 9px; border-radius: var(--r); padding: 4px 10px;
-    max-width: 260px; text-align: left; font-weight: 400; border-color: var(--line); background: var(--panel-2);
+    flex: none; display: flex; align-items: center; gap: 6px; border-radius: var(--r); padding: 3px 6px 3px 8px;
+    text-align: left; font-weight: 400; border-color: var(--line); background: var(--panel-2);
   }
   .mchip:hover:not(:disabled) { background: color-mix(in oklab, var(--ink) 5%, var(--panel-2)); }
   .mchip.off { background: transparent; border-style: dashed; color: var(--mute); }
   .mchip.off .dot { opacity: 0.4; }
   .mchip :global(.ico) { color: var(--mute); }
-  .mtxt { display: grid; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: var(--fs-sm); line-height: 1.25; }
-  .mt { overflow: hidden; text-overflow: ellipsis; }
-  .mtxt b { font-weight: 650; margin-right: 3px; }
-  .mtxt small { color: var(--mute); font-size: var(--fs-xs); }
+  .mtxt { display: grid; white-space: nowrap; font-size: var(--fs-sm); line-height: 1.25; }
+  .mtxt b { font-weight: 680; }
+  .mtxt small { color: var(--mute); font-size: 11.5px; }
   .export { flex: none; padding: 0 16px; }
 
   .editor {
@@ -790,6 +813,8 @@
     .card { top: auto; left: var(--gap); height: calc(52% - var(--gap)); }
     .reopen { top: auto; bottom: calc(var(--gap) + var(--safe-bottom)); }
     .plan.hasplan.collapsed .reopen { bottom: calc(2 * var(--gap) + var(--safe-bottom) + var(--strip-h)); }
-    .plan:not(.collapsed) .strip { bottom: calc(var(--sheet-h) + var(--safe-bottom)); }
+    .plan:not(.collapsed) .strip { bottom: calc(var(--sheet-h) + var(--gap) + var(--safe-bottom)); }
+    .plan:not(.collapsed) { --map-pad-bottom: calc(var(--safe-bottom) + 2 * var(--gap) + var(--sheet-h)); }
+    .plan.hasplan:not(.collapsed) { --map-pad-bottom: calc(var(--safe-bottom) + 3 * var(--gap) + var(--strip-h) + var(--sheet-h)); }
   }
 </style>

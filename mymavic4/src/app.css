@@ -52,7 +52,7 @@
   --accent-ink: oklch(var(--acc-text-d) var(--acc-c) var(--acc-h));
   --on-accent: var(--on-acc-d);
   --good: oklch(0.52 0.13 152);
-  --cau: oklch(0.55 0.13 62);
+  --cau: oklch(0.5 0.12 62);
   --bad: oklch(0.53 0.19 26);
   --shadow: 0 1px 2px oklch(0.2 0.02 var(--hue) / 0.1), 0 8px 24px -6px oklch(0.2 0.02 var(--hue) / 0.18);
   color-scheme: light;
@@ -105,7 +105,7 @@
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 /* Fingers on the Pad 7: bigger controls. */
-@media (pointer: coarse) { :root { --ctl-h: 42px; --bar-h: 54px; } }
+@media (pointer: coarse) { :root { --ctl-h: 48px; --bar-h: 56px; } }
 
 /* ---------- Base ---------- */
 * { box-sizing: border-box; }
@@ -276,8 +276,10 @@ label.inline { display: inline-flex; align-items: center; gap: 8px; flex-wrap: w
 .warn.danger::before { background: var(--bad); transform: rotate(45deg); }
 .warn.caution { background: var(--cau-soft); border-color: color-mix(in oklab, var(--cau) 40%, var(--panel)); }
 .warn.caution::before { background: var(--cau); }
-.warn.info { background: var(--good-soft); border-color: color-mix(in oklab, var(--good) 32%, var(--panel)); }
-.warn.info::before { background: var(--good); border-radius: 50%; }
+.warn.info { background: var(--panel-2); border-color: var(--line); }
+.warn.info::before { background: var(--ink-2); border-radius: 50%; }
+.warn.good { background: var(--good-soft); border-color: color-mix(in oklab, var(--good) 32%, var(--panel)); }
+.warn.good::before { background: var(--good); border-radius: 50%; }
 .warn .small { color: var(--ink-2); margin-top: 2px; }
 .note { padding: 6px 14px; font-size: var(--fs-sm); }
 
