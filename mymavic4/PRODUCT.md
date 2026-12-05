@@ -53,6 +53,8 @@ It plans from the subject outward, using measured geometry. Ring radius and heig
 
 - The name is **MyMavic4**, written that way.
 - The collection house rules apply in full, including **about five named themes drawn from the app's subject, each with Day and Night**. Today's single look (frosted glass over a full-bleed map, orange accent, Barlow) is a working placeholder, not a commitment. The themes are designed in the UI design phase.
+- **Visual world: the drone-app category standard, played straight** (chosen 2026-12-05, over subject-born alternatives). The bar is the craft of **DJI FlightHub 2 / Pilot 2**: map-first, precise, information-dense mission planning that reads instantly as a professional drone tool. No novelty world, no irony, no smuggled quirk. The themes vary within that standard.
+- **Layout:** Plan and 3D view keep the full-bleed map, with controls floating over it.
 - Each mission ID has a fixed colour on the map (`src/lib/colors.ts`). Treat that as a data encoding to keep consistent, not as a palette.
 
 ## Evidence on Hand
