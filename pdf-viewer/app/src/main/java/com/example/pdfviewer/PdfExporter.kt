@@ -17,14 +17,15 @@ import java.io.FileOutputStream
 object PdfExporter {
 
     /** Reads [source], adds [marks] and writes the finished PDF to [out]. Runs on a background thread. */
-    fun export(context: Context, source: Uri, marks: Map<Int, List<InkStroke>>, out: File) {
+    fun export(context: Context, source: Uri, marks: Map<Int, List<InkStroke>>, out: File, password: String? = null) {
         PDFBoxResourceLoader.init(context.applicationContext)
         val input = File(context.cacheDir, "export-source.pdf")
         try {
             context.contentResolver.openInputStream(source)!!.use { src ->
                 FileOutputStream(input).use { src.copyTo(it) }
             }
-            PDDocument.load(input).use { doc ->
+            PdfRepair.load(input, password).use { doc ->
+                PdfRepair.prepareEncryptionForSave(doc, password)
                 for ((index, strokes) in marks) {
                     if (strokes.isEmpty() || index !in 0 until doc.numberOfPages) continue
                     drawOnPage(doc, index, strokes)

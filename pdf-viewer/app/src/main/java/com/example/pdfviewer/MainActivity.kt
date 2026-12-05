@@ -41,8 +41,20 @@ class MainActivity : ComponentActivity() {
         viewUri(intent)?.let { incomingUri = it }
     }
 
-    private fun viewUri(intent: Intent?): Uri? =
-        if (intent?.action == Intent.ACTION_VIEW) intent.data else null
+    /** "Open with…" (VIEW) or "Share" (SEND) from another app: file managers, pCloud's Export, mail, chats. */
+    private fun viewUri(intent: Intent?): Uri? = when (intent?.action) {
+        Intent.ACTION_VIEW -> intent.data
+        Intent.ACTION_SEND -> {
+            val stream = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                intent.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
+            } else {
+                @Suppress("DEPRECATION")
+                intent.getParcelableExtra(Intent.EXTRA_STREAM) as? Uri
+            }
+            stream ?: intent.clipData?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.uri
+        }
+        else -> null
+    }
 }
 
 @Composable
