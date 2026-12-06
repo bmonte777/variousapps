@@ -6,6 +6,7 @@ import android.graphics.Color
 import android.graphics.pdf.PdfRenderer
 import android.net.Uri
 import android.os.ParcelFileDescriptor
+import android.os.SystemClock
 import android.provider.OpenableColumns
 import android.system.Os
 import android.system.OsConstants
@@ -17,6 +18,11 @@ import java.io.File
 import java.io.FileNotFoundException
 import java.io.FileOutputStream
 import kotlin.math.roundToInt
+
+/** Only [got] of the [expected] bytes arrived: the sending app hadn't finished writing the file. */
+class IncompleteFileException(val got: Long, val expected: Long) : Exception("Got $got of $expected bytes")
+
+internal fun mb(bytes: Long): String = String.format(java.util.Locale.US, "%.1f MB", bytes / 1_048_576.0)
 
 /** The PDF needs a password. [wrong] = one was given but didn't work. */
 class PasswordProtectedException(val wrong: Boolean = false) : Exception()
@@ -53,7 +59,7 @@ class PdfDoc private constructor(
         cache.get(k)?.let { return@withContext it }
         synchronized(this@PdfDoc) {
             if (closed) return@synchronized null
-            cache.get(k) ?: run {
+            cache.get(k) ?: try {
                 val h = (w / aspectRatios[index]).roundToInt().coerceIn(1, 4096)
                 val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
                 bitmap.eraseColor(Color.WHITE)
@@ -62,6 +68,12 @@ class PdfDoc private constructor(
                 }
                 cache.put(k, bitmap)
                 bitmap
+            } catch (e: OutOfMemoryError) {
+                // Heavy pages (big scans): free the cache instead of crashing; the page retries when shown again.
+                cache.evictAll()
+                null
+            } catch (e: Exception) {
+                null
             }
         }
     }
@@ -81,29 +93,46 @@ class PdfDoc private constructor(
         private const val MAX_RENDER_WIDTH = 2048
 
         /**
-         * Opens [uri] for reading.
+         * Opens [uri] for reading. [progress] receives short status lines for the loading screen.
          *
-         * Android's PdfRenderer is much stricter than desktop readers: it refuses every encrypted PDF
-         * (even ones that only carry "no printing / no copying" restrictions and open without a
-         * password everywhere else) and many slightly malformed files. When it says no, the file is
-         * passed through PDFBox, which decrypts or repairs it into a clean copy that PdfRenderer accepts.
+         * Big files are the tricky ones. Apps that hand a file over ("Open with", "Share", cloud apps)
+         * sometimes do it while they are still downloading or writing it: small files are complete by
+         * the time we look, big ones are not, and PdfRenderer then sees a cut-off PDF and refuses it.
+         * So before opening, the file is checked against the size the sending app reports and for the
+         * end-of-file marker every PDF ends with; while it is still growing, we wait for it.
+         *
+         * Android's PdfRenderer is also stricter than desktop readers: it refuses every encrypted PDF
+         * (even ones that only carry "no printing / no copying" restrictions) and many slightly
+         * malformed files. When it says no to a complete file, the file is passed through PDFBox,
+         * which decrypts or repairs it into a clean copy that PdfRenderer accepts.
          */
-        fun open(context: Context, uri: Uri, password: String? = null): PdfDoc {
+        fun open(context: Context, uri: Uri, password: String? = null, progress: (String) -> Unit = {}): PdfDoc {
             val name = displayName(context, uri)
+            val expected = reportedSize(context, uri)
             if (password == null) {
                 // Fast path: the provider gives a seekable file descriptor and PdfRenderer likes the file.
-                directFd(context, uri)?.let { fd -> tryOpen(fd, name, null).getOrNull()?.let { return it } }
+                directFd(context, uri)?.let { fd ->
+                    val size = waitUntilComplete(fd, expected, progress)
+                    tryOpen(fd, name, null).onSuccess { return it }
+                    if (expected != null && size < expected) throw IncompleteFileException(size, expected)
+                }
             }
-            val local = localCopy(context, uri)
+            progress(if ((expected ?: 0L) > BIG_FILE) "Reading the file…" else "Opening…")
+            val local = localCopy(context, uri, expected, progress)
             try {
                 if (password == null && local.temporary) {
                     // The provider only streams (cloud apps, mail, "Share"): try our own copy.
                     val fd = ParcelFileDescriptor.open(local.file, ParcelFileDescriptor.MODE_READ_ONLY)
-                    tryOpen(fd, name, local.file).getOrNull()?.let { return it }
+                    tryOpen(fd, name, local.file).onSuccess { return it }
                 }
                 // PdfRenderer refused the file itself: decrypt / repair it with PDFBox and try again.
+                progress(
+                    if (local.file.length() > BIG_FILE) "Android can't show this PDF as it is. Fixing a copy — big files take a while…"
+                    else "Fixing a copy of this PDF so Android can show it…",
+                )
                 val readable = PdfRepair.readableCopy(context, local.file, password)
                 if (local.temporary) local.file.delete()
+                progress("Opening…")
                 val fd = ParcelFileDescriptor.open(readable, ParcelFileDescriptor.MODE_READ_ONLY)
                 return tryOpen(fd, name, readable).getOrElse { e ->
                     readable.delete()
@@ -114,6 +143,66 @@ class PdfDoc private constructor(
                 throw e
             }
         }
+
+        /** The size the sending app says the file has, if it says (and it's believable). */
+        private fun reportedSize(context: Context, uri: Uri): Long? {
+            if (uri.scheme == "file") return null
+            return runCatching {
+                context.contentResolver.query(uri, arrayOf(OpenableColumns.SIZE), null, null, null)?.use { c ->
+                    if (c.moveToFirst() && !c.isNull(0)) c.getLong(0) else null
+                }
+            }.getOrNull()?.takeIf { it > 0 }
+        }
+
+        private fun currentSize(fd: ParcelFileDescriptor): Long =
+            runCatching { Os.fstat(fd.fileDescriptor).st_size }.getOrDefault(fd.statSize)
+
+        /** True if the last bytes of the file contain "%%EOF", the marker every complete PDF ends with. */
+        private fun endsLikePdf(fd: ParcelFileDescriptor, size: Long): Boolean {
+            if (size <= 0) return false
+            val n = minOf(size, 4096L).toInt()
+            val buf = ByteArray(n)
+            var read = 0
+            return runCatching {
+                while (read < n) {
+                    val r = Os.pread(fd.fileDescriptor, buf, read, n - read, size - n + read)
+                    if (r <= 0) break
+                    read += r
+                }
+                String(buf, 0, read, Charsets.ISO_8859_1).contains("%%EOF")
+            }.getOrDefault(true) // can't tell: don't hold the file up
+        }
+
+        /**
+         * Waits while the file behind [fd] is visibly still being written (smaller than reported,
+         * or no end-of-file marker yet and still growing). Returns the final size.
+         */
+        private fun waitUntilComplete(fd: ParcelFileDescriptor, expected: Long?, progress: (String) -> Unit): Long {
+            var size = currentSize(fd)
+            val start = SystemClock.elapsedRealtime()
+            var lastGrowth = start
+            while (true) {
+                val complete = if (expected != null) size >= expected else endsLikePdf(fd, size)
+                if (complete) return size
+                val now = SystemClock.elapsedRealtime()
+                // Give up waiting once it stops growing (longer when we know it's short) or after 3 minutes.
+                val stall = if (expected != null) 20_000L else 4_000L
+                if (now - lastGrowth > stall || now - start > 180_000L) return size
+                progress(waitingText(size, expected))
+                Thread.sleep(500)
+                val s = currentSize(fd)
+                if (s != size) {
+                    size = s
+                    lastGrowth = SystemClock.elapsedRealtime()
+                }
+            }
+        }
+
+        private fun waitingText(size: Long, expected: Long?): String =
+            if (expected != null) "Waiting for the file to finish arriving… ${mb(size)} of ${mb(expected)}"
+            else "Waiting for the file to finish arriving… ${mb(size)}"
+
+        private const val BIG_FILE = 20L * 1024 * 1024
 
         /** PdfRenderer on [fd]. On failure everything is closed (but [temp] is left for the caller). */
         private fun tryOpen(fd: ParcelFileDescriptor, name: String, temp: File?): Result<PdfDoc> {
@@ -141,11 +230,13 @@ class PdfDoc private constructor(
         private class Local(val file: File, val temporary: Boolean)
 
         /**
-         * A real file we can hand to PdfRenderer and PDFBox. Files of our own (pCloud downloads) are
-         * used as they are; everything else is copied into the cache, because many providers (cloud
-         * apps, mail, messengers, "Share") hand out pipes or refuse file descriptors altogether.
+         * A real file we can hand to PdfRenderer and PDFBox. Plain files are used as they are;
+         * everything else is copied into the cache, because many providers (cloud apps, mail,
+         * messengers, "Share") hand out pipes or refuse file descriptors altogether. If the copy
+         * comes out shorter than the size the sending app reported, it's still being written:
+         * wait and copy again a few times before giving up.
          */
-        private fun localCopy(context: Context, uri: Uri): Local {
+        private fun localCopy(context: Context, uri: Uri, expected: Long?, progress: (String) -> Unit): Local {
             if (uri.scheme == "file") {
                 val f = File(uri.path ?: "")
                 if (f.canRead()) return Local(f, temporary = false)
@@ -154,18 +245,48 @@ class PdfDoc private constructor(
             // Leftovers from a crash; never the files of documents still open (those are < 1 day old).
             dir.listFiles()?.filter { System.currentTimeMillis() - it.lastModified() > 86_400_000L }?.forEach { it.delete() }
             val copy = File(dir, "doc-${System.nanoTime()}.pdf")
-            try {
-                val input = context.contentResolver.openInputStream(uri) ?: throw FileNotFoundException(uri.toString())
-                input.use { FileOutputStream(copy).use { out -> it.copyTo(out, 256 * 1024) } }
-            } catch (e: Exception) {
-                copy.delete()
-                throw e
+            var attempt = 0
+            var previous = -1L
+            while (true) {
+                try {
+                    val input = context.contentResolver.openInputStream(uri) ?: throw FileNotFoundException(uri.toString())
+                    input.use { inp ->
+                        FileOutputStream(copy).use { out ->
+                            val buf = ByteArray(256 * 1024)
+                            var done = 0L
+                            var lastReport = 0L
+                            while (true) {
+                                val n = inp.read(buf)
+                                if (n < 0) break
+                                out.write(buf, 0, n)
+                                done += n
+                                if (done - lastReport > 4L * 1024 * 1024) {
+                                    lastReport = done
+                                    progress(if (expected != null) "Reading the file… ${mb(done)} of ${mb(expected)}" else "Reading the file… ${mb(done)}")
+                                }
+                            }
+                        }
+                    }
+                } catch (e: Exception) {
+                    copy.delete()
+                    throw e
+                }
+                val got = copy.length()
+                if (got == 0L && expected == null) {
+                    copy.delete()
+                    throw FileNotFoundException("Empty file")
+                }
+                if (expected == null || got >= expected) return Local(copy, temporary = true)
+                // Short copy. Try again while the source is still growing (up to ~2 minutes).
+                if (got <= previous || attempt >= 40) {
+                    copy.delete()
+                    throw IncompleteFileException(got, expected)
+                }
+                previous = got
+                attempt++
+                progress(waitingText(got, expected))
+                Thread.sleep(3_000)
             }
-            if (copy.length() == 0L) {
-                copy.delete()
-                throw FileNotFoundException("Empty file")
-            }
-            return Local(copy, temporary = true)
         }
 
         fun displayName(context: Context, uri: Uri): String {
@@ -185,14 +306,14 @@ enum class ReadingMode(val label: String, val shortLabel: String) {
 }
 
 /**
- * The document being shown. [remember] = reopen it on next launch (it came from our own picker or pCloud).
+ * The document being shown. [remember] = reopen it on next launch (it came from our own picker).
  * [password] = typed in this session for a password-protected PDF (never stored).
  */
 data class Source(val uri: Uri, val remember: Boolean, val password: String? = null)
 
 sealed interface DocState {
     data object Empty : DocState
-    data object Loading : DocState
+    data class Loading(val message: String? = null) : DocState
     data class Failed(val message: String) : DocState
     data class NeedsPassword(val wrong: Boolean) : DocState
     data class Ready(val doc: PdfDoc, val notes: AnnotationStore) : DocState

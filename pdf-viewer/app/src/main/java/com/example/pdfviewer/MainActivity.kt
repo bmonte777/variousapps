@@ -41,7 +41,7 @@ class MainActivity : ComponentActivity() {
         viewUri(intent)?.let { incomingUri = it }
     }
 
-    /** "Open with…" (VIEW) or "Share" (SEND) from another app: file managers, pCloud's Export, mail, chats. */
+    /** "Open with…" (VIEW) or "Share" (SEND) from another app: file managers, cloud apps' Export, mail, chats. */
     private fun viewUri(intent: Intent?): Uri? = when (intent?.action) {
         Intent.ACTION_VIEW -> intent.data
         Intent.ACTION_SEND -> {

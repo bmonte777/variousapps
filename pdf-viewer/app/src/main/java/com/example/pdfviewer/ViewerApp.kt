@@ -96,7 +96,6 @@ fun ViewerApp(incoming: Uri?, onIncomingHandled: () -> Unit) {
     val prefs = remember { Prefs(context) }
     val memory = remember { ReadingMemory(context) }
     val pen = remember { PenSettings(context) }
-    val cloud = remember { PCloud(context) }
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
 
@@ -111,7 +110,6 @@ fun ViewerApp(incoming: Uri?, onIncomingHandled: () -> Unit) {
     val keepPage = remember { mutableStateOf<Int?>(null) }
     var busy by remember { mutableStateOf<String?>(null) }
     var pendingCopy by remember { mutableStateOf<File?>(null) }
-    var showCloud by remember { mutableStateOf(false) }
 
     LaunchedEffect(incoming) {
         if (incoming != null) {
@@ -125,47 +123,18 @@ fun ViewerApp(incoming: Uri?, onIncomingHandled: () -> Unit) {
         if (uri != null) source = Source(uri, remember = takePermission(context, uri))
     }
     val openPicker = { openDocument.launch(arrayOf("application/pdf")) }
-    val openCloud = { showCloud = true }
-
-    fun openFromCloud(item: CloudItem, folderId: Long) {
-        showCloud = false // the progress shows over the reader
-        scope.launch {
-            busy = "Downloading from pCloud…"
-            var shown = -1
-            val result = withContext(Dispatchers.IO) {
-                runCatching {
-                    cloud.download(item, folderId) { p ->
-                        val pct = (p * 100).roundToInt()
-                        if (pct != shown) {
-                            shown = pct
-                            busy = "Downloading from pCloud… $pct%"
-                        }
-                    }
-                }
-            }
-            busy = null
-            result.onSuccess { uri ->
-                source = Source(uri, remember = true)
-            }.onFailure { e ->
-                val res = snackbar.showSnackbar(
-                    if (e is PCloudException && e.signedOut) "Your pCloud sign-in has expired. Sign in again."
-                    else "Couldn't download this file from pCloud.",
-                    actionLabel = "pCloud",
-                )
-                if (res == SnackbarResult.ActionPerformed) showCloud = true
-            }
-        }
-    }
-
     val docState by produceState<DocState>(DocState.Empty, source, reloadKey) {
         val src = source
         if (src == null) {
             value = DocState.Empty
             return@produceState
         }
-        value = DocState.Loading
+        value = DocState.Loading()
         val result = withContext(Dispatchers.IO) {
-            runCatching { PdfDoc.open(context, src.uri, src.password) to AnnotationStore.load(context, src.uri) }
+            runCatching {
+                val doc = PdfDoc.open(context, src.uri, src.password) { status -> value = DocState.Loading(status) }
+                doc to AnnotationStore.load(context, src.uri)
+            }
         }
         val (doc, notes) = result.getOrElse { e ->
             if (e is PasswordProtectedException) {
@@ -249,26 +218,6 @@ fun ViewerApp(incoming: Uri?, onIncomingHandled: () -> Unit) {
         }
     }
 
-    /** Sends a saved pCloud download back over the original in pCloud. */
-    suspend fun uploadToCloud(src: Source, ref: CloudRef) {
-        val file = File(src.uri.path ?: return)
-        busy = "Uploading to pCloud…"
-        val up = withContext(Dispatchers.IO) { runCatching { cloud.upload(file, ref) } }
-        busy = null
-        if (up.isSuccess) {
-            snackbar.showSnackbar("Saved — your marks are in the PDF on pCloud too.")
-        } else {
-            val e = up.exceptionOrNull()
-            val res = snackbar.showSnackbar(
-                if (e is PCloudException && e.signedOut) "Saved on this device. Sign in to pCloud again, then save to upload."
-                else "Saved on this device, but couldn't upload to pCloud.",
-                actionLabel = if (e is PCloudException && e.signedOut) null else "Retry",
-                duration = SnackbarDuration.Long,
-            )
-            if (res == SnackbarResult.ActionPerformed) uploadToCloud(src, cloud.refFor(src.uri) ?: ref)
-        }
-    }
-
     fun saveIntoFile() {
         val r = ready ?: return
         val src = source ?: return
@@ -293,16 +242,11 @@ fun ViewerApp(incoming: Uri?, onIncomingHandled: () -> Unit) {
                 r.notes.discard()
                 strokesAtStart = 0
             }
-            val ref = if (wrote.isSuccess) cloud.refFor(src.uri) else null
             busy = null
             reloadKey++
-            if (ref != null) {
-                uploadToCloud(src, ref)
-            } else {
-                snackbar.showSnackbar(
-                    if (wrote.isSuccess) "Saved — your marks are now part of the PDF." else "Couldn't save into this file.",
-                )
-            }
+            snackbar.showSnackbar(
+                if (wrote.isSuccess) "Saved — your marks are now part of the PDF." else "Couldn't save into this file.",
+            )
         }
     }
 
@@ -366,9 +310,18 @@ fun ViewerApp(incoming: Uri?, onIncomingHandled: () -> Unit) {
 
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceContainerHighest)) {
         when (val state = docState) {
-            DocState.Empty -> Message("Open a PDF to start reading.", openPicker, openCloud)
-            DocState.Loading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
-            is DocState.Failed -> Message(state.message, openPicker, openCloud)
+            DocState.Empty -> Message("Open a PDF to start reading.", openPicker)
+            is DocState.Loading -> Column(
+                Modifier.align(Alignment.Center).padding(32.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                CircularProgressIndicator()
+                state.message?.let {
+                    Text(it, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+            is DocState.Failed -> Message(state.message, openPicker)
             is DocState.NeedsPassword -> key(source) {
                 PasswordPrompt(
                     wrong = state.wrong,
@@ -410,7 +363,6 @@ fun ViewerApp(incoming: Uri?, onIncomingHandled: () -> Unit) {
                     prefs.mode = it
                 },
                 onOpen = openPicker,
-                onCloud = openCloud,
                 canAnnotate = ready != null,
                 annotating = annotating,
                 onPen = ::startAnnotating,
@@ -459,10 +411,6 @@ fun ViewerApp(incoming: Uri?, onIncomingHandled: () -> Unit) {
                 .padding(bottom = if (annotating) 136.dp else 64.dp),
         )
 
-        if (showCloud) {
-            PCloudBrowser(cloud, onDismiss = { showCloud = false }, onOpen = ::openFromCloud)
-        }
-
         busy?.let { label ->
             Box(
                 Modifier
@@ -493,7 +441,6 @@ private fun ViewerTopBar(
     mode: ReadingMode,
     onModeChange: (ReadingMode) -> Unit,
     onOpen: () -> Unit,
-    onCloud: () -> Unit,
     canAnnotate: Boolean,
     annotating: Boolean,
     onPen: () -> Unit,
@@ -532,7 +479,6 @@ private fun ViewerTopBar(
                 if (canAnnotate) {
                     IconButton(onClick = onPen) { Icon(InkIcons.Pen, contentDescription = "Write and draw") }
                 }
-                IconButton(onClick = onCloud) { Icon(InkIcons.Cloud, contentDescription = "Open from pCloud") }
                 TextButton(onClick = onOpen) { Text("Open") }
                 Box {
                     TextButton(onClick = { modeMenu = true }) { Text(mode.shortLabel) }
@@ -639,7 +585,7 @@ private fun PageBar(
 }
 
 @Composable
-private fun Message(text: String, onOpen: () -> Unit, onCloud: () -> Unit) {
+private fun Message(text: String, onOpen: () -> Unit) {
     Column(
         Modifier.fillMaxSize().padding(32.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
@@ -647,11 +593,6 @@ private fun Message(text: String, onOpen: () -> Unit, onCloud: () -> Unit) {
     ) {
         Text(text, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyLarge)
         Button(onClick = onOpen) { Text("Open PDF") }
-        FilledTonalButton(onClick = onCloud) {
-            Icon(InkIcons.Cloud, contentDescription = null, Modifier.size(18.dp))
-            Spacer(Modifier.size(8.dp))
-            Text("Open from pCloud")
-        }
     }
 }
 
@@ -717,7 +658,11 @@ private fun copyName(name: String): String {
 }
 
 private fun Throwable.toUserMessage(): String = when (this) {
+    is IncompleteFileException ->
+        "Only ${mb(got)} of this ${mb(expected)} file arrived — the app that sent it hadn't finished " +
+            "downloading it. Let it finish there (or make the file available offline), then open it again."
     is FileNotFoundException, is SecurityException -> "Couldn't access the file. It may have been moved or deleted."
     is OutOfMemoryError -> "This PDF is too large to open on this device."
-    else -> "Couldn't open this file. It may be damaged or not a PDF."
+    else -> "Couldn't open this file. It may be damaged or not a PDF.\n\nDetails: ${javaClass.simpleName}" +
+        (message?.takeIf { it.isNotBlank() }?.let { ": ${it.take(200)}" } ?: "")
 }
