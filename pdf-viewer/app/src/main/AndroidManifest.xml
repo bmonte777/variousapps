@@ -1,9 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- pCloud: browse, download and upload -->
-    <uses-permission android:name="android.permission.INTERNET" />
-
     <application
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher"
@@ -32,7 +29,7 @@
                 <data android:mimeType="application/acrobat" />
                 <data android:mimeType="application/octet-stream" />
             </intent-filter>
-            <!-- "Share" / "Export" from other apps (pCloud's Export, mail, chats). -->
+            <!-- "Share" / "Export" from other apps (cloud apps' Export, mail, chats). -->
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />
