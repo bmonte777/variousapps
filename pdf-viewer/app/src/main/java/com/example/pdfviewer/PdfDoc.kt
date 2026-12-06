@@ -24,24 +24,71 @@ class IncompleteFileException(val got: Long, val expected: Long) : Exception("Go
 
 internal fun mb(bytes: Long): String = String.format(java.util.Locale.US, "%.1f MB", bytes / 1_048_576.0)
 
+/** No engine could open the file; [reasons] says what each one reported. */
+class PdfOpenException(val reasons: List<String>) : Exception(reasons.joinToString(" · "))
+
 /** The PDF needs a password. [wrong] = one was given but didn't work. */
 class PasswordProtectedException(val wrong: Boolean = false) : Exception()
 
-/** An open PDF: renders pages to bitmaps (cached) with Android's built-in PdfRenderer. */
+/** One way of drawing PDF pages. */
+private interface Engine : Closeable {
+    val label: String
+    val pageCount: Int
+    /** width / height of a page, as displayed (rotation applied). */
+    fun aspect(index: Int): Float
+    /** Draws the page over the whole of [bitmap]. */
+    fun render(index: Int, bitmap: Bitmap)
+}
+
+/**
+ * PDFium bundled inside the app (the engine Chrome uses). Not affected by system updates, reads big
+ * files straight from disk, copes with damaged files and opens restricted / password PDFs itself.
+ */
+private class PdfiumEngine(private val doc: io.legere.pdfiumandroid.PdfDocument) : Engine {
+    override val label = "PDFium"
+    override val pageCount: Int = doc.getPageCount()
+    override fun aspect(index: Int): Float = doc.openPage(index).use { p ->
+        p.getPageWidthPoint().coerceAtLeast(1).toFloat() / p.getPageHeightPoint().coerceAtLeast(1).toFloat()
+    }
+    override fun render(index: Int, bitmap: Bitmap) {
+        doc.openPage(index).use {
+            it.renderPageBitmap(
+                bitmap, 0, 0, bitmap.width, bitmap.height,
+                renderAnnot = true,
+                canvasColor = Color.WHITE,
+                pageBackgroundColor = Color.WHITE,
+            )
+        }
+    }
+    override fun close() = doc.close() // also closes the file descriptor
+}
+
+/** Android's own PdfRenderer (updated by the system, not by this app). Used only if PDFium can't open a file. */
+private class SystemEngine(private val fd: ParcelFileDescriptor, private val renderer: PdfRenderer) : Engine {
+    override val label = "Android"
+    override val pageCount: Int = renderer.pageCount
+    override fun aspect(index: Int): Float = renderer.openPage(index).use { it.width.toFloat() / it.height.toFloat() }
+    override fun render(index: Int, bitmap: Bitmap) {
+        renderer.openPage(index).use { it.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY) }
+    }
+    override fun close() {
+        runCatching { renderer.close() }
+        runCatching { fd.close() }
+    }
+}
+
+/** An open PDF: renders pages to bitmaps (cached). */
 class PdfDoc private constructor(
-    private val fd: ParcelFileDescriptor,
-    private val renderer: PdfRenderer,
+    private val engine: Engine,
     val name: String,
     /** A readable copy we made (decrypted or repaired); deleted when the document closes. */
     private val tempFile: File?,
 ) : Closeable {
 
-    val pageCount: Int = renderer.pageCount
+    val pageCount: Int = engine.pageCount
 
     /** width / height of every page, as displayed (rotation applied). */
-    val aspectRatios: FloatArray = FloatArray(pageCount) { i ->
-        renderer.openPage(i).use { it.width.toFloat() / it.height.toFloat() }
-    }
+    val aspectRatios: FloatArray = FloatArray(pageCount) { i -> engine.aspect(i) }
 
     private val cache = object : LruCache<String, Bitmap>((Runtime.getRuntime().maxMemory() / 4).toInt()) {
         override fun sizeOf(key: String, value: Bitmap) = value.byteCount
@@ -63,9 +110,7 @@ class PdfDoc private constructor(
                 val h = (w / aspectRatios[index]).roundToInt().coerceIn(1, 4096)
                 val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
                 bitmap.eraseColor(Color.WHITE)
-                renderer.openPage(index).use {
-                    it.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
-                }
+                engine.render(index, bitmap)
                 cache.put(k, bitmap)
                 bitmap
             } catch (e: OutOfMemoryError) {
@@ -82,8 +127,7 @@ class PdfDoc private constructor(
         synchronized(this) {
             if (closed) return
             closed = true
-            runCatching { renderer.close() }
-            runCatching { fd.close() }
+            runCatching { engine.close() }
             cache.evictAll()
             tempFile?.delete()
         }
@@ -101,46 +145,116 @@ class PdfDoc private constructor(
          * So before opening, the file is checked against the size the sending app reports and for the
          * end-of-file marker every PDF ends with; while it is still growing, we wait for it.
          *
-         * Android's PdfRenderer is also stricter than desktop readers: it refuses every encrypted PDF
-         * (even ones that only carry "no printing / no copying" restrictions) and many slightly
-         * malformed files. When it says no to a complete file, the file is passed through PDFBox,
-         * which decrypts or repairs it into a clean copy that PdfRenderer accepts.
+         * Pages are drawn by PDFium bundled inside the app. Android's own PdfRenderer is no longer
+         * relied on: since Android 15 it is a system module that Google updates in the background, so it
+         * can change (and break files) without this app changing. It is kept only as a second try.
+         * If neither engine can read a file, PDFBox rebuilds a clean copy as a last resort.
          */
         fun open(context: Context, uri: Uri, password: String? = null, progress: (String) -> Unit = {}): PdfDoc {
             val name = displayName(context, uri)
             val expected = reportedSize(context, uri)
-            if (password == null) {
-                // Fast path: the provider gives a seekable file descriptor and PdfRenderer likes the file.
-                directFd(context, uri)?.let { fd ->
-                    val size = waitUntilComplete(fd, expected, progress)
-                    tryOpen(fd, name, null).onSuccess { return it }
-                    if (expected != null && size < expected) throw IncompleteFileException(size, expected)
-                }
+            val errors = mutableListOf<String>()
+            // Straight from the provider when it gives a seekable file descriptor.
+            directFd(context, uri)?.let { fd ->
+                val size = waitUntilComplete(fd, expected, progress)
+                progress("Opening…")
+                tryOpen(context, fd, name, null, password, errors)?.let { return it }
+                if (expected != null && size < expected) throw IncompleteFileException(size, expected)
             }
             progress(if ((expected ?: 0L) > BIG_FILE) "Reading the file…" else "Opening…")
             val local = localCopy(context, uri, expected, progress)
             try {
-                if (password == null && local.temporary) {
+                if (local.temporary) {
                     // The provider only streams (cloud apps, mail, "Share"): try our own copy.
                     val fd = ParcelFileDescriptor.open(local.file, ParcelFileDescriptor.MODE_READ_ONLY)
-                    tryOpen(fd, name, local.file).onSuccess { return it }
+                    tryOpen(context, fd, name, local.file, password, errors)?.let { return it }
                 }
-                // PdfRenderer refused the file itself: decrypt / repair it with PDFBox and try again.
+                // Neither engine could read it: let PDFBox rebuild a clean copy and try once more.
                 progress(
-                    if (local.file.length() > BIG_FILE) "Android can't show this PDF as it is. Fixing a copy — big files take a while…"
-                    else "Fixing a copy of this PDF so Android can show it…",
+                    if (local.file.length() > BIG_FILE) "Repairing a copy of this PDF — big files take a while…"
+                    else "Repairing a copy of this PDF…",
                 )
-                val readable = PdfRepair.readableCopy(context, local.file, password)
+                val readable = try {
+                    PdfRepair.readableCopy(context, local.file, password)
+                } catch (e: PasswordProtectedException) {
+                    throw e
+                } catch (e: Throwable) {
+                    errors += "PDFBox: ${e.javaClass.simpleName} ${e.message.orEmpty()}".trim()
+                    throw PdfOpenException(errors)
+                }
                 if (local.temporary) local.file.delete()
                 progress("Opening…")
                 val fd = ParcelFileDescriptor.open(readable, ParcelFileDescriptor.MODE_READ_ONLY)
-                return tryOpen(fd, name, readable).getOrElse { e ->
+                return tryOpen(context, fd, name, readable, null, errors) ?: run {
                     readable.delete()
-                    throw e
+                    throw PdfOpenException(errors)
                 }
             } catch (e: Exception) {
                 if (local.temporary) local.file.delete()
                 throw e
+            }
+        }
+
+        private var pdfiumCore: io.legere.pdfiumandroid.PdfiumCore? = null
+
+        @Synchronized
+        private fun pdfium(context: Context): io.legere.pdfiumandroid.PdfiumCore? {
+            pdfiumCore?.let { return it }
+            return runCatching { io.legere.pdfiumandroid.PdfiumCore(context.applicationContext) }
+                .getOrNull()?.also { pdfiumCore = it }
+        }
+
+        /**
+         * Opens [fd] with the bundled PDFium first, then with Android's PdfRenderer. Returns null (and
+         * notes why in [errors]) if neither can; throws [PasswordProtectedException] if a password is needed.
+         * On failure the descriptor is closed, but [temp] is left for the caller.
+         */
+        private fun tryOpen(
+            context: Context,
+            fd: ParcelFileDescriptor,
+            name: String,
+            temp: File?,
+            password: String?,
+            errors: MutableList<String>,
+        ): PdfDoc? {
+            val core = pdfium(context)
+            if (core == null) errors += "PDFium: couldn't load"
+            if (core != null) {
+                var engine: Engine? = null
+                try {
+                    engine = PdfiumEngine(core.newDocument(fd, password))
+                    val doc = PdfDoc(engine, name, temp)
+                    if (doc.pageCount > 0) return doc
+                    errors += "PDFium: no pages"
+                    runCatching { engine.close() }
+                    return null // an empty document won't do better elsewhere; fd is closed with it
+                } catch (e: io.legere.pdfiumandroid.PdfPasswordException) {
+                    runCatching { fd.close() }
+                    throw PasswordProtectedException(wrong = !password.isNullOrEmpty())
+                } catch (e: Throwable) {
+                    if (engine != null) {
+                        runCatching { engine.close() }
+                        errors += "PDFium: ${e.javaClass.simpleName} ${e.message.orEmpty()}".trim()
+                        return null
+                    }
+                    errors += "PDFium: ${e.javaClass.simpleName} ${e.message.orEmpty()}".trim()
+                }
+            }
+            if (password != null) {
+                runCatching { fd.close() }
+                return null
+            }
+            var renderer: PdfRenderer? = null
+            return try {
+                renderer = PdfRenderer(fd)
+                val doc = PdfDoc(SystemEngine(fd, renderer), name, temp)
+                if (doc.pageCount <= 0) error("no pages")
+                doc
+            } catch (e: Throwable) {
+                errors += "Android: ${e.javaClass.simpleName} ${e.message.orEmpty()}".trim()
+                runCatching { renderer?.close() }
+                runCatching { fd.close() }
+                null
             }
         }
 
@@ -203,20 +317,6 @@ class PdfDoc private constructor(
             else "Waiting for the file to finish arriving… ${mb(size)}"
 
         private const val BIG_FILE = 20L * 1024 * 1024
-
-        /** PdfRenderer on [fd]. On failure everything is closed (but [temp] is left for the caller). */
-        private fun tryOpen(fd: ParcelFileDescriptor, name: String, temp: File?): Result<PdfDoc> {
-            var renderer: PdfRenderer? = null
-            return runCatching {
-                renderer = PdfRenderer(fd)
-                val doc = PdfDoc(fd, renderer!!, name, temp)
-                if (doc.pageCount <= 0) error("PDF has no pages")
-                doc
-            }.onFailure {
-                runCatching { renderer?.close() }
-                runCatching { fd.close() }
-            }
-        }
 
         /** A seekable descriptor straight from the provider, or null if it can't give one. */
         private fun directFd(context: Context, uri: Uri): ParcelFileDescriptor? {

@@ -21,6 +21,8 @@ android {
         val run = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
         versionCode = 100 + run
         versionName = "1.1.$run"
+        // Phones and tablets only (keeps the bundled PDFium small).
+        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
 
     signingConfigs {
@@ -71,4 +73,6 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
     // Writes the pen marks into the PDF pages themselves (vector, sharp at any zoom)
     implementation("com.tom-roush:pdfbox-android:2.0.27.0")
+    // PDFium bundled in the app, so rendering doesn't depend on the system PDF module.
+    implementation("io.legere:pdfiumandroid:1.0.35")
 }
