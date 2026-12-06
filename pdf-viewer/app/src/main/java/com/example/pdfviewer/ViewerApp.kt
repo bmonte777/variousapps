@@ -241,6 +241,7 @@ fun ViewerApp(incoming: Uri?, onIncomingHandled: () -> Unit) {
             if (wrote.isSuccess) {
                 r.notes.discard()
                 strokesAtStart = 0
+                PdfDoc.forgetCopy(context, src.uri) // the file changed: read it afresh
             }
             busy = null
             reloadKey++
@@ -662,6 +663,13 @@ private fun Throwable.toUserMessage(): String = when (this) {
         "Only ${mb(got)} of this ${mb(expected)} file arrived — the app that sent it hadn't finished " +
             "downloading it. Let it finish there (or make the file available offline), then open it again."
     is FileNotFoundException, is SecurityException -> "Couldn't access the file. It may have been moved or deleted."
+    is java.io.IOException -> if (message.orEmpty().contains("ECANCELED") || message.orEmpty().contains("Remote", ignoreCase = true)) {
+        "The app that holds this file (a cloud app such as pCloud) stopped sending it before it was complete, " +
+            "even after retrying. Try again, or open the copy stored on the device itself (for example from " +
+            "Downloads or Internal storage in the Open screen).\n\nDetails: ${javaClass.simpleName}: ${message.orEmpty().take(200)}"
+    } else {
+        "Couldn't open this file. It may be damaged or not a PDF.\n\nDetails: ${javaClass.simpleName}: ${message.orEmpty().take(200)}"
+    }
     is OutOfMemoryError -> "This PDF is too large to open on this device."
     else -> "Couldn't open this file. It may be damaged or not a PDF.\n\nDetails: ${javaClass.simpleName}" +
         (message?.takeIf { it.isNotBlank() }?.let { ": ${it.take(200)}" } ?: "")

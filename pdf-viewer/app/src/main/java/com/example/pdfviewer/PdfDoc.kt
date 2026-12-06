@@ -7,6 +7,7 @@ import android.graphics.pdf.PdfRenderer
 import android.net.Uri
 import android.os.ParcelFileDescriptor
 import android.os.SystemClock
+import android.provider.DocumentsContract
 import android.provider.OpenableColumns
 import android.system.Os
 import android.system.OsConstants
@@ -153,21 +154,32 @@ class PdfDoc private constructor(
         fun open(context: Context, uri: Uri, password: String? = null, progress: (String) -> Unit = {}): PdfDoc {
             val name = displayName(context, uri)
             val expected = reportedSize(context, uri)
+            val modified = reportedModified(context, uri)
             val errors = mutableListOf<String>()
-            // Straight from the provider when it gives a seekable file descriptor.
+            var triedPath: String? = null
             directFd(context, uri)?.let { fd ->
-                val size = waitUntilComplete(fd, expected, progress)
-                progress("Opening…")
-                tryOpen(context, fd, name, null, password, errors)?.let { return it }
-                if (expected != null && size < expected) throw IncompleteFileException(size, expected)
+                val path = fdPath(fd)
+                if (isOnDevice(path)) {
+                    // A real file on this device: open it in place, nothing to copy.
+                    val size = waitUntilComplete(fd, expected, progress)
+                    progress("Opening…")
+                    tryOpen(context, fd, name, null, password, errors)?.let { return it }
+                    if (expected != null && size < expected) throw IncompleteFileException(size, expected)
+                    triedPath = path
+                } else {
+                    // Served live by another app (cloud apps like pCloud do this, fetching the bytes as they
+                    // are asked for). Jumping around in such a file makes the app fetch over and over and
+                    // can make it give up, so read it once, start to end, into a copy we keep.
+                    runCatching { fd.close() }
+                }
             }
-            progress(if ((expected ?: 0L) > BIG_FILE) "Reading the file…" else "Opening…")
-            val local = localCopy(context, uri, expected, progress)
+            val local = keptCopy(context, uri, expected, modified, progress)
+            val owned = local.file.path.startsWith(context.filesDir.path)
             try {
-                if (local.temporary) {
-                    // The provider only streams (cloud apps, mail, "Share"): try our own copy.
+                if (local.file.canonicalPath != triedPath) {
+                    progress("Opening…")
                     val fd = ParcelFileDescriptor.open(local.file, ParcelFileDescriptor.MODE_READ_ONLY)
-                    tryOpen(context, fd, name, local.file, password, errors)?.let { return it }
+                    tryOpen(context, fd, name, local.file.takeIf { local.temporary }, password, errors)?.let { return it }
                 }
                 // Neither engine could read it: let PDFBox rebuild a clean copy and try once more.
                 progress(
@@ -180,6 +192,7 @@ class PdfDoc private constructor(
                     throw e
                 } catch (e: Throwable) {
                     errors += "PDFBox: ${e.javaClass.simpleName} ${e.message.orEmpty()}".trim()
+                    if (owned) forgetCopy(context, uri) // don't keep a copy nothing can read
                     throw PdfOpenException(errors)
                 }
                 if (local.temporary) local.file.delete()
@@ -193,6 +206,24 @@ class PdfDoc private constructor(
                 if (local.temporary) local.file.delete()
                 throw e
             }
+        }
+
+        /** Where an open descriptor points ("/storage/...", "/mnt/appfuse/...", "pipe:[..]"), if we can tell. */
+        private fun fdPath(fd: ParcelFileDescriptor): String? =
+            runCatching { Os.readlink("/proc/self/fd/${fd.fd}") }.getOrNull()
+
+        /** A file that really lives on this device (not a pipe, and not a file another app serves live). */
+        private fun isOnDevice(path: String?): Boolean =
+            path != null && path.startsWith("/") && !path.startsWith("/mnt/appfuse") && !path.startsWith("/proc/")
+
+        /** When the sending app says the file was last changed (ms), if it says. */
+        private fun reportedModified(context: Context, uri: Uri): Long? {
+            if (uri.scheme == "file") return null
+            return runCatching {
+                context.contentResolver.query(uri, arrayOf(DocumentsContract.Document.COLUMN_LAST_MODIFIED), null, null, null)?.use { c ->
+                    if (c.moveToFirst() && !c.isNull(0)) c.getLong(0) else null
+                }
+            }.getOrNull()?.takeIf { it > 0 }
         }
 
         private var pdfiumCore: io.legere.pdfiumandroid.PdfiumCore? = null
@@ -329,63 +360,117 @@ class PdfDoc private constructor(
 
         private class Local(val file: File, val temporary: Boolean)
 
+        private fun copiesDir(context: Context) = File(context.filesDir, "copies")
+
+        private fun copyDirFor(context: Context, uri: Uri): File {
+            val hash = java.security.MessageDigest.getInstance("SHA-1").digest(uri.toString().toByteArray())
+                .joinToString("") { "%02x".format(it) }.take(24)
+            return File(copiesDir(context), hash)
+        }
+
+        /** Drops the kept copy of [uri] (after the file itself was changed, e.g. marks saved into it). */
+        fun forgetCopy(context: Context, uri: Uri) {
+            runCatching { copyDirFor(context, uri).deleteRecursively() }
+        }
+
         /**
-         * A real file we can hand to PdfRenderer and PDFBox. Plain files are used as they are;
-         * everything else is copied into the cache, because many providers (cloud apps, mail,
-         * messengers, "Share") hand out pipes or refuse file descriptors altogether. If the copy
-         * comes out shorter than the size the sending app reported, it's still being written:
-         * wait and copy again a few times before giving up.
+         * A real file we can hand to the engines. Plain files are used as they are. Anything else is read
+         * once, start to end, into a copy that is KEPT (like other PDF apps do), so opening the same file
+         * again is instant and doesn't make a cloud app send it again. The copy is reused while the
+         * sending app reports the same size and date for the file.
+         *
+         * If the sending app stops part-way (an error such as ECANCELED, or the data just ends short of
+         * the reported size), the read is retried a few times before giving up.
          */
-        private fun localCopy(context: Context, uri: Uri, expected: Long?, progress: (String) -> Unit): Local {
+        private fun keptCopy(context: Context, uri: Uri, expected: Long?, modified: Long?, progress: (String) -> Unit): Local {
             if (uri.scheme == "file") {
                 val f = File(uri.path ?: "")
                 if (f.canRead()) return Local(f, temporary = false)
             }
-            val dir = File(context.cacheDir, "open").apply { mkdirs() }
-            // Leftovers from a crash; never the files of documents still open (those are < 1 day old).
-            dir.listFiles()?.filter { System.currentTimeMillis() - it.lastModified() > 86_400_000L }?.forEach { it.delete() }
-            val copy = File(dir, "doc-${System.nanoTime()}.pdf")
-            var attempt = 0
+            File(context.cacheDir, "open").deleteRecursively() // copies from older versions of the app
+            val dir = copyDirFor(context, uri).apply { mkdirs() }
+            val tag = "${expected ?: "x"}-${modified ?: "x"}"
+            val copy = File(dir, "$tag.pdf")
+            val canReuse = expected != null || modified != null
+            if (canReuse && copy.length() > 0 && (expected == null || copy.length() == expected)) {
+                copy.setLastModified(System.currentTimeMillis())
+                return Local(copy, temporary = false)
+            }
+            // Anything else in this file's folder is an older version of it.
+            dir.listFiles()?.forEach { it.delete() }
+            val part = File(dir, "$tag.part")
+            var failures = 0
+            var growthWaits = 0
             var previous = -1L
             while (true) {
                 try {
-                    val input = context.contentResolver.openInputStream(uri) ?: throw FileNotFoundException(uri.toString())
-                    input.use { inp ->
-                        FileOutputStream(copy).use { out ->
-                            val buf = ByteArray(256 * 1024)
-                            var done = 0L
-                            var lastReport = 0L
-                            while (true) {
-                                val n = inp.read(buf)
-                                if (n < 0) break
-                                out.write(buf, 0, n)
-                                done += n
-                                if (done - lastReport > 4L * 1024 * 1024) {
-                                    lastReport = done
-                                    progress(if (expected != null) "Reading the file… ${mb(done)} of ${mb(expected)}" else "Reading the file… ${mb(done)}")
-                                }
-                            }
-                        }
-                    }
+                    readAll(context, uri, part, expected, progress)
                 } catch (e: Exception) {
-                    copy.delete()
-                    throw e
+                    part.delete()
+                    if (e is FileNotFoundException || e is SecurityException || ++failures >= 4) throw e
+                    progress("The app sending this file stopped part-way. Trying again ($failures of 3)…")
+                    Thread.sleep(2_000L * failures)
+                    continue
                 }
-                val got = copy.length()
+                val got = part.length()
                 if (got == 0L && expected == null) {
-                    copy.delete()
+                    part.delete()
                     throw FileNotFoundException("Empty file")
                 }
-                if (expected == null || got >= expected) return Local(copy, temporary = true)
-                // Short copy. Try again while the source is still growing (up to ~2 minutes).
-                if (got <= previous || attempt >= 40) {
-                    copy.delete()
-                    throw IncompleteFileException(got, expected)
+                if (expected == null || got >= expected) {
+                    if (!part.renameTo(copy)) {
+                        part.copyTo(copy, overwrite = true)
+                        part.delete()
+                    }
+                    pruneCopies(context, keep = dir)
+                    return Local(copy, temporary = !canReuse)
                 }
+                // Short read: the sender may still be fetching or writing it. Retry while it keeps growing.
+                part.delete()
+                if (got <= previous || ++growthWaits > 40) throw IncompleteFileException(got, expected)
                 previous = got
-                attempt++
                 progress(waitingText(got, expected))
                 Thread.sleep(3_000)
+            }
+        }
+
+        private fun readAll(context: Context, uri: Uri, dest: File, expected: Long?, progress: (String) -> Unit) {
+            val input = context.contentResolver.openInputStream(uri) ?: throw FileNotFoundException(uri.toString())
+            input.use { inp ->
+                FileOutputStream(dest).use { out ->
+                    val buf = ByteArray(256 * 1024)
+                    var done = 0L
+                    var lastReport = -1L
+                    while (true) {
+                        val n = inp.read(buf)
+                        if (n < 0) break
+                        out.write(buf, 0, n)
+                        done += n
+                        if (lastReport < 0 || done - lastReport > 2L * 1024 * 1024) {
+                            lastReport = done
+                            progress(
+                                if (expected != null) "Getting the file from the app that has it… ${mb(done)} of ${mb(expected)}"
+                                else "Getting the file from the app that has it… ${mb(done)}",
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        /** Keeps the kept copies under ~2 GB and 60 files, dropping the ones opened longest ago. */
+        private fun pruneCopies(context: Context, keep: File) {
+            val dirs = copiesDir(context).listFiles()?.filter { it.isDirectory && it != keep } ?: return
+            var total = keep.walk().filter { it.isFile }.sumOf { it.length() }
+            var count = 1
+            dirs.sortedByDescending { d -> d.listFiles()?.maxOfOrNull { it.lastModified() } ?: 0L }.forEach { d ->
+                val size = d.walk().filter { it.isFile }.sumOf { it.length() }
+                if (total + size > 2L * 1024 * 1024 * 1024 || count >= 60) {
+                    d.deleteRecursively()
+                } else {
+                    total += size
+                    count++
+                }
             }
         }
 
