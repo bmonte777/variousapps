@@ -9,6 +9,13 @@
    "beam_m": 16.0
   },
   {
+   "id": "queen_mary_2",
+   "name": "Queen Mary 2 \u2014 345 \u00d7 45 m",
+   "type": "cruise",
+   "length_m": 345.0,
+   "beam_m": 45.0
+  },
+  {
    "id": "cruise_180",
    "name": "Small cruise ship \u2014 180 \u00d7 25 m",
    "type": "cruise",
