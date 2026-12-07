@@ -46,6 +46,6 @@ async function exportItem(label, timeout, during) {
 }
 if (only.includes('kml')) await exportItem('Google Earth', 60000);
 if (only.includes('pdf')) await exportItem('Printable storyboard', 3600000);
-if (only.includes('video')) await exportItem('This shot', 600000, async () => { await page.waitForSelector('.recbar'); await page.waitForTimeout(6000); await page.click('button:has-text("Stop and save")'); });
+if (only.includes('video')) await exportItem('This shot', 600000, async () => { await page.waitForSelector('.bar-status'); await page.waitForTimeout(6000); await page.click('button:has-text("Stop and save")'); });
 await browser.close(); server.close();
 process.exit(failed ? 1 : 0);

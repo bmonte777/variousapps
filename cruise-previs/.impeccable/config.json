@@ -2,16 +2,6 @@
   "detector": {
     "ignoreRules": [],
     "ignoreFiles": [],
-    "ignoreValues": [
-      {
-        "rule": "side-tab",
-        "value": "*",
-        "files": [
-          "src/ui/Timeline.svelte"
-        ],
-        "createdAt": "2026-12-07T20:03:38.990Z",
-        "reason": "Claude triage: .seg inset -1px shadow is a hairline divider between adjacent timeline phase segments, not a side-tab accent; file predates this session"
-      }
-    ]
+    "ignoreValues": []
   }
 }

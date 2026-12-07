@@ -247,18 +247,18 @@ export class World {
     this.drone = buildDrone(d); s.add(this.drone.root);
     // constant-size locator ring so the 33 cm aircraft can be found from far away
     const rc = document.createElement('canvas'); rc.width = rc.height = 64; const rx = rc.getContext('2d')!;
-    rx.strokeStyle = '#ff3b30'; rx.lineWidth = 4; rx.beginPath(); rx.arc(32, 32, 26, 0, 7); rx.stroke();
+    rx.strokeStyle = '#ffffff'; rx.lineWidth = 4; rx.beginPath(); rx.arc(32, 32, 26, 0, 7); rx.stroke();
     this.locator = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(rc), sizeAttenuation: false, depthTest: false, transparent: true }));
     this.locator.scale.setScalar(0.035); this.locator.layers.set(LOCATOR_LAYER); this.locator.renderOrder = 20; s.add(this.locator);
 
     // ---- map markers that do not depend on the ship
     const arrow = new THREE.Shape(); arrow.moveTo(0, 1.4); arrow.lineTo(0.9, -1); arrow.lineTo(0, -0.45); arrow.lineTo(-0.9, -1); arrow.closePath();
     const ag = new THREE.ShapeGeometry(arrow); ag.rotateX(-Math.PI / 2);
-    this.mapDrone = new THREE.Mesh(ag, new THREE.MeshBasicMaterial({ color: '#ff3b30', depthTest: false })); this.mapDrone.layers.set(MAP_LAYER); this.mapDrone.renderOrder = 14; this.mapDrone.userData.mapScale = 9;
+    this.mapDrone = new THREE.Mesh(ag, new THREE.MeshBasicMaterial({ color: '#ffffff', depthTest: false })); this.mapDrone.layers.set(MAP_LAYER); this.mapDrone.renderOrder = 14; this.mapDrone.userData.mapScale = 9;
     const wg = new THREE.BufferGeometry(); wg.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(9), 3));
-    this.mapWedge = new THREE.Mesh(wg, new THREE.MeshBasicMaterial({ color: '#ffd166', transparent: true, opacity: 0.22, depthTest: false, side: THREE.DoubleSide })); this.mapWedge.layers.set(MAP_LAYER); this.mapWedge.renderOrder = 9; this.mapWedge.frustumCulled = false;
+    this.mapWedge = new THREE.Mesh(wg, new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.16, depthTest: false, side: THREE.DoubleSide })); this.mapWedge.layers.set(MAP_LAYER); this.mapWedge.renderOrder = 9; this.mapWedge.frustumCulled = false;
     const hg = new THREE.RingGeometry(0.7, 1, 24); hg.rotateX(-Math.PI / 2);
-    this.mapHome = new THREE.Mesh(hg, new THREE.MeshBasicMaterial({ color: '#f2c230', depthTest: false })); this.mapHome.position.copy(enu(0, 0, 310)); this.mapHome.layers.set(MAP_LAYER); this.mapHome.renderOrder = 13; this.mapHome.userData.mapScale = 8;
+    this.mapHome = new THREE.Mesh(hg, new THREE.MeshBasicMaterial({ color: '#ffffff', depthTest: false })); this.mapHome.position.copy(enu(0, 0, 310)); this.mapHome.layers.set(MAP_LAYER); this.mapHome.renderOrder = 13; this.mapHome.userData.mapScale = 8;
     this.mapGroup.add(this.mapDrone, this.mapWedge, this.mapHome, this.planGroup);
     s.add(this.mapGroup);
   }
@@ -284,7 +284,9 @@ export class World {
     // plan overlays
     for (const c of [...this.planGroup.children]) { this.planGroup.remove(c); (c as THREE.Mesh).geometry?.dispose(); }
     this.lineMats = []; this.currentPhaseLine = null; this.lastPhase = '';
-    const flightCols = ['#ff9f1c', '#2ec4b6'];
+    // the interface draws in white and greys only (yellow and red are kept for clearance warnings):
+    // flight A light grey, flight B darker grey, the current phase in full white on top
+    const flightCols = ['#b4b4b4', '#767676'];
     model.flights.forEach((_, i) => {
       const pts = model.pathSamples(i, 2).filter((p) => p.z > 2.05).map((p) => enu(p.x, p.y, 300));
       const l = fatLine(pts, flightCols[i], 2.2); this.planGroup.add(l); this.lineMats.push(l.material);
@@ -308,7 +310,7 @@ export class World {
       cpts.push(new THREE.Vector3(cx + Math.cos(a) * c, 0, cz + Math.sin(a) * c));
     }
     const cg = new THREE.BufferGeometry().setFromPoints(cpts);
-    this.mapClear = new THREE.LineLoop(cg, new THREE.LineDashedMaterial({ color: '#ff6b6b', dashSize: 8, gapSize: 6, depthTest: false })); this.mapClear.computeLineDistances(); this.mapClear.layers.set(MAP_LAYER); this.mapClear.renderOrder = 12;
+    this.mapClear = new THREE.LineLoop(cg, new THREE.LineDashedMaterial({ color: '#d8d8d8', dashSize: 8, gapSize: 6, depthTest: false })); this.mapClear.computeLineDistances(); this.mapClear.layers.set(MAP_LAYER); this.mapClear.renderOrder = 12;
     this.planGroup.add(this.mapShip, this.mapClear);
   }
 
@@ -389,6 +391,8 @@ export class World {
     this.mapDrone.position.copy(enu(st.x, st.y, 330)); this.mapDrone.rotation.y = -st.heading * DEG;
     this.mapShip.position.copy(enu(ss.x, ss.y, 295)); this.mapShip.rotation.y = -ss.heading * DEG;
     this.mapClear.position.copy(enu(ss.x, ss.y, 296)); this.mapClear.rotation.y = -ss.heading * DEG;
+    // the clearance ring takes the same colours as the hull-clearance readout: yellow under 60 m, red under the 40 m abort limit
+    (this.mapClear.material as THREE.LineDashedMaterial).color.set(st.hullClearance < 40 ? '#ff453a' : st.hullClearance < 60 ? '#ffd60a' : '#d8d8d8');
     return { st, ss };
   }
 
