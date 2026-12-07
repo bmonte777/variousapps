@@ -74,6 +74,11 @@ SHIPS = {
                                  31.3, -41.0, -19.0, 12.0, 22.0, 12.5, "stepped forward decks",
                                  "Emerald Azzurra (2022), modelled in Blender from the operator's own drone photos; "
                                  "dimensions measured on that model, not taken from the builder's plans (unverified)."),
+    "queen_mary_2": _modelled("Queen Mary 2 — 345 × 45 m", "queen_mary_2", 345, 45, 10.0, 25.0, 44.6, 62.6,
+                              127.5, -155.5, -34.5, 112.5, 117.5, 41.0, "stepped bow front and bridge",
+                              "Queen Mary 2 (2003), modelled in Blender from the operator's own drone photos of her "
+                              "starboard side and bow (port side mirrored, stern partly assumed); dimensions measured on "
+                              "that model. 45 m is over the bridge wings, the hull is 41 m (unverified)."),
     "cruise_180": _cruise("Small cruise ship — 180 × 25 m", 180, 25, 6.2, 12, 33, 40),
     "cruise_250": _cruise("Mid-size cruise ship — 250 × 32 m", 250, 32, 7.6, 16, 46, 55),
     "cruise_300": _cruise("Large cruise ship — 300 × 38 m", 300, 38, 8.5, 18, 55, 65),
