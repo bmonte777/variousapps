@@ -11,7 +11,7 @@ import { LineGeometry } from 'three/examples/jsm/lines/LineGeometry.js';
 import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js';
 import { DEG, type Model, type ShotsData } from './flight';
 import { Geography } from './geo';
-import { buildShip, buildTug, disposeGroup, planShape } from './ships';
+import { buildShip, buildTug, disposeGroup, hasShipModel, loadShipModel, planShape } from './ships';
 import { Water } from './water';
 
 export const MAP_LAYER = 1; // objects only the top-down map camera sees
@@ -204,6 +204,8 @@ export class World {
   model!: Model; data: ShotsData; geo: Geography;
   sky: Sky; sun = new THREE.DirectionalLight('#ffd2a0', 2); hemi = new THREE.HemisphereLight('#9fbad0', '#4a4035', 0.35);
   ship = new THREE.Group(); drone: DroneRig; tugs: THREE.Group[] = [];
+  /** Resolves once the current ship's model is in the scene (modelled ships load asynchronously). */
+  shipReady: Promise<void> = Promise.resolve(); private shipToken = 0;
   water: Water;
   pmrem: THREE.PMREMGenerator; skyScene = new THREE.Scene(); skyForEnv: Sky; envRT: THREE.WebGLRenderTarget | null = null; envSunEl = -99;
   mapGroup = new THREE.Group(); planGroup = new THREE.Group(); lineMats: LineMaterial[] = []; currentPhaseLine: Line2 | null = null;
@@ -267,7 +269,17 @@ export class World {
     const d = model.data;
     // ship
     for (const c of [...this.ship.children]) { this.ship.remove(c); disposeGroup(c); }
-    const built = buildShip(d); this.ship.add(...built.children);
+    const token = ++this.shipToken;
+    const procedural = () => { this.ship.add(...buildShip(d).children); };
+    if (hasShipModel(d.ship.model)) {
+      // modelled ship: the hull stays empty for the moment the .glb takes to load; if it cannot be
+      // read, the procedural stand-in built from the same dimensions takes its place
+      this.shipReady = loadShipModel(d.ship.model).then(
+        (g) => { if (token === this.shipToken) this.ship.add(...g.children); else disposeGroup(g); },
+        (e) => { console.warn('Ship model failed to load; using the generic model', e); if (token === this.shipToken) procedural(); });
+    } else {
+      procedural(); this.shipReady = Promise.resolve();
+    }
     this.water.setShip(d.ship.length_m, d.ship.beam_m);
     // plan overlays
     for (const c of [...this.planGroup.children]) { this.planGroup.remove(c); (c as THREE.Mesh).geometry?.dispose(); }

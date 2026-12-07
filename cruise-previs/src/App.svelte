@@ -107,6 +107,7 @@
     try {
       const d = await loadShip(id);
       sim.setShip(d); data = d; shipId = id; save('ship', id);
+      await sim.world.shipReady;   // keep exports and further switches blocked until a modelled ship has loaded
     } catch (e) { say((e as Error).message); }
     shipBusy = false;
   }
