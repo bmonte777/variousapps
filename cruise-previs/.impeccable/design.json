@@ -1,0 +1,173 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-07T00:00:00Z",
+  "title": "Design System: Cruise Pre-Vis",
+  "extensions": {
+    "colorMeta": {
+      "ink": { "role": "neutral", "displayName": "Black Ink", "canonical": "#000000", "tonalRamp": ["#000000", "#0d0d0d", "#1a1a1a", "#262626", "#333333", "#404040", "#4d4d4d", "#595959"] },
+      "fg": { "role": "primary", "displayName": "Signal White", "canonical": "#ffffff", "tonalRamp": ["#262626", "#404040", "#5c5c5c", "#7a7a7a", "#a3a3a3", "#cccccc", "#e6e6e6", "#ffffff"] },
+      "fg-2": { "role": "neutral", "displayName": "Secondary White (Night)", "canonical": "rgba(255, 255, 255, 0.8)" },
+      "fg-3": { "role": "neutral", "displayName": "Tertiary White (Night)", "canonical": "rgba(255, 255, 255, 0.7)" },
+      "line": { "role": "neutral", "displayName": "Hairline (Night)", "canonical": "rgba(255, 255, 255, 0.2)" },
+      "fill": { "role": "neutral", "displayName": "Wash (Night)", "canonical": "rgba(255, 255, 255, 0.1)" },
+      "fill-hover": { "role": "neutral", "displayName": "Wash Hover (Night)", "canonical": "rgba(255, 255, 255, 0.2)" },
+      "sheet": { "role": "neutral", "displayName": "Sheet Black (Night)", "canonical": "rgba(8, 8, 8, 0.94)" },
+      "fg-2-day": { "role": "neutral", "displayName": "Secondary White (Day)", "canonical": "rgba(255, 255, 255, 0.92)" },
+      "fg-3-day": { "role": "neutral", "displayName": "Tertiary White (Day)", "canonical": "rgba(255, 255, 255, 0.8)" },
+      "line-day": { "role": "neutral", "displayName": "Hairline (Day)", "canonical": "rgba(255, 255, 255, 0.34)" },
+      "fill-day": { "role": "neutral", "displayName": "Wash (Day, black)", "canonical": "rgba(0, 0, 0, 0.5)" },
+      "fill-hover-day": { "role": "neutral", "displayName": "Wash Hover (Day, black)", "canonical": "rgba(0, 0, 0, 0.7)" },
+      "sheet-day": { "role": "neutral", "displayName": "Sheet Black (Day)", "canonical": "rgba(0, 0, 0, 0.97)" },
+      "rec": { "role": "secondary", "displayName": "Record Red", "canonical": "#ff453a", "tonalRamp": ["#3d0f0c", "#6b1a15", "#9a251e", "#c93128", "#ff453a", "#ff7a71", "#ffaaa4", "#ffd9d6"] },
+      "warn": { "role": "tertiary", "displayName": "Caution Yellow", "canonical": "#ffd60a", "tonalRamp": ["#3d3302", "#6b5a04", "#9a8106", "#c9a908", "#ffd60a", "#ffe24f", "#ffec8a", "#fff6c7"] },
+      "map-flight-a": { "role": "neutral", "displayName": "Map Flight A Grey", "canonical": "#b4b4b4" },
+      "map-flight-b": { "role": "neutral", "displayName": "Map Flight B Grey", "canonical": "#767676" },
+      "map-ship-track": { "role": "neutral", "displayName": "Map Ship Track (dashed)", "canonical": "#e5e5e5" },
+      "map-clearance": { "role": "neutral", "displayName": "Map Clearance Ring at Rest", "canonical": "#d8d8d8" }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Phase Number", "purpose": "The phase id in the caption only. 108px; 72px at window height <= 820px; 40px compact." },
+      "headline": { "displayName": "Phase Name", "purpose": "The phase name under the id. 23px short desktop, 16px single line compact." },
+      "readout": { "displayName": "Telemetry Value", "purpose": "Live telemetry numbers; units 12px 500 in fg-2." },
+      "clock": { "displayName": "Plan Clock", "purpose": "The clock in the top-left status row; 16px compact." },
+      "title": { "displayName": "Section Head", "purpose": "Shot card and Info sheet section heads; popover group heads at 700." },
+      "body": { "displayName": "Purpose", "purpose": "Phase purpose, two-line clamp until the card opens, max 62ch." },
+      "body-sm": { "displayName": "Card Body", "purpose": "Card paragraphs and lists, sheet lists, toast." },
+      "control": { "displayName": "Control", "purpose": "Button and select text." },
+      "label": { "displayName": "Label", "purpose": "Telemetry labels, stick captions, popover descriptions." }
+    },
+    "shadows": [
+      { "name": "shade-night", "value": "0 1px 2px rgba(0, 0, 0, 0.55), 0 0 12px rgba(0, 0, 0, 0.35)", "purpose": "text-shadow on every HUD text block over the picture (Night)." },
+      { "name": "shade-day", "value": "0 1px 2px rgba(0, 0, 0, 0.9), 0 0 10px rgba(0, 0, 0, 0.7)", "purpose": "text-shadow on every HUD text block over the picture (Day)." },
+      { "name": "popover-lift", "value": "0 18px 48px rgba(0, 0, 0, 0.55)", "purpose": "Look and Export popovers." },
+      { "name": "bar-lift", "value": "0 10px 30px rgba(0, 0, 0, 0.5)", "purpose": "Toast and export status bars." },
+      { "name": "tip-lift", "value": "0 6px 18px rgba(0, 0, 0, 0.5)", "purpose": "Timeline hover tooltip." },
+      { "name": "focus-halo", "value": "outline: 2px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 5px rgba(0, 0, 0, 0.6)", "purpose": "Every :focus-visible element; the black halo keeps the ring visible on bright sky." }
+    ],
+    "motion": [
+      { "name": "ease-out", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "--ease-out: switch thumb, card scrim fade." },
+      { "name": "phase-snap", "value": "200ms expoOut, translateY 40px -> 0, from below when stepping forward and from above when stepping back; 0ms under prefers-reduced-motion", "purpose": "The signature phase-to-phase snap of the caption body." },
+      { "name": "card-scrim-fade", "value": "opacity 300ms var(--ease-out)", "purpose": "Left scrim when the shot card opens." },
+      { "name": "disc-state", "value": "background-color 150ms, color 150ms", "purpose": "Rail disc rest/hover/engaged." },
+      { "name": "switch", "value": "track background-color 180ms; thumb transform 220ms var(--ease-out)", "purpose": "Switch on/off." }
+    ],
+    "breakpoints": [
+      { "name": "short", "value": "(max-height: 820px)" },
+      { "name": "compact", "value": "(max-width: 900px), (max-height: 520px)" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Rail Button",
+      "kind": "nav",
+      "refersTo": "rail-disc",
+      "description": "View and tool buttons on the right-edge rail; the engaged one is a filled white disc.",
+      "html": "<div class=\"ds-rail\"><button class=\"ds-rb ds-on\" aria-pressed=\"true\"><span class=\"ds-disc\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"7\" width=\"13\" height=\"10\" rx=\"2\"/><path d=\"M16 10.5l5-2.5v8l-5-2.5\"/><circle cx=\"9.5\" cy=\"12\" r=\"2.4\"/></svg></span><span class=\"ds-lbl\">Cam</span></button><button class=\"ds-rb\" aria-pressed=\"false\"><span class=\"ds-disc\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z\"/><path d=\"M9 4v13.5M15 6.5V20\"/></svg></span><span class=\"ds-lbl\">Map</span></button></div>",
+      "css": ".ds-rail { display: flex; flex-direction: column; gap: 10px; padding: 16px; background: #333; } .ds-rb { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 56px; background: none; border: 0; padding: 0; color: var(--fg, #fff); cursor: pointer; } .ds-disc { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: rgba(0, 0, 0, 0.5); border: 1px solid var(--line, rgba(255,255,255,0.2)); transition: background-color 0.15s, color 0.15s; } .ds-disc svg { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; } .ds-rb:not(.ds-on):hover .ds-disc { background: rgba(0, 0, 0, 0.6); border-color: rgba(255, 255, 255, 0.5); } .ds-rb.ds-on .ds-disc { background: #fff; color: #000; border-color: #fff; } .ds-rb:focus-visible { outline: 2px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 5px rgba(0, 0, 0, 0.6); } .ds-lbl { font: 600 11px/1 Archivo, 'Segoe UI', system-ui, sans-serif; text-shadow: 0 1px 2px rgba(0,0,0,0.55), 0 0 12px rgba(0,0,0,0.35); }"
+    },
+    {
+      "name": "Play Button",
+      "kind": "button",
+      "refersTo": "button-play",
+      "description": "The always-filled white transport button.",
+      "html": "<button class=\"ds-pp\" aria-label=\"Play\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M8 5.5v13l10.5-6.5z\"/></svg></button>",
+      "css": ".ds-pp { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; border: 0; background: #fff; color: #000; cursor: pointer; } .ds-pp svg { fill: currentColor; stroke: currentColor; stroke-width: 1.75; stroke-linejoin: round; } .ds-pp:hover { background: rgba(255, 255, 255, 0.86); } .ds-pp:focus-visible { outline: 2px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 5px rgba(0, 0, 0, 0.6); }"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Secondary actions over the picture: Shot card, Stop and save, Cancel.",
+      "html": "<button class=\"ds-ghost\" aria-expanded=\"false\">Shot card<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 14.5l6-6 6 6\"/></svg></button>",
+      "css": ".ds-ghost { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 8px; background: var(--fill, rgba(255,255,255,0.1)); border: 1px solid var(--line, rgba(255,255,255,0.2)); color: #fff; font: 600 13px/1 Archivo, 'Segoe UI', system-ui, sans-serif; cursor: pointer; } .ds-ghost svg { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; } .ds-ghost:hover { background: var(--fill-hover, rgba(255,255,255,0.2)); } .ds-ghost:focus-visible { outline: 2px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 5px rgba(0, 0, 0, 0.6); }"
+    },
+    {
+      "name": "Segmented Toggle",
+      "kind": "chip",
+      "refersTo": "segment",
+      "description": "Playback speed and Look options; the selected option is a white pill with black text.",
+      "html": "<div class=\"ds-segd\" role=\"group\" aria-label=\"Contrast\"><button aria-pressed=\"true\" class=\"ds-on\">Night</button><button aria-pressed=\"false\">Day</button></div>",
+      "css": ".ds-segd { display: inline-flex; padding: 2px; border-radius: 9px; background: rgba(255, 255, 255, 0.12); } .ds-segd button { padding: 7px 10px; border-radius: 7px; border: 0; background: none; font: 600 12.5px/1 Archivo, 'Segoe UI', system-ui, sans-serif; color: rgba(255, 255, 255, 0.8); cursor: pointer; } .ds-segd button:hover:not(.ds-on) { color: #fff; } .ds-segd button.ds-on { background: #fff; color: #000; } .ds-segd button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 5px rgba(0, 0, 0, 0.6); }"
+    },
+    {
+      "name": "Switch",
+      "kind": "input",
+      "refersTo": "switch",
+      "description": "role=switch toggle for Look options; on is a white track with a black thumb.",
+      "html": "<button class=\"ds-switch\" role=\"switch\" aria-checked=\"true\" aria-label=\"Motion blur\"><i></i></button> <button class=\"ds-switch\" role=\"switch\" aria-checked=\"false\" aria-label=\"Polariser\"><i></i></button>",
+      "css": ".ds-switch { position: relative; width: 42px; height: 26px; border-radius: 13px; border: 0; padding: 0; background: rgba(255, 255, 255, 0.2); cursor: pointer; transition: background-color 0.18s; } .ds-switch i { position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4); transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1); } .ds-switch[aria-checked='true'] { background: #fff; } .ds-switch[aria-checked='true'] i { transform: translateX(16px); background: #000; } .ds-switch:focus-visible { outline: 2px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 5px rgba(0, 0, 0, 0.6); }"
+    },
+    {
+      "name": "Telemetry Grid",
+      "kind": "custom",
+      "description": "Right-aligned readouts; a cell with a level takes the signal colour in label, value and unit.",
+      "html": "<dl class=\"ds-tele\"><div><dt>H (DJI)</dt><dd>8.0<small>m</small></dd></div><div class=\"ds-warn\"><dt>Hull clearance · under 60 m</dt><dd>56<small>m</small></dd></div><div class=\"ds-crit\"><dt>Hull clearance · under 40 m</dt><dd>38<small>m</small></dd></div><div><dt>Heading</dt><dd>268°<small>W</small></dd></div></dl>",
+      "css": ".ds-tele { display: grid; grid-template-columns: repeat(4, minmax(88px, auto)); gap: 10px 22px; margin: 0; padding: 16px; background: #2a2f33; text-align: right; font-variant-numeric: tabular-nums; text-shadow: 0 1px 2px rgba(0,0,0,0.55), 0 0 12px rgba(0,0,0,0.35); color: #fff; } .ds-tele dt { font: 500 12px/1.25 Archivo, 'Segoe UI', system-ui, sans-serif; color: rgba(255,255,255,0.7); white-space: nowrap; } .ds-tele dd { margin: 2px 0 0; font: 600 18px/1.1 Archivo, 'Segoe UI', system-ui, sans-serif; letter-spacing: -0.01em; } .ds-tele small { font-size: 12px; font-weight: 500; color: rgba(255,255,255,0.8); margin-left: 0.2em; } .ds-tele .ds-warn dt, .ds-tele .ds-warn dd, .ds-tele .ds-warn small { color: #ffd60a; } .ds-tele .ds-crit dt, .ds-tele .ds-crit dd, .ds-tele .ds-crit small { color: #ff453a; }"
+    },
+    {
+      "name": "Phase Caption",
+      "kind": "custom",
+      "description": "The feed item low-left: Antonio phase id, type and time, name, camera line, two-line purpose. Re-enters with the 200 ms snap on each step.",
+      "html": "<article class=\"ds-cap\"><div class=\"ds-idrow\"><span class=\"ds-pid\">A5</span><span class=\"ds-kind\">Video<br><span class=\"ds-time\">0:00 / 0:50</span></span></div><h1 class=\"ds-pname\">Head-on pull-back</h1><p class=\"ds-camline\">Wide 28 mm · 4K UHD · 60 fps · 1/120 s · ISO 200 · f/2.8</p><p class=\"ds-purpose\">Bow-on power shot: the ship bears down on camera while the drone flies backwards at ship speed, 55 m ahead of the bow.</p></article>",
+      "css": ".ds-cap { width: min(600px, 100%); padding: 24px; color: #fff; background: linear-gradient(transparent, rgba(0,0,0,0.84)); text-shadow: 0 1px 2px rgba(0,0,0,0.55), 0 0 12px rgba(0,0,0,0.35); font-variant-numeric: tabular-nums; animation: ds-snap 200ms cubic-bezier(0.16, 1, 0.3, 1); } @media (prefers-reduced-motion: reduce) { .ds-cap { animation: none; } } @keyframes ds-snap { from { transform: translateY(40px); } to { transform: none; } } .ds-idrow { display: flex; align-items: flex-end; gap: 14px; } .ds-pid { font: 600 108px/0.86 Antonio, Archivo, sans-serif; letter-spacing: -0.01em; } .ds-kind { font: 600 13px/1.35 Archivo, 'Segoe UI', system-ui, sans-serif; padding-bottom: 2px; } .ds-time { font-weight: 500; color: rgba(255,255,255,0.8); } .ds-pname { margin: 10px 0 0; font: 650 26px/1.15 Archivo, 'Segoe UI', system-ui, sans-serif; letter-spacing: -0.015em; } .ds-camline { margin: 8px 0 0; font: 500 14px/1.35 Archivo, 'Segoe UI', system-ui, sans-serif; color: rgba(255,255,255,0.8); } .ds-purpose { margin: 10px 0 0; font: 400 16px/1.5 Archivo, 'Segoe UI', system-ui, sans-serif; max-width: 62ch; }"
+    },
+    {
+      "name": "Timeline",
+      "kind": "custom",
+      "description": "Slider whose segments show phase type by how much white they hold; labels only where a segment is at least 30 px wide.",
+      "html": "<div class=\"ds-bar\" role=\"slider\" tabindex=\"0\" aria-label=\"Timeline\" aria-valuemin=\"0\" aria-valuemax=\"100\" aria-valuenow=\"38\"><div class=\"ds-seg ds-ground\" style=\"left:0;width:14%\"><span>A0</span></div><div class=\"ds-seg ds-move\" style=\"left:14%;width:12%\"><span>A2</span></div><div class=\"ds-seg ds-shot ds-cur\" style=\"left:26%;width:16%\"><span>A5</span></div><div class=\"ds-seg ds-stills\" style=\"left:42%;width:10%\"><span>A6</span></div><div class=\"ds-seg ds-move\" style=\"left:52%;width:20%\"><span>A9</span></div><div class=\"ds-seg ds-shot\" style=\"left:72%;width:12%\"><span>B5</span></div><div class=\"ds-seg ds-ground\" style=\"left:84%;width:16%\"><span>B11</span></div><div class=\"ds-head\" style=\"left:38%\"></div></div>",
+      "css": ".ds-bar { position: relative; height: 24px; margin: 16px; cursor: pointer; background: #222; } .ds-seg { position: absolute; top: 2px; bottom: 2px; overflow: hidden; display: flex; align-items: center; justify-content: center; font: 600 10px Archivo, 'Segoe UI', system-ui, sans-serif; color: #fff; border-right: 2px solid transparent; background-clip: padding-box; } .ds-shot { background-color: rgba(255, 255, 255, 0.9); color: #000; } .ds-stills { background: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.72) 0 3px, rgba(255, 255, 255, 0.28) 3px 6px) padding-box; color: #000; } .ds-move { background-color: rgba(255, 255, 255, 0.3); } .ds-ground { background-color: rgba(255, 255, 255, 0.14); } .ds-cur { top: -2px; bottom: -2px; box-shadow: inset 0 0 0 2px #fff, inset 0 0 0 3px #000; } .ds-head { position: absolute; top: -7px; bottom: -7px; width: 3px; background: #fff; transform: translateX(-1.5px); box-shadow: 0 0 0 1px #000; border-radius: 2px; } .ds-bar:focus-visible { outline: 2px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 5px rgba(0, 0, 0, 0.6); }"
+    },
+    {
+      "name": "Popover",
+      "kind": "card",
+      "refersTo": "popover",
+      "description": "Transient Look and Export surfaces opened from the rail; the only opaque, shadowed containers besides the Info sheet, toasts and status bars.",
+      "html": "<div class=\"ds-pop\" role=\"dialog\" aria-label=\"Look\"><h2>Display</h2><div class=\"ds-opt\"><div class=\"ds-ol\"><span>Contrast <kbd>N</kbd></span><small>Day is brighter for the phone outdoors</small></div><div class=\"ds-segd\"><button class=\"ds-on\">Night</button><button>Day</button></div></div></div>",
+      "css": ".ds-pop { width: 340px; background: var(--sheet, rgba(8, 8, 8, 0.94)); border: 1px solid var(--line, rgba(255,255,255,0.2)); border-radius: 12px; padding: 6px 16px 14px; box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55); color: #fff; font-family: Archivo, 'Segoe UI', system-ui, sans-serif; } .ds-pop h2 { margin: 14px 0 6px; font: 700 15px/1.2 Archivo, 'Segoe UI', system-ui, sans-serif; } .ds-opt { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 8px 0; } .ds-ol { display: flex; flex-direction: column; gap: 3px; } .ds-ol span { display: flex; align-items: center; gap: 8px; font: 500 14px/1.2 Archivo, 'Segoe UI', system-ui, sans-serif; } .ds-ol small { font: 400 12px/1.3 Archivo, 'Segoe UI', system-ui, sans-serif; color: rgba(255,255,255,0.7); } .ds-ol kbd { font: 600 10px/1 Archivo, 'Segoe UI', system-ui, sans-serif; padding: 2px 4px; border: 1px solid rgba(255,255,255,0.2); border-radius: 4px; color: rgba(255,255,255,0.7); } .ds-segd { display: inline-flex; padding: 2px; border-radius: 9px; background: rgba(255, 255, 255, 0.12); } .ds-segd button { padding: 7px 10px; border-radius: 7px; border: 0; background: none; font: 600 12.5px/1 Archivo, 'Segoe UI', system-ui, sans-serif; color: rgba(255,255,255,0.8); cursor: pointer; } .ds-segd button.ds-on { background: #fff; color: #000; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "One Shot at a Time",
+    "overview": "The rendered camera picture fills the screen edge to edge and is the product; the interface is a thin layer of white type and white drawn glyphs that sits on soft black scrims at the top, right and bottom edges. Nothing persistent is boxed in an opaque panel. Each flight phase is one complete state of the screen, and stepping to the next is a single hard snap of the caption, like the next item in a vertical video feed.\n\nThe screen is dense where the pilot reads numbers (a right-aligned telemetry grid, stick read-outs, a typed timeline) and quiet everywhere else. Colour belongs to the picture. The interface owns black, white and two signals: red for recording and for hull clearance at the abort limit, yellow for warnings. Day and Night are the same design at two contrast levels, never two palettes.\n\nThe same world runs on a 1920-wide desktop and on an 844×390 phone in landscape; the phone gets the same regions at a smaller scale, not a different layout.",
+    "keyCharacteristics": [
+      "Full-bleed live 3D picture; no shipping rasters, nothing painted over it but scrims, type and line glyphs.",
+      "White is the only interface colour; red and yellow are signals, not accents.",
+      "Antonio for the phase number alone; Archivo with tabular numerals for everything else.",
+      "Engaged state is a filled white shape with black content (rail disc, segment, switch, play button).",
+      "One signature move: the 200 ms phase-to-phase snap."
+    ],
+    "rules": [
+      { "name": "The Two Signals Rule", "body": "Red means recording or clearance under 40 m; yellow means clearance under 60 m or the abort criteria. If neither is true, the interface is black and white. No third hue, no tinted panels, no coloured hover states.", "section": "colors" },
+      { "name": "The Contrast-Not-Colour Rule", "body": "Day differs from Night only in scrim density, secondary text strength, hairline strength and fill polarity (`*-day` tokens, set by `data-theme=\"day\"`). Never introduce a Day-only colour.", "section": "colors" },
+      { "name": "The Picture Owns Colour Rule", "body": "Anything coloured on screen is either the rendered world or one of the two signals. Map overlays are drawn in greys and white for this reason.", "section": "colors" },
+      { "name": "The One Display Rule", "body": "Antonio sets the phase id and only the phase id. Headings, readouts and the clock stay in Archivo.", "section": "typography" },
+      { "name": "The Tabular Rule", "body": "`font-variant-numeric: tabular-nums` is set on the root; never switch a live number to proportional figures.", "section": "typography" },
+      { "name": "The Edge-to-Edge Rule", "body": "The picture is never inset, letterboxed by chrome or framed by a panel. Text sits on scrims, not boxes.", "section": "layout" },
+      { "name": "The Measured Scrim Rule", "body": "The bottom scrim is sized from the measured caption and dock, so expanding the card darkens exactly as much picture as it needs.", "section": "layout" },
+      { "name": "The Transient-Only Lift Rule", "body": "Only things that appear and go away (popovers, sheet, toast, status bars, tooltip) are opaque and shadowed. The persistent HUD never is.", "section": "elevation" }
+    ],
+    "dos": [
+      "**Do** keep the picture full-bleed and put every persistent piece of interface on a scrim with the text shade.",
+      "**Do** use white for type, glyph strokes and the engaged state (white fill, black content) of every control.",
+      "**Do** reserve `rec` for REC/recording and hull clearance under 40 m, and `warn` for clearance under 60 m and the \"Abort if\" heading.",
+      "**Do** change only contrast between Night and Day, through the `*-day` tokens and scrim variables.",
+      "**Do** set the phase id in Antonio and everything else in Archivo with tabular numerals.",
+      "**Do** draw new icons in the Icon.svelte family (24 grid, 1.75 stroke, round joins) and pair each with a text label or accessible name.",
+      "**Do** show a phase's type in the timeline by white density (solid, hatched, faint, fainter), never by hue.",
+      "**Do** step phases with the 200ms snap and keep it off under reduced motion.",
+      "**Do** use standard controls (button, select, segmented toggle, `role=\"switch\"`, slider) with visible focus: white ring plus black halo.",
+      "**Do** shrink the same regions on compact rather than inventing a phone layout."
+    ],
+    "donts": [
+      "**Don't** add a third interface hue, tinted panels, coloured hovers or coloured map overlays; the map plan is greys and white.",
+      "**Don't** box the persistent HUD in opaque panels; opaque `sheet` surfaces are for popovers, the Info sheet, toasts, status bars and the tooltip only.",
+      "**Don't** use Unicode characters or emoji as icons. Arrows in key caps and the × in speed labels are text, not icons.",
+      "**Don't** put small uppercase kickers or eyebrows above headings; the type label beside the phase id is its only companion.",
+      "**Don't** use side-stripe accent borders, thick rules or bevels; borders are 1px hairlines.",
+      "**Don't** use Antonio for headings, readouts or the clock.",
+      "**Don't** add drop shadows to persistent HUD elements, or animation beyond the snap, the card scrim fade and control state transitions.",
+      "**Don't** add shipping raster images; the picture is rendered live."
+    ]
+  }
+}

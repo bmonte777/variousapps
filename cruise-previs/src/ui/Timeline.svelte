@@ -7,6 +7,7 @@
   } = $props();
 
   let bar: HTMLDivElement;
+  let barW = $state(0);
   let hoverT: number | null = $state(null);
   let hoverX = $state(0);
   const pos = (v: number) => ((v - t0) / (t1 - t0)) * 100;
@@ -22,19 +23,21 @@
   }
   function up() { dragging = false; }
   let hoverPhase = $derived(hoverT === null ? null : phases.find((p) => hoverT! >= p.t_start && hoverT! <= p.t_end) ?? null);
+  // the kind of phase is carried by how much white it holds: video full, stills hatched, moves faint, ground fainter
+  const kind = (type: string) => (type === 'shot' ? 'shot' : type === 'stills' ? 'stills' : ['reposition', 'transit', 'return'].includes(type) ? 'move' : 'ground');
 </script>
 
 <div class="tl">
   <div
-    class="bar" bind:this={bar} role="slider" tabindex="0" aria-label="Timeline" aria-valuemin={t0} aria-valuemax={t1} aria-valuenow={t}
+    class="bar" bind:this={bar} bind:clientWidth={barW} role="slider" tabindex="0" aria-label="Timeline" aria-valuemin={t0} aria-valuemax={t1} aria-valuenow={t}
     aria-valuetext={clock(t)}
     onpointerdown={down} onpointermove={move} onpointerup={up} onpointerleave={() => (hoverT = null)}
   >
     {#each phases as p (p.id)}
       <div
-        class="seg {p.type}" class:cur={p.id === current} class:b={p.flightId === 'B'}
+        class="seg {kind(p.type)}" class:cur={p.id === current}
         style="left:{pos(p.t_start)}%;width:{pos(p.t_end) - pos(p.t_start)}%"
-      >{#if pos(p.t_end) - pos(p.t_start) > 2.6}<span>{p.id}</span>{/if}</div>
+      >{#if ((pos(p.t_end) - pos(p.t_start)) / 100) * barW >= 30}<span>{p.id}</span>{/if}</div>
     {/each}
     {#each events as ev}
       <div class="ev" style="left:{pos(ev.t)}%" title={ev.label}></div>
@@ -53,18 +56,19 @@
 
 <style>
   .tl { width: 100%; user-select: none; }
-  .bar { position: relative; height: 26px; border-radius: 6px; background: var(--well); border: 1px solid var(--line); cursor: pointer; touch-action: none; }
-  .seg { position: absolute; top: 3px; bottom: 3px; border-radius: 3px; overflow: hidden; display: flex; align-items: center; justify-content: center; opacity: 0.8;
-    font: 600 9px var(--mono); color: #0b1013; box-shadow: inset -1px 0 0 rgba(0,0,0,0.35); }
+  .bar { position: relative; height: 24px; cursor: pointer; touch-action: none; }
+  .seg { position: absolute; top: 2px; bottom: 2px; overflow: hidden; display: flex; align-items: center; justify-content: center;
+    font: 600 10px var(--ui); color: var(--fg); border-right: 2px solid transparent; background-clip: padding-box; }
   .seg span { pointer-events: none; }
-  .seg.shot { background: var(--shot); }
-  .seg.stills { background: var(--stills); }
-  .seg.reposition, .seg.transit, .seg.return { background: var(--move); }
-  .seg.preflight, .seg.takeoff, .seg.landing, .seg.battery { background: var(--ground); }
-  .seg.cur { opacity: 1; outline: 2px solid var(--fg); outline-offset: 0; z-index: 1; }
-  .ev { position: absolute; top: -4px; width: 2px; height: 6px; background: var(--fg); transform: translateX(-1px); opacity: 0.7; }
-  .head { position: absolute; top: -5px; bottom: -5px; width: 2px; background: var(--rec); transform: translateX(-1px); z-index: 2; box-shadow: 0 0 0 1px rgba(0,0,0,0.4); }
-  .tip { position: absolute; bottom: 32px; transform: translateX(-50%); white-space: nowrap; background: var(--panel-solid); color: var(--fg); border: 1px solid var(--line);
-    border-radius: 5px; padding: 3px 7px; font: 500 11px var(--ui); pointer-events: none; z-index: 5; }
-  .ticks { display: flex; justify-content: space-between; font: 500 10px var(--mono); color: var(--muted); margin-top: 3px; }
+  .seg.shot { background-color: rgba(255, 255, 255, 0.9); color: var(--ink); }
+  .seg.stills { background: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.72) 0 3px, rgba(255, 255, 255, 0.28) 3px 6px) padding-box; color: var(--ink); }
+  .seg.move { background-color: rgba(255, 255, 255, 0.3); }
+  .seg.ground { background-color: rgba(255, 255, 255, 0.14); }
+  .seg.cur { top: -2px; bottom: -2px; box-shadow: inset 0 0 0 2px var(--fg); }
+  .seg.cur.shot, .seg.cur.stills { box-shadow: inset 0 0 0 2px var(--fg), inset 0 0 0 3px var(--ink); }
+  .ev { position: absolute; top: -6px; width: 2px; height: 5px; background: var(--fg); transform: translateX(-1px); }
+  .head { position: absolute; top: -7px; bottom: -7px; width: 3px; background: var(--fg); transform: translateX(-1.5px); z-index: 2; box-shadow: 0 0 0 1px var(--ink); border-radius: 2px; }
+  .tip { position: absolute; bottom: 34px; transform: translateX(-50%); white-space: nowrap; background: var(--sheet); color: var(--fg); border: 1px solid var(--line);
+    border-radius: 6px; padding: 4px 8px; font: 500 12px var(--ui); pointer-events: none; z-index: 5; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5); }
+  .ticks { display: flex; justify-content: space-between; font: 500 11px var(--ui); color: var(--fg-3); margin-top: 5px; text-shadow: var(--shade); }
 </style>
