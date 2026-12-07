@@ -58,6 +58,8 @@ export interface ShotsData {
     name: string; length_m: number; beam_m: number; draft_m: number; hull_deck_m: number;
     superstructure_top_m: number; funnel_top_m: number; superstructure_fwd_m: number; superstructure_aft_m: number;
     funnel_x_m: number; bridge_x_m: number; note: string; keyframes: ShipKey[];
+    /** File name (without .glb) of a modelled ship in src/assets/ships; absent = procedural stand-in. */
+    model?: string;
     t_bridge: number; t_stopped: number; t_berthed: number;
   };
   flights: Flight[];

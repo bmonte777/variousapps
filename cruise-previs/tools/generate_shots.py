@@ -57,8 +57,23 @@ def _lng(name, kind, L, B, draft, deck, tank_top, top, funnel, tanks):
                 hero_x_m=round(0.04 * L, 1), hero_z_m=float(tank_top), hero_name="cargo tanks",
                 note="Generic LNG carrier proportions for this size, laden draft; a stand-in, not a specific vessel (unverified).")
 
+def _modelled(name, model, L, B, draft, deck, top, air_draft, sup_fwd, sup_aft, mast_x, bridge_x, hero_x, hero_z, hero_name, note):
+    """A real ship modelled in Blender (tools/ships/<model>.blend, exported to src/assets/ships/<model>.glb).
+    Every number is measured on the model (tools/ships/export_glb.py prints the overall size), so the
+    plan, the 40 m clearance box and the picture agree. funnel_* is the highest point (mast) when the
+    ship has no separate funnel."""
+    return dict(name=name, type="cruise", model=model, length_m=float(L), beam_m=float(B), draft_m=draft,
+                hull_deck_m=float(deck), superstructure_top_m=float(top), funnel_top_m=float(air_draft),
+                superstructure_fwd_m=float(sup_fwd), superstructure_aft_m=float(sup_aft),
+                funnel_x_m=float(mast_x), bridge_x_m=float(bridge_x),
+                hero_x_m=float(hero_x), hero_z_m=float(hero_z), hero_name=hero_name, note=note)
+
 # Order = order in the app's drop-down. Dimensions are typical of each class (unverified stand-ins).
 SHIPS = {
+    "emerald_azzurra": _modelled("Emerald Azzurra — 110 × 16 m", "emerald_azzurra", 110, 16, 4.3, 7.0, 16.3, 29.3,
+                                 31.3, -41.0, -19.0, 12.0, 22.0, 12.5, "stepped forward decks",
+                                 "Emerald Azzurra (2022), modelled in Blender from the operator's own drone photos; "
+                                 "dimensions measured on that model, not taken from the builder's plans (unverified)."),
     "cruise_180": _cruise("Small cruise ship — 180 × 25 m", 180, 25, 6.2, 12, 33, 40),
     "cruise_250": _cruise("Mid-size cruise ship — 250 × 32 m", 250, 32, 7.6, 16, 46, 55),
     "cruise_300": _cruise("Large cruise ship — 300 × 38 m", 300, 38, 8.5, 18, 55, 65),
@@ -907,7 +922,7 @@ def main():
             ),
             assumptions=[
                 "Representative date 2026-11-07, T0 07:20 WET; sunrise " + sunrise + " (computed, NOAA algorithm)",
-                SHIP["name"] + ": generic proportions for its class, a stand-in and not a specific vessel (unverified)",
+                SHIP["name"] + (": " + SHIP["note"] if SHIP.get("model") else ": generic proportions for its class, a stand-in and not a specific vessel (unverified)"),
                 "Ship track and arrival speed profile 10 kn → 0 are assumed (unverified); real tracks come from AIS",
                 "Normal-mode max horizontal speed 15 m/s and max yaw rate 60°/s are assumptions (unverified)",
                 "Linear stick response (DJI Fly EXP curves ignored)",

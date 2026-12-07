@@ -6,16 +6,17 @@ A 3D pre-visualisation tool for filming ships arriving in Lisbon with a **DJI Ma
 
 ## What it shows
 
-- **Seven ships**, chosen from a drop-down. The shot positions scale with the ship's length, and switching ship keeps you in the same phase.
+- **Eight ships**, chosen from a drop-down. The shot positions scale with the ship's length, and switching ship keeps you in the same phase.
 
   | Ship | Size |
   |---|---|
+  | **Emerald Azzurra**, modelled in Blender from our own drone photos | 110 × 16 m |
   | Cruise ships | 180, 250, 300 and 345 m |
   | LNG carrier with spherical (Moss) tanks | 290 m |
   | Membrane LNG carrier | 295 m |
   | Q-Max membrane LNG carrier | 345 m |
 
-  Each has a shaped hull and its own superstructure. It sails the arrival track at the planned speed, stops 100 m off the berth and is pushed alongside by harbour tugs.
+  Emerald Azzurra is a real ship, modelled from photos. The others have a generated hull and superstructure. It sails the arrival track at the planned speed, stops 100 m off the berth and is pushed alongside by harbour tugs.
 - **The real place, 07:20–08:15 WET on a November morning.**
   - Shoreline, quay walls, terrain and about 39,000 buildings come from OpenStreetMap and public terrain data.
   - The 25 de Abril Bridge, Cristo Rei, the castle and the cruise terminal are at their real positions. The berth lies along the real quay (bearing 39.6°).
@@ -81,7 +82,7 @@ There is **one source of truth**. `tools/generate_shots.py` defines the ships, t
 Two checks run on every build and stop the release if either fails:
 
 - `tools/check_shots.py --all` checks, for every ship, that sticks stay within range, altitude stays at or under 120 m, the gimbal stays within limits, the 40 m hull clearance holds, phases are continuous, and every storyboard card matches the JSON.
-- `scripts/test-consistency.ts` re-flies every phase in the simulator and checks that its stick inputs match the storyboard's to within 0.1 %, for all seven ships.
+- `scripts/test-consistency.ts` re-flies every phase in the simulator and checks that its stick inputs match the storyboard's to within 0.1 %, for all eight ships.
 
 **Flight path.** Quintic Hermite through time-stamped keyframes, so position, speed and acceleration are all continuous. The speed at each key is (p[i+1] − p[i−1]) / (t[i+1] − t[i−1]) and the acceleration is the second divided difference; both are zero at the ends and at "stop" keys. The same rule applies to x, y, z, yaw and gimbal, and to the ship's x, y and heading.
 
@@ -115,7 +116,7 @@ The geography in this app contains information from [OpenStreetMap](https://www.
 
 - **Normal-mode limits:** maximum horizontal speed 15 m/s and maximum yaw rate 60 °/s. DJI does not publish these; yaw rate depends on the *Max Angular Velocity* setting in DJI Fly.
 - **Sticks:** linear response; DJI Fly EXP curves are ignored.
-- **Ships:** generic vessels with stand-in proportions for their length and class, not specific ships. Superstructures, funnels, lifeboats, LNG tanks and tugs are generic.
+- **Ships:** apart from Emerald Azzurra, generic vessels with stand-in proportions for their length and class, not specific ships. Emerald Azzurra's dimensions were measured on our Blender model, not taken from the builder's plans. Superstructures, funnels, lifeboats, LNG tanks and tugs are generic.
 - **Track and speed:** the ship's track and its 10 kn → 0 arrival profile are assumed. Real tracks come from AIS.
 - **Buildings:** each is drawn as a box with the same area as its real footprint; large or irregular ones keep their real outline. About a third (12,919 of 38,984) have a height recorded in the map. The rest get a typical height for their building type.
 - **Shoreline and terrain:** the shoreline is accurate to a few metres. Terrain is on a 20 m grid in whole metres, so cliffs and quay edges are softened.
@@ -140,6 +141,17 @@ The geography in this app contains information from [OpenStreetMap](https://www.
 1. Edit the keyframes or timings in `tools/generate_shots.py`. Notepad or VS Code are fine.
 2. Double-click **`Regenerate.bat`** in this folder. It rewrites every ship's plan file and storyboard, then runs the plan checks for all ships. Windows needs Python 3 for this; install it free from the Microsoft Store.
 3. Upload the changed files to GitHub (GitHub Desktop, or *Add file → Upload files* on github.com). The build then publishes new installers to the release page.
+
+### Adding a ship modelled from photos
+
+1. Model the ship in Blender at real size: 1 unit = 1 m, the waterline at height 0, the origin amidships and the bow toward +X. Keep boolean helper objects in a collection whose name ends in `_Cutters`; they are left out. Save it as `tools/ships/<name>.blend`.
+2. Export it:
+   `blender -b tools/ships/<name>.blend -P tools/ships/export_glb.py -- src/assets/ships/<name>.glb`
+   This prints the model's measured length, beam, keel depth and highest point.
+3. Add the ship to `SHIPS` in `tools/generate_shots.py` with `_modelled(...)`, using the measured numbers, as for `emerald_azzurra`.
+4. Double-click **`Regenerate.bat`**. Upload the changed files as above.
+
+If a model file is missing or cannot be read, the app shows the generated ship with the same dimensions instead.
 
 ### Refreshing the map
 

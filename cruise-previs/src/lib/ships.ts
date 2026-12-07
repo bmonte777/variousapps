@@ -4,6 +4,7 @@
 //
 // Model axes: bow toward −Z, starboard +X, up +Y, origin at the waterline amidships.
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { ShotsData } from './flight';
 
 type Ship = ShotsData['ship'];
@@ -313,6 +314,36 @@ export function buildTug(): THREE.Group {
   g.add(extrude(sh, 3.2, 3.6, std('#8a3a2c', 0.9)));
   g.add(box(6, 4.5, 9, 0, 5.8, 3, std('#e9e7e0', 0.6)), box(4.2, 2.6, 5, 0, 9.3, 4, std('#e9e7e0', 0.6)), box(1.4, 4, 1.4, 0, 9, -3, std('#c9502e', 0.6)));
   const fender = new THREE.Mesh(new THREE.TorusGeometry(4.2, 1.0, 8, 16, Math.PI), std('#111', 0.95)); fender.rotation.x = -Math.PI / 2; fender.position.set(0, 3, -11.5); g.add(fender);
+  return g;
+}
+
+// ----------------------------------------------------------------------------- modelled ships (.glb)
+// Ships modelled in Blender from photos (tools/ships/*.blend → tools/ships/export_glb.py) live in
+// src/assets/ships/<model>.glb; a plan names its file with ship.model. The glTF is Y-up with the bow
+// toward +X and starboard toward +Z, origin at the waterline amidships, in metres; turning it 90° about
+// Y gives this file's frame (bow −Z, starboard +X).
+const modelUrls = import.meta.glob<string>('../assets/ships/*.glb', { query: '?url', import: 'default', eager: true });
+
+export function hasShipModel(name: string | undefined): name is string {
+  return !!name && `../assets/ships/${name}.glb` in modelUrls;
+}
+
+export async function loadShipModel(name: string): Promise<THREE.Group> {
+  const url = modelUrls[`../assets/ships/${name}.glb`];
+  if (!url) throw new Error(`No ship model "${name}.glb" in src/assets/ships`);
+  const gltf = await new GLTFLoader().loadAsync(url);
+  const root = gltf.scene;
+  root.rotation.y = Math.PI / 2;
+  root.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (!m.isMesh) return;
+    m.castShadow = true; m.receiveShadow = true;
+    for (const mt of Array.isArray(m.material) ? m.material : [m.material]) {
+      const sm = mt as THREE.MeshStandardMaterial;
+      if (sm.map) sm.map.anisotropy = 8;
+    }
+  });
+  const g = new THREE.Group(); g.name = 'ship'; g.add(root);
   return g;
 }
 
