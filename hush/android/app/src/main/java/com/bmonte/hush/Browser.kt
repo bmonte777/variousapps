@@ -1,0 +1,798 @@
+package com.bmonte.hush
+
+import android.Manifest
+import android.app.AlertDialog
+import android.app.DownloadManager
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.content.Intent
+import android.graphics.Bitmap
+import android.net.Uri
+import android.net.http.SslError
+import android.os.Environment
+import android.os.Handler
+import android.os.Looper
+import android.os.Message
+import android.text.TextUtils
+import android.view.View
+import android.view.ViewGroup
+import android.webkit.*
+import androidx.compose.runtime.*
+import androidx.core.content.ContextCompat
+import androidx.webkit.WebSettingsCompat
+import androidx.webkit.WebViewFeature
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.ByteArrayInputStream
+import java.io.File
+import java.net.URLDecoder
+import java.net.URLEncoder
+import java.util.Locale
+
+enum class Screen { Browser, Tabs, Bookmarks, History, Settings }
+
+class Tab(val id: Int) {
+    var url by mutableStateOf("")
+    var title by mutableStateOf("")
+    var progress by mutableFloatStateOf(0f)
+    var loading by mutableStateOf(false)
+    var canBack by mutableStateOf(false)
+    var canForward by mutableStateOf(false)
+    var blocked by mutableIntStateOf(0)
+    var home by mutableStateOf(true)
+    var secure by mutableStateOf(false)
+    var desktop by mutableStateOf(false)
+    var viewGen by mutableIntStateOf(0)
+    var parentId = -1
+    var pendingUrl: String? = null
+    var errorUrl: String? = null
+    var webView: WebView? = null
+
+    @Volatile
+    var pageHost: String? = null
+
+    val label: String get() = title.ifBlank { if (home) "New tab" else UrlUtil.displayHost(url) }
+}
+
+/** Everything the browser does that is not drawing: tabs, web views, privacy rules, downloads. */
+class Browser(val activity: MainActivity) {
+    val prefs = Prefs(activity)
+    val blocker = Blocker(activity)
+    val bookmarks = BookmarkStore(File(activity.filesDir, "bookmarks.json"))
+    val history = HistoryStore(File(activity.filesDir, "history.json"))
+
+    val tabs = mutableStateListOf<Tab>()
+    var currentId by mutableIntStateOf(-1)
+    var screen by mutableStateOf(Screen.Browser)
+    var menuOpen by mutableStateOf(false)
+    var shieldOpen by mutableStateOf(false)
+    var findOpen by mutableStateOf(false)
+    var findTotal by mutableIntStateOf(0)
+    var findIndex by mutableIntStateOf(0)
+    var addressFocused by mutableStateOf(false)
+    var addressText by mutableStateOf("")
+    var addressFocusTick by mutableIntStateOf(0)
+    var message by mutableStateOf<String?>(null)
+    var syncStatus by mutableStateOf("")
+    var busy by mutableStateOf(false)
+
+    private var nextId = 1
+    private val bypass = HashSet<String>()
+    private val httpOk = HashSet<String>()
+    private val upgraded = HashMap<String, String>()
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    private val main = Handler(Looper.getMainLooper())
+
+    val current: Tab? get() = tabs.firstOrNull { it.id == currentId }
+
+    init {
+        Thread { blocker.load(); main.post { updateBlocklistInfo() } }.start()
+        CookieManager.getInstance().setAcceptCookie(true)
+    }
+
+    private fun updateBlocklistInfo() {
+        if (blocker.count > 0 && prefs.blocklistInfo.isEmpty()) prefs.blocklistInfo = "Built-in list"
+    }
+
+    // ------------------------------------------------------------------ tabs
+
+    fun newTab(url: String? = null, activate: Boolean = true, parent: Tab? = null): Tab {
+        val t = Tab(nextId++)
+        t.parentId = parent?.id ?: -1
+        t.desktop = prefs.desktopDefault
+        tabs.add(t)
+        if (activate) select(t)
+        if (url != null) load(t, url)
+        return t
+    }
+
+    fun select(t: Tab) {
+        currentId = t.id
+        screen = Screen.Browser
+        findOpen = false
+        for (o in tabs) {
+            if (o.id == t.id) o.webView?.onResume() else o.webView?.onPause()
+        }
+        addressText = ""
+    }
+
+    fun closeTab(t: Tab) {
+        val idx = tabs.indexOf(t)
+        if (idx < 0) return
+        val wasCurrent = t.id == currentId
+        val parent = tabs.firstOrNull { it.id == t.parentId }
+        tabs.removeAt(idx)
+        t.webView?.let { destroyWebView(it) }
+        t.webView = null
+        if (tabs.isEmpty()) {
+            newTab()
+        } else if (wasCurrent) {
+            select(parent ?: tabs[minOf(idx, tabs.size - 1)])
+        }
+    }
+
+    fun closeAllTabs() {
+        for (t in tabs.toList()) t.webView?.let { destroyWebView(it) }
+        tabs.clear()
+        newTab()
+    }
+
+    private fun destroyWebView(wv: WebView) {
+        (wv.parent as? ViewGroup)?.removeView(wv)
+        wv.stopLoading()
+        wv.destroy()
+    }
+
+    // ------------------------------------------------------------------ navigation
+
+    fun navigate(tab: Tab, input: String) {
+        val url = UrlUtil.toUrl(input, Engine.byId(prefs.engine))
+        if (url.isEmpty()) return
+        load(tab, url)
+    }
+
+    /** Strips tracking parameters and upgrades http to https, as the privacy settings say. */
+    private fun rewrite(url: String): String {
+        var t = url
+        if (prefs.stripParams) t = UrlUtil.stripTracking(t)
+        if (prefs.httpsOnly && t.startsWith("http://", true)) {
+            val h = UrlUtil.host(t)
+            if (h != null && !UrlUtil.isLocalHost(h) && h !in httpOk) {
+                val up = "https://" + t.substring(7)
+                upgraded[up] = t
+                t = up
+            }
+        }
+        return t
+    }
+
+    private fun isBlockedPage(url: String): Boolean {
+        if (!prefs.blockTrackers) return false
+        val h = UrlUtil.host(url) ?: return false
+        if (h in bypass || prefs.isAllowed(h)) return false
+        return blocker.isBlocked(h)
+    }
+
+    fun load(tab: Tab, url: String) {
+        val wv = ensureWebView(tab)
+        tab.pendingUrl = null
+        tab.errorUrl = null
+        tab.home = false
+        val t = rewrite(url)
+        tab.url = t
+        tab.pageHost = UrlUtil.host(t)
+        tab.secure = t.startsWith("https://")
+        if (isBlockedPage(t)) {
+            tab.errorUrl = t
+            wv.loadDataWithBaseURL(null, blockedHtml(t), "text/html", "utf-8", null)
+        } else {
+            wv.loadUrl(t)
+        }
+    }
+
+    fun back(): Boolean {
+        val t = current ?: return false
+        val wv = t.webView
+        if (!t.home && wv != null && wv.canGoBack()) {
+            wv.goBack()
+            return true
+        }
+        val parent = tabs.firstOrNull { it.id == t.parentId }
+        if (parent != null) {
+            closeTab(t)
+            select(parent)
+            return true
+        }
+        if (t.home && tabs.size > 1) {
+            closeTab(t)
+            return true
+        }
+        return false
+    }
+
+    fun forward() {
+        current?.webView?.takeIf { it.canGoForward() }?.goForward()
+    }
+
+    fun reload(t: Tab) {
+        val e = t.errorUrl
+        if (e != null) load(t, e) else t.webView?.reload()
+    }
+
+    fun stop(t: Tab) {
+        t.webView?.stopLoading()
+        t.loading = false
+    }
+
+    fun toggleDesktop(t: Tab) {
+        t.desktop = !t.desktop
+        t.webView?.let { applyUa(it, t) }
+        reload(t)
+    }
+
+    fun setSiteAllowed(t: Tab, allowed: Boolean) {
+        val h = t.pageHost ?: return
+        prefs.setAllowed(h, allowed)
+        reload(t)
+    }
+
+    fun share(url: String) {
+        val i = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, url)
+        activity.startActivity(Intent.createChooser(i, null))
+    }
+
+    fun toggleBookmark(t: Tab) {
+        if (t.home || t.url.isBlank()) return
+        val existing = bookmarks.findByUrl(t.url)
+        if (existing != null) {
+            bookmarks.remove(existing.id)
+            toast("Bookmark removed")
+        } else {
+            bookmarks.add(t.title, t.url)
+            toast("Bookmarked")
+        }
+    }
+
+    // ------------------------------------------------------------------ find in page
+
+    fun find(q: String) {
+        val wv = current?.webView ?: return
+        if (q.isEmpty()) {
+            wv.clearMatches()
+            findTotal = 0
+            findIndex = 0
+        } else wv.findAllAsync(q)
+    }
+
+    fun findNext(forward: Boolean) {
+        current?.webView?.findNext(forward)
+    }
+
+    fun closeFind() {
+        current?.webView?.clearMatches()
+        findOpen = false
+        findTotal = 0
+        findIndex = 0
+    }
+
+    // ------------------------------------------------------------------ web view
+
+    fun webViewFor(tab: Tab): WebView {
+        val wv = ensureWebView(tab)
+        (wv.parent as? ViewGroup)?.removeView(wv)
+        val p = tab.pendingUrl
+        if (p != null) {
+            tab.pendingUrl = null
+            load(tab, p)
+        }
+        return wv
+    }
+
+    private fun ensureWebView(tab: Tab): WebView {
+        tab.webView?.let { return it }
+        val wv = WebView(activity)
+        tab.webView = wv
+        wv.setBackgroundColor(ContextCompat.getColor(activity, R.color.hush_bg))
+        val s = wv.settings
+        s.javaScriptEnabled = true
+        s.domStorageEnabled = true
+        s.mediaPlaybackRequiresUserGesture = true
+        s.useWideViewPort = true
+        s.loadWithOverviewMode = true
+        s.setSupportZoom(true)
+        s.builtInZoomControls = true
+        s.displayZoomControls = false
+        s.allowFileAccess = false
+        s.allowContentAccess = false
+        s.javaScriptCanOpenWindowsAutomatically = false
+        s.setSupportMultipleWindows(true)
+        s.safeBrowsingEnabled = false
+        s.saveFormData = false
+        applyUa(wv, tab)
+        applyDark(wv)
+        CookieManager.getInstance().setAcceptThirdPartyCookies(wv, false)
+        wv.webViewClient = client(tab)
+        wv.webChromeClient = chrome(tab)
+        wv.setDownloadListener { url, ua, cd, mime, _ -> startDownload(url, ua, cd, mime) }
+        wv.setFindListener { active, total, _ ->
+            findTotal = total
+            findIndex = if (total == 0) 0 else active + 1
+        }
+        wv.setOnLongClickListener {
+            val r = wv.hitTestResult
+            val extra = r.extra
+            when (r.type) {
+                WebView.HitTestResult.SRC_ANCHOR_TYPE, WebView.HitTestResult.SRC_IMAGE_ANCHOR_TYPE ->
+                    if (extra != null) { linkMenu(tab, extra, r.type == WebView.HitTestResult.SRC_IMAGE_ANCHOR_TYPE); true } else false
+                WebView.HitTestResult.IMAGE_TYPE ->
+                    if (extra != null) { imageMenu(tab, extra); true } else false
+                else -> false
+            }
+        }
+        return wv
+    }
+
+    private fun applyUa(wv: WebView, tab: Tab) {
+        val def = WebSettings.getDefaultUserAgent(activity)
+        val chromeVer = Regex("Chrome/([\\d.]+)").find(def)?.groupValues?.get(1) ?: "130.0.0.0"
+        wv.settings.userAgentString = if (tab.desktop)
+            "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/$chromeVer Safari/537.36"
+        else def.replace("; wv", "").replace(" Version/4.0", "")
+        wv.settings.useWideViewPort = true
+        wv.settings.loadWithOverviewMode = true
+    }
+
+    fun applyDark(wv: WebView) {
+        try {
+            if (WebViewFeature.isFeatureSupported(WebViewFeature.ALGORITHMIC_DARKENING)) {
+                WebSettingsCompat.setAlgorithmicDarkeningAllowed(wv.settings, prefs.darkPages)
+            }
+        } catch (e: Exception) {
+        }
+    }
+
+    fun applyDarkEverywhere() {
+        for (t in tabs) t.webView?.let { applyDark(it) }
+    }
+
+    private fun client(tab: Tab) = object : WebViewClient() {
+        override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
+            if (!prefs.blockTrackers || request.isForMainFrame) return null
+            val u = request.url
+            val sch = u.scheme
+            if (sch != "http" && sch != "https") return null
+            val host = u.host?.lowercase(Locale.ROOT) ?: return null
+            if (prefs.isAllowed(tab.pageHost)) return null
+            if (blocker.isBlocked(host)) {
+                main.post {
+                    tab.blocked++
+                    prefs.blockedTotal = prefs.blockedTotal + 1
+                }
+                return WebResourceResponse("text/plain", "utf-8", 204, "Blocked", emptyMap(), ByteArrayInputStream(ByteArray(0)))
+            }
+            return null
+        }
+
+        override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+            val u = request.url
+            val url = u.toString()
+            when (u.scheme) {
+                "hush-retry" -> {
+                    u.getQueryParameter("u")?.let { load(tab, it) }
+                    return true
+                }
+                "hush-bypass" -> {
+                    val target = u.getQueryParameter("u") ?: return true
+                    UrlUtil.host(target)?.let { bypass.add(it) }
+                    load(tab, target)
+                    return true
+                }
+                "hush-http" -> {
+                    val target = u.getQueryParameter("u") ?: return true
+                    UrlUtil.host(target)?.let { httpOk.add(it) }
+                    load(tab, target)
+                    return true
+                }
+                "http", "https" -> {
+                    if (request.isForMainFrame && (rewrite(url) != url || isBlockedPage(url))) {
+                        load(tab, url)
+                        return true
+                    }
+                    return false
+                }
+                "mailto", "tel", "sms", "geo" -> {
+                    if (request.hasGesture()) openExternal(u)
+                    return true
+                }
+                "about", "data", "blob", "javascript", "file" -> return false
+                else -> {
+                    // other apps (intent:, market: …) are only opened when you actually tapped something
+                    if (request.hasGesture()) openExternal(u)
+                    return true
+                }
+            }
+        }
+
+        override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
+            tab.loading = true
+            tab.progress = 0.05f
+            if (url != null && url.startsWith("http")) {
+                if (url != tab.errorUrl) tab.errorUrl = null
+                tab.url = url
+                tab.pageHost = UrlUtil.host(url)
+                tab.secure = url.startsWith("https://")
+                tab.blocked = 0
+                tab.home = false
+            }
+        }
+
+        override fun onPageFinished(view: WebView, url: String?) {
+            tab.loading = false
+            tab.canBack = view.canGoBack()
+            tab.canForward = view.canGoForward()
+            val title = view.title ?: ""
+            if (url != null && url.startsWith("http") && tab.errorUrl == null) {
+                tab.title = title
+                history.add(url, title)
+            }
+            if (tab.id == currentId) main.postDelayed({ saveSession() }, 500)
+        }
+
+        override fun doUpdateVisitedHistory(view: WebView, url: String?, isReload: Boolean) {
+            tab.canBack = view.canGoBack()
+            tab.canForward = view.canGoForward()
+            if (url != null && url.startsWith("http") && tab.errorUrl == null) {
+                tab.url = url
+                tab.pageHost = UrlUtil.host(url)
+                tab.secure = url.startsWith("https://")
+            }
+        }
+
+        override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
+            if (!request.isForMainFrame) return
+            val failing = request.url.toString()
+            tab.loading = false
+            tab.errorUrl = failing
+            val orig = upgraded[failing]
+            if (orig != null && error.errorCode != WebViewClient.ERROR_HOST_LOOKUP) {
+                showPage(view, failing, httpsFailedHtml(failing, orig))
+            } else {
+                showPage(view, failing, errorHtml(failing, error.description?.toString() ?: "The page could not be loaded"))
+            }
+        }
+
+        override fun onReceivedSslError(view: WebView, handler: SslErrorHandler, error: SslError) {
+            handler.cancel()
+            tab.loading = false
+            tab.errorUrl = error.url
+            showPage(view, error.url, errorHtml(error.url, "This site's security certificate is not trusted. Hush will not load it."))
+        }
+
+        override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+            // a page crashed: drop that tab's web view and let it be rebuilt when the tab is shown again
+            val url = tab.url
+            (view.parent as? ViewGroup)?.removeView(view)
+            view.destroy()
+            tab.webView = null
+            tab.pendingUrl = url.ifBlank { null }
+            tab.viewGen++
+            return true
+        }
+    }
+
+    private fun showPage(view: WebView, base: String, html: String) {
+        view.loadDataWithBaseURL(base, html, "text/html", "utf-8", base)
+    }
+
+    private fun chrome(tab: Tab) = object : WebChromeClient() {
+        override fun onProgressChanged(view: WebView, newProgress: Int) {
+            tab.progress = newProgress / 100f
+            if (newProgress >= 100) tab.loading = false
+        }
+
+        override fun onReceivedTitle(view: WebView, title: String?) {
+            if (tab.errorUrl == null) tab.title = title ?: ""
+        }
+
+        override fun onShowCustomView(view: View, callback: CustomViewCallback) {
+            activity.showFullscreen(view, callback)
+        }
+
+        override fun onHideCustomView() {
+            activity.hideFullscreen()
+        }
+
+        override fun getDefaultVideoPoster(): Bitmap? = Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)
+
+        override fun onCreateWindow(view: WebView, isDialog: Boolean, isUserGesture: Boolean, resultMsg: Message): Boolean {
+            if (!isUserGesture) return false // pop-up nobody asked for
+            val nt = newTab(null, true, tab)
+            nt.home = false
+            val wv = ensureWebView(nt)
+            val transport = resultMsg.obj as WebView.WebViewTransport
+            transport.webView = wv
+            resultMsg.sendToTarget()
+            return true
+        }
+
+        override fun onPermissionRequest(request: PermissionRequest) {
+            activity.runOnUiThread {
+                val granted = ArrayList<String>()
+                val android = ArrayList<String>()
+                val names = ArrayList<String>()
+                for (r in request.resources) {
+                    when (r) {
+                        PermissionRequest.RESOURCE_VIDEO_CAPTURE -> { granted.add(r); android.add(Manifest.permission.CAMERA); names.add("camera") }
+                        PermissionRequest.RESOURCE_AUDIO_CAPTURE -> { granted.add(r); android.add(Manifest.permission.RECORD_AUDIO); names.add("microphone") }
+                        PermissionRequest.RESOURCE_PROTECTED_MEDIA_ID -> granted.add(r)
+                    }
+                }
+                if (granted.isEmpty()) {
+                    request.deny()
+                } else if (names.isEmpty()) {
+                    request.grant(granted.toTypedArray())
+                } else {
+                    val host = request.origin?.host ?: "This site"
+                    askSite(host, names.joinToString(" and ")) { ok ->
+                        if (!ok) request.deny() else activity.withPermissions(android.toTypedArray(), false) { good ->
+                            if (good) request.grant(granted.toTypedArray()) else request.deny()
+                        }
+                    }
+                }
+            }
+        }
+
+        override fun onGeolocationPermissionsShowPrompt(origin: String, callback: GeolocationPermissions.Callback) {
+            val host = UrlUtil.host(origin) ?: origin
+            askSite(host, "location") { ok ->
+                if (!ok) callback.invoke(origin, false, false) else
+                    activity.withPermissions(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION), true) { good ->
+                        callback.invoke(origin, good, false)
+                    }
+            }
+        }
+
+        override fun onShowFileChooser(webView: WebView, filePathCallback: ValueCallback<Array<Uri>>, fileChooserParams: FileChooserParams): Boolean =
+            activity.pickFiles(fileChooserParams, filePathCallback)
+    }
+
+    private fun askSite(host: String, what: String, answer: (Boolean) -> Unit) {
+        AlertDialog.Builder(activity)
+            .setTitle("Allow $what?")
+            .setMessage("$host wants to use your $what.")
+            .setPositiveButton("Allow") { _, _ -> answer(true) }
+            .setNegativeButton("Block") { _, _ -> answer(false) }
+            .setOnCancelListener { answer(false) }
+            .show()
+    }
+
+    private fun openExternal(u: Uri) {
+        try {
+            activity.startActivity(Intent(Intent.ACTION_VIEW, u).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        } catch (e: Exception) {
+            toast("No app can open that")
+        }
+    }
+
+    // ------------------------------------------------------------------ long-press menus and downloads
+
+    private fun copy(text: String) {
+        (activity.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("Hush", text))
+        toast("Copied")
+    }
+
+    private fun linkMenu(tab: Tab, url: String, isImage: Boolean) {
+        val items = arrayOf("Open in new tab", "Copy link", "Share link")
+        AlertDialog.Builder(activity).setTitle(UrlUtil.displayHost(url)).setItems(items) { _, i ->
+            when (i) {
+                0 -> newTab(url, true, tab)
+                1 -> copy(url)
+                2 -> share(url)
+            }
+        }.show()
+    }
+
+    private fun imageMenu(tab: Tab, url: String) {
+        val items = arrayOf("Open image in new tab", "Download image", "Copy image address")
+        AlertDialog.Builder(activity).setTitle("Image").setItems(items) { _, i ->
+            when (i) {
+                0 -> newTab(url, true, tab)
+                1 -> startDownload(url, null, null, null)
+                2 -> copy(url)
+            }
+        }.show()
+    }
+
+    private fun startDownload(url: String, ua: String?, cd: String?, mime: String?) {
+        if (!url.startsWith("http")) {
+            toast("This kind of link can't be downloaded")
+            return
+        }
+        try {
+            val name = URLUtil.guessFileName(url, cd, mime)
+            val req = DownloadManager.Request(Uri.parse(url))
+                .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, name)
+            if (!mime.isNullOrBlank()) req.setMimeType(mime)
+            if (!ua.isNullOrBlank()) req.addRequestHeader("User-Agent", ua)
+            val cookie = CookieManager.getInstance().getCookie(url)
+            if (!cookie.isNullOrBlank()) req.addRequestHeader("Cookie", cookie)
+            (activity.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager).enqueue(req)
+            toast("Downloading $name")
+        } catch (e: Exception) {
+            toast("Download failed")
+        }
+    }
+
+    // ------------------------------------------------------------------ data, sync, lists
+
+    fun clearBrowsingData(includeHistory: Boolean = true) {
+        val cm = CookieManager.getInstance()
+        cm.removeAllCookies(null)
+        cm.flush()
+        WebStorage.getInstance().deleteAllData()
+        WebViewDatabase.getInstance(activity).clearHttpAuthUsernamePassword()
+        for (t in tabs) {
+            t.webView?.clearCache(true)
+            t.webView?.clearFormData()
+        }
+        if (includeHistory) history.clear()
+        toast("Browsing data cleared")
+    }
+
+    fun syncNow() {
+        if (busy) return
+        busy = true
+        syncStatus = "Syncing…"
+        scope.launch {
+            val m = GistSync.sync(prefs, bookmarks)
+            syncStatus = m
+            busy = false
+            toast(m)
+        }
+    }
+
+    fun updateBlocklist() {
+        if (busy) return
+        busy = true
+        scope.launch {
+            val m = try {
+                val r = blocker.update()
+                prefs.blocklistInfo = "Updated " + java.text.SimpleDateFormat("yyyy-MM-dd", Locale.US).format(java.util.Date())
+                r
+            } catch (e: Exception) {
+                "Update failed: ${e.message ?: e.javaClass.simpleName}"
+            }
+            busy = false
+            toast(m)
+        }
+    }
+
+    fun importHtml(text: String) {
+        val n = bookmarks.importItems(BookmarkStore.parseNetscape(text))
+        toast(if (n == 0) "No new bookmarks found" else "Imported $n bookmarks")
+    }
+
+    fun toast(text: String) {
+        message = text
+        scope.launch {
+            delay(2400)
+            if (message == text) message = null
+        }
+    }
+
+    fun focusAddress() {
+        addressFocusTick++
+    }
+
+    // ------------------------------------------------------------------ session
+
+    fun saveSession() {
+        try {
+            val arr = JSONArray()
+            for (t in tabs.take(40)) {
+                arr.put(JSONObject().put("u", if (t.home) "" else t.url).put("t", t.title).put("d", t.desktop))
+            }
+            val idx = tabs.indexOfFirst { it.id == currentId }.coerceAtLeast(0)
+            prefs.session = JSONObject().put("i", idx).put("tabs", arr).toString()
+        } catch (e: Exception) {
+        }
+    }
+
+    fun restore(startUrl: String?) {
+        try {
+            if (prefs.session.isNotEmpty()) {
+                val o = JSONObject(prefs.session)
+                val arr = o.getJSONArray("tabs")
+                for (i in 0 until arr.length()) {
+                    val e = arr.getJSONObject(i)
+                    val u = e.optString("u")
+                    val t = Tab(nextId++)
+                    t.desktop = e.optBoolean("d")
+                    t.title = e.optString("t")
+                    if (u.isNotEmpty()) {
+                        t.home = false
+                        t.url = u
+                        t.pageHost = UrlUtil.host(u)
+                        t.secure = u.startsWith("https://")
+                        t.pendingUrl = u
+                    }
+                    tabs.add(t)
+                }
+                if (tabs.isNotEmpty()) select(tabs[o.optInt("i").coerceIn(0, tabs.size - 1)])
+            }
+        } catch (e: Exception) {
+            tabs.clear()
+        }
+        if (tabs.isEmpty()) newTab()
+        if (startUrl != null) newTab(startUrl)
+    }
+
+    fun onStart() {
+        current?.webView?.onResume()
+    }
+
+    fun onStop() {
+        saveSession()
+        for (t in tabs) if (t.id != currentId) t.webView?.onPause()
+    }
+
+    fun destroy() {
+        for (t in tabs) t.webView?.let { destroyWebView(it) }
+        tabs.clear()
+    }
+
+    // ------------------------------------------------------------------ generated pages
+
+    private fun h(s: String) = TextUtils.htmlEncode(s)
+    private fun q(s: String) = URLEncoder.encode(s, "UTF-8")
+
+    private fun pageHtml(title: String, body: String) = """
+        <!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+        <meta name="color-scheme" content="light dark"><title>${h(title)}</title>
+        <style>
+          :root{color-scheme:light dark;--bg:#f7f6f3;--fg:#1c1d1f;--mut:#6b6e72;--acc:#1e6f63;--line:#d6d3cc}
+          @media(prefers-color-scheme:dark){:root{--bg:#17191b;--fg:#e8e9ea;--mut:#9aa0a6;--acc:#63c5b2;--line:#3a3f44}}
+          body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif;display:flex;min-height:100vh;align-items:center;justify-content:center}
+          main{max-width:30rem;padding:2rem}
+          h1{font-size:1.4rem;font-weight:600;margin:0 0 .6rem}
+          p{color:var(--mut);margin:.4rem 0}
+          code{color:var(--fg);word-break:break-all}
+          .row{margin-top:1.4rem;display:flex;gap:.7rem;flex-wrap:wrap}
+          a.b{display:inline-block;padding:.65rem 1.1rem;border-radius:999px;border:1px solid var(--line);color:var(--fg);text-decoration:none}
+          a.p{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+        </style></head><body><main>$body</main></body></html>
+    """.trimIndent()
+
+    private fun blockedHtml(url: String): String {
+        val host = UrlUtil.host(url) ?: url
+        return pageHtml(
+            "Blocked by Hush",
+            "<h1>Hush blocked this page</h1><p><code>${h(host)}</code> is on the list of ad, tracking, malware or phishing domains.</p>" +
+                "<div class=\"row\"><a class=\"b p\" href=\"hush-bypass://go?u=${q(url)}\">Continue anyway</a></div>"
+        )
+    }
+
+    private fun errorHtml(url: String, reason: String): String = pageHtml(
+        "Can't open page",
+        "<h1>Can't open this page</h1><p><code>${h(UrlUtil.displayHost(url))}</code></p><p>${h(reason)}</p>" +
+            "<div class=\"row\"><a class=\"b p\" href=\"hush-retry://go?u=${q(url)}\">Try again</a></div>"
+    )
+
+    private fun httpsFailedHtml(failing: String, original: String): String = pageHtml(
+        "No secure connection",
+        "<h1>No secure connection</h1><p><code>${h(UrlUtil.displayHost(failing))}</code> does not offer a secure (https) connection.</p>" +
+            "<p>You can still open the plain http version, but anyone on the network can read and change what you send and receive.</p>" +
+            "<div class=\"row\"><a class=\"b p\" href=\"hush-retry://go?u=${q(failing)}\">Try again</a>" +
+            "<a class=\"b\" href=\"hush-http://go?u=${q(original)}\">Open insecure version</a></div>"
+    )
+
+    @Suppress("unused")
+    private fun decode(s: String) = URLDecoder.decode(s, "UTF-8")
+}

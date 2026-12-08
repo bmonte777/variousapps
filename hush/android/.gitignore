@@ -1,0 +1,7 @@
+.gradle/
+build/
+app/build/
+local.properties
+*.jks
+*.apk
+app/src/main/assets/blocklist.txt

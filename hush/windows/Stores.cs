@@ -1,0 +1,253 @@
+using System.Collections.ObjectModel;
+using System.Net;
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using System.Text.RegularExpressions;
+
+namespace Hush;
+
+public class Bookmark
+{
+    [JsonPropertyName("id")] public string Id { get; set; } = Guid.NewGuid().ToString();
+    [JsonPropertyName("title")] public string Title { get; set; } = "";
+    [JsonPropertyName("url")] public string Url { get; set; } = "";
+    [JsonPropertyName("folder")] public string Folder { get; set; } = "";
+    [JsonPropertyName("updated")] public long Updated { get; set; }
+    [JsonPropertyName("deleted")] public bool Deleted { get; set; }
+
+    [JsonIgnore] public string Host => UrlUtil.DisplayHost(Url);
+    [JsonIgnore] public string Initial => Title.Length > 0 ? Title.Substring(0, 1).ToUpperInvariant() : "•";
+}
+
+public class BookmarkFile
+{
+    [JsonPropertyName("version")] public int Version { get; set; } = 1;
+    [JsonPropertyName("bookmarks")] public List<Bookmark> Bookmarks { get; set; } = new();
+}
+
+public class BookmarkStore
+{
+    private readonly string _file;
+    private static long Now() => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+
+    /// <summary>Includes deleted entries (tombstones) so deletions sync to the other devices.</summary>
+    public List<Bookmark> All { get; private set; } = new();
+    public event Action? Changed;
+
+    public BookmarkStore(string file)
+    {
+        _file = file;
+        try
+        {
+            if (File.Exists(file)) All = Parse(File.ReadAllText(file));
+        }
+        catch
+        {
+        }
+    }
+
+    public List<Bookmark> Visible() => All.Where(b => !b.Deleted).OrderBy(b => b.Title, StringComparer.CurrentCultureIgnoreCase).ToList();
+    public Bookmark? FindByUrl(string url) => All.FirstOrDefault(b => !b.Deleted && UrlUtil.SameUrl(b.Url, url));
+    public List<string> Folders() => All.Where(b => !b.Deleted && b.Folder.Length > 0).Select(b => b.Folder).Distinct().OrderBy(f => f).ToList();
+
+    public Bookmark Add(string title, string url, string folder = "")
+    {
+        var b = new Bookmark { Title = string.IsNullOrWhiteSpace(title) ? UrlUtil.DisplayHost(url) : title, Url = url, Folder = folder, Updated = Now() };
+        All.Add(b);
+        Save();
+        return b;
+    }
+
+    public void Update(Bookmark b, string title, string url, string folder)
+    {
+        b.Title = title;
+        b.Url = url;
+        b.Folder = folder;
+        b.Updated = Now();
+        Save();
+    }
+
+    public void Remove(Bookmark b)
+    {
+        b.Deleted = true;
+        b.Updated = Now();
+        Save();
+    }
+
+    public void ReplaceAll(List<Bookmark> list)
+    {
+        All = list;
+        Save();
+    }
+
+    public int Import(IEnumerable<(string Title, string Url, string Folder)> items)
+    {
+        int n = 0;
+        foreach (var (title, url, folder) in items)
+        {
+            if (string.IsNullOrWhiteSpace(url) || FindByUrl(url) != null) continue;
+            All.Add(new Bookmark { Title = string.IsNullOrWhiteSpace(title) ? UrlUtil.DisplayHost(url) : title, Url = url, Folder = folder, Updated = Now() });
+            n++;
+        }
+        if (n > 0) Save();
+        return n;
+    }
+
+    private void Save()
+    {
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(_file)!);
+            var tmp = _file + ".tmp";
+            File.WriteAllText(tmp, ToJson(All));
+            File.Move(tmp, _file, true);
+        }
+        catch
+        {
+        }
+        Changed?.Invoke();
+    }
+
+    // ---- JSON (same format as the Android app, so both can share one sync gist)
+
+    public static string ToJson(List<Bookmark> list) => JsonSerializer.Serialize(new BookmarkFile { Bookmarks = list });
+
+    public static List<Bookmark> Parse(string text) => JsonSerializer.Deserialize<BookmarkFile>(text)?.Bookmarks ?? new List<Bookmark>();
+
+    /// <summary>Newest change wins, per bookmark. Deletions older than 90 days are forgotten.</summary>
+    public static List<Bookmark> Merge(List<Bookmark> local, List<Bookmark> remote)
+    {
+        var map = new Dictionary<string, Bookmark>();
+        foreach (var b in remote) map[b.Id] = b;
+        foreach (var b in local)
+            if (!map.TryGetValue(b.Id, out var r) || b.Updated >= r.Updated) map[b.Id] = b;
+        long cutoff = Now() - 90L * 24 * 3600 * 1000;
+        return map.Values.Where(b => !(b.Deleted && b.Updated < cutoff)).OrderBy(b => b.Title.ToLowerInvariant()).ToList();
+    }
+
+    public static string Canonical(List<Bookmark> list) =>
+        string.Join("|", list.OrderBy(b => b.Id, StringComparer.Ordinal).Select(b => $"{b.Id},{b.Updated},{b.Deleted.ToString().ToLowerInvariant()}"));
+
+    // ---- bookmarks.html (Netscape format, the one Chrome, Edge and Firefox export)
+
+    private static string Esc(string s) => WebUtility.HtmlEncode(s);
+
+    public static string ToNetscape(List<Bookmark> list)
+    {
+        var sb = new StringBuilder();
+        sb.Append("<!DOCTYPE NETSCAPE-Bookmark-file-1>\n<META HTTP-EQUIV=\"Content-Type\" CONTENT=\"text/html; charset=UTF-8\">\n<TITLE>Bookmarks</TITLE>\n<H1>Bookmarks</H1>\n<DL><p>\n");
+        var live = list.Where(b => !b.Deleted).ToList();
+        foreach (var b in live.Where(b => b.Folder.Length == 0))
+            sb.Append($"    <DT><A HREF=\"{Esc(b.Url)}\" ADD_DATE=\"{b.Updated / 1000}\">{Esc(b.Title)}</A>\n");
+        foreach (var g in live.Where(b => b.Folder.Length > 0).GroupBy(b => b.Folder))
+        {
+            sb.Append($"    <DT><H3>{Esc(g.Key)}</H3>\n    <DL><p>\n");
+            foreach (var b in g) sb.Append($"        <DT><A HREF=\"{Esc(b.Url)}\" ADD_DATE=\"{b.Updated / 1000}\">{Esc(b.Title)}</A>\n");
+            sb.Append("    </DL><p>\n");
+        }
+        sb.Append("</DL><p>\n");
+        return sb.ToString();
+    }
+
+    private static readonly Regex NetscapeToken = new(
+        "<H3[^>]*>(.*?)</H3>|<A\\s[^>]*?HREF=\"([^\"]*)\"[^>]*>(.*?)</A>|<DL[^>]*>|</DL>",
+        RegexOptions.IgnoreCase | RegexOptions.Singleline);
+
+    private static string StripTags(string s) => WebUtility.HtmlDecode(Regex.Replace(s, "<[^>]*>", "")).Trim();
+
+    public static List<(string Title, string Url, string Folder)> ParseNetscape(string html)
+    {
+        var result = new List<(string, string, string)>();
+        var stack = new List<string>();
+        string? pending = null;
+        foreach (Match m in NetscapeToken.Matches(html))
+        {
+            var t = m.Value;
+            if (t.StartsWith("<H3", StringComparison.OrdinalIgnoreCase)) pending = StripTags(m.Groups[1].Value);
+            else if (t.StartsWith("<A", StringComparison.OrdinalIgnoreCase))
+            {
+                var url = WebUtility.HtmlDecode(m.Groups[2].Value.Trim());
+                if (url.StartsWith("http", StringComparison.OrdinalIgnoreCase))
+                    result.Add((StripTags(m.Groups[3].Value), url, stack.Count > 0 ? stack[^1] : ""));
+            }
+            else if (t.StartsWith("<DL", StringComparison.OrdinalIgnoreCase))
+            {
+                stack.Add(pending ?? (stack.Count > 0 ? stack[^1] : ""));
+                pending = null;
+            }
+            else if (stack.Count > 0) stack.RemoveAt(stack.Count - 1);
+        }
+        return result;
+    }
+}
+
+public class HistoryEntry
+{
+    [JsonPropertyName("u")] public string Url { get; set; } = "";
+    [JsonPropertyName("t")] public string Title { get; set; } = "";
+    [JsonPropertyName("d")] public long Time { get; set; }
+
+    [JsonIgnore] public string Host => UrlUtil.DisplayHost(Url);
+    [JsonIgnore] public string Heading => string.IsNullOrWhiteSpace(Title) ? Host : Title;
+    [JsonIgnore] public string When => DateTimeOffset.FromUnixTimeMilliseconds(Time).ToLocalTime().ToString("dd/MM  HH:mm");
+}
+
+public class HistoryStore
+{
+    private readonly string _file;
+    public List<HistoryEntry> Items { get; private set; } = new();
+
+    public HistoryStore(string file)
+    {
+        _file = file;
+        try
+        {
+            if (File.Exists(file)) Items = JsonSerializer.Deserialize<List<HistoryEntry>>(File.ReadAllText(file)) ?? new();
+        }
+        catch
+        {
+        }
+    }
+
+    public void Add(string url, string title)
+    {
+        if (!url.StartsWith("http", StringComparison.OrdinalIgnoreCase)) return;
+        long now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        if (Items.Count > 0 && UrlUtil.SameUrl(Items[0].Url, url))
+        {
+            if (!string.IsNullOrWhiteSpace(title)) Items[0].Title = title;
+            Items[0].Time = now;
+        }
+        else
+        {
+            Items.Insert(0, new HistoryEntry { Url = url, Title = title, Time = now });
+            if (Items.Count > 1500) Items.RemoveRange(1500, Items.Count - 1500);
+        }
+        Save();
+    }
+
+    public void Remove(HistoryEntry e)
+    {
+        Items.Remove(e);
+        Save();
+    }
+
+    public void Clear()
+    {
+        Items.Clear();
+        Save();
+    }
+
+    private void Save()
+    {
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(_file)!);
+            File.WriteAllText(_file, JsonSerializer.Serialize(Items));
+        }
+        catch
+        {
+        }
+    }
+}
