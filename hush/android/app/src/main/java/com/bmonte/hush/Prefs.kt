@@ -44,6 +44,7 @@ class Prefs(ctx: Context) {
     var darkPages by PrefBool(sp, "dark_pages", true)
     var desktopDefault by PrefBool(sp, "desktop_default", false)
     var clearOnExit by PrefBool(sp, "clear_on_exit", false)
+    var bookmarksBar by PrefBool(sp, "bookmarks_bar", true)
 
     var gistToken by PrefStr(sp, "gist_token", "")
     var gistId by PrefStr(sp, "gist_id", "")

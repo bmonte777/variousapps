@@ -51,6 +51,16 @@
                 </StackPanel>
             </Border>
 
+            <TextBlock Text="BOOKMARKS" Style="{StaticResource SectionLabel}"/>
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <CheckBox x:Name="BarBox" Content="Show bookmarks bar  (Ctrl+Shift+B)" Margin="0,4" Click="Bar_Click"/>
+                    <TextBlock Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,8,0,10"
+                               Text="Bring in bookmarks from Chrome, Edge, Firefox, Brave, Opera, Vivaldi and others on this PC, or from a bookmarks file."/>
+                    <Button Content="Import from another browser" Style="{StaticResource PillButton}" HorizontalAlignment="Left" Click="Import_Click"/>
+                </StackPanel>
+            </Border>
+
             <TextBlock Text="BOOKMARK SYNC" Style="{StaticResource SectionLabel}"/>
             <Border Style="{StaticResource Card}">
                 <StackPanel>
@@ -80,7 +90,7 @@
 
             <TextBlock Text="ABOUT" Style="{StaticResource SectionLabel}"/>
             <Border Style="{StaticResource Card}">
-                <TextBlock Style="{StaticResource MutedText}" TextWrapping="Wrap"
+                <TextBlock x:Name="AboutText" Style="{StaticResource MutedText}" TextWrapping="Wrap"
                            Text="Hush 1.0 — a quiet browser. No accounts, no telemetry, no ads. Pages are drawn by the Microsoft Edge WebView2 engine; everything Hush remembers stays on this computer, plus your own private Gist if you turn sync on."/>
             </Border>
         </StackPanel>

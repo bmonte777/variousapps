@@ -21,6 +21,9 @@ public partial class SettingsWindow : Window
         HttpsBox.IsChecked = s.HttpsOnly;
         StripBox.IsChecked = s.StripParams;
         ClearBox.IsChecked = s.ClearOnExit;
+        BarBox.IsChecked = s.ShowBookmarksBar;
+        var v = typeof(App).Assembly.GetName().Version;
+        if (v != null) AboutText.Text = AboutText.Text.Replace("Hush 1.0", $"Hush {v.Major}.{v.Minor}.{v.Build}");
         foreach (var e in SearchEngine.All)
         {
             var r = new RadioButton { Content = e.Label, GroupName = "engine", Tag = e.Id, IsChecked = e.Id == s.Engine };
@@ -67,6 +70,14 @@ public partial class SettingsWindow : Window
         _s.StripParams = StripBox.IsChecked == true;
         _s.ClearOnExit = ClearBox.IsChecked == true;
         _s.Save();
+    }
+
+    private void Bar_Click(object sender, RoutedEventArgs e) => _owner.SetBarVisible(BarBox.IsChecked == true);
+
+    private void Import_Click(object sender, RoutedEventArgs e)
+    {
+        _owner.ShowImport(this);
+        BarBox.IsChecked = _s.ShowBookmarksBar;
     }
 
     private void Theme_Click(object sender, RoutedEventArgs e)

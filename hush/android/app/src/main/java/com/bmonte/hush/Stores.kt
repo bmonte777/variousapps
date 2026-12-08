@@ -119,14 +119,18 @@ class BookmarkStore(private val file: File) {
 
         /** Newest change wins, per bookmark. Deletions older than 90 days are forgotten. */
         fun merge(local: List<Bookmark>, remote: List<Bookmark>): List<Bookmark> {
-            val map = LinkedHashMap<String, Bookmark>()
+            // order is kept (this device's order first, new ones from the other devices after), so the bookmarks bar stays put
+            val map = HashMap<String, Bookmark>()
             for (b in remote) map[b.id] = b
             for (b in local) {
                 val r = map[b.id]
                 if (r == null || b.updated >= r.updated) map[b.id] = b
             }
+            val order = LinkedHashSet<String>()
+            local.forEach { order.add(it.id) }
+            remote.forEach { order.add(it.id) }
             val cutoff = System.currentTimeMillis() - 90L * 24 * 3600 * 1000
-            return map.values.filter { !(it.deleted && it.updated < cutoff) }.sortedBy { it.title.lowercase() }
+            return order.mapNotNull { map[it] }.filter { !(it.deleted && it.updated < cutoff) }
         }
 
         fun canonical(list: List<Bookmark>): String =
@@ -141,14 +145,16 @@ class BookmarkStore(private val file: File) {
             val sb = StringBuilder()
             sb.append("<!DOCTYPE NETSCAPE-Bookmark-file-1>\n<META HTTP-EQUIV=\"Content-Type\" CONTENT=\"text/html; charset=UTF-8\">\n<TITLE>Bookmarks</TITLE>\n<H1>Bookmarks</H1>\n<DL><p>\n")
             val live = list.filter { !it.deleted }
+            sb.append("    <DT><H3 PERSONAL_TOOLBAR_FOLDER=\"true\">Bookmarks bar</H3>\n    <DL><p>\n")
             for (b in live.filter { it.folder.isBlank() }) {
-                sb.append("    <DT><A HREF=\"${esc(b.url)}\" ADD_DATE=\"${b.updated / 1000}\">${esc(b.title)}</A>\n")
+                sb.append("        <DT><A HREF=\"${esc(b.url)}\" ADD_DATE=\"${b.updated / 1000}\">${esc(b.title)}</A>\n")
             }
             for ((folder, items) in live.filter { it.folder.isNotBlank() }.groupBy { it.folder }) {
-                sb.append("    <DT><H3>${esc(folder)}</H3>\n    <DL><p>\n")
-                for (b in items) sb.append("        <DT><A HREF=\"${esc(b.url)}\" ADD_DATE=\"${b.updated / 1000}\">${esc(b.title)}</A>\n")
-                sb.append("    </DL><p>\n")
+                sb.append("        <DT><H3>${esc(folder)}</H3>\n        <DL><p>\n")
+                for (b in items) sb.append("            <DT><A HREF=\"${esc(b.url)}\" ADD_DATE=\"${b.updated / 1000}\">${esc(b.title)}</A>\n")
+                sb.append("        </DL><p>\n")
             }
+            sb.append("    </DL><p>\n")
             sb.append("</DL><p>\n")
             return sb.toString()
         }
@@ -164,7 +170,10 @@ class BookmarkStore(private val file: File) {
             for (m in tok.findAll(html)) {
                 val t = m.value
                 when {
-                    t.startsWith("<H3", true) -> pending = unesc(m.groupValues[1].replace(Regex("<[^>]*>"), "").trim())
+                    // the browser's own bookmarks bar becomes Hush's bar (no folder)
+                    t.startsWith("<H3", true) -> pending =
+                        if (Regex("PERSONAL_TOOLBAR_FOLDER\\s*=\\s*\"true\"", RegexOption.IGNORE_CASE).containsMatchIn(t)) ""
+                        else unesc(m.groupValues[1].replace(Regex("<[^>]*>"), "").trim())
                     t.startsWith("<A", true) -> {
                         val url = unesc(m.groupValues[2].trim())
                         if (url.startsWith("http", true)) {
@@ -180,6 +189,34 @@ class BookmarkStore(private val file: File) {
             }
             return out
         }
+
+        /** Chrome, Edge, Brave, Vivaldi and Opera keep bookmarks in a JSON file called "Bookmarks". */
+        fun parseChromeJson(text: String): List<Triple<String, String, String>> {
+            val out = ArrayList<Triple<String, String, String>>()
+            val roots = JSONObject(text).optJSONObject("roots") ?: return out
+            fun walk(node: JSONObject, folder: String) {
+                val ch = node.optJSONArray("children") ?: return
+                for (i in 0 until ch.length()) {
+                    val c = ch.optJSONObject(i) ?: continue
+                    when (c.optString("type")) {
+                        "url" -> {
+                            val url = c.optString("url")
+                            if (url.startsWith("http", true)) out.add(Triple(c.optString("name"), url, folder))
+                        }
+                        "folder" -> walk(c, c.optString("name"))
+                    }
+                }
+            }
+            roots.optJSONObject("bookmark_bar")?.let { walk(it, "") }
+            for ((key, label) in listOf("other" to "Other bookmarks", "synced" to "Mobile bookmarks")) {
+                roots.optJSONObject(key)?.let { walk(it, it.optString("name").ifBlank { label }) }
+            }
+            return out
+        }
+
+        /** bookmarks.html from any browser, or a Chromium "Bookmarks" file. */
+        fun parseAny(text: String): List<Triple<String, String, String>> =
+            if (text.trimStart().startsWith("{")) parseChromeJson(text) else parseNetscape(text)
     }
 }
 

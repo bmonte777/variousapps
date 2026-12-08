@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalMaterial3Api::class)
+@file:OptIn(ExperimentalMaterial3Api::class, androidx.compose.foundation.ExperimentalFoundationApi::class)
 
 package com.bmonte.hush
 
@@ -7,6 +7,8 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -77,6 +79,7 @@ fun HushRoot(b: Browser) {
         ) {
             if (b.screen == Screen.Browser && tab != null) {
                 TopBar(b, tab)
+                if (b.prefs.bookmarksBar && !b.addressFocused) BookmarksBar(b)
                 Box(Modifier.weight(1f).fillMaxWidth()) {
                     BrowserContent(b, tab)
                     if (b.addressFocused) Suggestions(b, tab)
@@ -99,6 +102,89 @@ fun HushRoot(b: Browser) {
         }
         if (b.menuOpen && tab != null) MenuSheet(b, tab)
         if (b.shieldOpen && tab != null) ShieldSheet(b, tab)
+    }
+}
+
+// ------------------------------------------------------------------------------------ bookmarks bar
+
+/** Bookmarks without a folder, in their own order, plus one chip per folder (placed where its first bookmark is). */
+@Composable
+private fun BookmarksBar(b: Browser) {
+    val live = b.bookmarks.all.filter { !it.deleted }
+    if (live.isEmpty()) return
+    val entries = ArrayList<Pair<Bookmark?, String?>>()
+    val seen = HashSet<String>()
+    for (m in live) {
+        if (m.folder.isBlank()) entries.add(m to null) else if (seen.add(m.folder)) entries.add(null to m.folder)
+    }
+    LazyRow(
+        Modifier.fillMaxWidth().height(42.dp),
+        contentPadding = PaddingValues(horizontal = 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        items(entries, key = { it.first?.id ?: ("f:" + it.second) }) { (m, folder) ->
+            if (m != null) BarChip(b, m) else FolderChip(b, folder!!, live.filter { it.folder == folder })
+        }
+    }
+}
+
+@Composable
+private fun BarChip(b: Browser, m: Bookmark) {
+    val cs = MaterialTheme.colorScheme
+    var menu by remember { mutableStateOf(false) }
+    Box {
+        Row(
+            Modifier.height(32.dp).clip(RoundedCornerShape(16.dp)).background(cs.surfaceVariant)
+                .combinedClickable(onClick = { b.current?.let { t -> b.navigate(t, m.url) } }, onLongClick = { menu = true })
+                .padding(start = 4.dp, end = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(Modifier.size(24.dp).clip(CircleShape).background(cs.primaryContainer), contentAlignment = Alignment.Center) {
+                Text(m.title.take(1).uppercase(), fontSize = 12.sp, color = cs.onPrimaryContainer, fontWeight = FontWeight.Medium)
+            }
+            Spacer(Modifier.width(6.dp))
+            Text(m.title, fontSize = 13.sp, color = cs.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 140.dp))
+        }
+        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+            DropdownMenuItem(text = { Text("Open in new tab") }, onClick = { menu = false; b.newTab(m.url) })
+            DropdownMenuItem(text = { Text("Remove bookmark", color = cs.error) }, onClick = { menu = false; b.bookmarks.remove(m.id) })
+        }
+    }
+}
+
+@Composable
+private fun FolderChip(b: Browser, folder: String, marks: List<Bookmark>) {
+    val cs = MaterialTheme.colorScheme
+    var open by remember { mutableStateOf(false) }
+    Box {
+        Row(
+            Modifier.height(32.dp).clip(RoundedCornerShape(16.dp)).background(cs.surfaceVariant)
+                .clickable { open = true }
+                .padding(start = 12.dp, end = 6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(folder, fontSize = 13.sp, color = cs.onSurface, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 140.dp))
+            Icon(Icons.Filled.KeyboardArrowDown, null, tint = cs.onSurfaceVariant, modifier = Modifier.size(18.dp))
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }, modifier = Modifier.heightIn(max = 420.dp)) {
+            for (m in marks) {
+                DropdownMenuItem(
+                    text = {
+                        Column {
+                            Text(m.title, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 260.dp))
+                            Text(UrlUtil.displayHost(m.url), color = cs.onSurfaceVariant, fontSize = 12.sp, maxLines = 1)
+                        }
+                    },
+                    onClick = { open = false; b.current?.let { t -> b.navigate(t, m.url) } }
+                )
+            }
+            HorizontalDivider()
+            DropdownMenuItem(text = { Text("Open all in new tabs") }, onClick = {
+                open = false
+                marks.forEachIndexed { i, m -> b.newTab(m.url, activate = i == 0) }
+            })
+        }
     }
 }
 
@@ -438,6 +524,15 @@ private fun MenuSheet(b: Browser, tab: Tab) {
             MenuItem(Icons.Filled.Add, "New tab") { b.menuOpen = false; b.newTab(); b.focusAddress() }
             MenuItem(Icons.Filled.Star, "Bookmarks") { b.menuOpen = false; b.screen = Screen.Bookmarks }
             MenuItem(Icons.Filled.DateRange, "History") { b.menuOpen = false; b.screen = Screen.History }
+            Row(
+                Modifier.fillMaxWidth().clickable { b.prefs.bookmarksBar = !b.prefs.bookmarksBar }.padding(horizontal = 24.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(Icons.Filled.Star, null, tint = cs.onSurfaceVariant, modifier = Modifier.size(22.dp))
+                Spacer(Modifier.width(20.dp))
+                Text("Bookmarks bar", Modifier.weight(1f), color = cs.onSurface, fontSize = 16.sp)
+                Switch(checked = b.prefs.bookmarksBar, onCheckedChange = { b.prefs.bookmarksBar = it })
+            }
             if (!tab.home) {
                 MenuItem(Icons.Filled.Share, "Share page") { b.menuOpen = false; b.share(tab.url) }
                 MenuItem(Icons.Filled.Search, "Find in page") { b.menuOpen = false; b.findOpen = true }
@@ -578,13 +673,15 @@ private fun BookmarksScreen(b: Browser) {
     var query by remember { mutableStateOf("") }
     var editing by remember { mutableStateOf<Bookmark?>(null) }
     var more by remember { mutableStateOf(false) }
+    var importing by remember { mutableStateOf(false) }
+    if (importing) ImportDialog(b) { importing = false }
     Column(Modifier.fillMaxSize()) {
         ScreenHeader("Bookmarks", { b.screen = Screen.Browser }) {
             IconButton(onClick = { b.syncNow() }, enabled = !b.busy) { Icon(Icons.Filled.Refresh, "Sync", tint = cs.onBackground) }
             Box {
                 IconButton(onClick = { more = true }) { Icon(Icons.Filled.MoreVert, "More", tint = cs.onBackground) }
                 DropdownMenu(expanded = more, onDismissRequest = { more = false }) {
-                    DropdownMenuItem(text = { Text("Import bookmarks file") }, onClick = { more = false; b.activity.importBookmarks() })
+                    DropdownMenuItem(text = { Text("Import from another browser") }, onClick = { more = false; importing = true })
                     DropdownMenuItem(text = { Text("Export bookmarks file") }, onClick = { more = false; b.activity.exportBookmarks() })
                 }
             }
@@ -800,6 +897,7 @@ private fun SettingsScreen(b: Browser) {
 
             SectionTitle("APPEARANCE")
             ValueRow("Theme", when (p.theme) { "day" -> "Day"; "night" -> "Night"; else -> "Follow phone" }) { dialog = "theme" }
+            SwitchRow("Bookmarks bar", "Your bookmarks and folders in a row under the address bar", p.bookmarksBar) { p.bookmarksBar = it }
             SwitchRow("Darken web pages in Night mode", "For pages that don't have their own dark design", p.darkPages) {
                 p.darkPages = it
                 b.applyDarkEverywhere()
@@ -808,6 +906,7 @@ private fun SettingsScreen(b: Browser) {
             SectionTitle("BOOKMARK SYNC")
             ValueRow("GitHub token", if (p.gistToken.isBlank()) "Not set" else "••••••••") { dialog = "token" }
             ValueRow("Sync gist ID", p.gistId.ifBlank { "Created on first sync" }) { dialog = "gist" }
+            ActionRow("Import from another browser", "From your PC through sync, or from a bookmarks file") { dialog = "import" }
             ActionRow("Sync now", if (b.syncStatus.isNotBlank()) b.syncStatus else if (p.lastSync.isNotBlank()) "Last synced ${p.lastSync}" else "Uses a secret gist in your GitHub account", enabled = !b.busy) { b.syncNow() }
 
             SectionTitle("ABOUT")
@@ -823,5 +922,26 @@ private fun SettingsScreen(b: Browser) {
         "theme" -> ChoiceDialog("Theme", listOf("system" to "Follow phone", "day" to "Day", "night" to "Night"), p.theme, { b.activity.applyTheme(it) }, { dialog = "" })
         "token" -> TextDialog("GitHub token (gist scope)", p.gistToken, true, { p.gistToken = it }, { dialog = "" })
         "gist" -> TextDialog("Sync gist ID", p.gistId, false, { p.gistId = it }, { dialog = "" })
+        "import" -> ImportDialog(b) { dialog = "" }
     }
+}
+
+@Composable
+private fun ImportDialog(b: Browser, onDismiss: () -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = cs.surface,
+        title = { Text("Import bookmarks") },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("Android keeps every browser's bookmarks private, so no app can read Chrome's or Firefox's bookmarks on this phone. Two easy ways round it:", color = cs.onSurface)
+                Text("1.  On your Windows PC, open Hush → menu → Import bookmarks. It reads Chrome, Edge, Firefox, Brave, Opera and Vivaldi directly. Then tap Sync on both devices.", color = cs.onSurfaceVariant)
+                Text("2.  Or export a bookmarks file (bookmarks.html) from any browser on a computer, put it on this phone, and choose it below. Chrome's own \"Bookmarks\" file works too.", color = cs.onSurfaceVariant)
+                Text("Your other browser's bookmarks bar becomes Hush's bookmarks bar; everything else keeps its folder. Pages you already have are skipped.", color = cs.onSurfaceVariant, fontSize = 13.sp)
+            }
+        },
+        confirmButton = { TextButton(onClick = { onDismiss(); b.activity.importBookmarks() }) { Text("Choose file") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Close") } }
+    )
 }

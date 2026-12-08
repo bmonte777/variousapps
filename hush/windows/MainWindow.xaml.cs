@@ -36,6 +36,12 @@ public partial class MainWindow : Window
     private readonly DispatcherTimer _toastTimer = new() { Interval = TimeSpan.FromSeconds(2.4) };
     private readonly DispatcherTimer _saveTimer = new() { Interval = TimeSpan.FromSeconds(30) };
 
+    private readonly List<string> _openQueue = new();
+    private List<BarItem> _barItems = new();
+    private readonly List<BarItem> _barOverflow = new();
+
+    private sealed record BarItem(Bookmark? Mark, string? Folder);
+
     private BrowserTab? _current;
     private CoreWebView2Environment? _env;
     private string _panelMode = "";
@@ -70,6 +76,8 @@ public partial class MainWindow : Window
     {
         ApplyTheme();
         HomeHint.Text = "Search with " + SearchEngine.ById(S.Engine).Label;
+        _bookmarks.Changed += () => Dispatcher.BeginInvoke(new Action(RefreshBar));
+        RefreshBar();
         await _blocker.LoadAsync();
         try
         {
@@ -102,6 +110,8 @@ public partial class MainWindow : Window
         if (_tabs.Count == 0) AddTab(null);
         SelectTab(_tabs[Math.Clamp(S.SessionIndex, 0, _tabs.Count - 1)]);
         if (_startUrl != null) NewTab(_startUrl);
+        foreach (var u in _openQueue) NewTab(u);
+        _openQueue.Clear();
     }
 
     private void SaveSession()
@@ -623,6 +633,7 @@ public partial class MainWindow : Window
             var marks = _bookmarks.Visible().Take(12).ToList();
             HomeTiles.ItemsSource = marks;
             HomeEmpty.Visibility = marks.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+            HomeImport.Visibility = HomeEmpty.Visibility;
             HomeStats.Text = S.BlockedTotal == 0 ? "Ads and trackers are blocked." : $"{S.BlockedTotal:N0} ads and trackers blocked so far.";
         }
     }
@@ -925,7 +936,7 @@ public partial class MainWindow : Window
                 Toast(await SyncNowAsync());
                 RefreshPanel();
             }));
-            PanelFooter.Children.Add(FooterButton("Import", ImportBookmarks));
+            PanelFooter.Children.Add(FooterButton("Import", () => ShowImport(this)));
             PanelFooter.Children.Add(FooterButton("Export", ExportBookmarks));
         }
         else
@@ -997,7 +1008,11 @@ public partial class MainWindow : Window
 
     private void EditBookmark_Click(object sender, RoutedEventArgs e)
     {
-        if ((sender as FrameworkElement)?.Tag is not Bookmark b) return;
+        if ((sender as FrameworkElement)?.Tag is Bookmark b) EditMark(b);
+    }
+
+    private void EditMark(Bookmark b)
+    {
         var w = new EditBookmarkWindow(b.Title, b.Url, b.Folder) { Owner = this };
         if (w.ShowDialog() == true)
         {
@@ -1022,22 +1037,6 @@ public partial class MainWindow : Window
         RefreshPanel();
     }
 
-    private void ImportBookmarks()
-    {
-        var dlg = new OpenFileDialog { Filter = "Bookmarks file (*.html;*.htm)|*.html;*.htm|All files|*.*", Title = "Import bookmarks" };
-        if (dlg.ShowDialog(this) != true) return;
-        try
-        {
-            int n = _bookmarks.Import(BookmarkStore.ParseNetscape(File.ReadAllText(dlg.FileName)));
-            Toast(n == 0 ? "No new bookmarks found" : $"Imported {n} bookmarks");
-            RefreshPanel();
-        }
-        catch
-        {
-            Toast("Could not read that file");
-        }
-    }
-
     private void ExportBookmarks()
     {
         var dlg = new SaveFileDialog { Filter = "Bookmarks file (*.html)|*.html", FileName = "hush-bookmarks.html", Title = "Export bookmarks" };
@@ -1051,6 +1050,254 @@ public partial class MainWindow : Window
         {
             Toast("Could not save the file");
         }
+    }
+
+    // ------------------------------------------------------------------ bookmarks bar
+
+    /// <summary>Bookmarks with no folder in their own order, plus one entry per folder (where its first bookmark is).</summary>
+    private List<BarItem> BarItemsNow()
+    {
+        var list = new List<BarItem>();
+        var seen = new HashSet<string>();
+        foreach (var b in _bookmarks.All)
+        {
+            if (b.Deleted) continue;
+            if (b.Folder.Length == 0) list.Add(new BarItem(b, null));
+            else if (seen.Add(b.Folder)) list.Add(new BarItem(null, b.Folder));
+        }
+        return list;
+    }
+
+    private List<Bookmark> InFolder(string folder) => _bookmarks.All.Where(b => !b.Deleted && b.Folder == folder).ToList();
+
+    private void RefreshBar()
+    {
+        BookmarksBar.Visibility = S.ShowBookmarksBar && !_fullscreen ? Visibility.Visible : Visibility.Collapsed;
+        BarMenuText.Text = S.ShowBookmarksBar ? "Hide bookmarks bar" : "Show bookmarks bar";
+        _barItems = BarItemsNow();
+        BarPanel.Children.Clear();
+        foreach (var it in _barItems) BarPanel.Children.Add(MakeBarButton(it));
+        BarEmpty.Visibility = _barItems.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        LayoutBar();
+        if (_current?.IsHome == true) RefreshChrome();
+    }
+
+    private void BarHost_SizeChanged(object sender, SizeChangedEventArgs e) => LayoutBar();
+
+    /// <summary>Shows as many chips as fit; the rest go behind the ⋯ button.</summary>
+    private void LayoutBar()
+    {
+        _barOverflow.Clear();
+        double avail = BarHost.ActualWidth;
+        if (avail <= 0) return;
+        var widths = new List<double>();
+        foreach (UIElement c in BarPanel.Children)
+        {
+            c.Visibility = Visibility.Visible;
+            c.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            widths.Add(c.DesiredSize.Width);
+        }
+        double total = widths.Sum();
+        double limit = total <= avail ? avail : avail - 34;
+        double used = 0;
+        for (int i = 0; i < BarPanel.Children.Count; i++)
+        {
+            used += widths[i];
+            if (used > limit)
+            {
+                BarPanel.Children[i].Visibility = Visibility.Collapsed;
+                _barOverflow.Add(_barItems[i]);
+            }
+        }
+        BarMore.Visibility = _barOverflow.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private static readonly FontFamily IconFont = new("Segoe Fluent Icons, Segoe MDL2 Assets");
+
+    private Button MakeBarButton(BarItem it)
+    {
+        var row = new StackPanel { Orientation = Orientation.Horizontal };
+        if (it.Mark is { } m)
+        {
+            var badge = new Border { Width = 18, Height = 18, CornerRadius = new CornerRadius(9), Margin = new Thickness(0, 0, 6, 0) };
+            badge.SetResourceReference(Border.BackgroundProperty, "AccentSoftBrush");
+            var letter = new TextBlock { Text = m.Initial, FontSize = 10, FontWeight = FontWeights.SemiBold, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+            letter.SetResourceReference(TextBlock.ForegroundProperty, "AccentBrush");
+            badge.Child = letter;
+            row.Children.Add(badge);
+            row.Children.Add(new TextBlock { Text = m.Title, MaxWidth = 150, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center });
+        }
+        else
+        {
+            var glyph = new TextBlock { Text = "\uE8B7", FontFamily = IconFont, FontSize = 13, Margin = new Thickness(2, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center };
+            glyph.SetResourceReference(TextBlock.ForegroundProperty, "AccentBrush");
+            row.Children.Add(glyph);
+            row.Children.Add(new TextBlock { Text = it.Folder, MaxWidth = 150, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center });
+        }
+        var b = new Button { Style = (Style)FindResource("BarButton"), Content = row, Tag = it };
+        if (it.Mark is { } mark)
+        {
+            b.ToolTip = mark.Title + "\n" + mark.Url;
+            b.Click += (_, _) => OpenMark(mark, (Keyboard.Modifiers & ModifierKeys.Control) != 0);
+            b.PreviewMouseUp += (_, e) =>
+            {
+                if (e.ChangedButton != MouseButton.Middle) return;
+                OpenMark(mark, true);
+                e.Handled = true;
+            };
+            b.ContextMenu = MarkMenu(mark);
+        }
+        else
+        {
+            var folder = it.Folder!;
+            b.ToolTip = folder;
+            b.Click += (_, _) => ShowFolderMenu(b, folder);
+            var cm = new ContextMenu();
+            cm.Items.Add(MenuEntry($"Open all {InFolder(folder).Count} in new tabs", () => OpenAll(folder)));
+            b.ContextMenu = cm;
+        }
+        return b;
+    }
+
+    private MenuItem MenuEntry(string text, Action action, string? sub = null)
+    {
+        object header = text;
+        if (sub != null)
+        {
+            var sp = new StackPanel();
+            sp.Children.Add(new TextBlock { Text = text, TextTrimming = TextTrimming.CharacterEllipsis });
+            var st = new TextBlock { Text = sub, FontSize = 11.5, TextTrimming = TextTrimming.CharacterEllipsis };
+            st.SetResourceReference(TextBlock.ForegroundProperty, "MutedBrush");
+            sp.Children.Add(st);
+            header = sp;
+        }
+        var mi = new MenuItem { Header = header };
+        mi.Click += (_, _) => action();
+        return mi;
+    }
+
+    private ContextMenu MarkMenu(Bookmark m)
+    {
+        var cm = new ContextMenu();
+        cm.Items.Add(MenuEntry("Open", () => OpenMark(m, false)));
+        cm.Items.Add(MenuEntry("Open in new tab", () => OpenMark(m, true)));
+        cm.Items.Add(new Separator());
+        cm.Items.Add(MenuEntry("Edit…", () => EditMark(m)));
+        cm.Items.Add(MenuEntry("Delete", () =>
+        {
+            _bookmarks.Remove(m);
+            RefreshChrome();
+            if (_panelMode == "bookmarks") RefreshPanel();
+        }));
+        return cm;
+    }
+
+    private void OpenMark(Bookmark m, bool newTab)
+    {
+        if (newTab || _current == null) NewTab(m.Url, _current, select: _current == null);
+        else _ = LoadAsync(_current, m.Url);
+    }
+
+    private void OpenAll(string folder)
+    {
+        bool first = true;
+        foreach (var m in InFolder(folder))
+        {
+            NewTab(m.Url, null, select: first);
+            first = false;
+        }
+    }
+
+    private void ShowFolderMenu(UIElement target, string folder)
+    {
+        var cm = new ContextMenu { PlacementTarget = target, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
+        var marks = InFolder(folder);
+        foreach (var m in marks)
+        {
+            var mi = MenuEntry(m.Title, () => OpenMark(m, (Keyboard.Modifiers & ModifierKeys.Control) != 0), UrlUtil.DisplayHost(m.Url));
+            mi.PreviewMouseUp += (_, e) =>
+            {
+                if (e.ChangedButton != MouseButton.Middle) return;
+                cm.IsOpen = false;
+                OpenMark(m, true);
+                e.Handled = true;
+            };
+            mi.ContextMenu = MarkMenu(m);
+            cm.Items.Add(mi);
+        }
+        if (marks.Count > 1)
+        {
+            cm.Items.Add(new Separator());
+            cm.Items.Add(MenuEntry($"Open all {marks.Count} in new tabs", () => OpenAll(folder)));
+        }
+        cm.IsOpen = true;
+    }
+
+    private void BarMore_Click(object sender, RoutedEventArgs e)
+    {
+        var cm = new ContextMenu { PlacementTarget = BarMore, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
+        foreach (var it in _barOverflow)
+        {
+            if (it.Mark is { } m) cm.Items.Add(MenuEntry(m.Title, () => OpenMark(m, (Keyboard.Modifiers & ModifierKeys.Control) != 0), UrlUtil.DisplayHost(m.Url)));
+            else
+            {
+                var f = it.Folder!;
+                cm.Items.Add(MenuEntry("▸  " + f, () => Dispatcher.BeginInvoke(new Action(() => ShowFolderMenu(BarMore, f))), $"{InFolder(f).Count} bookmarks"));
+            }
+        }
+        cm.IsOpen = true;
+    }
+
+    public void SetBarVisible(bool on)
+    {
+        S.ShowBookmarksBar = on;
+        S.Save();
+        RefreshBar();
+    }
+
+    private void ToggleBar() => SetBarVisible(!S.ShowBookmarksBar);
+
+    private void MenuBar_Click(object sender, RoutedEventArgs e)
+    {
+        MenuPopup.IsOpen = false;
+        ToggleBar();
+    }
+
+    private void MenuImport_Click(object sender, RoutedEventArgs e)
+    {
+        MenuPopup.IsOpen = false;
+        ShowImport(this);
+    }
+
+    private void BarImport_Click(object sender, RoutedEventArgs e) => ShowImport(this);
+
+    public void ShowImport(Window owner)
+    {
+        var w = new ImportWindow(items => _bookmarks.Import(items)) { Owner = owner };
+        w.ShowDialog();
+        if (w.Imported > 0)
+        {
+            if (!S.ShowBookmarksBar && _barItems.Count == 0) SetBarVisible(true);
+            Toast($"Imported {w.Imported:N0} bookmarks");
+        }
+        RefreshBar();
+        RefreshChrome();
+        if (_panelMode == "bookmarks") RefreshPanel();
+    }
+
+    // ------------------------------------------------------------------ links from other apps
+
+    /// <summary>Another copy of Hush was started (a link clicked in another app): open it here instead.</summary>
+    public void OpenFromOutside(string url)
+    {
+        if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
+        Show();
+        Activate();
+        Topmost = true;
+        Topmost = false;
+        if (!url.StartsWith("http", StringComparison.OrdinalIgnoreCase)) return;
+        if (_env == null) _openQueue.Add(url);
+        else NewTab(url);
     }
 
     // ------------------------------------------------------------------ keyboard and full screen
@@ -1074,6 +1321,7 @@ public partial class MainWindow : Window
                 case Key.W: if (_current != null) CloseTab(_current); return true;
                 case Key.L: AddressBox.Focus(); return true;
                 case Key.D: ToggleBookmark(); return true;
+                case Key.B when shift: ToggleBar(); return true;
                 case Key.B: OpenPanel("bookmarks"); return true;
                 case Key.H: OpenPanel("history"); return true;
                 case Key.R: ReloadOrStop(); return true;
@@ -1119,6 +1367,7 @@ public partial class MainWindow : Window
             _prevResize = ResizeMode;
             TabBar.Visibility = Visibility.Collapsed;
             ToolBar.Visibility = Visibility.Collapsed;
+            BookmarksBar.Visibility = Visibility.Collapsed;
             WindowState = WindowState.Normal;
             WindowStyle = WindowStyle.None;
             ResizeMode = ResizeMode.NoResize;
@@ -1128,6 +1377,7 @@ public partial class MainWindow : Window
         {
             TabBar.Visibility = Visibility.Visible;
             ToolBar.Visibility = Visibility.Visible;
+            BookmarksBar.Visibility = S.ShowBookmarksBar ? Visibility.Visible : Visibility.Collapsed;
             WindowStyle = _prevStyle;
             ResizeMode = _prevResize;
             WindowState = _prevState;

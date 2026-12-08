@@ -2,7 +2,7 @@ name: Hush — Android + Windows
 
 on:
   push:
-    branches: [main]
+    branches: [main, hush-browser]
     paths: ["hush/**", ".github/workflows/hush.yml"]
   workflow_dispatch:
 
@@ -15,6 +15,7 @@ concurrency:
 
 env:
   RELEASE_TAG: hush-latest
+  HUSH_VERSION: 1.0.${{ github.run_number }}
 
 defaults:
   run:
@@ -28,9 +29,13 @@ jobs:
     steps:
       - name: Make sure the hush-latest release exists
         run: |
-          gh release view "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
-          gh release create "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" --title "Hush — latest build" --latest=false \
-            --notes "**Android**: download **Hush.apk** on the phone and open it. **Windows**: download **Hush-win-x64.zip**, unzip, run Hush.exe. Every new build replaces these files."
+          notes="**Hush — a quiet browser.** **Android**: download **Hush.apk** on the phone and open it. **Windows**: download **Hush-Setup.exe** and open it (no admin rights needed); **Hush-portable-win-x64.zip** runs without installing. Every new build replaces these files."
+          if gh release view "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release edit "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" --notes "$notes"
+            gh release delete-asset "$RELEASE_TAG" Hush-win-x64.zip -R "$GITHUB_REPOSITORY" -y 2>/dev/null || true
+          else
+            gh release create "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" --title "Hush — latest build" --latest=false --notes "$notes"
+          fi
 
   android:
     name: Android APK
@@ -91,7 +96,7 @@ jobs:
         run: cp hush/blocklist/blocklist.txt hush/windows/blocklist.txt
       - name: Build
         working-directory: hush/windows
-        run: dotnet publish Hush.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=false -o ../out
+        run: dotnet publish Hush.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=false -p:Version=$HUSH_VERSION -o ../out
       - name: Smoke test (start Hush, take a screenshot)
         working-directory: hush/out
         shell: pwsh
@@ -119,9 +124,20 @@ jobs:
           name: hush-windows-screenshot
           path: hush-windows.png
           if-no-files-found: ignore
+      - name: Build the installer
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup -y --no-progress | Out-Null
+            $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          }
+          & $iscc /Q "hush\windows\installer\Hush.iss"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Get-Item hush\dist\Hush-Setup.exe | Format-List Name, Length
       - name: Zip and publish
         run: |
           cd hush/out
-          7z a ../../Hush-win-x64.zip . > /dev/null
+          7z a ../../Hush-portable-win-x64.zip . > /dev/null
           cd ../..
-          gh release upload "$RELEASE_TAG" Hush-win-x64.zip --clobber -R "$GITHUB_REPOSITORY"
+          gh release upload "$RELEASE_TAG" hush/dist/Hush-Setup.exe Hush-portable-win-x64.zip --clobber -R "$GITHUB_REPOSITORY"

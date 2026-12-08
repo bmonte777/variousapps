@@ -123,7 +123,9 @@ public class BookmarkStore
         foreach (var b in local)
             if (!map.TryGetValue(b.Id, out var r) || b.Updated >= r.Updated) map[b.Id] = b;
         long cutoff = Now() - 90L * 24 * 3600 * 1000;
-        return map.Values.Where(b => !(b.Deleted && b.Updated < cutoff)).OrderBy(b => b.Title.ToLowerInvariant()).ToList();
+        // keep the order (this device first, then new ones from the others) so the bookmarks bar stays put
+        return local.Select(b => b.Id).Concat(remote.Select(b => b.Id)).Distinct()
+            .Select(id => map[id]).Where(b => !(b.Deleted && b.Updated < cutoff)).ToList();
     }
 
     public static string Canonical(List<Bookmark> list) =>
@@ -138,14 +140,17 @@ public class BookmarkStore
         var sb = new StringBuilder();
         sb.Append("<!DOCTYPE NETSCAPE-Bookmark-file-1>\n<META HTTP-EQUIV=\"Content-Type\" CONTENT=\"text/html; charset=UTF-8\">\n<TITLE>Bookmarks</TITLE>\n<H1>Bookmarks</H1>\n<DL><p>\n");
         var live = list.Where(b => !b.Deleted).ToList();
+        // everything goes inside the toolbar folder, so other browsers put it on their bookmarks bar too
+        sb.Append("    <DT><H3 PERSONAL_TOOLBAR_FOLDER=\"true\">Bookmarks bar</H3>\n    <DL><p>\n");
         foreach (var b in live.Where(b => b.Folder.Length == 0))
-            sb.Append($"    <DT><A HREF=\"{Esc(b.Url)}\" ADD_DATE=\"{b.Updated / 1000}\">{Esc(b.Title)}</A>\n");
+            sb.Append($"        <DT><A HREF=\"{Esc(b.Url)}\" ADD_DATE=\"{b.Updated / 1000}\">{Esc(b.Title)}</A>\n");
         foreach (var g in live.Where(b => b.Folder.Length > 0).GroupBy(b => b.Folder))
         {
-            sb.Append($"    <DT><H3>{Esc(g.Key)}</H3>\n    <DL><p>\n");
-            foreach (var b in g) sb.Append($"        <DT><A HREF=\"{Esc(b.Url)}\" ADD_DATE=\"{b.Updated / 1000}\">{Esc(b.Title)}</A>\n");
-            sb.Append("    </DL><p>\n");
+            sb.Append($"        <DT><H3>{Esc(g.Key)}</H3>\n        <DL><p>\n");
+            foreach (var b in g) sb.Append($"            <DT><A HREF=\"{Esc(b.Url)}\" ADD_DATE=\"{b.Updated / 1000}\">{Esc(b.Title)}</A>\n");
+            sb.Append("        </DL><p>\n");
         }
+        sb.Append("    </DL><p>\n");
         sb.Append("</DL><p>\n");
         return sb.ToString();
     }
@@ -156,6 +161,43 @@ public class BookmarkStore
 
     private static string StripTags(string s) => WebUtility.HtmlDecode(Regex.Replace(s, "<[^>]*>", "")).Trim();
 
+    /// <summary>Chrome, Edge, Brave, Vivaldi and Opera keep bookmarks in a JSON file called "Bookmarks".</summary>
+    public static List<(string Title, string Url, string Folder)> ParseChromeJson(string json)
+    {
+        var result = new List<(string, string, string)>();
+        using var doc = JsonDocument.Parse(json);
+        if (!doc.RootElement.TryGetProperty("roots", out var roots)) return result;
+
+        void Walk(JsonElement node, string folder)
+        {
+            if (!node.TryGetProperty("children", out var children) || children.ValueKind != JsonValueKind.Array) return;
+            foreach (var c in children.EnumerateArray())
+            {
+                var type = c.TryGetProperty("type", out var t) ? t.GetString() : null;
+                var name = c.TryGetProperty("name", out var n) ? n.GetString() ?? "" : "";
+                if (type == "url")
+                {
+                    var url = c.TryGetProperty("url", out var u) ? u.GetString() ?? "" : "";
+                    if (url.StartsWith("http", StringComparison.OrdinalIgnoreCase)) result.Add((name, url, folder));
+                }
+                else if (type == "folder") Walk(c, name);
+            }
+        }
+
+        if (roots.TryGetProperty("bookmark_bar", out var bar)) Walk(bar, "");
+        foreach (var (key, label) in new[] { ("other", "Other bookmarks"), ("synced", "Mobile bookmarks") })
+        {
+            if (!roots.TryGetProperty(key, out var r)) continue;
+            var name = r.TryGetProperty("name", out var n) ? n.GetString() : null;
+            Walk(r, string.IsNullOrWhiteSpace(name) ? label : name);
+        }
+        return result;
+    }
+
+    /// <summary>bookmarks.html from any browser, or a Chromium "Bookmarks" file.</summary>
+    public static List<(string Title, string Url, string Folder)> ParseAny(string text) =>
+        text.TrimStart().StartsWith("{") ? ParseChromeJson(text) : ParseNetscape(text);
+
     public static List<(string Title, string Url, string Folder)> ParseNetscape(string html)
     {
         var result = new List<(string, string, string)>();
@@ -164,7 +206,9 @@ public class BookmarkStore
         foreach (Match m in NetscapeToken.Matches(html))
         {
             var t = m.Value;
-            if (t.StartsWith("<H3", StringComparison.OrdinalIgnoreCase)) pending = StripTags(m.Groups[1].Value);
+            // the other browser's own bookmarks bar becomes Hush's bar (no folder)
+            if (t.StartsWith("<H3", StringComparison.OrdinalIgnoreCase))
+                pending = Regex.IsMatch(t, "PERSONAL_TOOLBAR_FOLDER\\s*=\\s*\"true\"", RegexOptions.IgnoreCase) ? "" : StripTags(m.Groups[1].Value);
             else if (t.StartsWith("<A", StringComparison.OrdinalIgnoreCase))
             {
                 var url = WebUtility.HtmlDecode(m.Groups[2].Value.Trim());

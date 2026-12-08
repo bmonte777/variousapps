@@ -12,6 +12,7 @@ public class Settings
     public bool StripParams { get; set; } = true;
     public string Theme { get; set; } = "system"; // system | day | night
     public bool ClearOnExit { get; set; }
+    public bool ShowBookmarksBar { get; set; } = true;
     public string GistToken { get; set; } = "";
     public string GistId { get; set; } = "";
     public string LastSync { get; set; } = "";

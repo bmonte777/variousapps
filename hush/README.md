@@ -9,7 +9,9 @@ A quiet web browser for Android and Windows. Fast pages, smooth video, bookmarks
 - **Cleans links:** tracking codes such as `utm_*`, `fbclid` and `gclid` are removed before a page loads.
 - **Private search:** DuckDuckGo by default; Brave, Startpage, Qwant, Google and Bing are one tap away.
 - **Video that behaves:** full screen, picture stays smooth, nothing starts playing on its own.
-- **Bookmarks:** star a page, search, edit, import and export (standard bookmarks.html), and sync through your own secret GitHub Gist.
+- **Bookmarks:** star a page, search, edit, export (standard bookmarks.html), and sync through your own secret GitHub Gist.
+- **Bookmarks bar** under the address bar, with folders as drop-down menus; turn it on or off in the menu, in Settings, or with `Ctrl+Shift+B` on Windows.
+- **Import from other browsers:** on Windows, Hush reads Chrome, Edge, Firefox, Brave, Opera, Opera GX, Vivaldi, Chromium, LibreWolf, Waterfox, Floorp and Zen directly (all profiles; the other browser can stay open). Their bookmarks bar becomes Hush's bar. On Android, import a bookmarks file, or import on the PC and sync.
 - **Day and Night** look, or follow the system. One clean design, nothing to configure.
 - **No accounts, no analytics, no crash reports sent anywhere.** Everything stays on the device.
 
@@ -18,7 +20,8 @@ A quiet web browser for Android and Windows. Fast pages, smooth video, bookmarks
 Open the **hush-latest** release of this repository.
 
 - **Android:** download `Hush.apk`, open it and allow the install.
-- **Windows:** download `Hush-win-x64.zip`, unzip it anywhere, and run `Hush.exe`. Windows 10 or 11 with the Edge WebView2 runtime (already included in current Windows).
+- **Windows:** download `Hush-Setup.exe` and open it — no admin rights needed. Hush then appears in Windows' Default apps, so you can make it your browser. `Hush-portable-win-x64.zip` runs without installing. Needs the Edge WebView2 runtime, already part of current Windows 10 and 11.
+- **Hangar** lists Hush and keeps it up to date on both devices.
 
 ## Sync bookmarks between devices
 
@@ -36,7 +39,7 @@ Changes merge by newest edit, so you can bookmark on the phone and the PC at the
 
 ## Keyboard shortcuts (Windows)
 
-`Ctrl+T` new tab · `Ctrl+W` close · `Ctrl+L` address · `Ctrl+D` bookmark · `Ctrl+B` bookmarks · `Ctrl+H` history · `F5` reload · `F11` full screen · `Alt+←/→` back/forward · `Ctrl+Shift+Del` clear data.
+`Ctrl+T` new tab · `Ctrl+W` close · `Ctrl+L` address · `Ctrl+D` bookmark · `Ctrl+B` bookmarks · `Ctrl+Shift+B` bookmarks bar · `Ctrl+H` history · `F5` reload · `F11` full screen · `Alt+←/→` back/forward · `Ctrl+Shift+Del` clear data.
 
 ## Build
 

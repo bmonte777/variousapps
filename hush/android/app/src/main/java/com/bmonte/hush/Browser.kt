@@ -675,7 +675,12 @@ class Browser(val activity: MainActivity) {
     }
 
     fun importHtml(text: String) {
-        val n = bookmarks.importItems(BookmarkStore.parseNetscape(text))
+        val n = try {
+            bookmarks.importItems(BookmarkStore.parseAny(text))
+        } catch (e: Exception) {
+            toast("That file isn't a bookmarks file")
+            return
+        }
         toast(if (n == 0) "No new bookmarks found" else "Imported $n bookmarks")
     }
 

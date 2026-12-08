@@ -48,6 +48,7 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
@@ -133,8 +134,25 @@
             </Grid>
         </Border>
 
+        <!-- Bookmarks bar -->
+        <Border x:Name="BookmarksBar" Grid.Row="2" Background="{DynamicResource SurfaceBrush}" Padding="8,0,8,5">
+            <Grid x:Name="BarHost" Height="28" SizeChanged="BarHost_SizeChanged">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel x:Name="BarPanel" Orientation="Horizontal" ClipToBounds="True"/>
+                <TextBlock x:Name="BarEmpty" Style="{StaticResource MutedText}" FontSize="12.5" VerticalAlignment="Center" Margin="8,0" Visibility="Collapsed">
+                    <Run Text="Bookmarked pages appear here (Ctrl+D)."/>
+                    <Hyperlink Click="BarImport_Click" Foreground="{DynamicResource AccentBrush}" TextDecorations="None">Import from another browser</Hyperlink>
+                </TextBlock>
+                <Button x:Name="BarMore" Grid.Column="1" Style="{StaticResource IconButton}" Width="30" Height="28" FontSize="11"
+                        Content="&#xE712;" Visibility="Collapsed" Click="BarMore_Click" ToolTip="More bookmarks"/>
+            </Grid>
+        </Border>
+
         <!-- Page area -->
-        <Grid x:Name="Body" Grid.Row="2">
+        <Grid x:Name="Body" Grid.Row="3">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition x:Name="PanelColumn" Width="0"/>
@@ -174,6 +192,8 @@
                         </ItemsControl>
                         <TextBlock x:Name="HomeEmpty" Text="Press Ctrl+D on a page to keep it here." Style="{StaticResource MutedText}"
                                    HorizontalAlignment="Center" Margin="0,36,0,0"/>
+                        <Button x:Name="HomeImport" Content="Import bookmarks from another browser" Style="{StaticResource MenuButton}"
+                                HorizontalAlignment="Center" Margin="0,8,0,0" Click="BarImport_Click"/>
                         <TextBlock x:Name="HomeStats" Style="{StaticResource MutedText}" HorizontalAlignment="Center" Margin="0,40,0,0"/>
                     </StackPanel>
                 </ScrollViewer>
@@ -242,6 +262,12 @@
                     </Button>
                     <Button Style="{StaticResource MenuButton}" Click="MenuHistory_Click">
                         <Grid><TextBlock Text="History"/><TextBlock Text="Ctrl+H" HorizontalAlignment="Right" Foreground="{DynamicResource MutedBrush}" FontSize="12"/></Grid>
+                    </Button>
+                    <Button Style="{StaticResource MenuButton}" Click="MenuBar_Click">
+                        <Grid><TextBlock x:Name="BarMenuText" Text="Hide bookmarks bar"/><TextBlock Text="Ctrl+Shift+B" HorizontalAlignment="Right" Foreground="{DynamicResource MutedBrush}" FontSize="12"/></Grid>
+                    </Button>
+                    <Button Style="{StaticResource MenuButton}" Click="MenuImport_Click">
+                        <Grid><TextBlock Text="Import bookmarks…"/></Grid>
                     </Button>
                     <Border Height="1" Background="{DynamicResource LineBrush}" Margin="8,4"/>
                     <Button Style="{StaticResource MenuButton}" Click="MenuTheme_Click">
