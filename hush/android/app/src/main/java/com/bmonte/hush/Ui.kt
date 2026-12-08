@@ -1,0 +1,947 @@
+@file:OptIn(ExperimentalMaterial3Api::class, androidx.compose.foundation.ExperimentalFoundationApi::class)
+
+package com.bmonte.hush
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
+import android.view.ViewGroup
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+@Composable
+fun HushRoot(b: Browser) {
+    HushTheme {
+        val cs = MaterialTheme.colorScheme
+        val fm = LocalFocusManager.current
+        BackHandler(enabled = true) {
+            when {
+                b.activity.fullscreen -> b.activity.exitFullscreen()
+                b.screen != Screen.Browser -> b.screen = Screen.Browser
+                b.findOpen -> b.closeFind()
+                b.addressFocused -> fm.clearFocus()
+                !b.back() -> b.activity.moveTaskToBack(true)
+            }
+        }
+        val tab = b.current
+        Column(
+            Modifier
+                .fillMaxSize()
+                .background(cs.background)
+                .systemBarsPadding()
+                .imePadding()
+        ) {
+            if (b.screen == Screen.Browser && tab != null) {
+                TopBar(b, tab)
+                if (b.prefs.bookmarksBar && !b.addressFocused) BookmarksBar(b)
+                Box(Modifier.weight(1f).fillMaxWidth()) {
+                    BrowserContent(b, tab)
+                    if (b.addressFocused) Suggestions(b, tab)
+                    if (b.findOpen) FindBar(b, Modifier.align(Alignment.BottomCenter))
+                    b.message?.let { Toast(it, Modifier.align(Alignment.BottomCenter)) }
+                }
+                BottomBar(b, tab)
+            } else {
+                Box(Modifier.weight(1f).fillMaxWidth()) {
+                    when (b.screen) {
+                        Screen.Tabs -> TabsScreen(b)
+                        Screen.Bookmarks -> BookmarksScreen(b)
+                        Screen.History -> HistoryScreen(b)
+                        Screen.Settings -> SettingsScreen(b)
+                        else -> {}
+                    }
+                    b.message?.let { Toast(it, Modifier.align(Alignment.BottomCenter)) }
+                }
+            }
+        }
+        if (b.menuOpen && tab != null) MenuSheet(b, tab)
+        if (b.shieldOpen && tab != null) ShieldSheet(b, tab)
+    }
+}
+
+// ------------------------------------------------------------------------------------ bookmarks bar
+
+/** Bookmarks without a folder, in their own order, plus one chip per folder (placed where its first bookmark is). */
+@Composable
+private fun BookmarksBar(b: Browser) {
+    val live = b.bookmarks.all.filter { !it.deleted }
+    if (live.isEmpty()) return
+    val entries = ArrayList<Pair<Bookmark?, String?>>()
+    val seen = HashSet<String>()
+    for (m in live) {
+        if (m.folder.isBlank()) entries.add(m to null) else if (seen.add(m.folder)) entries.add(null to m.folder)
+    }
+    LazyRow(
+        Modifier.fillMaxWidth().height(42.dp),
+        contentPadding = PaddingValues(horizontal = 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        items(entries, key = { it.first?.id ?: ("f:" + it.second) }) { (m, folder) ->
+            if (m != null) BarChip(b, m) else FolderChip(b, folder!!, live.filter { it.folder == folder })
+        }
+    }
+}
+
+@Composable
+private fun BarChip(b: Browser, m: Bookmark) {
+    val cs = MaterialTheme.colorScheme
+    var menu by remember { mutableStateOf(false) }
+    Box {
+        Row(
+            Modifier.height(32.dp).clip(RoundedCornerShape(16.dp)).background(cs.surfaceVariant)
+                .combinedClickable(onClick = { b.current?.let { t -> b.navigate(t, m.url) } }, onLongClick = { menu = true })
+                .padding(start = 4.dp, end = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(Modifier.size(24.dp).clip(CircleShape).background(cs.primaryContainer), contentAlignment = Alignment.Center) {
+                Text(m.title.take(1).uppercase(), fontSize = 12.sp, color = cs.onPrimaryContainer, fontWeight = FontWeight.Medium)
+            }
+            Spacer(Modifier.width(6.dp))
+            Text(m.title, fontSize = 13.sp, color = cs.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 140.dp))
+        }
+        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+            DropdownMenuItem(text = { Text("Open in new tab") }, onClick = { menu = false; b.newTab(m.url) })
+            DropdownMenuItem(text = { Text("Remove bookmark", color = cs.error) }, onClick = { menu = false; b.bookmarks.remove(m.id) })
+        }
+    }
+}
+
+@Composable
+private fun FolderChip(b: Browser, folder: String, marks: List<Bookmark>) {
+    val cs = MaterialTheme.colorScheme
+    var open by remember { mutableStateOf(false) }
+    Box {
+        Row(
+            Modifier.height(32.dp).clip(RoundedCornerShape(16.dp)).background(cs.surfaceVariant)
+                .clickable { open = true }
+                .padding(start = 12.dp, end = 6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(folder, fontSize = 13.sp, color = cs.onSurface, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 140.dp))
+            Icon(Icons.Filled.KeyboardArrowDown, null, tint = cs.onSurfaceVariant, modifier = Modifier.size(18.dp))
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }, modifier = Modifier.heightIn(max = 420.dp)) {
+            for (m in marks) {
+                DropdownMenuItem(
+                    text = {
+                        Column {
+                            Text(m.title, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 260.dp))
+                            Text(UrlUtil.displayHost(m.url), color = cs.onSurfaceVariant, fontSize = 12.sp, maxLines = 1)
+                        }
+                    },
+                    onClick = { open = false; b.current?.let { t -> b.navigate(t, m.url) } }
+                )
+            }
+            HorizontalDivider()
+            DropdownMenuItem(text = { Text("Open all in new tabs") }, onClick = {
+                open = false
+                marks.forEachIndexed { i, m -> b.newTab(m.url, activate = i == 0) }
+            })
+        }
+    }
+}
+
+@Composable
+private fun Toast(text: String, modifier: Modifier) {
+    val cs = MaterialTheme.colorScheme
+    Surface(
+        modifier = modifier.padding(16.dp),
+        shape = RoundedCornerShape(20.dp),
+        color = cs.onBackground,
+        contentColor = cs.background,
+        shadowElevation = 6.dp
+    ) {
+        Text(text, Modifier.padding(horizontal = 18.dp, vertical = 10.dp), fontSize = 14.sp)
+    }
+}
+
+// ------------------------------------------------------------------------------------ top bar
+
+@Composable
+private fun TopBar(b: Browser, tab: Tab) {
+    val cs = MaterialTheme.colorScheme
+    Column {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            ShieldButton(b, tab)
+            AddressField(b, tab, Modifier.weight(1f))
+            IconButton(onClick = { if (tab.loading) b.stop(tab) else b.reload(tab) }, enabled = !tab.home) {
+                Icon(
+                    if (tab.loading) Icons.Filled.Close else Icons.Filled.Refresh,
+                    contentDescription = if (tab.loading) "Stop" else "Reload",
+                    tint = if (tab.home) cs.outline else cs.onSurface
+                )
+            }
+        }
+        if (tab.loading && !tab.home) {
+            LinearProgressIndicator(
+                progress = { tab.progress },
+                modifier = Modifier.fillMaxWidth().height(2.dp),
+                color = cs.primary,
+                trackColor = Color.Transparent
+            )
+        } else Spacer(Modifier.height(2.dp))
+    }
+}
+
+@Composable
+private fun ShieldButton(b: Browser, tab: Tab) {
+    val cs = MaterialTheme.colorScheme
+    val safe = tab.home || tab.secure
+    Box(
+        Modifier.size(44.dp).clip(CircleShape).clickable { b.shieldOpen = true },
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            if (safe) Icons.Filled.Lock else Icons.Filled.Warning,
+            contentDescription = "Site privacy",
+            tint = if (safe) cs.primary else cs.error,
+            modifier = Modifier.size(20.dp)
+        )
+        if (tab.blocked > 0) {
+            Text(
+                minOf(tab.blocked, 99).toString(),
+                fontSize = 9.sp,
+                color = cs.onPrimary,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .offset(x = (-1).dp, y = 3.dp)
+                    .clip(CircleShape)
+                    .background(cs.primary)
+                    .padding(horizontal = 4.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun AddressField(b: Browser, tab: Tab, modifier: Modifier) {
+    val cs = MaterialTheme.colorScheme
+    val fr = remember { FocusRequester() }
+    val fm = LocalFocusManager.current
+    var tfv by remember { mutableStateOf(TextFieldValue("")) }
+    LaunchedEffect(b.addressFocusTick) {
+        if (b.addressFocusTick > 0) fr.requestFocus()
+    }
+    val shown = if (tab.home) "" else tab.url
+    val value = if (b.addressFocused) tfv else TextFieldValue(if (tab.home) "" else UrlUtil.displayHost(tab.url))
+    Row(
+        modifier.height(44.dp).clip(RoundedCornerShape(22.dp)).background(cs.surfaceVariant).padding(start = 16.dp, end = 6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+            if (value.text.isEmpty()) {
+                Text("Search or enter address", color = cs.onSurfaceVariant, fontSize = 15.sp, maxLines = 1)
+            }
+            BasicTextField(
+                value = value,
+                onValueChange = {
+                    tfv = it
+                    b.addressText = it.text
+                },
+                singleLine = true,
+                textStyle = TextStyle(color = cs.onSurface, fontSize = 15.sp),
+                cursorBrush = SolidColor(cs.primary),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go),
+                keyboardActions = KeyboardActions(onGo = {
+                    b.navigate(tab, tfv.text)
+                    fm.clearFocus()
+                }),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .focusRequester(fr)
+                    .onFocusChanged { st ->
+                        b.addressFocused = st.isFocused
+                        if (st.isFocused) {
+                            tfv = TextFieldValue(shown, TextRange(0, shown.length))
+                            b.addressText = shown
+                        }
+                    }
+            )
+        }
+        if (b.addressFocused && tfv.text.isNotEmpty()) {
+            IconButton(onClick = {
+                tfv = TextFieldValue("")
+                b.addressText = ""
+            }, modifier = Modifier.size(32.dp)) {
+                Icon(Icons.Filled.Close, contentDescription = "Clear", tint = cs.onSurfaceVariant, modifier = Modifier.size(18.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun Suggestions(b: Browser, tab: Tab) {
+    val cs = MaterialTheme.colorScheme
+    val fm = LocalFocusManager.current
+    val text = b.addressText.trim()
+    if (text.isEmpty()) return
+    val fromBookmarks = b.bookmarks.visible()
+        .filter { it.title.contains(text, true) || it.url.contains(text, true) }
+        .take(4).map { Triple(it.title, it.url, Icons.Filled.Star) }
+    val fromHistory = b.history.items
+        .filter { (it.title.contains(text, true) || it.url.contains(text, true)) && fromBookmarks.none { f -> f.second == it.url } }
+        .distinctBy { it.url }.take(4).map { Triple(it.title.ifBlank { UrlUtil.displayHost(it.url) }, it.url, Icons.Filled.DateRange) }
+    Surface(Modifier.fillMaxWidth(), color = cs.surface, shadowElevation = 4.dp) {
+        Column {
+            SuggestionRow(Icons.Filled.Search, "Search for \"$text\"", "") {
+                b.navigate(tab, text)
+                fm.clearFocus()
+            }
+            for ((title, url, icon) in fromBookmarks + fromHistory) {
+                SuggestionRow(icon, title, url) {
+                    b.navigate(tab, url)
+                    fm.clearFocus()
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SuggestionRow(icon: ImageVector, title: String, sub: String, onClick: () -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    Row(
+        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 20.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(icon, null, tint = cs.onSurfaceVariant, modifier = Modifier.size(20.dp))
+        Spacer(Modifier.width(16.dp))
+        Column {
+            Text(title, color = cs.onSurface, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (sub.isNotEmpty()) Text(sub, color = cs.onSurfaceVariant, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
+
+// ------------------------------------------------------------------------------------ content
+
+@Composable
+private fun BrowserContent(b: Browser, tab: Tab) {
+    if (tab.home) {
+        HomeScreen(b)
+    } else {
+        key(tab.id, tab.viewGen) {
+            AndroidView(
+                factory = { _ -> b.webViewFor(tab) },
+                modifier = Modifier.fillMaxSize(),
+                onRelease = { v -> (v.parent as? ViewGroup)?.removeView(v) }
+            )
+        }
+    }
+}
+
+@Composable
+private fun HomeScreen(b: Browser) {
+    val cs = MaterialTheme.colorScheme
+    val marks = b.bookmarks.visible().take(12)
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Spacer(Modifier.height(56.dp))
+        Text("hush", fontSize = 48.sp, fontWeight = FontWeight.Light, color = cs.onBackground, letterSpacing = 4.sp)
+        Text("The web, quietly.", color = cs.onSurfaceVariant, fontSize = 15.sp)
+        Spacer(Modifier.height(32.dp))
+        Row(
+            Modifier.fillMaxWidth().widthIn(max = 520.dp).height(52.dp).clip(RoundedCornerShape(26.dp))
+                .background(cs.surface).border(1.dp, cs.outlineVariant, RoundedCornerShape(26.dp))
+                .clickable { b.focusAddress() }.padding(horizontal = 18.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(Icons.Filled.Search, null, tint = cs.onSurfaceVariant, modifier = Modifier.size(20.dp))
+            Spacer(Modifier.width(12.dp))
+            Text("Search with ${Engine.byId(b.prefs.engine).label}", color = cs.onSurfaceVariant, fontSize = 15.sp)
+        }
+        Spacer(Modifier.height(32.dp))
+        if (marks.isNotEmpty()) {
+            for (row in marks.chunked(4)) {
+                Row(Modifier.fillMaxWidth().widthIn(max = 520.dp)) {
+                    for (m in row) {
+                        Column(
+                            Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).clickable { b.current?.let { t -> b.navigate(t, m.url) } }.padding(8.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Box(
+                                Modifier.size(52.dp).clip(CircleShape).background(cs.primaryContainer),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(m.title.firstOrNull()?.uppercaseChar()?.toString() ?: "•", color = cs.onPrimaryContainer, fontSize = 20.sp, fontWeight = FontWeight.Medium)
+                            }
+                            Spacer(Modifier.height(6.dp))
+                            Text(m.title, color = cs.onBackground, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+                        }
+                    }
+                    repeat(4 - row.size) { Spacer(Modifier.weight(1f)) }
+                }
+            }
+        } else {
+            Text(
+                "Tap the star in the toolbar to keep a page here.",
+                color = cs.onSurfaceVariant, fontSize = 13.sp, textAlign = TextAlign.Center
+            )
+        }
+        Spacer(Modifier.height(40.dp))
+        val n = b.prefs.blockedTotal
+        Text(
+            if (n == 0L) "Ads and trackers are blocked." else "${"%,d".format(n)} ads and trackers blocked so far.",
+            color = cs.onSurfaceVariant, fontSize = 13.sp
+        )
+        Spacer(Modifier.height(32.dp))
+    }
+}
+
+@Composable
+private fun FindBar(b: Browser, modifier: Modifier) {
+    val cs = MaterialTheme.colorScheme
+    var q by remember { mutableStateOf("") }
+    val fr = remember { FocusRequester() }
+    LaunchedEffect(Unit) { fr.requestFocus() }
+    Surface(modifier.fillMaxWidth(), color = cs.surface, shadowElevation = 8.dp) {
+        Row(Modifier.padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            BasicTextField(
+                value = q,
+                onValueChange = { q = it; b.find(it) },
+                singleLine = true,
+                textStyle = TextStyle(color = cs.onSurface, fontSize = 16.sp),
+                cursorBrush = SolidColor(cs.primary),
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                keyboardActions = KeyboardActions(onSearch = { b.findNext(true) }),
+                modifier = Modifier.weight(1f).focusRequester(fr).padding(vertical = 10.dp)
+            )
+            Text("${b.findIndex}/${b.findTotal}", color = cs.onSurfaceVariant, fontSize = 13.sp)
+            IconButton(onClick = { b.findNext(false) }) { Icon(Icons.Filled.KeyboardArrowUp, "Previous", tint = cs.onSurface) }
+            IconButton(onClick = { b.findNext(true) }) { Icon(Icons.Filled.KeyboardArrowDown, "Next", tint = cs.onSurface) }
+            IconButton(onClick = { b.closeFind() }) { Icon(Icons.Filled.Close, "Close", tint = cs.onSurface) }
+        }
+    }
+}
+
+// ------------------------------------------------------------------------------------ bottom bar and sheets
+
+@Composable
+private fun BottomBar(b: Browser, tab: Tab) {
+    val cs = MaterialTheme.colorScheme
+    val bookmarked = !tab.home && b.bookmarks.all.any { !it.deleted && UrlUtil.sameUrl(it.url, tab.url) }
+    Row(Modifier.fillMaxWidth().height(52.dp).background(cs.surface), verticalAlignment = Alignment.CenterVertically) {
+        BarButton(Modifier.weight(1f), enabled = tab.canBack || tab.parentId >= 0 || (tab.home && b.tabs.size > 1), onClick = { b.back() }) {
+            Icon(Icons.Filled.ArrowBack, "Back", tint = if (tab.canBack || tab.parentId >= 0 || (tab.home && b.tabs.size > 1)) cs.onSurface else cs.outline)
+        }
+        BarButton(Modifier.weight(1f), enabled = tab.canForward, onClick = { b.forward() }) {
+            Icon(Icons.Filled.ArrowForward, "Forward", tint = if (tab.canForward) cs.onSurface else cs.outline)
+        }
+        BarButton(Modifier.weight(1f), enabled = !tab.home, onClick = { b.toggleBookmark(tab) }) {
+            Icon(Icons.Filled.Star, "Bookmark", tint = if (bookmarked) cs.primary else if (tab.home) cs.outline else cs.onSurfaceVariant)
+        }
+        BarButton(Modifier.weight(1f), enabled = true, onClick = { b.screen = Screen.Tabs }) {
+            Box(
+                Modifier.size(24.dp).border(1.8.dp, cs.onSurface, RoundedCornerShape(7.dp)),
+                contentAlignment = Alignment.Center
+            ) { Text(b.tabs.size.toString(), color = cs.onSurface, fontSize = 12.sp, fontWeight = FontWeight.Medium) }
+        }
+        BarButton(Modifier.weight(1f), enabled = true, onClick = { b.menuOpen = true }) {
+            Icon(Icons.Filled.Menu, "Menu", tint = cs.onSurface)
+        }
+    }
+}
+
+@Composable
+private fun BarButton(modifier: Modifier, enabled: Boolean, onClick: () -> Unit, content: @Composable () -> Unit) {
+    Box(
+        modifier.fillMaxHeight().clickable(enabled = enabled, onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) { content() }
+}
+
+@Composable
+private fun MenuItem(icon: ImageVector, label: String, onClick: () -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    Row(
+        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 24.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(icon, null, tint = cs.onSurfaceVariant, modifier = Modifier.size(22.dp))
+        Spacer(Modifier.width(20.dp))
+        Text(label, color = cs.onSurface, fontSize = 16.sp)
+    }
+}
+
+@Composable
+private fun MenuSheet(b: Browser, tab: Tab) {
+    val cs = MaterialTheme.colorScheme
+    val dark = isSystemInDarkTheme()
+    ModalBottomSheet(onDismissRequest = { b.menuOpen = false }, containerColor = cs.surface, contentColor = cs.onSurface) {
+        Column(Modifier.padding(bottom = 20.dp).verticalScroll(rememberScrollState())) {
+            MenuItem(Icons.Filled.Add, "New tab") { b.menuOpen = false; b.newTab(); b.focusAddress() }
+            MenuItem(Icons.Filled.Star, "Bookmarks") { b.menuOpen = false; b.screen = Screen.Bookmarks }
+            MenuItem(Icons.Filled.DateRange, "History") { b.menuOpen = false; b.screen = Screen.History }
+            Row(
+                Modifier.fillMaxWidth().clickable { b.prefs.bookmarksBar = !b.prefs.bookmarksBar }.padding(horizontal = 24.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(Icons.Filled.Star, null, tint = cs.onSurfaceVariant, modifier = Modifier.size(22.dp))
+                Spacer(Modifier.width(20.dp))
+                Text("Bookmarks bar", Modifier.weight(1f), color = cs.onSurface, fontSize = 16.sp)
+                Switch(checked = b.prefs.bookmarksBar, onCheckedChange = { b.prefs.bookmarksBar = it })
+            }
+            if (!tab.home) {
+                MenuItem(Icons.Filled.Share, "Share page") { b.menuOpen = false; b.share(tab.url) }
+                MenuItem(Icons.Filled.Search, "Find in page") { b.menuOpen = false; b.findOpen = true }
+                Row(
+                    Modifier.fillMaxWidth().clickable { b.toggleDesktop(tab) }.padding(horizontal = 24.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(Icons.Filled.List, null, tint = cs.onSurfaceVariant, modifier = Modifier.size(22.dp))
+                    Spacer(Modifier.width(20.dp))
+                    Text("Desktop site", Modifier.weight(1f), color = cs.onSurface, fontSize = 16.sp)
+                    Switch(checked = tab.desktop, onCheckedChange = { b.toggleDesktop(tab) })
+                }
+            }
+            MenuItem(Icons.Filled.Settings, "Settings") { b.menuOpen = false; b.screen = Screen.Settings }
+            MenuItem(Icons.Filled.Info, if (dark) "Switch to Day" else "Switch to Night") {
+                b.menuOpen = false
+                b.activity.applyTheme(if (dark) "day" else "night")
+            }
+        }
+    }
+}
+
+@Composable
+private fun ShieldSheet(b: Browser, tab: Tab) {
+    val cs = MaterialTheme.colorScheme
+    @Suppress("UNUSED_VARIABLE") val v = b.prefs.allowVersion.intValue
+    ModalBottomSheet(onDismissRequest = { b.shieldOpen = false }, containerColor = cs.surface, contentColor = cs.onSurface) {
+        Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 28.dp)) {
+            if (tab.home) {
+                Text("Hush", fontSize = 20.sp, fontWeight = FontWeight.Medium)
+                Spacer(Modifier.height(6.dp))
+                Text("${"%,d".format(b.blocker.count)} domains on the blocklist.", color = cs.onSurfaceVariant)
+                Text("${"%,d".format(b.prefs.blockedTotal)} requests blocked so far.", color = cs.onSurfaceVariant)
+            } else {
+                val host = tab.pageHost ?: UrlUtil.displayHost(tab.url)
+                Text(host, fontSize = 20.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    if (tab.secure) "Secure connection (https)" else "Not secure — anyone on the network can read this page",
+                    color = if (tab.secure) cs.primary else cs.error
+                )
+                Spacer(Modifier.height(12.dp))
+                Text("${tab.blocked} ads and trackers blocked on this page", color = cs.onSurface)
+                Text("${"%,d".format(b.prefs.blockedTotal)} in total", color = cs.onSurfaceVariant, fontSize = 13.sp)
+                Spacer(Modifier.height(8.dp))
+                val allowed = b.prefs.isAllowed(tab.pageHost)
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Block on this site", fontSize = 16.sp)
+                        Text("Turn off if a page doesn't work", color = cs.onSurfaceVariant, fontSize = 12.sp)
+                    }
+                    Switch(checked = !allowed, onCheckedChange = { on ->
+                        b.shieldOpen = false
+                        b.setSiteAllowed(tab, !on)
+                    })
+                }
+            }
+        }
+    }
+}
+
+// ------------------------------------------------------------------------------------ tabs
+
+@Composable
+fun ScreenHeader(title: String, onBack: () -> Unit, actions: @Composable RowScope.() -> Unit = {}) {
+    val cs = MaterialTheme.colorScheme
+    Row(Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        IconButton(onClick = onBack) { Icon(Icons.Filled.ArrowBack, "Back", tint = cs.onBackground) }
+        Text(title, Modifier.weight(1f), fontSize = 20.sp, fontWeight = FontWeight.Medium, color = cs.onBackground, maxLines = 1)
+        actions()
+    }
+}
+
+@Composable
+private fun TabsScreen(b: Browser) {
+    val cs = MaterialTheme.colorScheme
+    Column(Modifier.fillMaxSize()) {
+        ScreenHeader("${b.tabs.size} ${if (b.tabs.size == 1) "tab" else "tabs"}", { b.screen = Screen.Browser }) {
+            TextButton(onClick = { b.closeAllTabs() }) { Text("Close all", color = cs.onSurfaceVariant) }
+            IconButton(onClick = { b.newTab(); b.focusAddress() }) { Icon(Icons.Filled.Add, "New tab", tint = cs.primary) }
+        }
+        LazyVerticalGrid(
+            columns = GridCells.Adaptive(160.dp),
+            contentPadding = PaddingValues(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            items(b.tabs.toList(), key = { it.id }) { t ->
+                val selected = t.id == b.currentId
+                Surface(
+                    onClick = { b.select(t) },
+                    shape = RoundedCornerShape(16.dp),
+                    color = cs.surface,
+                    border = BorderStroke(if (selected) 2.dp else 1.dp, if (selected) cs.primary else cs.outlineVariant),
+                    modifier = Modifier.height(96.dp)
+                ) {
+                    Column(Modifier.padding(start = 14.dp, top = 6.dp, end = 4.dp, bottom = 10.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(t.label, Modifier.weight(1f), color = cs.onSurface, fontWeight = FontWeight.Medium, fontSize = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            IconButton(onClick = { b.closeTab(t) }, modifier = Modifier.size(32.dp)) {
+                                Icon(Icons.Filled.Close, "Close tab", tint = cs.onSurfaceVariant, modifier = Modifier.size(18.dp))
+                            }
+                        }
+                        Spacer(Modifier.weight(1f))
+                        Text(if (t.home) "" else UrlUtil.displayHost(t.url), color = cs.onSurfaceVariant, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+            }
+        }
+    }
+}
+
+// ------------------------------------------------------------------------------------ bookmarks and history
+
+@Composable
+private fun SearchBox(value: String, onChange: (String) -> Unit, hint: String) {
+    val cs = MaterialTheme.colorScheme
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).height(44.dp).clip(RoundedCornerShape(22.dp)).background(cs.surfaceVariant).padding(horizontal = 16.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(Icons.Filled.Search, null, tint = cs.onSurfaceVariant, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(10.dp))
+        Box(Modifier.weight(1f)) {
+            if (value.isEmpty()) Text(hint, color = cs.onSurfaceVariant, fontSize = 15.sp)
+            BasicTextField(
+                value = value, onValueChange = onChange, singleLine = true,
+                textStyle = TextStyle(color = cs.onSurface, fontSize = 15.sp), cursorBrush = SolidColor(cs.primary),
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+    }
+}
+
+@Composable
+private fun BookmarksScreen(b: Browser) {
+    val cs = MaterialTheme.colorScheme
+    var query by remember { mutableStateOf("") }
+    var editing by remember { mutableStateOf<Bookmark?>(null) }
+    var more by remember { mutableStateOf(false) }
+    var importing by remember { mutableStateOf(false) }
+    if (importing) ImportDialog(b) { importing = false }
+    Column(Modifier.fillMaxSize()) {
+        ScreenHeader("Bookmarks", { b.screen = Screen.Browser }) {
+            IconButton(onClick = { b.syncNow() }, enabled = !b.busy) { Icon(Icons.Filled.Refresh, "Sync", tint = cs.onBackground) }
+            Box {
+                IconButton(onClick = { more = true }) { Icon(Icons.Filled.MoreVert, "More", tint = cs.onBackground) }
+                DropdownMenu(expanded = more, onDismissRequest = { more = false }) {
+                    DropdownMenuItem(text = { Text("Import from another browser") }, onClick = { more = false; importing = true })
+                    DropdownMenuItem(text = { Text("Export bookmarks file") }, onClick = { more = false; b.activity.exportBookmarks() })
+                }
+            }
+        }
+        SearchBox(query, { query = it }, "Search bookmarks")
+        val list = b.bookmarks.visible().filter { query.isBlank() || it.title.contains(query, true) || it.url.contains(query, true) }
+        if (list.isEmpty()) {
+            Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
+                Text(
+                    if (query.isBlank()) "No bookmarks yet.\nTap the star in the toolbar while on a page." else "Nothing matches.",
+                    color = cs.onSurfaceVariant, textAlign = TextAlign.Center
+                )
+            }
+        } else {
+            val groups = list.sortedBy { it.title.lowercase() }.groupBy { it.folder }.toSortedMap(compareBy<String> { it.lowercase() })
+            LazyColumn(Modifier.fillMaxSize()) {
+                groups.forEach { (folder, group) ->
+                    if (folder.isNotEmpty()) {
+                        item(key = "f:$folder") {
+                            Text(folder, Modifier.padding(start = 20.dp, top = 16.dp, bottom = 4.dp), color = cs.primary, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                        }
+                    }
+                    items(group, key = { it.id }) { m ->
+                        Row(
+                            Modifier.fillMaxWidth().clickable {
+                                b.screen = Screen.Browser
+                                b.current?.let { t -> b.navigate(t, m.url) }
+                            }.padding(start = 20.dp, top = 6.dp, bottom = 6.dp, end = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Text(m.title, color = cs.onBackground, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(UrlUtil.displayHost(m.url), color = cs.onSurfaceVariant, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            }
+                            IconButton(onClick = { editing = m }) { Icon(Icons.Filled.Edit, "Edit", tint = cs.onSurfaceVariant, modifier = Modifier.size(20.dp)) }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    editing?.let { m ->
+        var title by remember(m.id) { mutableStateOf(m.title) }
+        var url by remember(m.id) { mutableStateOf(m.url) }
+        var folder by remember(m.id) { mutableStateOf(m.folder) }
+        AlertDialog(
+            onDismissRequest = { editing = null },
+            containerColor = cs.surface,
+            title = { Text("Edit bookmark") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(title, { title = it }, label = { Text("Title") }, singleLine = true)
+                    OutlinedTextField(url, { url = it }, label = { Text("Address") }, singleLine = true)
+                    OutlinedTextField(folder, { folder = it }, label = { Text("Folder (optional)") }, singleLine = true)
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { b.bookmarks.update(m.id, title.trim(), url.trim(), folder.trim()); editing = null }) { Text("Save") }
+            },
+            dismissButton = {
+                Row {
+                    TextButton(onClick = { b.bookmarks.remove(m.id); editing = null }) { Text("Delete", color = cs.error) }
+                    TextButton(onClick = { editing = null }) { Text("Cancel") }
+                }
+            }
+        )
+    }
+}
+
+@Composable
+private fun HistoryScreen(b: Browser) {
+    val cs = MaterialTheme.colorScheme
+    var query by remember { mutableStateOf("") }
+    val fmt = remember { SimpleDateFormat("dd/MM  HH:mm", Locale.getDefault()) }
+    Column(Modifier.fillMaxSize()) {
+        ScreenHeader("History", { b.screen = Screen.Browser }) {
+            TextButton(onClick = { b.history.clear() }) { Text("Clear", color = cs.onSurfaceVariant) }
+        }
+        SearchBox(query, { query = it }, "Search history")
+        val list = b.history.items.filter { query.isBlank() || it.title.contains(query, true) || it.url.contains(query, true) }.take(300)
+        if (list.isEmpty()) {
+            Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
+                Text("Nothing here.", color = cs.onSurfaceVariant)
+            }
+        } else {
+            LazyColumn(Modifier.fillMaxSize()) {
+                items(list) { e ->
+                    Row(
+                        Modifier.fillMaxWidth().clickable {
+                            b.screen = Screen.Browser
+                            b.current?.let { t -> b.navigate(t, e.url) }
+                        }.padding(start = 20.dp, top = 8.dp, bottom = 8.dp, end = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text(e.title.ifBlank { UrlUtil.displayHost(e.url) }, color = cs.onBackground, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text("${UrlUtil.displayHost(e.url)}  ·  ${fmt.format(Date(e.time))}", color = cs.onSurfaceVariant, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                        IconButton(onClick = { b.history.remove(e) }) { Icon(Icons.Filled.Close, "Remove", tint = cs.onSurfaceVariant, modifier = Modifier.size(18.dp)) }
+                    }
+                }
+            }
+        }
+    }
+}
+
+// ------------------------------------------------------------------------------------ settings
+
+@Composable
+private fun SectionTitle(text: String) {
+    Text(text, Modifier.padding(start = 20.dp, top = 24.dp, bottom = 6.dp), color = MaterialTheme.colorScheme.primary, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+}
+
+@Composable
+private fun SwitchRow(title: String, sub: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    Row(
+        Modifier.fillMaxWidth().clickable { onChange(!checked) }.padding(horizontal = 20.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(Modifier.weight(1f).padding(end = 12.dp)) {
+            Text(title, color = cs.onBackground, fontSize = 16.sp)
+            if (sub.isNotEmpty()) Text(sub, color = cs.onSurfaceVariant, fontSize = 13.sp)
+        }
+        Switch(checked = checked, onCheckedChange = onChange)
+    }
+}
+
+@Composable
+private fun ValueRow(title: String, value: String, onClick: () -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    Row(
+        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 20.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(title, Modifier.weight(1f), color = cs.onBackground, fontSize = 16.sp)
+        Text(value, color = cs.onSurfaceVariant, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 180.dp))
+    }
+}
+
+@Composable
+private fun ActionRow(title: String, sub: String = "", enabled: Boolean = true, onClick: () -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    Column(Modifier.fillMaxWidth().clickable(enabled = enabled, onClick = onClick).padding(horizontal = 20.dp, vertical = 12.dp)) {
+        Text(title, color = if (enabled) cs.onBackground else cs.onSurfaceVariant, fontSize = 16.sp)
+        if (sub.isNotEmpty()) Text(sub, color = cs.onSurfaceVariant, fontSize = 13.sp)
+    }
+}
+
+@Composable
+private fun ChoiceDialog(title: String, options: List<Pair<String, String>>, selected: String, onPick: (String) -> Unit, onDismiss: () -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = cs.surface,
+        title = { Text(title) },
+        text = {
+            Column {
+                for ((id, label) in options) {
+                    Row(
+                        Modifier.fillMaxWidth().clickable { onPick(id); onDismiss() }.padding(vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        RadioButton(selected = id == selected, onClick = { onPick(id); onDismiss() })
+                        Text(label, fontSize = 16.sp)
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } }
+    )
+}
+
+@Composable
+private fun TextDialog(title: String, initial: String, secret: Boolean, onSave: (String) -> Unit, onDismiss: () -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    var text by remember { mutableStateOf(initial) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = cs.surface,
+        title = { Text(title) },
+        text = {
+            OutlinedTextField(
+                text, { text = it }, singleLine = true,
+                visualTransformation = if (secret) PasswordVisualTransformation() else VisualTransformation.None
+            )
+        },
+        confirmButton = { TextButton(onClick = { onSave(text.trim()); onDismiss() }) { Text("Save") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
+    )
+}
+
+@Composable
+private fun SettingsScreen(b: Browser) {
+    val cs = MaterialTheme.colorScheme
+    val p = b.prefs
+    var dialog by remember { mutableStateOf("") }
+    Column(Modifier.fillMaxSize()) {
+        ScreenHeader("Settings", { b.screen = Screen.Browser })
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(bottom = 32.dp)) {
+            SectionTitle("PRIVACY")
+            SwitchRow("Block ads and trackers", "${"%,d".format(b.blocker.count)} domains · ${p.blocklistInfo.ifBlank { "built-in list" }}", p.blockTrackers) { p.blockTrackers = it }
+            SwitchRow("HTTPS only", "Open secure versions of sites; ask before using plain http", p.httpsOnly) { p.httpsOnly = it }
+            SwitchRow("Remove tracking from links", "Strips utm_*, fbclid, gclid and similar from addresses", p.stripParams) { p.stripParams = it }
+            ActionRow("Update blocklist", "Downloads the newest public list from GitHub", enabled = !b.busy) { b.updateBlocklist() }
+            SwitchRow("Clear everything when Hush closes", "Cookies, site data, cache and history", p.clearOnExit) { p.clearOnExit = it }
+            ActionRow("Clear browsing data now", "Cookies, site data, cache and history") { b.clearBrowsingData() }
+
+            SectionTitle("BROWSING")
+            ValueRow("Search engine", Engine.byId(p.engine).label) { dialog = "engine" }
+            SwitchRow("Desktop sites by default", "New tabs ask sites for the desktop version", p.desktopDefault) { p.desktopDefault = it }
+            ActionRow("Make Hush the default browser", "Opens Android's default apps screen") { b.activity.openDefaultBrowserSettings() }
+
+            SectionTitle("APPEARANCE")
+            ValueRow("Theme", when (p.theme) { "day" -> "Day"; "night" -> "Night"; else -> "Follow phone" }) { dialog = "theme" }
+            SwitchRow("Bookmarks bar", "Your bookmarks and folders in a row under the address bar", p.bookmarksBar) { p.bookmarksBar = it }
+            SwitchRow("Darken web pages in Night mode", "For pages that don't have their own dark design", p.darkPages) {
+                p.darkPages = it
+                b.applyDarkEverywhere()
+            }
+
+            SectionTitle("BOOKMARK SYNC")
+            ValueRow("GitHub token", if (p.gistToken.isBlank()) "Not set" else "••••••••") { dialog = "token" }
+            ValueRow("Sync gist ID", p.gistId.ifBlank { "Created on first sync" }) { dialog = "gist" }
+            ActionRow("Import from another browser", "From your PC through sync, or from a bookmarks file") { dialog = "import" }
+            ActionRow("Sync now", if (b.syncStatus.isNotBlank()) b.syncStatus else if (p.lastSync.isNotBlank()) "Last synced ${p.lastSync}" else "Uses a secret gist in your GitHub account", enabled = !b.busy) { b.syncNow() }
+
+            SectionTitle("ABOUT")
+            Text(
+                "Hush has no account, no analytics and no telemetry. Your tabs, bookmarks and history stay on this device. " +
+                    "Hush only talks to the sites you open — and to GitHub if you press Update blocklist or Sync now.",
+                Modifier.padding(horizontal = 20.dp, vertical = 8.dp), color = cs.onSurfaceVariant, fontSize = 13.sp
+            )
+        }
+    }
+    when (dialog) {
+        "engine" -> ChoiceDialog("Search engine", Engine.values().map { it.id to it.label }, p.engine, { p.engine = it }, { dialog = "" })
+        "theme" -> ChoiceDialog("Theme", listOf("system" to "Follow phone", "day" to "Day", "night" to "Night"), p.theme, { b.activity.applyTheme(it) }, { dialog = "" })
+        "token" -> TextDialog("GitHub token (gist scope)", p.gistToken, true, { p.gistToken = it }, { dialog = "" })
+        "gist" -> TextDialog("Sync gist ID", p.gistId, false, { p.gistId = it }, { dialog = "" })
+        "import" -> ImportDialog(b) { dialog = "" }
+    }
+}
+
+@Composable
+private fun ImportDialog(b: Browser, onDismiss: () -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = cs.surface,
+        title = { Text("Import bookmarks") },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("Android keeps every browser's bookmarks private, so no app can read Chrome's or Firefox's bookmarks on this phone. Two easy ways round it:", color = cs.onSurface)
+                Text("1.  On your Windows PC, open Hush → menu → Import bookmarks. It reads Chrome, Edge, Firefox, Brave, Opera and Vivaldi directly. Then tap Sync on both devices.", color = cs.onSurfaceVariant)
+                Text("2.  Or export a bookmarks file (bookmarks.html) from any browser on a computer, put it on this phone, and choose it below. Chrome's own \"Bookmarks\" file works too.", color = cs.onSurfaceVariant)
+                Text("Your other browser's bookmarks bar becomes Hush's bookmarks bar; everything else keeps its folder. Pages you already have are skipped.", color = cs.onSurfaceVariant, fontSize = 13.sp)
+            }
+        },
+        confirmButton = { TextButton(onClick = { onDismiss(); b.activity.importBookmarks() }) { Text("Choose file") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Close") } }
+    )
+}

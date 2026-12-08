@@ -1,0 +1,316 @@
+<Window x:Class="Hush.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Hush" Width="1280" Height="820" MinWidth="560" MinHeight="420"
+        Background="{DynamicResource BgBrush}" UseLayoutRounding="True" SnapsToDevicePixels="True"
+        Icon="Assets/hush.ico" FontFamily="Segoe UI Variable Text, Segoe UI"
+        SourceInitialized="Window_SourceInitialized" SizeChanged="Window_SizeChanged"
+        PreviewKeyDown="Window_PreviewKeyDown" Closing="Window_Closing">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="B2V"/>
+
+        <DataTemplate x:Key="BookmarkTemplate">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Title}" Style="{StaticResource BodyText}" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Text="{Binding Host}" Style="{StaticResource MutedText}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+                </StackPanel>
+                <Button Grid.Column="1" Style="{StaticResource IconButton}" Width="30" Height="30" FontSize="12" Content="&#xE70F;" Tag="{Binding}" Click="EditBookmark_Click" ToolTip="Edit"/>
+                <Button Grid.Column="2" Style="{StaticResource IconButton}" Width="30" Height="30" FontSize="12" Content="&#xE74D;" Tag="{Binding}" Click="DeleteBookmark_Click" ToolTip="Delete"/>
+            </Grid>
+        </DataTemplate>
+
+        <DataTemplate x:Key="HistoryTemplate">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Heading}" Style="{StaticResource BodyText}" TextTrimming="CharacterEllipsis"/>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{Binding Host}" Style="{StaticResource MutedText}" TextWrapping="NoWrap"/>
+                        <TextBlock Text="  ·  " Style="{StaticResource MutedText}" TextWrapping="NoWrap"/>
+                        <TextBlock Text="{Binding When}" Style="{StaticResource MutedText}" TextWrapping="NoWrap"/>
+                    </StackPanel>
+                </StackPanel>
+                <Button Grid.Column="1" Style="{StaticResource IconButton}" Width="30" Height="30" FontSize="10" Content="&#xE8BB;" Tag="{Binding}" Click="DeleteHistory_Click" ToolTip="Remove"/>
+            </Grid>
+        </DataTemplate>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Tabs -->
+        <Grid x:Name="TabBar" Grid.Row="0" Margin="8,8,8,0" Height="36">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <ListBox x:Name="TabList" Grid.Column="0" Background="Transparent" BorderThickness="0"
+                     ItemContainerStyle="{StaticResource TabItem}" SelectionChanged="TabList_SelectionChanged"
+                     ScrollViewer.HorizontalScrollBarVisibility="Hidden" ScrollViewer.VerticalScrollBarVisibility="Disabled">
+                <ListBox.Template>
+                    <ControlTemplate TargetType="ListBox">
+                        <ItemsPresenter/>
+                    </ControlTemplate>
+                </ListBox.Template>
+                <ListBox.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal"/>
+                    </ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Grid Width="{Binding TabWidth}" Height="36">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,2,0">
+                                <Ellipse Width="6" Height="6" Fill="{DynamicResource AccentBrush}" Margin="0,0,7,0"
+                                         Visibility="{Binding Loading, Converter={StaticResource B2V}}"/>
+                                <TextBlock Text="{Binding Title}" Foreground="{DynamicResource TextBrush}" FontSize="12.5"
+                                           TextTrimming="CharacterEllipsis" MaxWidth="160"/>
+                            </StackPanel>
+                            <Button Grid.Column="1" Style="{StaticResource IconButton}" Width="26" Height="26" FontSize="9"
+                                    Content="&#xE8BB;" Tag="{Binding}" Click="CloseTab_Click" Margin="0,0,5,0" ToolTip="Close tab (Ctrl+W)"/>
+                        </Grid>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+            <Button x:Name="NewTabButton" Grid.Column="1" Style="{StaticResource IconButton}" Width="32" Height="32" FontSize="13"
+                    Content="&#xE710;" Margin="4,0,0,0" Click="NewTab_Click" ToolTip="New tab (Ctrl+T)"/>
+        </Grid>
+
+        <!-- Toolbar -->
+        <Border x:Name="ToolBar" Grid.Row="1" Background="{DynamicResource SurfaceBrush}" Padding="8,6">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <Button x:Name="BackButton" Grid.Column="0" Style="{StaticResource IconButton}" Content="&#xE72B;" Click="Back_Click" ToolTip="Back (Alt+Left)"/>
+                <Button x:Name="ForwardButton" Grid.Column="1" Style="{StaticResource IconButton}" Content="&#xE72A;" Click="Forward_Click" ToolTip="Forward (Alt+Right)"/>
+                <Button x:Name="ReloadButton" Grid.Column="2" Style="{StaticResource IconButton}" Content="&#xE72C;" Click="Reload_Click" ToolTip="Reload (F5)"/>
+                <Button x:Name="ShieldButton" Grid.Column="3" Style="{StaticResource IconButton}" Width="40" Click="Shield_Click" ToolTip="Site privacy">
+                    <Grid>
+                        <TextBlock x:Name="ShieldGlyph" Text="&#xE72E;" Foreground="{DynamicResource AccentBrush}" FontSize="15"/>
+                        <Border x:Name="BlockedBadge" Visibility="Collapsed" Background="{DynamicResource AccentBrush}" CornerRadius="7"
+                                MinWidth="14" Height="14" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-10,-10,0">
+                            <TextBlock x:Name="BlockedText" Foreground="{DynamicResource OnAccentBrush}" FontSize="9" FontFamily="Segoe UI"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" Margin="3,0"/>
+                        </Border>
+                    </Grid>
+                </Button>
+                <Border x:Name="AddressBorder" Grid.Column="4" Background="{DynamicResource SurfaceAltBrush}" CornerRadius="18" Height="36" Margin="4,0">
+                    <Grid>
+                        <TextBlock x:Name="AddressHint" Text="Search or enter address" Foreground="{DynamicResource MutedBrush}"
+                                   Margin="16,0" VerticalAlignment="Center" IsHitTestVisible="False" FontSize="14"/>
+                        <TextBox x:Name="AddressBox" Style="{StaticResource PlainBox}" Margin="16,0" VerticalAlignment="Center"
+                                 GotKeyboardFocus="Address_GotFocus" LostKeyboardFocus="Address_LostFocus"
+                                 PreviewKeyDown="Address_KeyDown" TextChanged="Address_TextChanged"/>
+                    </Grid>
+                </Border>
+                <Button x:Name="StarButton" Grid.Column="5" Style="{StaticResource IconButton}" Content="&#xE734;" Click="Star_Click" ToolTip="Bookmark this page (Ctrl+D)"/>
+                <Button x:Name="MenuButton" Grid.Column="6" Style="{StaticResource IconButton}" Content="&#xE712;" Click="Menu_Click" ToolTip="Menu"/>
+            </Grid>
+        </Border>
+
+        <!-- Bookmarks bar -->
+        <Border x:Name="BookmarksBar" Grid.Row="2" Background="{DynamicResource SurfaceBrush}" Padding="8,0,8,5">
+            <Grid x:Name="BarHost" Height="28" SizeChanged="BarHost_SizeChanged">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel x:Name="BarPanel" Orientation="Horizontal" ClipToBounds="True"/>
+                <TextBlock x:Name="BarEmpty" Style="{StaticResource MutedText}" FontSize="12.5" VerticalAlignment="Center" Margin="8,0" Visibility="Collapsed">
+                    <Run Text="Bookmarked pages appear here (Ctrl+D)."/>
+                    <Hyperlink Click="BarImport_Click" Foreground="{DynamicResource AccentBrush}" TextDecorations="None">Import from another browser</Hyperlink>
+                </TextBlock>
+                <Button x:Name="BarMore" Grid.Column="1" Style="{StaticResource IconButton}" Width="30" Height="28" FontSize="11"
+                        Content="&#xE712;" Visibility="Collapsed" Click="BarMore_Click" ToolTip="More bookmarks"/>
+            </Grid>
+        </Border>
+
+        <!-- Page area -->
+        <Grid x:Name="Body" Grid.Row="3">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition x:Name="PanelColumn" Width="0"/>
+            </Grid.ColumnDefinitions>
+
+            <Grid x:Name="WebHost" Grid.Column="0" Background="{DynamicResource BgBrush}">
+                <ScrollViewer x:Name="HomePanel" VerticalScrollBarVisibility="Auto" Focusable="False">
+                    <StackPanel HorizontalAlignment="Center" Width="560" Margin="0,90,0,40">
+                        <TextBlock Text="hush" FontSize="64" FontWeight="Light" Foreground="{DynamicResource TextBrush}" HorizontalAlignment="Center"/>
+                        <TextBlock Text="The web, quietly." Foreground="{DynamicResource MutedBrush}" HorizontalAlignment="Center" FontSize="15" Margin="0,0,0,30"/>
+                        <Border CornerRadius="26" Height="52" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1">
+                            <Grid>
+                                <TextBlock x:Name="HomeHint" Foreground="{DynamicResource MutedBrush}" Margin="22,0" VerticalAlignment="Center" FontSize="15" IsHitTestVisible="False"/>
+                                <TextBox x:Name="HomeSearch" Style="{StaticResource PlainBox}" Margin="22,0" FontSize="16" VerticalAlignment="Center"
+                                         KeyDown="HomeSearch_KeyDown" TextChanged="HomeSearch_TextChanged"/>
+                            </Grid>
+                        </Border>
+                        <ItemsControl x:Name="HomeTiles" Margin="0,36,0,0">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Columns="4"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Style="{StaticResource MenuButton}" Tag="{Binding Url}" Click="Tile_Click" Margin="2">
+                                        <StackPanel HorizontalAlignment="Center">
+                                            <Border Width="52" Height="52" CornerRadius="26" Background="{DynamicResource AccentSoftBrush}" HorizontalAlignment="Center">
+                                                <TextBlock Text="{Binding Initial}" FontSize="20" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                            <TextBlock Text="{Binding Title}" FontSize="12" Foreground="{DynamicResource TextBrush}" HorizontalAlignment="Center"
+                                                       TextTrimming="CharacterEllipsis" MaxWidth="110" Margin="0,8,0,0"/>
+                                        </StackPanel>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock x:Name="HomeEmpty" Text="Press Ctrl+D on a page to keep it here." Style="{StaticResource MutedText}"
+                                   HorizontalAlignment="Center" Margin="0,36,0,0"/>
+                        <Button x:Name="HomeImport" Content="Import bookmarks from another browser" Style="{StaticResource MenuButton}"
+                                HorizontalAlignment="Center" Margin="0,8,0,0" Click="BarImport_Click"/>
+                        <TextBlock x:Name="HomeStats" Style="{StaticResource MutedText}" HorizontalAlignment="Center" Margin="0,40,0,0"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+
+            <Border x:Name="SidePanel" Grid.Column="1" Visibility="Collapsed" Background="{DynamicResource SurfaceBrush}"
+                    BorderBrush="{DynamicResource LineBrush}" BorderThickness="1,0,0,0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <Grid Grid.Row="0" Margin="16,10,8,6">
+                        <TextBlock x:Name="PanelTitle" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/>
+                        <Button Style="{StaticResource IconButton}" HorizontalAlignment="Right" FontSize="11" Content="&#xE8BB;" Click="ClosePanel_Click" ToolTip="Close"/>
+                    </Grid>
+                    <Border Grid.Row="1" Background="{DynamicResource SurfaceAltBrush}" CornerRadius="16" Height="32" Margin="12,0,12,8">
+                        <Grid>
+                            <TextBlock x:Name="PanelHint" Foreground="{DynamicResource MutedBrush}" Margin="14,0" VerticalAlignment="Center" FontSize="13" IsHitTestVisible="False"/>
+                            <TextBox x:Name="PanelSearch" Style="{StaticResource PlainBox}" Margin="14,0" FontSize="13" TextChanged="PanelSearch_TextChanged"/>
+                        </Grid>
+                    </Border>
+                    <ListBox x:Name="PanelList" Grid.Row="2" Background="Transparent" BorderThickness="0"
+                             ItemContainerStyle="{StaticResource PanelItem}" HorizontalContentAlignment="Stretch"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled" SelectionChanged="PanelList_SelectionChanged"/>
+                    <StackPanel x:Name="PanelFooter" Grid.Row="3" Orientation="Horizontal" Margin="10,6,10,10"/>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- Popups (own windows, so they show above the web page) -->
+        <Popup x:Name="SuggestPopup" PlacementTarget="{Binding ElementName=AddressBorder}" Placement="Bottom" StaysOpen="True"
+               AllowsTransparency="True" PopupAnimation="None" Focusable="False">
+            <Border Margin="0,4,12,12" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="14" Padding="4">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="14" ShadowDepth="2" Opacity="0.25"/>
+                </Border.Effect>
+                <ListBox x:Name="SuggestList" Background="Transparent" BorderThickness="0" ItemContainerStyle="{StaticResource PanelItem}"
+                         PreviewMouseLeftButtonUp="SuggestList_Click" Focusable="False">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel>
+                                <TextBlock Text="{Binding Title}" Style="{StaticResource BodyText}" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Text="{Binding Subtitle}" Style="{StaticResource MutedText}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Border>
+        </Popup>
+
+        <Popup x:Name="MenuPopup" PlacementTarget="{Binding ElementName=MenuButton}" Placement="Bottom" HorizontalOffset="-230"
+               StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade">
+            <Border Margin="8,2,8,14" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="14" Padding="6" Width="250">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="18" ShadowDepth="3" Opacity="0.25"/>
+                </Border.Effect>
+                <StackPanel>
+                    <Button Style="{StaticResource MenuButton}" Click="MenuNewTab_Click">
+                        <Grid><TextBlock Text="New tab"/><TextBlock Text="Ctrl+T" HorizontalAlignment="Right" Foreground="{DynamicResource MutedBrush}" FontSize="12"/></Grid>
+                    </Button>
+                    <Button Style="{StaticResource MenuButton}" Click="MenuBookmarks_Click">
+                        <Grid><TextBlock Text="Bookmarks"/><TextBlock Text="Ctrl+B" HorizontalAlignment="Right" Foreground="{DynamicResource MutedBrush}" FontSize="12"/></Grid>
+                    </Button>
+                    <Button Style="{StaticResource MenuButton}" Click="MenuHistory_Click">
+                        <Grid><TextBlock Text="History"/><TextBlock Text="Ctrl+H" HorizontalAlignment="Right" Foreground="{DynamicResource MutedBrush}" FontSize="12"/></Grid>
+                    </Button>
+                    <Button Style="{StaticResource MenuButton}" Click="MenuBar_Click">
+                        <Grid><TextBlock x:Name="BarMenuText" Text="Hide bookmarks bar"/><TextBlock Text="Ctrl+Shift+B" HorizontalAlignment="Right" Foreground="{DynamicResource MutedBrush}" FontSize="12"/></Grid>
+                    </Button>
+                    <Button Style="{StaticResource MenuButton}" Click="MenuImport_Click">
+                        <Grid><TextBlock Text="Import bookmarks…"/></Grid>
+                    </Button>
+                    <Border Height="1" Background="{DynamicResource LineBrush}" Margin="8,4"/>
+                    <Button Style="{StaticResource MenuButton}" Click="MenuTheme_Click">
+                        <Grid><TextBlock x:Name="ThemeMenuText" Text="Switch to Night"/></Grid>
+                    </Button>
+                    <Button Style="{StaticResource MenuButton}" Click="MenuSettings_Click">
+                        <Grid><TextBlock Text="Settings"/></Grid>
+                    </Button>
+                    <Button Style="{StaticResource MenuButton}" Click="MenuClear_Click">
+                        <Grid><TextBlock Text="Clear browsing data"/><TextBlock Text="Ctrl+Shift+Del" HorizontalAlignment="Right" Foreground="{DynamicResource MutedBrush}" FontSize="12"/></Grid>
+                    </Button>
+                    <Border Height="1" Background="{DynamicResource LineBrush}" Margin="8,4"/>
+                    <Button Style="{StaticResource MenuButton}" Click="MenuExit_Click">
+                        <Grid><TextBlock Text="Exit"/></Grid>
+                    </Button>
+                </StackPanel>
+            </Border>
+        </Popup>
+
+        <Popup x:Name="ShieldPopup" PlacementTarget="{Binding ElementName=ShieldButton}" Placement="Bottom"
+               StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade">
+            <Border Margin="8,2,8,14" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="14" Padding="18" Width="330">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="18" ShadowDepth="3" Opacity="0.25"/>
+                </Border.Effect>
+                <StackPanel>
+                    <TextBlock x:Name="ShieldHost" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock x:Name="ShieldSecure" Margin="0,4,0,12" FontSize="13" TextWrapping="Wrap"/>
+                    <TextBlock x:Name="ShieldBlocked" Style="{StaticResource BodyText}"/>
+                    <TextBlock x:Name="ShieldTotal" Style="{StaticResource MutedText}" Margin="0,2,0,12"/>
+                    <CheckBox x:Name="ShieldToggle" Content="Block ads and trackers on this site" Click="ShieldToggle_Click"/>
+                </StackPanel>
+            </Border>
+        </Popup>
+
+        <Popup x:Name="ToastPopup" PlacementTarget="{Binding ElementName=Body}" Placement="Relative" StaysOpen="True"
+               AllowsTransparency="True" PopupAnimation="Fade" Focusable="False" IsHitTestVisible="False">
+            <Border Margin="10" Background="{DynamicResource TextBrush}" CornerRadius="20" Padding="18,10">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="12" ShadowDepth="2" Opacity="0.3"/>
+                </Border.Effect>
+                <TextBlock x:Name="ToastText" Foreground="{DynamicResource BgBrush}" FontSize="13.5"/>
+            </Border>
+        </Popup>
+    </Grid>
+</Window>

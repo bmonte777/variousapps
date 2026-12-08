@@ -1,0 +1,143 @@
+name: Hush — Android + Windows
+
+on:
+  push:
+    branches: [main]
+    paths: ["hush/**", ".github/workflows/hush.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: hush-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  RELEASE_TAG: hush-latest
+  HUSH_VERSION: 1.0.${{ github.run_number }}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  release:
+    name: Release page
+    runs-on: ubuntu-24.04
+    env: { GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - name: Make sure the hush-latest release exists
+        run: |
+          notes="**Hush — a quiet browser.** **Android**: download **Hush.apk** on the phone and open it. **Windows**: download **Hush-Setup.exe** and open it (no admin rights needed); **Hush-portable-win-x64.zip** runs without installing. Every new build replaces these files."
+          if gh release view "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release edit "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" --notes "$notes"
+            gh release delete-asset "$RELEASE_TAG" Hush-win-x64.zip -R "$GITHUB_REPOSITORY" -y 2>/dev/null || true
+          else
+            gh release create "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" --title "Hush — latest build" --latest=false --notes "$notes"
+          fi
+
+  android:
+    name: Android APK
+    needs: release
+    runs-on: ubuntu-24.04
+    env: { GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Add the blocklist
+        run: |
+          mkdir -p hush/android/app/src/main/assets
+          cp hush/blocklist/blocklist.txt hush/android/app/src/main/assets/blocklist.txt
+      - name: Point Gradle at the Android SDK
+        working-directory: hush/android
+        run: |
+          echo "sdk.dir=${ANDROID_HOME:-$ANDROID_SDK_ROOT}" > local.properties
+          yes | "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+      - name: Signing key
+        working-directory: hush/android
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$KS" ] && [ -n "$KS_PASS" ]; then
+            echo "$KS" | tr -d ' \r\n' | base64 -d > app/release.jks
+            alias=$(keytool -list -keystore app/release.jks -storepass "$KS_PASS" 2>/dev/null | grep -i -E "PrivateKeyEntry" | head -1 | cut -d, -f1)
+            echo "ANDROID_KEY_ALIAS=${alias:-release}" >> "$GITHUB_ENV"
+            echo "Signing with alias ${alias:-release}"
+          else
+            echo "::warning title=No signing key::Add ANDROID_KEYSTORE_B64 and ANDROID_KEYSTORE_PASSWORD secrets so each APK installs over the last one."
+          fi
+      - name: Build APK
+        working-directory: hush/android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          bash scripts/run.sh "Gradle" ./gradlew assembleRelease --no-daemon --console=plain
+      - name: Name and publish the APK
+        working-directory: hush/android
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk Hush.apk
+          gh release upload "$RELEASE_TAG" Hush.apk --clobber -R "$GITHUB_REPOSITORY"
+
+  windows:
+    name: Windows app
+    needs: release
+    runs-on: windows-latest
+    env: { GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with: { dotnet-version: 8.0.x }
+      - name: Add the blocklist
+        run: cp hush/blocklist/blocklist.txt hush/windows/blocklist.txt
+      - name: Build
+        working-directory: hush/windows
+        run: dotnet publish Hush.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=false -p:Version=$HUSH_VERSION -o ../out
+      - name: Smoke test (start Hush, take a screenshot)
+        working-directory: hush/out
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath ".\Hush.exe" -PassThru
+          Start-Sleep -Seconds 12
+          if ($p.HasExited) {
+            Write-Host "Hush exited early with code $($p.ExitCode)"
+            $log = Join-Path $env:LOCALAPPDATA "Hush\crash.log"
+            if (Test-Path $log) { Get-Content $log }
+            exit 1
+          }
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          $g = [System.Drawing.Graphics]::FromImage($bmp)
+          $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+          $bmp.Save("$env:GITHUB_WORKSPACE\hush-windows.png")
+          $log = Join-Path $env:LOCALAPPDATA "Hush\crash.log"
+          if (Test-Path $log) { Write-Host "crash.log:"; Get-Content $log }
+          Stop-Process -Id $p.Id -Force
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hush-windows-screenshot
+          path: hush-windows.png
+          if-no-files-found: ignore
+      - name: Build the installer
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup -y --no-progress | Out-Null
+            $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          }
+          & $iscc /Q "hush\windows\installer\Hush.iss"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Get-Item hush\dist\Hush-Setup.exe | Format-List Name, Length
+      - name: Zip and publish
+        run: |
+          cd hush/out
+          7z a ../../Hush-portable-win-x64.zip . > /dev/null
+          cd ../..
+          gh release upload "$RELEASE_TAG" hush/dist/Hush-Setup.exe Hush-portable-win-x64.zip --clobber -R "$GITHUB_REPOSITORY"
