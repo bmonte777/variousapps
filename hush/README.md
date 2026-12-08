@@ -38,6 +38,10 @@ Changes merge by newest edit, so you can bookmark on the phone and the PC at the
 - Streaming services that require protected (DRM) playback depend on what the system web engine allows.
 - There is no password manager; use the one you already trust.
 
+## When a site won't open
+
+Open the shield next to the address bar: it lists every domain Hush blocked on that page, and its switch turns blocking off for that site. **Menu → Site log** (Windows) or **Settings → Site log** (Android) shows every page Hush opened, what it upgraded to https or blocked, and the exact error when something failed. Copy or share it to get help. The log stays on the device.
+
 ## Keyboard shortcuts (Windows)
 
 `Ctrl+T` new tab · `Ctrl+W` close · `Ctrl+L` address · `Ctrl+D` bookmark · `Ctrl+B` bookmarks · `Ctrl+Shift+B` bookmarks bar · `Ctrl+H` history · `F5` reload · `F11` full screen · `Alt+←/→` back/forward · `Ctrl+Shift+Del` clear data · `Alt+Home` home · `Ctrl+Shift+S` save as PDF · `Ctrl+P` print.

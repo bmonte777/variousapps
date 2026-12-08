@@ -75,6 +75,7 @@ public partial class MainWindow : Window
     private async Task StartAsync()
     {
         ApplyTheme();
+        SiteLog.Start();
         HomeHint.Text = "Search with " + SearchEngine.ById(S.Engine).Label;
         _bookmarks.Changed += () => Dispatcher.BeginInvoke(new Action(RefreshBar));
         RefreshBar();
@@ -86,6 +87,7 @@ public partial class MainWindow : Window
                 AdditionalBrowserArguments = "--disable-features=msSmartScreenProtection --disable-background-networking --no-pings --disable-breakpad"
             };
             _env = await CoreWebView2Environment.CreateAsync(null, Path.Combine(Settings.Dir, "WebView2"), opts);
+            SiteLog.Add("ENGINE", "WebView2 " + _env.BrowserVersionString);
         }
         catch (Exception ex)
         {
@@ -125,6 +127,7 @@ public partial class MainWindow : Window
     {
         if (!S.ClearOnExit) SaveSession();
         S.Save();
+        SiteLog.Flush();
         if (S.ClearOnExit && !_closingConfirmed)
         {
             e.Cancel = true;
@@ -334,7 +337,7 @@ public partial class MainWindow : Window
         }
         try
         {
-            core.Profile.PreferredTrackingPreventionLevel = CoreWebView2TrackingPreventionLevel.Strict;
+            core.Profile.PreferredTrackingPreventionLevel = CoreWebView2TrackingPreventionLevel.Balanced; // the blocklist does the heavy lifting; Strict broke logins and embedded content, and the shield's per-site switch could not undo it
             core.Profile.PreferredColorScheme = _isDark ? CoreWebView2PreferredColorScheme.Dark : CoreWebView2PreferredColorScheme.Light;
         }
         catch
@@ -370,6 +373,7 @@ public partial class MainWindow : Window
         };
         core.ProcessFailed += (_, e) =>
         {
+            SiteLog.Add("CRASH", $"{e.ProcessFailedKind} · {e.Reason} · on {t.Host}");
             if (e.ProcessFailedKind == CoreWebView2ProcessFailedKind.RenderProcessExited || e.ProcessFailedKind == CoreWebView2ProcessFailedKind.RenderProcessUnresponsive)
                 Dispatcher.BeginInvoke(() => core.Reload());
         };
@@ -391,6 +395,7 @@ public partial class MainWindow : Window
             if (!e.IsUserInitiated)
             {
                 e.Handled = true; // pop-up nobody asked for
+                SiteLog.Add("POPUP", $"blocked a pop-up the page opened by itself: {Short(e.Uri)}");
                 return;
             }
             var d = e.GetDeferral();
@@ -452,6 +457,7 @@ public partial class MainWindow : Window
                 e.Response = _env!.CreateWebResourceResponse(null, 204, "Blocked", "");
                 t.BlockedCount++;
                 S.BlockedTotal++;
+                if (t.BlockedHosts.Add(host)) SiteLog.Add("BLOCKED", $"{host}  ({e.ResourceContext.ToString().ToLowerInvariant()} on {t.Host})");
                 return;
             }
         }
@@ -504,8 +510,10 @@ public partial class MainWindow : Window
             t.Host = UrlUtil.Host(target);
             t.Secure = target.StartsWith("https://");
             UpdateVisibility();
+            if (target != url) SiteLog.Add(target.StartsWith("https://") && url.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ? "UPGRADE" : "CLEANED", $"{Short(url)}  →  {Short(target)}");
             if (IsBlockedPage(target))
             {
+                SiteLog.Add("BLOCKED", $"page {UrlUtil.Host(target)} is on the blocklist — shown the Blocked page");
                 t.ErrorUrl = target;
                 v.CoreWebView2.NavigateToString(BlockedHtml(target));
             }
@@ -539,8 +547,26 @@ public partial class MainWindow : Window
         if (uri.StartsWith("data:") || uri.StartsWith("about:")) return;
         if (!uri.StartsWith("http://", StringComparison.OrdinalIgnoreCase) && !uri.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
         {
-            if (!e.IsUserInitiated) e.Cancel = true; // other apps only open when you actually clicked
+            if (!e.IsUserInitiated)
+            {
+                e.Cancel = true; // other apps only open when you actually clicked
+                SiteLog.Add("STOPPED", $"{uri.Split(':')[0]}: link the page opened by itself (not clicked) — {Short(uri)}");
+            }
             return;
+        }
+        // a site that sends https back to http would bounce forever: stop and offer the http version
+        if (e.IsRedirected && S.HttpsOnly && uri.StartsWith("http://", StringComparison.OrdinalIgnoreCase))
+        {
+            var https = "https://" + uri.Substring(7);
+            if (_upgraded.ContainsKey(https))
+            {
+                e.Cancel = true;
+                SiteLog.Add("HTTPS", $"{UrlUtil.Host(uri)} sends https back to http (redirect loop) — showing the choice page");
+                t.ErrorUrl = https;
+                t.Loading = false;
+                Dispatcher.BeginInvoke(() => t.View?.CoreWebView2?.NavigateToString(HttpsFailedHtml(https, uri)));
+                return;
+            }
         }
         if (Rewrite(uri) != uri || IsBlockedPage(uri))
         {
@@ -548,6 +574,8 @@ public partial class MainWindow : Window
             Dispatcher.BeginInvoke(() => _ = LoadAsync(t, uri));
             return;
         }
+        SiteLog.Add(e.IsRedirected ? "REDIRECT" : "OPEN", Short(uri));
+        t.BlockedHosts.Clear();
         t.ErrorUrl = null;
         t.Url = uri;
         t.Host = UrlUtil.Host(uri);
@@ -562,14 +590,28 @@ public partial class MainWindow : Window
         t.Loading = false;
         t.CanBack = core.CanGoBack;
         t.CanForward = core.CanGoForward;
+        int status = 0;
+        try
+        {
+            status = e.HttpStatusCode;
+        }
+        catch
+        {
+        }
         if (e.IsSuccess)
         {
-            if (t.ErrorUrl == null && core.Source.StartsWith("http")) _history.Add(core.Source, core.DocumentTitle);
+            if (t.ErrorUrl == null && core.Source.StartsWith("http"))
+            {
+                _history.Add(core.Source, core.DocumentTitle);
+                var blocked = t.BlockedHosts.Count == 0 ? "nothing blocked" : $"{t.BlockedCount} blocked from {t.BlockedHosts.Count} domain{(t.BlockedHosts.Count == 1 ? "" : "s")}";
+                SiteLog.Add(status >= 400 ? "HTTP " + status : "LOADED", $"{Short(core.Source)}  · {blocked}" + (status >= 400 ? "  · the site itself answered with an error" : ""));
+            }
             return;
         }
         if (e.WebErrorStatus == CoreWebView2WebErrorStatus.OperationCanceled || t.ErrorUrl != null) return;
         var failing = t.Url;
         if (!failing.StartsWith("http")) return;
+        SiteLog.Add("ERROR", $"{Short(failing)}  · {e.WebErrorStatus}" + (status > 0 ? $" · HTTP {status}" : "") + (_upgraded.ContainsKey(failing) ? " · (address was upgraded to https)" : ""));
         t.ErrorUrl = failing;
         if (_upgraded.TryGetValue(failing, out var original) && e.WebErrorStatus != CoreWebView2WebErrorStatus.HostNameNotResolved)
             core.NavigateToString(HttpsFailedHtml(failing, original));
@@ -603,9 +645,11 @@ public partial class MainWindow : Window
         {
             case "bypass":
                 if (host != null) _bypass.Add(host);
+                SiteLog.Add("ALLOWED", $"{host} opened anyway from the blocked page");
                 break;
             case "http":
                 if (host != null) _httpOk.Add(host);
+                SiteLog.Add("HTTP OK", $"{host} opened over plain http");
                 break;
         }
         Dispatcher.BeginInvoke(() => _ = LoadAsync(t, url));
@@ -827,6 +871,7 @@ public partial class MainWindow : Window
             ShieldSecure.SetResourceReference(TextBlock.ForegroundProperty, "MutedBrush");
             ShieldBlocked.Text = $"{S.BlockedTotal:N0} requests blocked so far.";
             ShieldTotal.Text = "";
+            ShieldHosts.Visibility = Visibility.Collapsed;
             ShieldToggle.Visibility = Visibility.Collapsed;
         }
         else
@@ -836,6 +881,9 @@ public partial class MainWindow : Window
             ShieldSecure.SetResourceReference(TextBlock.ForegroundProperty, t.Secure ? "AccentBrush" : "ErrorBrush");
             ShieldBlocked.Text = $"{t.BlockedCount} ads and trackers blocked on this page";
             ShieldTotal.Text = $"{S.BlockedTotal:N0} in total";
+            var hosts = t.BlockedHosts.OrderBy(h => h).ToList();
+            ShieldHosts.Text = hosts.Count == 0 ? "" : string.Join("\n", hosts.Take(12)) + (hosts.Count > 12 ? $"\n… and {hosts.Count - 12} more" : "");
+            ShieldHosts.Visibility = hosts.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
             ShieldToggle.Visibility = Visibility.Visible;
             ShieldToggle.IsChecked = !S.IsAllowed(t.Host);
         }
@@ -1513,6 +1561,26 @@ button.p{background:var(--acc);border-color:var(--acc);color:var(--bg)}
 """;
 
     private static string H(string s) => WebUtility.HtmlEncode(s);
+
+    private static string Short(string u) => u.Length > 160 ? u.Substring(0, 157) + "…" : u;
+
+    private void ShowSiteLog()
+    {
+        var w = new SiteLogWindow { Owner = this };
+        w.Show();
+    }
+
+    private void MenuLog_Click(object sender, RoutedEventArgs e)
+    {
+        MenuPopup.IsOpen = false;
+        ShowSiteLog();
+    }
+
+    private void ShieldLog_Click(object sender, RoutedEventArgs e)
+    {
+        ShieldPopup.IsOpen = false;
+        ShowSiteLog();
+    }
 
     private static string Page(string title, string body, string url) =>
         PageTemplate.Replace("@@TITLE@@", H(title)).Replace("@@BODY@@", body).Replace("@@URL@@", JsonSerializer.Serialize(url));

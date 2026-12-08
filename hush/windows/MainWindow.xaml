@@ -284,6 +284,9 @@
                     <Button Style="{StaticResource MenuButton}" Click="MenuTheme_Click">
                         <Grid><TextBlock x:Name="ThemeMenuText" Text="Switch to Night"/></Grid>
                     </Button>
+                    <Button Style="{StaticResource MenuButton}" Click="MenuLog_Click">
+                        <Grid><TextBlock Text="Site log"/></Grid>
+                    </Button>
                     <Button Style="{StaticResource MenuButton}" Click="MenuSettings_Click">
                         <Grid><TextBlock Text="Settings"/></Grid>
                     </Button>
@@ -309,7 +312,10 @@
                     <TextBlock x:Name="ShieldSecure" Margin="0,4,0,12" FontSize="13" TextWrapping="Wrap"/>
                     <TextBlock x:Name="ShieldBlocked" Style="{StaticResource BodyText}"/>
                     <TextBlock x:Name="ShieldTotal" Style="{StaticResource MutedText}" Margin="0,2,0,12"/>
+                    <TextBlock x:Name="ShieldHosts" Style="{StaticResource MutedText}" FontFamily="Cascadia Mono, Consolas" FontSize="11.5"
+                               TextWrapping="Wrap" Margin="0,-6,0,12" Visibility="Collapsed"/>
                     <CheckBox x:Name="ShieldToggle" Content="Block ads and trackers on this site" Click="ShieldToggle_Click"/>
+                    <Button Content="Open site log" Style="{StaticResource MenuButton}" Margin="-14,8,0,0" HorizontalAlignment="Left" Click="ShieldLog_Click"/>
                 </StackPanel>
             </Border>
         </Popup>

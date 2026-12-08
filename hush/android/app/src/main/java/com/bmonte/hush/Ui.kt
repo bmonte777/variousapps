@@ -9,6 +9,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -95,6 +96,7 @@ fun HushRoot(b: Browser) {
                         Screen.Bookmarks -> BookmarksScreen(b)
                         Screen.History -> HistoryScreen(b)
                         Screen.Settings -> SettingsScreen(b)
+                        Screen.Log -> LogScreen(b)
                         else -> {}
                     }
                     b.message?.let { Toast(it, Modifier.align(Alignment.BottomCenter)) }
@@ -600,6 +602,14 @@ private fun ShieldSheet(b: Browser, tab: Tab) {
                 Spacer(Modifier.height(12.dp))
                 Text("${tab.blocked} ads and trackers blocked on this page", color = cs.onSurface)
                 Text("${"%,d".format(b.prefs.blockedTotal)} in total", color = cs.onSurfaceVariant, fontSize = 13.sp)
+                val hosts = tab.blockedHosts.sorted()
+                if (hosts.isNotEmpty()) {
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        hosts.take(12).joinToString("\n") + if (hosts.size > 12) "\n… and ${hosts.size - 12} more" else "",
+                        color = cs.onSurfaceVariant, fontSize = 12.sp, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace
+                    )
+                }
                 Spacer(Modifier.height(8.dp))
                 val allowed = b.prefs.isAllowed(tab.pageHost)
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -612,6 +622,7 @@ private fun ShieldSheet(b: Browser, tab: Tab) {
                         b.setSiteAllowed(tab, !on)
                     })
                 }
+                TextButton(onClick = { b.shieldOpen = false; b.screen = Screen.Log }, contentPadding = PaddingValues(0.dp)) { Text("Open site log") }
             }
         }
     }
@@ -932,6 +943,9 @@ private fun SettingsScreen(b: Browser) {
             ActionRow("Import from another browser", "From your PC through sync, or from a bookmarks file") { dialog = "import" }
             ActionRow("Sync now", if (b.syncStatus.isNotBlank()) b.syncStatus else if (p.lastSync.isNotBlank()) "Last synced ${p.lastSync}" else "Uses a secret gist in your GitHub account", enabled = !b.busy) { b.syncNow() }
 
+            SectionTitle("TROUBLESHOOTING")
+            ActionRow("Site log", "What each page opened, blocked or failed on — share it when a site won't open") { b.screen = Screen.Log }
+
             SectionTitle("ABOUT")
             Text(
                 "Hush has no account, no analytics and no telemetry. Your tabs, bookmarks and history stay on this device. " +
@@ -967,4 +981,44 @@ private fun ImportDialog(b: Browser, onDismiss: () -> Unit) {
         confirmButton = { TextButton(onClick = { onDismiss(); b.activity.importBookmarks() }) { Text("Choose file") } },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Close") } }
     )
+}
+
+@Composable
+private fun LogScreen(b: Browser) {
+    val cs = MaterialTheme.colorScheme
+    @Suppress("UNUSED_VARIABLE") val v = SiteLog.version.intValue
+    val lines = remember(v) { SiteLog.snapshot() }
+    val state = rememberLazyListState()
+    LaunchedEffect(Unit) { if (lines.isNotEmpty()) state.scrollToItem(lines.size - 1) }
+    Column(Modifier.fillMaxSize()) {
+        ScreenHeader("Site log", { b.screen = Screen.Settings }) {
+            IconButton(onClick = { b.shareLog() }) { Icon(Icons.Filled.Share, "Share", tint = cs.onBackground) }
+            var more by remember { mutableStateOf(false) }
+            Box {
+                IconButton(onClick = { more = true }) { Icon(Icons.Filled.MoreVert, "More", tint = cs.onBackground) }
+                DropdownMenu(expanded = more, onDismissRequest = { more = false }) {
+                    DropdownMenuItem(text = { Text("Copy") }, onClick = { more = false; b.copyLog() })
+                    DropdownMenuItem(text = { Text("Clear") }, onClick = { more = false; SiteLog.clear() })
+                }
+            }
+        }
+        Text(
+            "Every page Hush opens, what it upgraded to https or blocked, and the exact error when something fails. Newest at the bottom. It stays on this phone until you share it.",
+            Modifier.padding(horizontal = 20.dp, vertical = 4.dp), color = cs.onSurfaceVariant, fontSize = 13.sp
+        )
+        LazyColumn(Modifier.fillMaxSize().padding(horizontal = 12.dp), state = state) {
+            items(lines.size) { i ->
+                val line = lines[i]
+                val bad = line.contains(" ERROR ") || line.contains(" CERT ") || line.contains(" CRASH ") || line.contains(" HTTP 4") || line.contains(" HTTP 5") || line.contains(" HTTPS ")
+                Text(
+                    line,
+                    color = if (bad) cs.error else if (line.contains(" BLOCKED ")) cs.onSurfaceVariant else cs.onBackground,
+                    fontSize = 11.sp,
+                    lineHeight = 15.sp,
+                    fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+                    modifier = Modifier.padding(vertical = 2.dp)
+                )
+            }
+        }
+    }
 }
