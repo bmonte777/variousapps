@@ -12,6 +12,7 @@ A quiet web browser for Android and Windows. Fast pages, smooth video, bookmarks
 - **Bookmarks:** star a page, search, edit, export (standard bookmarks.html), and sync through your own secret GitHub Gist.
 - **Bookmarks bar** under the address bar, with folders as drop-down menus; turn it on or off in the menu, in Settings, or with `Ctrl+Shift+B` on Windows.
 - **Import from other browsers:** on Windows, Hush reads Chrome, Edge, Firefox, Brave, Opera, Opera GX, Vivaldi, Chromium, LibreWolf, Waterfox, Floorp and Zen directly (all profiles; the other browser can stay open). Their bookmarks bar becomes Hush's bar. On Android, import a bookmarks file, or import on the PC and sync.
+- **Home, bookmark star and Print:** Home returns the tab to Hush's start page (Back goes back to the page). Print saves the page as a PDF with one click on Windows (`Ctrl+P` opens the print preview with your printers); on Android, Menu → Print or save as PDF opens Android's print screen, where Save as PDF is one of the printers.
 - **Day and Night** look, or follow the system. One clean design, nothing to configure.
 - **No accounts, no analytics, no crash reports sent anywhere.** Everything stays on the device.
 
@@ -39,7 +40,7 @@ Changes merge by newest edit, so you can bookmark on the phone and the PC at the
 
 ## Keyboard shortcuts (Windows)
 
-`Ctrl+T` new tab · `Ctrl+W` close · `Ctrl+L` address · `Ctrl+D` bookmark · `Ctrl+B` bookmarks · `Ctrl+Shift+B` bookmarks bar · `Ctrl+H` history · `F5` reload · `F11` full screen · `Alt+←/→` back/forward · `Ctrl+Shift+Del` clear data.
+`Ctrl+T` new tab · `Ctrl+W` close · `Ctrl+L` address · `Ctrl+D` bookmark · `Ctrl+B` bookmarks · `Ctrl+Shift+B` bookmarks bar · `Ctrl+H` history · `F5` reload · `F11` full screen · `Alt+←/→` back/forward · `Ctrl+Shift+Del` clear data · `Alt+Home` home · `Ctrl+Shift+S` save as PDF · `Ctrl+P` print.
 
 ## Build
 

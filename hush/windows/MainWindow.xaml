@@ -103,14 +103,17 @@
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
                 <Button x:Name="BackButton" Grid.Column="0" Style="{StaticResource IconButton}" Content="&#xE72B;" Click="Back_Click" ToolTip="Back (Alt+Left)"/>
                 <Button x:Name="ForwardButton" Grid.Column="1" Style="{StaticResource IconButton}" Content="&#xE72A;" Click="Forward_Click" ToolTip="Forward (Alt+Right)"/>
                 <Button x:Name="ReloadButton" Grid.Column="2" Style="{StaticResource IconButton}" Content="&#xE72C;" Click="Reload_Click" ToolTip="Reload (F5)"/>
-                <Button x:Name="ShieldButton" Grid.Column="3" Style="{StaticResource IconButton}" Width="40" Click="Shield_Click" ToolTip="Site privacy">
+                <Button x:Name="HomeButton" Grid.Column="3" Style="{StaticResource IconButton}" Content="&#xE80F;" Click="Home_Click" ToolTip="Home (Alt+Home)"/>
+                <Button x:Name="ShieldButton" Grid.Column="4" Style="{StaticResource IconButton}" Width="40" Click="Shield_Click" ToolTip="Site privacy">
                     <Grid>
                         <TextBlock x:Name="ShieldGlyph" Text="&#xE72E;" Foreground="{DynamicResource AccentBrush}" FontSize="15"/>
                         <Border x:Name="BlockedBadge" Visibility="Collapsed" Background="{DynamicResource AccentBrush}" CornerRadius="7"
@@ -120,7 +123,7 @@
                         </Border>
                     </Grid>
                 </Button>
-                <Border x:Name="AddressBorder" Grid.Column="4" Background="{DynamicResource SurfaceAltBrush}" CornerRadius="18" Height="36" Margin="4,0">
+                <Border x:Name="AddressBorder" Grid.Column="5" Background="{DynamicResource SurfaceAltBrush}" CornerRadius="18" Height="36" Margin="4,0">
                     <Grid>
                         <TextBlock x:Name="AddressHint" Text="Search or enter address" Foreground="{DynamicResource MutedBrush}"
                                    Margin="16,0" VerticalAlignment="Center" IsHitTestVisible="False" FontSize="14"/>
@@ -129,8 +132,9 @@
                                  PreviewKeyDown="Address_KeyDown" TextChanged="Address_TextChanged"/>
                     </Grid>
                 </Border>
-                <Button x:Name="StarButton" Grid.Column="5" Style="{StaticResource IconButton}" Content="&#xE734;" Click="Star_Click" ToolTip="Bookmark this page (Ctrl+D)"/>
-                <Button x:Name="MenuButton" Grid.Column="6" Style="{StaticResource IconButton}" Content="&#xE712;" Click="Menu_Click" ToolTip="Menu"/>
+                <Button x:Name="StarButton" Grid.Column="6" Style="{StaticResource IconButton}" Content="&#xE734;" Click="Star_Click" ToolTip="Bookmark this page (Ctrl+D)"/>
+                <Button x:Name="PrintButton" Grid.Column="7" Style="{StaticResource IconButton}" Content="&#xE749;" Click="Print_Click" ToolTip="Save this page as PDF (Ctrl+Shift+S) — Ctrl+P to print"/>
+                <Button x:Name="MenuButton" Grid.Column="8" Style="{StaticResource IconButton}" Content="&#xE712;" Click="Menu_Click" ToolTip="Menu"/>
             </Grid>
         </Border>
 
@@ -263,6 +267,13 @@
                     <Button Style="{StaticResource MenuButton}" Click="MenuHistory_Click">
                         <Grid><TextBlock Text="History"/><TextBlock Text="Ctrl+H" HorizontalAlignment="Right" Foreground="{DynamicResource MutedBrush}" FontSize="12"/></Grid>
                     </Button>
+                    <Button Style="{StaticResource MenuButton}" Click="MenuPdf_Click">
+                        <Grid><TextBlock Text="Save page as PDF…"/><TextBlock Text="Ctrl+Shift+S" HorizontalAlignment="Right" Foreground="{DynamicResource MutedBrush}" FontSize="12"/></Grid>
+                    </Button>
+                    <Button Style="{StaticResource MenuButton}" Click="MenuPrint_Click">
+                        <Grid><TextBlock Text="Print…"/><TextBlock Text="Ctrl+P" HorizontalAlignment="Right" Foreground="{DynamicResource MutedBrush}" FontSize="12"/></Grid>
+                    </Button>
+                    <Border Height="1" Background="{DynamicResource LineBrush}" Margin="8,4"/>
                     <Button Style="{StaticResource MenuButton}" Click="MenuBar_Click">
                         <Grid><TextBlock x:Name="BarMenuText" Text="Hide bookmarks bar"/><TextBlock Text="Ctrl+Shift+B" HorizontalAlignment="Right" Foreground="{DynamicResource MutedBrush}" FontSize="12"/></Grid>
                     </Button>
