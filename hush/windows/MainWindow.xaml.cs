@@ -416,7 +416,10 @@ public partial class MainWindow : Window
         };
         try
         {
-            v.CoreWebView2Controller.AcceleratorKeyPressed += (_, e) =>
+            // the WPF control keeps its controller private; reach it so shortcuts work while a page has focus
+            var field = typeof(WebView2).GetField("_coreWebView2Controller", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            var controller = field?.GetValue(v) as CoreWebView2Controller;
+            if (controller != null) controller.AcceleratorKeyPressed += (_, e) =>
             {
                 if (e.KeyEventKind != CoreWebView2KeyEventKind.KeyDown && e.KeyEventKind != CoreWebView2KeyEventKind.SystemKeyDown) return;
                 var key = KeyInterop.KeyFromVirtualKey((int)e.VirtualKey);
