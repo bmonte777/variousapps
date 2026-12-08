@@ -35,7 +35,7 @@ import java.net.URLDecoder
 import java.net.URLEncoder
 import java.util.Locale
 
-enum class Screen { Browser, Tabs, Bookmarks, History, Settings }
+enum class Screen { Browser, Tabs, Bookmarks, History, Settings, Log }
 
 class Tab(val id: Int) {
     var url by mutableStateOf("")
@@ -53,6 +53,8 @@ class Tab(val id: Int) {
     var pendingUrl: String? = null
     var errorUrl: String? = null
     var webView: WebView? = null
+    /** Domains blocked on the page now showing (for the shield and the site log). */
+    val blockedHosts: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
 
     @Volatile
     var pageHost: String? = null
@@ -66,6 +68,20 @@ class Browser(val activity: MainActivity) {
     val blocker = Blocker(activity)
     val bookmarks = BookmarkStore(File(activity.filesDir, "bookmarks.json"))
     val history = HistoryStore(File(activity.filesDir, "history.json"))
+
+    init {
+        val webViewVersion = try {
+            androidx.webkit.WebViewCompat.getCurrentWebViewPackage(activity)?.versionName ?: "?"
+        } catch (e: Exception) {
+            "?"
+        }
+        val appVersion = try {
+            activity.packageManager.getPackageInfo(activity.packageName, 0).versionName
+        } catch (e: Exception) {
+            "?"
+        }
+        SiteLog.start(activity.filesDir, "Hush $appVersion · Android ${android.os.Build.VERSION.RELEASE} · WebView $webViewVersion")
+    }
 
     val tabs = mutableStateListOf<Tab>()
     var currentId by mutableIntStateOf(-1)
@@ -185,10 +201,12 @@ class Browser(val activity: MainActivity) {
         tab.errorUrl = null
         tab.home = false
         val t = rewrite(url)
+        if (t != url) SiteLog.add(if (t.startsWith("https://") && url.startsWith("http://", true)) "UPGRADE" else "CLEANED", "${SiteLog.short(url)}  →  ${SiteLog.short(t)}")
         tab.url = t
         tab.pageHost = UrlUtil.host(t)
         tab.secure = t.startsWith("https://")
         if (isBlockedPage(t)) {
+            SiteLog.add("BLOCKED", "page ${UrlUtil.host(t)} is on the blocklist — shown the Blocked page")
             tab.errorUrl = t
             wv.loadDataWithBaseURL(null, blockedHtml(t), "text/html", "utf-8", null)
         } else {
@@ -343,6 +361,10 @@ class Browser(val activity: MainActivity) {
         applyUa(wv, tab)
         applyDark(wv)
         CookieManager.getInstance().setAcceptThirdPartyCookies(wv, false)
+        // don't tell every site which app is browsing (X-Requested-With); some sign-in pages refuse apps that do
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.REQUESTED_WITH_HEADER_ALLOW_LIST)) {
+            WebSettingsCompat.setRequestedWithHeaderOriginAllowList(s, emptySet())
+        }
         wv.webViewClient = client(tab)
         wv.webChromeClient = chrome(tab)
         wv.setDownloadListener { url, ua, cd, mime, _ -> startDownload(url, ua, cd, mime) }
@@ -394,8 +416,10 @@ class Browser(val activity: MainActivity) {
             val sch = u.scheme
             if (sch != "http" && sch != "https") return null
             val host = u.host?.lowercase(Locale.ROOT) ?: return null
-            if (prefs.isAllowed(tab.pageHost)) return null
+            // the site's own files are never blocked (matters after "Continue anyway" on a blocked page)
+            if (host == tab.pageHost || host in bypass || prefs.isAllowed(tab.pageHost) || prefs.isAllowed(host)) return null
             if (blocker.isBlocked(host)) {
+                if (tab.blockedHosts.add(host)) SiteLog.add("BLOCKED", "$host  (on ${tab.pageHost})")
                 main.post {
                     tab.blocked++
                     prefs.blockedTotal = prefs.blockedTotal + 1
@@ -416,16 +440,30 @@ class Browser(val activity: MainActivity) {
                 "hush-bypass" -> {
                     val target = u.getQueryParameter("u") ?: return true
                     UrlUtil.host(target)?.let { bypass.add(it) }
+                    SiteLog.add("ALLOWED", "${UrlUtil.host(target)} opened anyway from the blocked page")
                     load(tab, target)
                     return true
                 }
                 "hush-http" -> {
                     val target = u.getQueryParameter("u") ?: return true
                     UrlUtil.host(target)?.let { httpOk.add(it) }
+                    SiteLog.add("HTTP OK", "${UrlUtil.host(target)} opened over plain http")
                     load(tab, target)
                     return true
                 }
                 "http", "https" -> {
+                    // a site that sends https back to http would bounce forever: stop and offer the http version
+                    if (request.isForMainFrame && request.isRedirect && prefs.httpsOnly && url.startsWith("http://", true)) {
+                        val https = "https://" + url.substring(7)
+                        if (upgraded.containsKey(https)) {
+                            SiteLog.add("HTTPS", "${UrlUtil.host(url)} sends https back to http (redirect loop) — showing the choice page")
+                            tab.loading = false
+                            tab.errorUrl = https
+                            showPage(view, https, httpsFailedHtml(https, url))
+                            return true
+                        }
+                    }
+                    if (request.isForMainFrame && request.isRedirect) SiteLog.add("REDIRECT", SiteLog.short(url))
                     if (request.isForMainFrame && (rewrite(url) != url || isBlockedPage(url))) {
                         load(tab, url)
                         return true
@@ -440,6 +478,7 @@ class Browser(val activity: MainActivity) {
                 else -> {
                     // other apps (intent:, market: …) are only opened when you actually tapped something
                     if (request.hasGesture()) openExternal(u)
+                    else SiteLog.add("STOPPED", "${u.scheme}: link the page opened by itself (not tapped) — ${SiteLog.short(url)}")
                     return true
                 }
             }
@@ -454,6 +493,10 @@ class Browser(val activity: MainActivity) {
             tab.loading = true
             tab.progress = 0.05f
             if (url != null && url.startsWith("http")) {
+                if (url != tab.errorUrl) {
+                    SiteLog.add("OPEN", SiteLog.short(url))
+                    tab.blockedHosts.clear()
+                }
                 if (url != tab.errorUrl) tab.errorUrl = null
                 tab.url = url
                 tab.pageHost = UrlUtil.host(url)
@@ -466,6 +509,10 @@ class Browser(val activity: MainActivity) {
             tab.loading = false
             tab.canBack = view.canGoBack()
             tab.canForward = view.canGoForward()
+            if (url != null && url.startsWith("http") && tab.errorUrl == null && !tab.home) {
+                val n = tab.blockedHosts.size
+                SiteLog.add("LOADED", "${SiteLog.short(url)}  · " + if (n == 0) "nothing blocked" else "${tab.blocked} blocked from $n domain${if (n == 1) "" else "s"}")
+            }
             val title = view.title ?: ""
             if (url != null && url.startsWith("http") && tab.errorUrl == null) {
                 tab.title = title
@@ -487,6 +534,7 @@ class Browser(val activity: MainActivity) {
         override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
             if (!request.isForMainFrame) return
             val failing = request.url.toString()
+            SiteLog.add("ERROR", "${SiteLog.short(failing)}  · code ${error.errorCode} · ${error.description}" + if (upgraded.containsKey(failing)) " · (address was upgraded to https)" else "")
             tab.loading = false
             tab.errorUrl = failing
             val orig = upgraded[failing]
@@ -497,7 +545,22 @@ class Browser(val activity: MainActivity) {
             }
         }
 
+        override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, errorResponse: WebResourceResponse) {
+            if (request.isForMainFrame && errorResponse.statusCode >= 400) {
+                SiteLog.add("HTTP ${errorResponse.statusCode}", "${SiteLog.short(request.url.toString())}  · the site itself answered with an error (${errorResponse.reasonPhrase ?: ""})")
+            }
+        }
+
         override fun onReceivedSslError(view: WebView, handler: SslErrorHandler, error: SslError) {
+            val why = when (error.primaryError) {
+                SslError.SSL_EXPIRED -> "expired"
+                SslError.SSL_IDMISMATCH -> "made for another site"
+                SslError.SSL_NOTYETVALID -> "not valid yet (check the phone's date)"
+                SslError.SSL_UNTRUSTED -> "issued by an unknown authority"
+                SslError.SSL_DATE_INVALID -> "invalid date"
+                else -> "invalid"
+            }
+            SiteLog.add("CERT", "${SiteLog.short(error.url)}  · certificate $why")
             handler.cancel()
             tab.loading = false
             tab.errorUrl = error.url
@@ -506,6 +569,7 @@ class Browser(val activity: MainActivity) {
 
         override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
             // a page crashed: drop that tab's web view and let it be rebuilt when the tab is shown again
+            SiteLog.add("CRASH", "page process ${if (detail.didCrash()) "crashed" else "was stopped by Android (low memory)"} · on ${tab.pageHost}")
             val url = tab.url
             (view.parent as? ViewGroup)?.removeView(view)
             view.destroy()
@@ -541,7 +605,10 @@ class Browser(val activity: MainActivity) {
         override fun getDefaultVideoPoster(): Bitmap? = Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)
 
         override fun onCreateWindow(view: WebView, isDialog: Boolean, isUserGesture: Boolean, resultMsg: Message): Boolean {
-            if (!isUserGesture) return false // pop-up nobody asked for
+            if (!isUserGesture) {
+                SiteLog.add("POPUP", "blocked a pop-up ${tab.pageHost} opened by itself")
+                return false // pop-up nobody asked for
+            }
             val nt = newTab(null, true, tab)
             nt.home = false
             val wv = ensureWebView(nt)
@@ -714,6 +781,27 @@ class Browser(val activity: MainActivity) {
         toast(if (n == 0) "No new bookmarks found" else "Imported $n bookmarks")
     }
 
+    /** Sends the newest part of the site log to another app (mail, chat, files). */
+    fun shareLog() {
+        val text = SiteLog.snapshot().takeLast(1200).joinToString("\n")
+        try {
+            val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                type = "text/plain"
+                putExtra(android.content.Intent.EXTRA_SUBJECT, "Hush site log")
+                putExtra(android.content.Intent.EXTRA_TEXT, text)
+            }
+            activity.startActivity(android.content.Intent.createChooser(send, "Share site log"))
+        } catch (e: Exception) {
+            toast("Could not share the log")
+        }
+    }
+
+    fun copyLog() {
+        val cm = activity.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+        cm.setPrimaryClip(android.content.ClipData.newPlainText("Hush site log", SiteLog.snapshot().takeLast(1200).joinToString("\n")))
+        toast("Site log copied")
+    }
+
     fun toast(text: String) {
         message = text
         scope.launch {
@@ -775,6 +863,7 @@ class Browser(val activity: MainActivity) {
 
     fun onStop() {
         saveSession()
+        Thread { SiteLog.flush() }.start()
         for (t in tabs) if (t.id != currentId) t.webView?.onPause()
     }
 

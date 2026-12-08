@@ -33,6 +33,8 @@ public class BrowserTab : INotifyPropertyChanged
     public string? ErrorUrl { get; set; }
     public BrowserTab? Parent { get; set; }
     public string? PendingUrl { get; set; }
+    /// <summary>Domains blocked on the page now showing (for the shield and the site log).</summary>
+    public HashSet<string> BlockedHosts { get; } = new();
     public WebView2? View { get; set; }
     public Task<WebView2>? InitTask { get; set; }
 
