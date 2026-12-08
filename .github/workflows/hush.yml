@@ -2,7 +2,7 @@ name: Hush — Android + Windows
 
 on:
   push:
-    branches: [main, hush-site-log]
+    branches: [main]
     paths: ["hush/**", ".github/workflows/hush.yml"]
   workflow_dispatch:
 
