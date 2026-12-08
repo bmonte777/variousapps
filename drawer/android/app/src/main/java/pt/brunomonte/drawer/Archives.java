@@ -203,7 +203,7 @@ final class Archives {
         // total size of what will be written, for the progress bar
         JSObject listing = list(f, password);
         try {
-            JSArray arr = listing.getJSONArray("entries");
+            org.json.JSONArray arr = listing.getJSONArray("entries");
             for (int i = 0; i < arr.length(); i++) {
                 org.json.JSONObject e = arr.getJSONObject(i);
                 if (!e.getBoolean("isDir") && target(dest, e.getString("path"), entries, base) != null) {
