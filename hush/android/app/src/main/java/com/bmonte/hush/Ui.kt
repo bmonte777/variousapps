@@ -50,6 +50,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.graphics.vector.addPathNodes
 import android.view.ViewGroup
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -473,14 +474,22 @@ private fun BottomBar(b: Browser, tab: Tab) {
     val cs = MaterialTheme.colorScheme
     val bookmarked = !tab.home && b.bookmarks.all.any { !it.deleted && UrlUtil.sameUrl(it.url, tab.url) }
     Row(Modifier.fillMaxWidth().height(52.dp).background(cs.surface), verticalAlignment = Alignment.CenterVertically) {
-        BarButton(Modifier.weight(1f), enabled = tab.canBack || tab.parentId >= 0 || (tab.home && b.tabs.size > 1), onClick = { b.back() }) {
-            Icon(Icons.Filled.ArrowBack, "Back", tint = if (tab.canBack || tab.parentId >= 0 || (tab.home && b.tabs.size > 1)) cs.onSurface else cs.outline)
+        val canBack = tab.canBack || tab.parentId >= 0 || (tab.home && (b.tabs.size > 1 || tab.url.startsWith("http")))
+        BarButton(Modifier.weight(1f), enabled = canBack, onClick = { b.back() }) {
+            Icon(Icons.Filled.ArrowBack, "Back", tint = if (canBack) cs.onSurface else cs.outline)
         }
-        BarButton(Modifier.weight(1f), enabled = tab.canForward, onClick = { b.forward() }) {
-            Icon(Icons.Filled.ArrowForward, "Forward", tint = if (tab.canForward) cs.onSurface else cs.outline)
+        BarButton(Modifier.weight(1f), enabled = tab.canForward && !tab.home, onClick = { b.forward() }) {
+            Icon(Icons.Filled.ArrowForward, "Forward", tint = if (tab.canForward && !tab.home) cs.onSurface else cs.outline)
+        }
+        BarButton(Modifier.weight(1f), enabled = !tab.home, onClick = { b.goHome(tab) }) {
+            Icon(Icons.Filled.Home, "Home", tint = if (tab.home) cs.primary else cs.onSurface)
         }
         BarButton(Modifier.weight(1f), enabled = !tab.home, onClick = { b.toggleBookmark(tab) }) {
-            Icon(Icons.Filled.Star, "Bookmark", tint = if (bookmarked) cs.primary else if (tab.home) cs.outline else cs.onSurfaceVariant)
+            Icon(
+                if (bookmarked) Icons.Filled.Star else StarOutline,
+                if (bookmarked) "Remove bookmark" else "Add bookmark",
+                tint = if (bookmarked) cs.primary else if (tab.home) cs.outline else cs.onSurface
+            )
         }
         BarButton(Modifier.weight(1f), enabled = true, onClick = { b.screen = Screen.Tabs }) {
             Box(
@@ -493,6 +502,19 @@ private fun BottomBar(b: Browser, tab: Tab) {
         }
     }
 }
+
+private fun pathIcon(name: String, d: String): ImageVector =
+    ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f).addPath(addPathNodes(d), fill = SolidColor(Color.Black)).build()
+
+private val StarOutline = pathIcon(
+    "StarOutline",
+    "M22,9.24l-7.19,-0.62L12,2 9.19,8.63 2,9.24l5.46,4.73L5.82,21 12,17.27 18.18,21l-1.63,-7.03L22,9.24zM12,15.4l-3.76,2.27 1,-4.28 -3.32,-2.88 4.38,-0.38L12,6.1l1.71,4.04 4.38,0.38 -3.32,2.88 1,4.28L12,15.4z"
+)
+
+private val PrintIcon = pathIcon(
+    "Print",
+    "M19,8H5c-1.66,0 -3,1.34 -3,3v6h4v4h12v-4h4v-6c0,-1.66 -1.34,-3 -3,-3zM16,19H8v-5h8v5zM19,12c-0.55,0 -1,-0.45 -1,-1s0.45,-1 1,-1 1,0.45 1,1 -0.45,1 -1,1zM18,3H6v4h12V3z"
+)
 
 @Composable
 private fun BarButton(modifier: Modifier, enabled: Boolean, onClick: () -> Unit, content: @Composable () -> Unit) {
@@ -536,6 +558,7 @@ private fun MenuSheet(b: Browser, tab: Tab) {
             if (!tab.home) {
                 MenuItem(Icons.Filled.Share, "Share page") { b.menuOpen = false; b.share(tab.url) }
                 MenuItem(Icons.Filled.Search, "Find in page") { b.menuOpen = false; b.findOpen = true }
+                MenuItem(PrintIcon, "Print or save as PDF") { b.menuOpen = false; b.print(tab) }
                 Row(
                     Modifier.fillMaxWidth().clickable { b.toggleDesktop(tab) }.padding(horizontal = 24.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically

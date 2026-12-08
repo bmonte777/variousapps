@@ -57,7 +57,7 @@ class Tab(val id: Int) {
     @Volatile
     var pageHost: String? = null
 
-    val label: String get() = title.ifBlank { if (home) "New tab" else UrlUtil.displayHost(url) }
+    val label: String get() = if (home) "New tab" else title.ifBlank { UrlUtil.displayHost(url) }
 }
 
 /** Everything the browser does that is not drawing: tabs, web views, privacy rules, downloads. */
@@ -196,9 +196,35 @@ class Browser(val activity: MainActivity) {
         }
     }
 
+    /** Shows the Hush home page in this tab; Back returns to the page. */
+    fun goHome(t: Tab) {
+        if (t.home) return
+        t.webView?.stopLoading()
+        t.loading = false
+        t.blocked = 0
+        t.home = true
+    }
+
+    /** Android's print screen, where "Save as PDF" is one of the printers. */
+    fun print(t: Tab) {
+        val wv = t.webView
+        if (t.home || wv == null) return
+        try {
+            val name = t.title.ifBlank { UrlUtil.displayHost(t.url) }.replace(Regex("[\\\\/:*?\"<>|]"), " ").trim().take(80).ifBlank { "Hush page" }
+            val pm = activity.getSystemService(android.content.Context.PRINT_SERVICE) as android.print.PrintManager
+            pm.print(name, wv.createPrintDocumentAdapter(name), android.print.PrintAttributes.Builder().build())
+        } catch (e: Exception) {
+            toast("Printing isn't available")
+        }
+    }
+
     fun back(): Boolean {
         val t = current ?: return false
         val wv = t.webView
+        if (t.home && wv != null && t.url.startsWith("http")) {
+            t.home = false
+            return true
+        }
         if (!t.home && wv != null && wv.canGoBack()) {
             wv.goBack()
             return true
@@ -420,6 +446,11 @@ class Browser(val activity: MainActivity) {
         }
 
         override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
+            if (tab.home) {
+                // the page went on navigating after Home was pressed; keep showing home
+                view.stopLoading()
+                return
+            }
             tab.loading = true
             tab.progress = 0.05f
             if (url != null && url.startsWith("http")) {
@@ -428,7 +459,6 @@ class Browser(val activity: MainActivity) {
                 tab.pageHost = UrlUtil.host(url)
                 tab.secure = url.startsWith("https://")
                 tab.blocked = 0
-                tab.home = false
             }
         }
 

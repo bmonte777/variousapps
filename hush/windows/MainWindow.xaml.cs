@@ -357,7 +357,7 @@ public partial class MainWindow : Window
         };
         core.DocumentTitleChanged += (_, _) =>
         {
-            if (t.ErrorUrl == null) t.Title = core.DocumentTitle;
+            if (t.ErrorUrl == null && !t.IsHome) t.Title = core.DocumentTitle;
         };
         core.HistoryChanged += (_, _) =>
         {
@@ -531,6 +531,11 @@ public partial class MainWindow : Window
     private void OnNavigationStarting(BrowserTab t, CoreWebView2NavigationStartingEventArgs e)
     {
         var uri = e.Uri;
+        if (t.IsHome)
+        {
+            e.Cancel = true; // Home was pressed: the page behind it may not pull the tab back
+            return;
+        }
         if (uri.StartsWith("data:") || uri.StartsWith("about:")) return;
         if (!uri.StartsWith("http://", StringComparison.OrdinalIgnoreCase) && !uri.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
         {
@@ -612,8 +617,11 @@ public partial class MainWindow : Window
     {
         var t = _current;
         if (t == null) return;
-        BackButton.IsEnabled = t.CanBack || (t.Parent != null && _tabs.Contains(t.Parent)) || (t.IsHome && _tabs.Count > 1);
-        ForwardButton.IsEnabled = t.CanForward;
+        BackButton.IsEnabled = (t.CanBack && !t.IsHome) || (t.Parent != null && _tabs.Contains(t.Parent)) ||
+                               (t.IsHome && (_tabs.Count > 1 || (t.View != null && t.Url.StartsWith("http"))));
+        ForwardButton.IsEnabled = t.CanForward && !t.IsHome;
+        HomeButton.IsEnabled = !t.IsHome;
+        PrintButton.IsEnabled = !t.IsHome;
         ReloadButton.Content = t.Loading ? "" : "";
         ReloadButton.IsEnabled = !t.IsHome;
         bool safe = t.IsHome || t.Secure;
@@ -657,6 +665,14 @@ public partial class MainWindow : Window
         var t = _current;
         if (t == null) return;
         var core = t.View?.CoreWebView2;
+        if (t.IsHome && core != null && t.Url.StartsWith("http"))
+        {
+            t.IsHome = false;
+            t.Title = core.DocumentTitle;
+            RefreshChrome();
+            t.View?.Focus();
+            return;
+        }
         if (!t.IsHome && core != null && core.CanGoBack)
         {
             core.GoBack();
@@ -669,6 +685,92 @@ public partial class MainWindow : Window
             SelectTab(parent);
         }
         else if (t.IsHome && _tabs.Count > 1) CloseTab(t);
+    }
+
+    private void Home_Click(object sender, RoutedEventArgs e) => GoHome();
+
+    /// <summary>Shows Hush's home page in this tab; Back returns to the page.</summary>
+    private void GoHome()
+    {
+        var t = _current;
+        if (t == null || t.IsHome) return;
+        try
+        {
+            t.View?.CoreWebView2?.Stop();
+        }
+        catch
+        {
+        }
+        t.Loading = false;
+        t.BlockedCount = 0;
+        t.IsHome = true;
+        t.Title = "";
+        RefreshChrome();
+        HomeSearch.Focus();
+    }
+
+    private void Print_Click(object sender, RoutedEventArgs e) => _ = SavePdfAsync();
+    private void MenuPdf_Click(object sender, RoutedEventArgs e) { MenuPopup.IsOpen = false; _ = SavePdfAsync(); }
+    private void MenuPrint_Click(object sender, RoutedEventArgs e) { MenuPopup.IsOpen = false; ShowPrint(); }
+
+    private CoreWebView2? PrintablePage()
+    {
+        var t = _current;
+        var core = t?.View?.CoreWebView2;
+        if (t == null || t.IsHome || core == null)
+        {
+            Toast("Open a page first");
+            return null;
+        }
+        return core;
+    }
+
+    /// <summary>The page as a PDF file, with its backgrounds and without the browser's header and footer.</summary>
+    private async Task SavePdfAsync()
+    {
+        var core = PrintablePage();
+        if (core == null || _env == null) return;
+        var name = string.Join(" ", (_current!.Title.Length > 0 ? _current.Title : UrlUtil.DisplayHost(_current.Url))
+            .Split(Path.GetInvalidFileNameChars(), StringSplitOptions.RemoveEmptyEntries)).Trim();
+        if (name.Length > 80) name = name.Substring(0, 80).Trim();
+        var dlg = new SaveFileDialog
+        {
+            Title = "Save page as PDF",
+            Filter = "PDF file (*.pdf)|*.pdf",
+            FileName = (name.Length > 0 ? name : "Hush page") + ".pdf",
+            InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)
+        };
+        if (dlg.ShowDialog(this) != true) return;
+        try
+        {
+            var ps = _env.CreatePrintSettings();
+            ps.ShouldPrintBackgrounds = true;
+            ps.ShouldPrintHeaderAndFooter = false;
+            Toast("Saving PDF…");
+            bool ok = await core.PrintToPdfAsync(dlg.FileName, ps);
+            Toast(ok ? "Saved " + Path.GetFileName(dlg.FileName) : "Could not save the PDF");
+        }
+        catch (Exception ex)
+        {
+            App.Log(ex);
+            Toast("Could not save the PDF");
+        }
+    }
+
+    /// <summary>The print preview, with your printers and Save as PDF.</summary>
+    private void ShowPrint()
+    {
+        var core = PrintablePage();
+        if (core == null) return;
+        try
+        {
+            core.ShowPrintUI(CoreWebView2PrintDialogKind.Browser);
+        }
+        catch (Exception ex)
+        {
+            App.Log(ex);
+            Toast("Printing isn't available");
+        }
     }
 
     private void Forward_Click(object sender, RoutedEventArgs e)
@@ -1325,6 +1427,8 @@ public partial class MainWindow : Window
                 case Key.B: OpenPanel("bookmarks"); return true;
                 case Key.H: OpenPanel("history"); return true;
                 case Key.R: ReloadOrStop(); return true;
+                case Key.P: ShowPrint(); return true;
+                case Key.S when shift: _ = SavePdfAsync(); return true;
                 case Key.Tab: CycleTab(shift ? -1 : 1); return true;
                 case Key.Delete when shift: _ = ClearAndToast(); return true;
             }
@@ -1332,6 +1436,7 @@ public partial class MainWindow : Window
         else if (alt && !ctrl)
         {
             if (key == Key.Left) { GoBack(); return true; }
+            if (key == Key.Home) { GoHome(); return true; }
             if (key == Key.Right) { Forward_Click(this, new RoutedEventArgs()); return true; }
         }
         else if (key == Key.F5)
