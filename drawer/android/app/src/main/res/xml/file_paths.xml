@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Any file on any storage, so "open with" and "share" work from every folder. -->
+    <root-path name="root" path="" />
+    <cache-path name="cache" path="." />
+</paths>
