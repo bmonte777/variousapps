@@ -1,0 +1,76 @@
+name: Castles of Portugal and Spain — Android + Windows
+
+on:
+  push:
+    branches: [main]
+    paths: ["castles/**", ".github/workflows/castles.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  CASTLES_VERSION: 1.0.${{ github.run_number }}
+
+defaults:
+  run:
+    working-directory: castles
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm, cache-dependency-path: castles/package-lock.json }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - name: Install
+        run: npm ci --no-audit --no-fund
+        env: { ELECTRON_SKIP_BINARY_DOWNLOAD: "1" }
+      - name: Build data
+        run: npm run data
+      - name: Sync web app into Android project
+        run: npx cap sync android
+      - name: Build APK
+        working-directory: castles/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon -PcastlesVersionCode=${{ github.run_number }} -PcastlesVersionName=$CASTLES_VERSION
+          mkdir -p ../dist && cp app/build/outputs/apk/debug/app-debug.apk ../dist/Castles-$CASTLES_VERSION.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: castles-android, path: castles/dist/*.apk, if-no-files-found: error }
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm, cache-dependency-path: castles/package-lock.json }
+      - name: Install
+        run: npm ci --no-audit --no-fund
+      - name: Build data
+        run: npm run data
+      - name: Set version
+        run: npm version ${{ env.CASTLES_VERSION }} --no-git-tag-version --allow-same-version
+      - name: Build Windows installer and portable exe
+        run: npx electron-builder --win --publish never
+      - uses: actions/upload-artifact@v4
+        with: { name: castles-windows, path: castles/dist/*.exe, if-no-files-found: error }
+
+  release:
+    needs: [android, windows]
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: . } }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: out, merge-multiple: true }
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: castles-v${{ env.CASTLES_VERSION }}
+          name: Castles ${{ env.CASTLES_VERSION }}
+          body: |
+            **Android:** download `Castles-${{ env.CASTLES_VERSION }}.apk` on the phone or tablet and open it.
+            **Windows:** `Castles-Setup-${{ env.CASTLES_VERSION }}.exe` installs it; `Castles-Portable-${{ env.CASTLES_VERSION }}.exe` runs without installing.
+          files: out/*
+          make_latest: true

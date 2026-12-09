@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Castles</string>
+    <string name="title_activity_main">Castles</string>
+    <string name="package_name">com.bmonte.castles</string>
+    <string name="custom_url_scheme">com.bmonte.castles</string>
+</resources>

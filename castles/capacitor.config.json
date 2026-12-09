@@ -1,0 +1,6 @@
+{
+  "appId": "com.bmonte.castles",
+  "appName": "Castles",
+  "webDir": "web",
+  "android": { "allowMixedContent": false }
+}
