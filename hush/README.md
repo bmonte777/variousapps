@@ -13,6 +13,7 @@ A quiet web browser for Android and Windows. Fast pages, smooth video, bookmarks
 - **Bookmarks bar** under the address bar, with folders as drop-down menus; turn it on or off in the menu, in Settings, or with `Ctrl+Shift+B` on Windows.
 - **Import from other browsers:** on Windows, Hush reads Chrome, Edge, Firefox, Brave, Opera, Opera GX, Vivaldi, Chromium, LibreWolf, Waterfox, Floorp and Zen directly (all profiles; the other browser can stay open). Their bookmarks bar becomes Hush's bar. On Android, import a bookmarks file, or import on the PC and sync.
 - **Home, bookmark star and Print:** Home returns the tab to Hush's start page (Back goes back to the page). Print saves the page as a PDF with one click on Windows (`Ctrl+P` opens the print preview with your printers); on Android, Menu → Print or save as PDF opens Android's print screen, where Save as PDF is one of the printers.
+- **Search with…:** select text and right-click (Windows) or use the selection toolbar (Android) to search it with your default engine or pick another one: DuckDuckGo, Brave, Startpage, Qwant, Google, Bing, Wikipedia, YouTube or OpenStreetMap. A selected address opens straight in a new tab.
 - **Day and Night** look, or follow the system. One clean design, nothing to configure.
 - **No accounts, no analytics, no crash reports sent anywhere.** Everything stays on the device.
 

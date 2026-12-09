@@ -103,6 +103,7 @@ fun HushRoot(b: Browser) {
                 }
             }
         }
+        b.searchPick?.let { text -> SearchWithDialog(b, text) }
         if (b.menuOpen && tab != null) MenuSheet(b, tab)
         if (b.shieldOpen && tab != null) ShieldSheet(b, tab)
     }
@@ -1021,4 +1022,33 @@ private fun LogScreen(b: Browser) {
             }
         }
     }
+}
+
+@Composable
+private fun SearchWithDialog(b: Browser, text: String) {
+    val cs = MaterialTheme.colorScheme
+    val tab = b.current
+    fun go(url: String) {
+        b.searchPick = null
+        b.newTab(url, parent = tab)
+    }
+    AlertDialog(
+        onDismissRequest = { b.searchPick = null },
+        containerColor = cs.surface,
+        title = { Text("Search with", fontSize = 20.sp) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Text("“${if (text.length > 60) text.take(60) + "…" else text}”", color = cs.onSurfaceVariant, fontSize = 14.sp, modifier = Modifier.padding(bottom = 8.dp))
+                for (e in Engine.values()) {
+                    Text(e.label, color = cs.onSurface, fontSize = 16.sp, modifier = Modifier.fillMaxWidth().clickable { go(e.searchUrl(text)) }.padding(vertical = 12.dp))
+                }
+                HorizontalDivider(Modifier.padding(vertical = 4.dp))
+                for (site in SearchSite.values()) {
+                    Text(site.label, color = cs.onSurface, fontSize = 16.sp, modifier = Modifier.fillMaxWidth().clickable { go(site.searchUrl(text)) }.padding(vertical = 12.dp))
+                }
+            }
+        },
+        confirmButton = {},
+        dismissButton = { TextButton(onClick = { b.searchPick = null }) { Text("Cancel") } }
+    )
 }

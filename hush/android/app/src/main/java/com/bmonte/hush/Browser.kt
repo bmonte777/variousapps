@@ -89,6 +89,8 @@ class Browser(val activity: MainActivity) {
     var menuOpen by mutableStateOf(false)
     var shieldOpen by mutableStateOf(false)
     var findOpen by mutableStateOf(false)
+    /** Selected text waiting for the "Search with…" choice. */
+    var searchPick by mutableStateOf<String?>(null)
     var findTotal by mutableIntStateOf(0)
     var findIndex by mutableIntStateOf(0)
     var addressFocused by mutableStateOf(false)
@@ -340,7 +342,9 @@ class Browser(val activity: MainActivity) {
 
     private fun ensureWebView(tab: Tab): WebView {
         tab.webView?.let { return it }
-        val wv = WebView(activity)
+        val wv: WebView = HushWebView(activity) { text, choose ->
+            if (choose) searchPick = text else newTab(Engine.byId(prefs.engine).searchUrl(text), parent = tab)
+        }
         tab.webView = wv
         wv.setBackgroundColor(ContextCompat.getColor(activity, R.color.hush_bg))
         val s = wv.settings
