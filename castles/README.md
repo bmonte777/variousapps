@@ -1,6 +1,6 @@
 # Castles of Portugal and Spain
 
-Map and searchable list of 3,363 castles, towers, walls and forts (3,138 in Spain, 225 in Portugal), with filters by country, autonomous community and province/district, Google Maps and OpenStreetMap links, CSV export and Day/Night mode. Works offline: the map uses built-in Natural Earth outlines, no tile server.
+Map and searchable list of 3,363 castles, towers, walls and forts (3,138 in Spain, 225 in Portugal). On phones the map fills the screen with the list in a pull-up sheet; tap a castle for Directions (opens your maps app), OpenStreetMap, Wikidata and Share. Filters by country, region and province/district, CSV export, System/Light/Dark mode. Works offline: the map uses built-in Natural Earth outlines, no tile server.
 
 - `web/` — the app itself (shared by both platforms). `web/data/castles.json` is the castle database; `web/data/geo.json` holds the country outlines.
 - `android/` — Capacitor Android project.
