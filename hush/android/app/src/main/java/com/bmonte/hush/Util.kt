@@ -18,6 +18,15 @@ enum class Engine(val id: String, val label: String, private val template: Strin
     }
 }
 
+/** Extra places offered under "Search with…" for selected text. */
+enum class SearchSite(val label: String, private val template: String) {
+    Wikipedia("Wikipedia", "https://en.wikipedia.org/w/index.php?search=%s"),
+    YouTube("YouTube", "https://www.youtube.com/results?search_query=%s"),
+    OpenStreetMap("OpenStreetMap", "https://www.openstreetmap.org/search?query=%s");
+
+    fun searchUrl(q: String): String = template.replace("%s", Uri.encode(q))
+}
+
 object UrlUtil {
     private val trackParams = hashSetOf(
         "fbclid", "gclid", "gclsrc", "dclid", "gbraid", "wbraid", "msclkid", "yclid", "twclid", "ttclid",

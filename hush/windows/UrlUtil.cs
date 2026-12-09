@@ -14,6 +14,14 @@ public sealed record SearchEngine(string Id, string Label, string Template)
         new("bing", "Bing", "https://www.bing.com/search?q={0}"),
     };
 
+    /// <summary>Extra places offered under "Search with" when text is selected.</summary>
+    public static readonly SearchEngine[] Extras =
+    {
+        new("wikipedia", "Wikipedia", "https://en.wikipedia.org/w/index.php?search={0}"),
+        new("youtube", "YouTube", "https://www.youtube.com/results?search_query={0}"),
+        new("osm", "OpenStreetMap", "https://www.openstreetmap.org/search?query={0}"),
+    };
+
     public static SearchEngine ById(string id) => All.FirstOrDefault(e => e.Id == id) ?? All[0];
 
     public string SearchUrl(string q) => string.Format(Template, Uri.EscapeDataString(q));

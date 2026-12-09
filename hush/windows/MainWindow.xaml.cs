@@ -428,6 +428,14 @@ public partial class MainWindow : Window
                 if (n == "share" || n == "webCapture" || n == "webSelect" || n == "inspectElement" || n == "emoji" || n == "collections")
                     items.RemoveAt(i);
             }
+            try
+            {
+                AddSearchItems(t, e);
+            }
+            catch (Exception ex)
+            {
+                App.Log(ex);
+            }
         };
         try
         {
@@ -444,6 +452,41 @@ public partial class MainWindow : Window
         catch
         {
         }
+    }
+
+    /// <summary>Selected text → "Search DuckDuckGo for …" and a "Search with" list of every engine.</summary>
+    private void AddSearchItems(BrowserTab t, CoreWebView2ContextMenuRequestedEventArgs e)
+    {
+        var target = e.ContextMenuTarget;
+        if (_env == null || !target.HasSelection) return;
+        var text = string.Join(" ", (target.SelectionText ?? "").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+        if (text.Length == 0) return;
+        if (text.Length > 400) text = text.Substring(0, 400);
+        var shown = text.Length > 32 ? text.Substring(0, 32).TrimEnd() + "…" : text;
+        var items = e.MenuItems;
+        int at = 0;
+
+        CoreWebView2ContextMenuItem Command(string label, string url)
+        {
+            var item = _env.CreateContextMenuItem(label, null, CoreWebView2ContextMenuItemKind.Command);
+            item.CustomItemSelected += (_, _) => Dispatcher.BeginInvoke(new Action(() => NewTab(url, t)));
+            return item;
+        }
+
+        // selected text that is an address (example.com/page) can be opened directly
+        var asUrl = UrlUtil.ToUrl(text, SearchEngine.All[0]);
+        if (!text.Contains(' ') && !asUrl.StartsWith(SearchEngine.All[0].SearchUrl("")))
+            items.Insert(at++, Command($"Open “{shown}” in a new tab", asUrl));
+
+        var def = SearchEngine.ById(S.Engine);
+        items.Insert(at++, Command($"Search {def.Label} for “{shown}”", def.SearchUrl(text)));
+
+        var sub = _env.CreateContextMenuItem("Search with", null, CoreWebView2ContextMenuItemKind.Submenu);
+        foreach (var eng in SearchEngine.All) sub.Children.Add(Command(eng.Label, eng.SearchUrl(text)));
+        sub.Children.Add(_env.CreateContextMenuItem("", null, CoreWebView2ContextMenuItemKind.Separator));
+        foreach (var eng in SearchEngine.Extras) sub.Children.Add(Command(eng.Label, eng.SearchUrl(text)));
+        items.Insert(at++, sub);
+        if (items.Count > at) items.Insert(at, _env.CreateContextMenuItem("", null, CoreWebView2ContextMenuItemKind.Separator));
     }
 
     private void OnRequest(BrowserTab t, CoreWebView2WebResourceRequestedEventArgs e)
