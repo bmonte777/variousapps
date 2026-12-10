@@ -24,6 +24,7 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2903.40" />
     <PackageReference Include="Microsoft.Data.Sqlite" Version="8.0.11" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="8.0.0" />
   </ItemGroup>
   <ItemGroup>
     <Resource Include="Assets\hush.ico" />
@@ -31,5 +32,9 @@
     <None Include="blocklist.txt" Condition="Exists('blocklist.txt')">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+  </ItemGroup>
+  <ItemGroup>
+    <!-- page scripts, filters and reader view shared with the Android app -->
+    <None Include="..\shared\*.js;..\shared\*.json;..\shared\*.html" Link="web\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

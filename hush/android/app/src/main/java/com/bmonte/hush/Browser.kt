@@ -20,7 +20,9 @@ import android.view.ViewGroup
 import android.webkit.*
 import androidx.compose.runtime.*
 import androidx.core.content.ContextCompat
+import androidx.webkit.ProfileStore
 import androidx.webkit.WebSettingsCompat
+import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -31,9 +33,12 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.ByteArrayInputStream
 import java.io.File
+import java.util.UUID
 import java.net.URLDecoder
 import java.net.URLEncoder
 import java.util.Locale
+
+const val PRIVATE_PROFILE = "hush-private"
 
 enum class Screen { Browser, Tabs, Bookmarks, History, Settings, Log }
 
@@ -53,6 +58,19 @@ class Tab(val id: Int) {
     var pendingUrl: String? = null
     var errorUrl: String? = null
     var webView: WebView? = null
+    /** Private tab: its own cookies and storage (deleted when the last private tab closes), no history, no session, no site log. */
+    var isPrivate = false
+    var lastActive = System.currentTimeMillis()
+    /** Put to sleep (its page closed to free memory); reloads when opened. */
+    var sleeping by mutableStateOf(false)
+    /** When reader view is showing: the page it was made from. */
+    var readerOf by mutableStateOf<String?>(null)
+    var readerLoading = false
+    /** Secret for the element picker's messages, so a page can't fake them. */
+    var pickToken: String? = null
+    var scriptHandler: androidx.webkit.ScriptHandler? = null
+    /** Whether the page now loading got the page script at document start (otherwise it's added as soon as possible). */
+    var pageHasScript = false
     /** Domains blocked on the page now showing (for the shield and the site log). */
     val blockedHosts: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
 
@@ -91,6 +109,8 @@ class Browser(val activity: MainActivity) {
     var findOpen by mutableStateOf(false)
     /** Selected text waiting for the "Search with…" choice. */
     var searchPick by mutableStateOf<String?>(null)
+    /** "Fire" confirmation showing. */
+    var fireAsk by mutableStateOf(false)
     var findTotal by mutableIntStateOf(0)
     var findIndex by mutableIntStateOf(0)
     var addressFocused by mutableStateOf(false)
@@ -109,9 +129,21 @@ class Browser(val activity: MainActivity) {
 
     val current: Tab? get() = tabs.firstOrNull { it.id == currentId }
 
+    val filters = Filters(activity)
+    private var contentScript = ""
+
     init {
         Thread { blocker.load(); main.post { updateBlocklistInfo() } }.start()
+        Thread {
+            filters.load()
+            main.post {
+                SiteLog.add("FILTERS", if (filters.loaded) "element-hiding lists ${filters.version}" else "element-hiding lists missing")
+                refreshContentScripts()
+            }
+        }.start()
         CookieManager.getInstance().setAcceptCookie(true)
+        main.post { deletePrivateProfile() } // leftovers from last time
+        main.postDelayed({ main.post(sleepLoop) }, 60_000)
     }
 
     private fun updateBlocklistInfo() {
@@ -120,8 +152,9 @@ class Browser(val activity: MainActivity) {
 
     // ------------------------------------------------------------------ tabs
 
-    fun newTab(url: String? = null, activate: Boolean = true, parent: Tab? = null): Tab {
+    fun newTab(url: String? = null, activate: Boolean = true, parent: Tab? = null, private: Boolean = false): Tab {
         val t = Tab(nextId++)
+        t.isPrivate = private || parent?.isPrivate == true // tabs opened from a private tab stay private
         t.parentId = parent?.id ?: -1
         t.desktop = prefs.desktopDefault
         tabs.add(t)
@@ -131,6 +164,16 @@ class Browser(val activity: MainActivity) {
     }
 
     fun select(t: Tab) {
+        current?.lastActive = System.currentTimeMillis()
+        t.lastActive = System.currentTimeMillis()
+        if (t.sleeping) {
+            t.sleeping = false
+            if (t.webView == null && t.pendingUrl != null) {
+                val u = t.pendingUrl!!
+                t.pendingUrl = null
+                main.post { load(t, u) }
+            }
+        }
         currentId = t.id
         screen = Screen.Browser
         findOpen = false
@@ -148,6 +191,7 @@ class Browser(val activity: MainActivity) {
         tabs.removeAt(idx)
         t.webView?.let { destroyWebView(it) }
         t.webView = null
+        if (t.isPrivate && tabs.none { it.isPrivate }) main.postDelayed({ deletePrivateProfile() }, 500)
         if (tabs.isEmpty()) {
             newTab()
         } else if (wasCurrent) {
@@ -158,6 +202,7 @@ class Browser(val activity: MainActivity) {
     fun closeAllTabs() {
         for (t in tabs.toList()) t.webView?.let { destroyWebView(it) }
         tabs.clear()
+        main.postDelayed({ deletePrivateProfile() }, 500)
         newTab()
     }
 
@@ -203,12 +248,12 @@ class Browser(val activity: MainActivity) {
         tab.errorUrl = null
         tab.home = false
         val t = rewrite(url)
-        if (t != url) SiteLog.add(if (t.startsWith("https://") && url.startsWith("http://", true)) "UPGRADE" else "CLEANED", "${SiteLog.short(url)}  →  ${SiteLog.short(t)}")
+        if (t != url) log(tab, if (t.startsWith("https://") && url.startsWith("http://", true)) "UPGRADE" else "CLEANED", "${SiteLog.short(url)}  →  ${SiteLog.short(t)}")
         tab.url = t
         tab.pageHost = UrlUtil.host(t)
         tab.secure = t.startsWith("https://")
         if (isBlockedPage(t)) {
-            SiteLog.add("BLOCKED", "page ${UrlUtil.host(t)} is on the blocklist — shown the Blocked page")
+            log(tab, "BLOCKED", "page ${UrlUtil.host(t)} is on the blocklist — shown the Blocked page")
             tab.errorUrl = t
             wv.loadDataWithBaseURL(null, blockedHtml(t), "text/html", "utf-8", null)
         } else {
@@ -285,6 +330,7 @@ class Browser(val activity: MainActivity) {
     fun setSiteAllowed(t: Tab, allowed: Boolean) {
         val h = t.pageHost ?: return
         prefs.setAllowed(h, allowed)
+        refreshContentScripts()
         reload(t)
     }
 
@@ -345,6 +391,13 @@ class Browser(val activity: MainActivity) {
         val wv: WebView = HushWebView(activity) { text, choose ->
             if (choose) searchPick = text else newTab(Engine.byId(prefs.engine).searchUrl(text), parent = tab)
         }
+        if (tab.isPrivate && WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE)) {
+            try {
+                ProfileStore.getInstance().getOrCreateProfile(PRIVATE_PROFILE)
+                WebViewCompat.setProfile(wv, PRIVATE_PROFILE) // must come before anything else touches the web view
+            } catch (e: Exception) {
+            }
+        }
         tab.webView = wv
         wv.setBackgroundColor(ContextCompat.getColor(activity, R.color.hush_bg))
         val s = wv.settings
@@ -364,7 +417,8 @@ class Browser(val activity: MainActivity) {
         s.saveFormData = false
         applyUa(wv, tab)
         applyDark(wv)
-        CookieManager.getInstance().setAcceptThirdPartyCookies(wv, false)
+        cookiesFor(tab).setAcceptThirdPartyCookies(wv, false)
+        installScript(tab, wv)
         // don't tell every site which app is browsing (X-Requested-With); some sign-in pages refuse apps that do
         if (WebViewFeature.isFeatureSupported(WebViewFeature.REQUESTED_WITH_HEADER_ALLOW_LIST)) {
             WebSettingsCompat.setRequestedWithHeaderOriginAllowList(s, emptySet())
@@ -423,7 +477,7 @@ class Browser(val activity: MainActivity) {
             // the site's own files are never blocked (matters after "Continue anyway" on a blocked page)
             if (host == tab.pageHost || host in bypass || prefs.isAllowed(tab.pageHost) || prefs.isAllowed(host)) return null
             if (blocker.isBlocked(host)) {
-                if (tab.blockedHosts.add(host)) SiteLog.add("BLOCKED", "$host  (on ${tab.pageHost})")
+                if (tab.blockedHosts.add(host)) log(tab, "BLOCKED", "$host  (on ${tab.pageHost})")
                 main.post {
                     tab.blocked++
                     prefs.blockedTotal = prefs.blockedTotal + 1
@@ -437,6 +491,14 @@ class Browser(val activity: MainActivity) {
             val u = request.url
             val url = u.toString()
             when (u.scheme) {
+                "hush-reader" -> {
+                    readerMessage(tab, u.getQueryParameter("m") ?: "")
+                    return true
+                }
+                "hush-pick" -> {
+                    pickMessage(tab, u.host ?: "", u.getQueryParameter("m") ?: "")
+                    return true
+                }
                 "hush-retry" -> {
                     u.getQueryParameter("u")?.let { load(tab, it) }
                     return true
@@ -444,14 +506,14 @@ class Browser(val activity: MainActivity) {
                 "hush-bypass" -> {
                     val target = u.getQueryParameter("u") ?: return true
                     UrlUtil.host(target)?.let { bypass.add(it) }
-                    SiteLog.add("ALLOWED", "${UrlUtil.host(target)} opened anyway from the blocked page")
+                    log(tab, "ALLOWED", "${UrlUtil.host(target)} opened anyway from the blocked page")
                     load(tab, target)
                     return true
                 }
                 "hush-http" -> {
                     val target = u.getQueryParameter("u") ?: return true
                     UrlUtil.host(target)?.let { httpOk.add(it) }
-                    SiteLog.add("HTTP OK", "${UrlUtil.host(target)} opened over plain http")
+                    log(tab, "HTTP OK", "${UrlUtil.host(target)} opened over plain http")
                     load(tab, target)
                     return true
                 }
@@ -460,14 +522,14 @@ class Browser(val activity: MainActivity) {
                     if (request.isForMainFrame && request.isRedirect && prefs.httpsOnly && url.startsWith("http://", true)) {
                         val https = "https://" + url.substring(7)
                         if (upgraded.containsKey(https)) {
-                            SiteLog.add("HTTPS", "${UrlUtil.host(url)} sends https back to http (redirect loop) — showing the choice page")
+                            log(tab, "HTTPS", "${UrlUtil.host(url)} sends https back to http (redirect loop) — showing the choice page")
                             tab.loading = false
                             tab.errorUrl = https
                             showPage(view, https, httpsFailedHtml(https, url))
                             return true
                         }
                     }
-                    if (request.isForMainFrame && request.isRedirect) SiteLog.add("REDIRECT", SiteLog.short(url))
+                    if (request.isForMainFrame && request.isRedirect) log(tab, "REDIRECT", SiteLog.short(url))
                     if (request.isForMainFrame && (rewrite(url) != url || isBlockedPage(url))) {
                         load(tab, url)
                         return true
@@ -482,13 +544,24 @@ class Browser(val activity: MainActivity) {
                 else -> {
                     // other apps (intent:, market: …) are only opened when you actually tapped something
                     if (request.hasGesture()) openExternal(u)
-                    else SiteLog.add("STOPPED", "${u.scheme}: link the page opened by itself (not tapped) — ${SiteLog.short(url)}")
+                    else log(tab, "STOPPED", "${u.scheme}: link the page opened by itself (not tapped) — ${SiteLog.short(url)}")
                     return true
                 }
             }
         }
 
+        override fun onPageCommitVisible(view: WebView, url: String?) {
+            injectSite(tab, view)
+        }
+
         override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
+            tab.pageHasScript = tab.scriptHandler != null
+            if (tab.readerLoading) {
+                tab.readerLoading = false // the reader page itself
+            } else {
+                tab.readerOf = null
+                tab.pickToken = null
+            }
             if (tab.home) {
                 // the page went on navigating after Home was pressed; keep showing home
                 view.stopLoading()
@@ -498,7 +571,7 @@ class Browser(val activity: MainActivity) {
             tab.progress = 0.05f
             if (url != null && url.startsWith("http")) {
                 if (url != tab.errorUrl) {
-                    SiteLog.add("OPEN", SiteLog.short(url))
+                    log(tab, "OPEN", SiteLog.short(url))
                     tab.blockedHosts.clear()
                 }
                 if (url != tab.errorUrl) tab.errorUrl = null
@@ -513,14 +586,15 @@ class Browser(val activity: MainActivity) {
             tab.loading = false
             tab.canBack = view.canGoBack()
             tab.canForward = view.canGoForward()
-            if (url != null && url.startsWith("http") && tab.errorUrl == null && !tab.home) {
+            injectSite(tab, view)
+            if (url != null && url.startsWith("http") && tab.errorUrl == null && !tab.home && tab.readerOf == null) {
                 val n = tab.blockedHosts.size
-                SiteLog.add("LOADED", "${SiteLog.short(url)}  · " + if (n == 0) "nothing blocked" else "${tab.blocked} blocked from $n domain${if (n == 1) "" else "s"}")
+                log(tab, "LOADED", "${SiteLog.short(url)}  · " + if (n == 0) "nothing blocked" else "${tab.blocked} blocked from $n domain${if (n == 1) "" else "s"}")
             }
             val title = view.title ?: ""
             if (url != null && url.startsWith("http") && tab.errorUrl == null) {
                 tab.title = title
-                history.add(url, title)
+                if (!tab.isPrivate && tab.readerOf == null) history.add(url, title)
             }
             if (tab.id == currentId) main.postDelayed({ saveSession() }, 500)
         }
@@ -538,7 +612,7 @@ class Browser(val activity: MainActivity) {
         override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
             if (!request.isForMainFrame) return
             val failing = request.url.toString()
-            SiteLog.add("ERROR", "${SiteLog.short(failing)}  · code ${error.errorCode} · ${error.description}" + if (upgraded.containsKey(failing)) " · (address was upgraded to https)" else "")
+            log(tab, "ERROR", "${SiteLog.short(failing)}  · code ${error.errorCode} · ${error.description}" + if (upgraded.containsKey(failing)) " · (address was upgraded to https)" else "")
             tab.loading = false
             tab.errorUrl = failing
             val orig = upgraded[failing]
@@ -551,7 +625,7 @@ class Browser(val activity: MainActivity) {
 
         override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, errorResponse: WebResourceResponse) {
             if (request.isForMainFrame && errorResponse.statusCode >= 400) {
-                SiteLog.add("HTTP ${errorResponse.statusCode}", "${SiteLog.short(request.url.toString())}  · the site itself answered with an error (${errorResponse.reasonPhrase ?: ""})")
+                log(tab, "HTTP ${errorResponse.statusCode}", "${SiteLog.short(request.url.toString())}  · the site itself answered with an error (${errorResponse.reasonPhrase ?: ""})")
             }
         }
 
@@ -564,7 +638,7 @@ class Browser(val activity: MainActivity) {
                 SslError.SSL_DATE_INVALID -> "invalid date"
                 else -> "invalid"
             }
-            SiteLog.add("CERT", "${SiteLog.short(error.url)}  · certificate $why")
+            log(tab, "CERT", "${SiteLog.short(error.url)}  · certificate $why")
             handler.cancel()
             tab.loading = false
             tab.errorUrl = error.url
@@ -573,7 +647,7 @@ class Browser(val activity: MainActivity) {
 
         override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
             // a page crashed: drop that tab's web view and let it be rebuilt when the tab is shown again
-            SiteLog.add("CRASH", "page process ${if (detail.didCrash()) "crashed" else "was stopped by Android (low memory)"} · on ${tab.pageHost}")
+            log(tab, "CRASH", "page process ${if (detail.didCrash()) "crashed" else "was stopped by Android (low memory)"} · on ${tab.pageHost}")
             val url = tab.url
             (view.parent as? ViewGroup)?.removeView(view)
             view.destroy()
@@ -610,7 +684,7 @@ class Browser(val activity: MainActivity) {
 
         override fun onCreateWindow(view: WebView, isDialog: Boolean, isUserGesture: Boolean, resultMsg: Message): Boolean {
             if (!isUserGesture) {
-                SiteLog.add("POPUP", "blocked a pop-up ${tab.pageHost} opened by itself")
+                log(tab, "POPUP", "blocked a pop-up ${tab.pageHost} opened by itself")
                 return false // pop-up nobody asked for
             }
             val nt = newTab(null, true, tab)
@@ -823,10 +897,10 @@ class Browser(val activity: MainActivity) {
     fun saveSession() {
         try {
             val arr = JSONArray()
-            for (t in tabs.take(40)) {
-                arr.put(JSONObject().put("u", if (t.home) "" else t.url).put("t", t.title).put("d", t.desktop))
+            for (t in tabs.filter { !it.isPrivate }.take(40)) {
+                arr.put(JSONObject().put("u", if (t.home) "" else (t.readerOf ?: t.pendingUrl ?: t.url)).put("t", t.title).put("d", t.desktop))
             }
-            val idx = tabs.indexOfFirst { it.id == currentId }.coerceAtLeast(0)
+            val idx = tabs.filter { !it.isPrivate }.indexOfFirst { it.id == currentId }.coerceAtLeast(0)
             prefs.session = JSONObject().put("i", idx).put("tabs", arr).toString()
         } catch (e: Exception) {
         }
@@ -877,6 +951,296 @@ class Browser(val activity: MainActivity) {
     }
 
     // ------------------------------------------------------------------ generated pages
+
+
+    // ================================================================== power features
+
+    private fun log(tab: Tab, kind: String, text: String) {
+        if (!tab.isPrivate) SiteLog.add(kind, text)
+    }
+
+    // ---------------------------------------------------------------- element hiding + cookie banners
+
+    private fun installScript(tab: Tab, wv: WebView) {
+        if (contentScript.isEmpty() || !WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) return
+        try {
+            tab.scriptHandler = WebViewCompat.addDocumentStartJavaScript(wv, contentScript, setOf("*"))
+        } catch (e: Exception) {
+        }
+    }
+
+    /** Rebuilds the page script after a setting, the allow list or your hidden elements changed. Applies from the next page load. */
+    fun refreshContentScripts() {
+        filters.clearCache()
+        contentScript = if (filters.loaded) filters.contentScript(prefs) else ""
+        for (t in tabs) {
+            val wv = t.webView ?: continue
+            try {
+                t.scriptHandler?.remove()
+            } catch (e: Exception) {
+            }
+            t.scriptHandler = null
+            installScript(t, wv)
+            if (!t.loading) injectSite(t, wv) // pages already showing get it right away
+        }
+    }
+
+    /** EasyList rules for this site (and, on phones without document-start scripts, the page script itself). */
+    private fun injectSite(tab: Tab, view: WebView) {
+        if (tab.readerOf != null || tab.errorUrl != null || tab.home) return
+        val url = view.url ?: return
+        if (!url.startsWith("http")) return
+        val host = UrlUtil.host(url) ?: return
+        if (prefs.isAllowed(host)) return
+        // the page started before the script was ready (first page after launch, or an older WebView): add it now
+        if (!tab.pageHasScript && contentScript.isNotEmpty()) {
+            view.evaluateJavascript(contentScript, null)
+            tab.pageHasScript = true
+        }
+        val js = filters.siteScript(prefs, host)
+        if (js.isNotEmpty()) view.evaluateJavascript(js, null)
+    }
+
+    // ---------------------------------------------------------------- private tabs
+
+    /** Separate cookie jar for private tabs needs a recent Android System WebView. */
+    val privateSupported: Boolean = WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE)
+
+    private fun cookiesFor(tab: Tab): CookieManager =
+        if (tab.isPrivate && WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE)) {
+            try {
+                ProfileStore.getInstance().getOrCreateProfile(PRIVATE_PROFILE).cookieManager
+            } catch (e: Exception) {
+                CookieManager.getInstance()
+            }
+        } else CookieManager.getInstance()
+
+    fun newPrivateTab() {
+        newTab(private = true)
+        focusAddress()
+        toast(
+            if (privateSupported) "Private tab: no history, and its cookies vanish when the last private tab closes"
+            else "Private tab: no history. Update Android System WebView to give private tabs their own cookies."
+        )
+    }
+
+    private fun deletePrivateProfile() {
+        if (!WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE) || tabs.any { it.isPrivate }) return
+        try {
+            val store = ProfileStore.getInstance()
+            if (store.getProfile(PRIVATE_PROFILE) != null) store.deleteProfile(PRIVATE_PROFILE)
+        } catch (e: Exception) {
+            // still in use for a moment; try again shortly
+            main.postDelayed({
+                if (tabs.none { it.isPrivate } && WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE)) {
+                    try {
+                        ProfileStore.getInstance().deleteProfile(PRIVATE_PROFILE)
+                    } catch (x: Exception) {
+                    }
+                }
+            }, 3000)
+        }
+    }
+
+    // ---------------------------------------------------------------- sleeping tabs
+
+    private val sleepLoop: Runnable = object : Runnable {
+        override fun run() {
+            sleepIdleTabs(false)
+            main.postDelayed(this, 60_000)
+        }
+    }
+
+    /** Closes the page of tabs you haven't looked at for a while (or all background tabs when memory runs low). Tabs playing media stay awake. */
+    fun sleepIdleTabs(lowMemory: Boolean) {
+        val minutes = prefs.sleepMinutes.toIntOrNull() ?: 30
+        if (minutes <= 0 && !lowMemory) return
+        val limit = System.currentTimeMillis() - minutes * 60_000L
+        for (t in tabs.toList()) {
+            val wv = t.webView ?: continue
+            if (t.id == currentId || t.home || t.sleeping || t.loading || (!lowMemory && t.lastActive > limit)) continue
+            wv.evaluateJavascript("Array.prototype.some.call(document.querySelectorAll('video,audio'),function(m){return !m.paused})") { playing ->
+                if (playing == "true" || t.id == currentId || t.webView !== wv) return@evaluateJavascript
+                t.pendingUrl = t.readerOf ?: t.url
+                t.readerOf = null
+                try {
+                    t.scriptHandler?.remove()
+                } catch (e: Exception) {
+                }
+                t.scriptHandler = null
+                destroyWebView(wv)
+                t.webView = null
+                t.viewGen++
+                t.sleeping = true
+            }
+        }
+    }
+
+    // ---------------------------------------------------------------- Fire and Forget this site
+
+    /** Closes every tab and erases history, cookies, cache, site data and the site log. Bookmarks and settings stay. */
+    fun fire() {
+        for (t in tabs.toList()) t.webView?.let { destroyWebView(it) }
+        tabs.clear()
+        bypass.clear()
+        httpOk.clear()
+        upgraded.clear()
+        val cm = CookieManager.getInstance()
+        cm.removeAllCookies(null)
+        cm.flush()
+        WebStorage.getInstance().deleteAllData()
+        WebViewDatabase.getInstance(activity).clearHttpAuthUsernamePassword()
+        history.clear()
+        prefs.session = ""
+        SiteLog.clear()
+        newTab()
+        // one throwaway web view clears the shared cache
+        WebView(activity).apply { clearCache(true); destroy() }
+        main.postDelayed({ deletePrivateProfile() }, 500)
+        toast("Everything erased")
+    }
+
+    private fun siteOf(host: String): String {
+        val p = host.split('.')
+        if (p.size <= 2) return host
+        val shortSecond = p[p.size - 1].length == 2 && p[p.size - 2] in setOf("co", "com", "org", "net", "gov", "edu", "ac", "or", "ne", "go")
+        return p.takeLast(if (shortSecond) 3 else 2).joinToString(".")
+    }
+
+    /** Deletes this site's cookies, saved data and history, then reloads it. */
+    fun forgetSite(tab: Tab) {
+        val host = tab.pageHost ?: return
+        val site = siteOf(host)
+        val cm = cookiesFor(tab)
+        var n = 0
+        for (base in listOf("https://$host", "https://$site", "https://www.$site", "http://$host").distinct()) {
+            val raw = cm.getCookie(base) ?: continue
+            for (pair in raw.split(';')) {
+                val name = pair.substringBefore('=').trim()
+                if (name.isEmpty()) continue
+                for (domain in listOf("", "; Domain=$site", "; Domain=.$site", "; Domain=$host")) {
+                    cm.setCookie(base, "$name=; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Path=/$domain")
+                }
+                n++
+            }
+        }
+        cm.flush()
+        val storage = if (tab.isPrivate && WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE)) {
+            try { ProfileStore.getInstance().getOrCreateProfile(PRIVATE_PROFILE).webStorage } catch (e: Exception) { WebStorage.getInstance() }
+        } else WebStorage.getInstance()
+        for (o in listOf("https://$host", "http://$host", "https://$site", "https://www.$site", "http://$site", "http://www.$site").distinct()) storage.deleteOrigin(o)
+        history.removeWhere { UrlUtil.host(it.url)?.let { h -> h == site || h.endsWith(".$site") } == true }
+        log(tab, "FORGOT", "$site: $n cookies, saved data and history deleted")
+        toast("Forgot $site: $n cookies, its saved data and history")
+        tab.webView?.reload()
+    }
+
+    // ---------------------------------------------------------------- reader view
+
+    fun toggleReader(tab: Tab) {
+        val wv = tab.webView ?: return
+        if (tab.home) return
+        tab.readerOf?.let { back ->
+            tab.readerOf = null
+            if (wv.canGoBack()) wv.goBack() else load(tab, back)
+            return
+        }
+        if (tab.errorUrl != null) return
+        val js = filters.extractScript
+        if (js.isEmpty()) return
+        wv.evaluateJavascript(js) { raw ->
+            val json = try { JSONArray("[$raw]").optString(0, "") } catch (e: Exception) { "" }
+            if (json.isBlank() || json == "null") {
+                toast("No article on this page for reader view")
+                return@evaluateJavascript
+            }
+            val article = try { JSONObject(json) } catch (e: Exception) { null } ?: return@evaluateJavascript
+            val url = tab.url
+            tab.readerOf = url
+            tab.readerLoading = true
+            wv.loadDataWithBaseURL(url, filters.readerPage(article, url, prefs), "text/html", "utf-8", url)
+        }
+    }
+
+    private fun readerMessage(tab: Tab, m: String) {
+        if (tab.readerOf == null) return
+        when {
+            m == "exit" -> toggleReader(tab)
+            m.startsWith("size:") -> m.substring(5).toIntOrNull()?.let { prefs.readerSize = it.coerceIn(14, 30).toString() }
+            m.startsWith("font:") -> prefs.readerFont = if (m.endsWith("sans")) "sans" else "serif"
+            m.startsWith("theme:") -> prefs.readerTheme = m.substring(6).takeIf { it == "day" || it == "night" } ?: "auto"
+        }
+    }
+
+    // ---------------------------------------------------------------- element blocker
+
+    fun startPicker(tab: Tab) {
+        val wv = tab.webView ?: return
+        if (tab.home || tab.readerOf != null || tab.errorUrl != null) {
+            toast("Open a page first")
+            return
+        }
+        val token = UUID.randomUUID().toString().replace("-", "")
+        tab.pickToken = token
+        wv.evaluateJavascript(filters.pickerScript(token), null)
+        toast("Tap what you want to hide")
+    }
+
+    private fun hidden(): JSONObject = try { JSONObject(prefs.hiddenElements) } catch (e: Exception) { JSONObject() }
+
+    fun hiddenCount(host: String?): Int = if (host == null) 0 else hidden().optJSONArray(host)?.length() ?: 0
+
+    fun hiddenSites(): List<Pair<String, Int>> {
+        val h = hidden()
+        return h.keys().asSequence().map { it to (h.optJSONArray(it)?.length() ?: 0) }.filter { it.second > 0 }.sortedBy { it.first }.toList()
+    }
+
+    fun unhide(host: String) {
+        val h = hidden()
+        h.remove(host)
+        prefs.hiddenElements = h.toString()
+        refreshContentScripts()
+    }
+
+    private fun pickMessage(tab: Tab, token: String, m: String) {
+        if (tab.pickToken == null || token != tab.pickToken) return
+        tab.pickToken = null
+        if (!m.startsWith("hide:")) return
+        val sel = m.substring(5)
+        val host = tab.pageHost ?: return
+        if (sel.isBlank()) return
+        val h = hidden()
+        val arr = h.optJSONArray(host) ?: JSONArray().also { h.put(host, it) }
+        if ((0 until arr.length()).none { arr.getString(it) == sel }) arr.put(sel)
+        prefs.hiddenElements = h.toString()
+        refreshContentScripts()
+        toast("Hidden on ${UrlUtil.displayHost(tab.url)} from now on. Undo from the shield.")
+    }
+
+    // ---------------------------------------------------------------- picture-in-picture
+
+    /** Makes the biggest playing video fill the page and reports its shape (width / height), or "" when there's none. */
+    fun prepareVideoForPip(tab: Tab, done: (Float?) -> Unit) {
+        val wv = tab.webView ?: return done(null)
+        if (tab.home) return done(null)
+        wv.evaluateJavascript(
+            "(function(){var v=[].slice.call(document.querySelectorAll('video')).filter(function(x){return x.readyState>0&&x.clientWidth>0})" +
+                ".sort(function(a,b){return (b.clientWidth*b.clientHeight)-(a.clientWidth*a.clientHeight)})[0];if(!v)return '';" +
+                "if(!document.fullscreenElement){v.setAttribute('data-hush-mini','');var s=document.getElementById('hush-mini')||document.createElement('style');s.id='hush-mini';" +
+                "s.textContent='video[data-hush-mini]{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;" +
+                "z-index:2147483647!important;background:#000!important;object-fit:contain!important;transform:none!important}html,body{overflow:hidden!important}';" +
+                "document.documentElement.appendChild(s);}if(v.paused)v.play();return String((v.videoWidth||16)/(v.videoHeight||9))})()"
+        ) { raw ->
+            val r = raw.trim('"').toFloatOrNull()
+            done(r)
+        }
+    }
+
+    fun restoreAfterPip(tab: Tab?) {
+        tab?.webView?.evaluateJavascript(
+            "(function(){var s=document.getElementById('hush-mini');if(s)s.remove();document.querySelectorAll('[data-hush-mini]').forEach(function(v){v.removeAttribute('data-hush-mini')})})()", null
+        )
+    }
 
     private fun h(s: String) = TextUtils.htmlEncode(s)
     private fun q(s: String) = URLEncoder.encode(s, "UTF-8")

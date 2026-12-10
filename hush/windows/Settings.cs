@@ -22,6 +22,46 @@ public class Settings
     public List<string> Session { get; set; } = new();
     public int SessionIndex { get; set; }
 
+    // Hiding and cookie banners
+    public bool HideAds { get; set; } = true;
+    public bool RejectCookies { get; set; } = true;
+    /// <summary>Elements you hid with the element blocker, per site.</summary>
+    public Dictionary<string, List<string>> HiddenElements { get; set; } = new();
+
+    // Tabs
+    public int SleepMinutes { get; set; } = 10; // 0 = never
+
+    // Reader view
+    public int ReaderSize { get; set; } = 19;
+    public string ReaderFont { get; set; } = "serif";
+    public string ReaderTheme { get; set; } = "auto";
+
+    /// <summary>The sync passphrase, encrypted with your Windows account (DPAPI) so it is useless off this PC.</summary>
+    public string SyncPassProtected { get; set; } = "";
+
+    [JsonIgnore]
+    public string SyncPassphrase
+    {
+        get
+        {
+            if (SyncPassProtected.Length == 0) return "";
+            try
+            {
+                var raw = System.Security.Cryptography.ProtectedData.Unprotect(Convert.FromBase64String(SyncPassProtected), null, System.Security.Cryptography.DataProtectionScope.CurrentUser);
+                return System.Text.Encoding.UTF8.GetString(raw);
+            }
+            catch
+            {
+                return "";
+            }
+        }
+        set
+        {
+            SyncPassProtected = string.IsNullOrEmpty(value) ? "" : Convert.ToBase64String(
+                System.Security.Cryptography.ProtectedData.Protect(System.Text.Encoding.UTF8.GetBytes(value), null, System.Security.Cryptography.DataProtectionScope.CurrentUser));
+        }
+    }
+
     [JsonIgnore]
     public static string Dir { get; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Hush");
 

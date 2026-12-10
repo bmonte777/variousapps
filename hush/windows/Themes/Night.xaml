@@ -11,4 +11,5 @@
     <SolidColorBrush x:Key="LineBrush" Color="#3A3F44"/>
     <SolidColorBrush x:Key="HoverBrush" Color="#22FFFFFF"/>
     <SolidColorBrush x:Key="ErrorBrush" Color="#F2877E"/>
+    <SolidColorBrush x:Key="PrivateBrush" Color="#9C7FD6"/>
 </ResourceDictionary>

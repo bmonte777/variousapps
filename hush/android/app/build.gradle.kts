@@ -33,6 +33,13 @@ android {
         }
     }
 
+    // page scripts, filters and reader view shared with the Windows app
+    sourceSets {
+        getByName("main") {
+            assets.srcDirs("src/main/assets", "../../shared")
+        }
+    }
+
     buildTypes {
         release {
             signingConfig = if (hasKey) signingConfigs.getByName("release") else signingConfigs.getByName("debug")
@@ -58,6 +65,8 @@ android {
 }
 
 dependencies {
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20240303")
     val composeBom = platform("androidx.compose:compose-bom:2024.12.01")
     implementation(composeBom)
     implementation("androidx.core:core-ktx:1.15.0")

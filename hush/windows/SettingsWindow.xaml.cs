@@ -21,6 +21,13 @@ public partial class SettingsWindow : Window
         HttpsBox.IsChecked = s.HttpsOnly;
         StripBox.IsChecked = s.StripParams;
         ClearBox.IsChecked = s.ClearOnExit;
+        HideAdsBox.IsChecked = s.HideAds;
+        CookieBox.IsChecked = s.RejectCookies;
+        foreach (System.Windows.Controls.ComboBoxItem it in SleepBox.Items)
+            if ((string)it.Tag == s.SleepMinutes.ToString()) SleepBox.SelectedItem = it;
+        if (SleepBox.SelectedItem == null) SleepBox.SelectedIndex = 2;
+        PassBox.Password = s.SyncPassphrase;
+        FillHidden();
         BarBox.IsChecked = s.ShowBookmarksBar;
         var v = typeof(App).Assembly.GetName().Version;
         if (v != null) AboutText.Text = AboutText.Text.Replace("Hush 1.0", $"Hush {v.Major}.{v.Minor}.{v.Build}");
@@ -69,6 +76,8 @@ public partial class SettingsWindow : Window
         _s.HttpsOnly = HttpsBox.IsChecked == true;
         _s.StripParams = StripBox.IsChecked == true;
         _s.ClearOnExit = ClearBox.IsChecked == true;
+        _s.HideAds = HideAdsBox.IsChecked == true;
+        _s.RejectCookies = CookieBox.IsChecked == true;
         _s.Save();
     }
 
@@ -88,6 +97,46 @@ public partial class SettingsWindow : Window
             _s.Save();
             _owner.ApplyTheme();
             Window_SourceInitialized(null, EventArgs.Empty);
+        }
+    }
+
+    private void Sleep_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (_loading || SleepBox.SelectedItem is not ComboBoxItem it) return;
+        _s.SleepMinutes = int.Parse((string)it.Tag);
+        _s.Save();
+    }
+
+    private void Pass_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_loading) return;
+        _s.SyncPassphrase = PassBox.Password;
+        _s.Save();
+    }
+
+    private void FillHidden()
+    {
+        HiddenList.Children.Clear();
+        var sites = _s.HiddenElements.Where(kv => kv.Value.Count > 0).OrderBy(kv => kv.Key).ToList();
+        if (sites.Count == 0)
+        {
+            HiddenList.Children.Add(new TextBlock { Text = "Nothing hidden yet.", Style = (Style)FindResource("MutedText") });
+            return;
+        }
+        foreach (var (site, sels) in sites)
+        {
+            var row = new Grid { Margin = new Thickness(0, 2, 0, 2) };
+            row.Children.Add(new TextBlock { Text = $"{site}  ·  {sels.Count}", Style = (Style)FindResource("BodyText"), VerticalAlignment = VerticalAlignment.Center });
+            var b = new Button { Content = "Show again", Style = (Style)FindResource("MenuButton"), HorizontalAlignment = HorizontalAlignment.Right };
+            var key = site;
+            b.Click += (_, _) =>
+            {
+                _s.HiddenElements.Remove(key);
+                _s.Save();
+                FillHidden();
+            };
+            row.Children.Add(b);
+            HiddenList.Children.Add(row);
         }
     }
 

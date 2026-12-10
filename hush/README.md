@@ -39,13 +39,26 @@ Changes merge by newest edit, so you can bookmark on the phone and the PC at the
 - Streaming services that require protected (DRM) playback depend on what the system web engine allows.
 - There is no password manager; use the one you already trust.
 
+## Power features (still private)
+
+- **Leftover ad boxes and cookie banners:** EasyList's element-hiding rules (about 29,000) hide the empty spaces ads leave behind, and cookie banners are answered with "Reject all" / "Only necessary" (OneTrust, Cookiebot, Didomi, Quantcast, Usercentrics and many more, plus wording in English, Portuguese, Spanish, French, German, Italian and Dutch). Each page only gets the rules whose class or id actually appears on it, so pages stay fast. Turn either off in Settings, or for one site from the shield.
+- **Private tabs** (menu → New private tab, `Ctrl+Shift+N`): their own cookies and storage, wiped when the last private tab closes; no history, no session, nothing in the site log. On Android this needs a recent Android System WebView; otherwise private tabs keep no history but share cookies.
+- **Encrypted sync:** add a passphrase in Settings → Bookmark sync and your bookmarks are sealed (PBKDF2-SHA256 + AES-256-GCM) before they reach GitHub. Use the same passphrase on every device.
+- **Fire** (menu, `Ctrl+Shift+Del`): closes every tab and erases history, cookies, cache, site data and the site log. Bookmarks and settings stay. **Forget this site** (shield): deletes one site's cookies, saved data and history.
+- **Sleeping tabs:** tabs you haven't looked at for a while are frozen (Windows, default 10 min) or closed and reloaded when opened (Android, default 30 min). Tabs playing sound stay awake. Change it in Settings.
+- **Picture-in-picture** (menu, `Ctrl+Shift+P`): the video floats above other windows. If the system can't float it, Hush turns itself into a small always-on-top player (drag it by the handle, Esc to go back). On Android, leaving the app while a video plays full screen keeps it going in a floating window.
+- **Reader view** (book button, `F9`): just the article — no menus, ads or sidebars — with text size, serif/sans and Day/Night controls. Print or save the reader view as a PDF for a clean copy.
+- **Hide an element** (menu, shield, `Ctrl+Shift+X`): point at anything annoying, choose Hide, and it stays hidden on that site. Show it again from the shield or Settings → Hidden elements.
+
+The element-hiding lists and the reader engine are built into each release; a new build brings fresher lists.
+
 ## When a site won't open
 
 Open the shield next to the address bar: it lists every domain Hush blocked on that page, and its switch turns blocking off for that site. **Menu → Site log** (Windows) or **Settings → Site log** (Android) shows every page Hush opened, what it upgraded to https or blocked, and the exact error when something failed. Copy or share it to get help. The log stays on the device.
 
 ## Keyboard shortcuts (Windows)
 
-`Ctrl+T` new tab · `Ctrl+W` close · `Ctrl+L` address · `Ctrl+D` bookmark · `Ctrl+B` bookmarks · `Ctrl+Shift+B` bookmarks bar · `Ctrl+H` history · `F5` reload · `F11` full screen · `Alt+←/→` back/forward · `Ctrl+Shift+Del` clear data · `Alt+Home` home · `Ctrl+Shift+S` save as PDF · `Ctrl+P` print.
+`Ctrl+T` new tab · `Ctrl+W` close · `Ctrl+L` address · `Ctrl+D` bookmark · `Ctrl+B` bookmarks · `Ctrl+Shift+B` bookmarks bar · `Ctrl+H` history · `F5` reload · `F11` full screen · `Alt+←/→` back/forward · `Ctrl+Shift+Del` Fire · `Alt+Home` home · `Ctrl+Shift+S` save as PDF · `Ctrl+P` print · `F9` reader view · `Ctrl+Shift+N` private tab · `Ctrl+Shift+P` picture-in-picture · `Ctrl+Shift+X` hide an element.
 
 ## Build
 

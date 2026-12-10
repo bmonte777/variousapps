@@ -51,6 +51,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.vector.addPathNodes
 import android.view.ViewGroup
 import java.text.SimpleDateFormat
@@ -79,7 +80,9 @@ fun HushRoot(b: Browser) {
                 .systemBarsPadding()
                 .imePadding()
         ) {
-            if (b.screen == Screen.Browser && tab != null) {
+            if (b.activity.inPip && tab != null) {
+                Box(Modifier.weight(1f).fillMaxWidth()) { BrowserContent(b, tab) }
+            } else if (b.screen == Screen.Browser && tab != null) {
                 TopBar(b, tab)
                 if (b.prefs.bookmarksBar && !b.addressFocused) BookmarksBar(b)
                 Box(Modifier.weight(1f).fillMaxWidth()) {
@@ -106,6 +109,7 @@ fun HushRoot(b: Browser) {
         b.searchPick?.let { text -> SearchWithDialog(b, text) }
         if (b.menuOpen && tab != null) MenuSheet(b, tab)
         if (b.shieldOpen && tab != null) ShieldSheet(b, tab)
+        if (b.fireAsk) FireDialog(b)
     }
 }
 
@@ -277,14 +281,16 @@ private fun AddressField(b: Browser, tab: Tab, modifier: Modifier) {
         if (b.addressFocusTick > 0) fr.requestFocus()
     }
     val shown = if (tab.home) "" else tab.url
-    val value = if (b.addressFocused) tfv else TextFieldValue(if (tab.home) "" else UrlUtil.displayHost(tab.url))
+    val value = if (b.addressFocused) tfv else TextFieldValue(if (tab.home) "" else (if (tab.readerOf != null) "Reader · " else "") + UrlUtil.displayHost(tab.url))
     Row(
-        modifier.height(44.dp).clip(RoundedCornerShape(22.dp)).background(cs.surfaceVariant).padding(start = 16.dp, end = 6.dp),
+        modifier.height(44.dp).clip(RoundedCornerShape(22.dp)).background(cs.surfaceVariant)
+            .then(if (tab.isPrivate) Modifier.border(1.5.dp, PrivateColor, RoundedCornerShape(22.dp)) else Modifier)
+            .padding(start = 16.dp, end = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
             if (value.text.isEmpty()) {
-                Text("Search or enter address", color = cs.onSurfaceVariant, fontSize = 15.sp, maxLines = 1)
+                Text(if (tab.isPrivate) "Search privately" else "Search or enter address", color = cs.onSurfaceVariant, fontSize = 15.sp, maxLines = 1)
             }
             BasicTextField(
                 value = value,
@@ -547,6 +553,7 @@ private fun MenuSheet(b: Browser, tab: Tab) {
     ModalBottomSheet(onDismissRequest = { b.menuOpen = false }, containerColor = cs.surface, contentColor = cs.onSurface) {
         Column(Modifier.padding(bottom = 20.dp).verticalScroll(rememberScrollState())) {
             MenuItem(Icons.Filled.Add, "New tab") { b.menuOpen = false; b.newTab(); b.focusAddress() }
+            MenuItem(Icons.Filled.Lock, "New private tab") { b.menuOpen = false; b.newPrivateTab() }
             MenuItem(Icons.Filled.Star, "Bookmarks") { b.menuOpen = false; b.screen = Screen.Bookmarks }
             MenuItem(Icons.Filled.DateRange, "History") { b.menuOpen = false; b.screen = Screen.History }
             Row(
@@ -561,6 +568,9 @@ private fun MenuSheet(b: Browser, tab: Tab) {
             if (!tab.home) {
                 MenuItem(Icons.Filled.Share, "Share page") { b.menuOpen = false; b.share(tab.url) }
                 MenuItem(Icons.Filled.Search, "Find in page") { b.menuOpen = false; b.findOpen = true }
+                MenuItem(ReaderIcon, if (tab.readerOf != null) "Leave reader view" else "Reader view") { b.menuOpen = false; b.toggleReader(tab) }
+                MenuItem(PipIcon, "Picture-in-picture") { b.menuOpen = false; b.activity.enterPip() }
+                MenuItem(Icons.Filled.Clear, "Hide an element…") { b.menuOpen = false; b.startPicker(tab) }
                 MenuItem(PrintIcon, "Print or save as PDF") { b.menuOpen = false; b.print(tab) }
                 Row(
                     Modifier.fillMaxWidth().clickable { b.toggleDesktop(tab) }.padding(horizontal = 24.dp, vertical = 8.dp),
@@ -572,6 +582,7 @@ private fun MenuSheet(b: Browser, tab: Tab) {
                     Switch(checked = tab.desktop, onCheckedChange = { b.toggleDesktop(tab) })
                 }
             }
+            MenuItem(FireIcon, "Fire: close tabs, erase everything") { b.menuOpen = false; b.fireAsk = true }
             MenuItem(Icons.Filled.Settings, "Settings") { b.menuOpen = false; b.screen = Screen.Settings }
             MenuItem(Icons.Filled.Info, if (dark) "Switch to Day" else "Switch to Night") {
                 b.menuOpen = false
@@ -623,6 +634,14 @@ private fun ShieldSheet(b: Browser, tab: Tab) {
                         b.setSiteAllowed(tab, !on)
                     })
                 }
+                val hiddenHere = b.hiddenCount(tab.pageHost)
+                if (hiddenHere > 0) {
+                    Spacer(Modifier.height(8.dp))
+                    Text("You hid $hiddenHere element${if (hiddenHere == 1) "" else "s"} on this site.", color = cs.onSurfaceVariant, fontSize = 13.sp)
+                    TextButton(onClick = { b.shieldOpen = false; tab.pageHost?.let { b.unhide(it) }; b.reload(tab) }, contentPadding = PaddingValues(0.dp)) { Text("Show hidden elements again") }
+                }
+                TextButton(onClick = { b.shieldOpen = false; b.startPicker(tab) }, contentPadding = PaddingValues(0.dp)) { Text("Hide an element on this site…") }
+                TextButton(onClick = { b.shieldOpen = false; b.forgetSite(tab) }, contentPadding = PaddingValues(0.dp)) { Text("Forget this site") }
                 TextButton(onClick = { b.shieldOpen = false; b.screen = Screen.Log }, contentPadding = PaddingValues(0.dp)) { Text("Open site log") }
             }
         }
@@ -666,13 +685,26 @@ private fun TabsScreen(b: Browser) {
                 ) {
                     Column(Modifier.padding(start = 14.dp, top = 6.dp, end = 4.dp, bottom = 10.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(t.label, Modifier.weight(1f), color = cs.onSurface, fontWeight = FontWeight.Medium, fontSize = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            Text(
+                                t.label, Modifier.weight(1f).alpha(if (t.sleeping) 0.55f else 1f),
+                                color = cs.onSurface, fontWeight = FontWeight.Medium, fontSize = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis
+                            )
                             IconButton(onClick = { b.closeTab(t) }, modifier = Modifier.size(32.dp)) {
                                 Icon(Icons.Filled.Close, "Close tab", tint = cs.onSurfaceVariant, modifier = Modifier.size(18.dp))
                             }
                         }
                         Spacer(Modifier.weight(1f))
-                        Text(if (t.home) "" else UrlUtil.displayHost(t.url), color = cs.onSurfaceVariant, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            if (t.isPrivate) {
+                                Text("Private", color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Medium,
+                                    modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(PrivateColor).padding(horizontal = 6.dp, vertical = 1.dp))
+                                Spacer(Modifier.width(6.dp))
+                            }
+                            Text(
+                                if (t.home) "" else if (t.sleeping) "Sleeping · " + UrlUtil.displayHost(t.pendingUrl ?: t.url) else UrlUtil.displayHost(t.url),
+                                color = cs.onSurfaceVariant, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
+                            )
+                        }
                     }
                 }
             }
@@ -922,6 +954,8 @@ private fun SettingsScreen(b: Browser) {
             SwitchRow("HTTPS only", "Open secure versions of sites; ask before using plain http", p.httpsOnly) { p.httpsOnly = it }
             SwitchRow("Remove tracking from links", "Strips utm_*, fbclid, gclid and similar from addresses", p.stripParams) { p.stripParams = it }
             ActionRow("Update blocklist", "Downloads the newest public list from GitHub", enabled = !b.busy) { b.updateBlocklist() }
+            SwitchRow("Hide leftover ad boxes", "Hides the empty spaces ads leave behind (EasyList ${b.filters.version})", p.hideAds) { p.hideAds = it; b.refreshContentScripts() }
+            SwitchRow("Reject cookie banners", "Answers “Reject all” or “Only necessary” for you, and hides the banner", p.rejectCookies) { p.rejectCookies = it; b.refreshContentScripts() }
             SwitchRow("Clear everything when Hush closes", "Cookies, site data, cache and history", p.clearOnExit) { p.clearOnExit = it }
             ActionRow("Clear browsing data now", "Cookies, site data, cache and history") { b.clearBrowsingData() }
 
@@ -929,6 +963,10 @@ private fun SettingsScreen(b: Browser) {
             ValueRow("Search engine", Engine.byId(p.engine).label) { dialog = "engine" }
             SwitchRow("Desktop sites by default", "New tabs ask sites for the desktop version", p.desktopDefault) { p.desktopDefault = it }
             ActionRow("Make Hush the default browser", "Opens Android's default apps screen") { b.activity.openDefaultBrowserSettings() }
+
+            SectionTitle("TABS")
+            ValueRow("Put unused tabs to sleep after", sleepLabel(p.sleepMinutes)) { dialog = "sleep" }
+            ActionRow("Hidden elements", b.hiddenSites().let { if (it.isEmpty()) "Nothing hidden yet" else "${it.size} site${if (it.size == 1) "" else "s"} · tap to show them again" }) { dialog = "hidden" }
 
             SectionTitle("APPEARANCE")
             ValueRow("Theme", when (p.theme) { "day" -> "Day"; "night" -> "Night"; else -> "Follow phone" }) { dialog = "theme" }
@@ -941,6 +979,7 @@ private fun SettingsScreen(b: Browser) {
             SectionTitle("BOOKMARK SYNC")
             ValueRow("GitHub token", if (p.gistToken.isBlank()) "Not set" else "••••••••") { dialog = "token" }
             ValueRow("Sync gist ID", p.gistId.ifBlank { "Created on first sync" }) { dialog = "gist" }
+            ValueRow("Passphrase", if (p.syncPass.isBlank()) "Off — bookmarks are stored as plain text in the gist" else "On — encrypted end-to-end") { dialog = "pass" }
             ActionRow("Import from another browser", "From your PC through sync, or from a bookmarks file") { dialog = "import" }
             ActionRow("Sync now", if (b.syncStatus.isNotBlank()) b.syncStatus else if (p.lastSync.isNotBlank()) "Last synced ${p.lastSync}" else "Uses a secret gist in your GitHub account", enabled = !b.busy) { b.syncNow() }
 
@@ -961,6 +1000,13 @@ private fun SettingsScreen(b: Browser) {
         "token" -> TextDialog("GitHub token (gist scope)", p.gistToken, true, { p.gistToken = it }, { dialog = "" })
         "gist" -> TextDialog("Sync gist ID", p.gistId, false, { p.gistId = it }, { dialog = "" })
         "import" -> ImportDialog(b) { dialog = "" }
+        "sleep" -> ChoiceDialog(
+            "Put unused tabs to sleep after",
+            listOf("0" to "Never", "5" to "5 minutes", "15" to "15 minutes", "30" to "30 minutes", "60" to "1 hour", "180" to "3 hours"),
+            p.sleepMinutes, { p.sleepMinutes = it }, { dialog = "" }
+        )
+        "pass" -> TextDialog("Sync passphrase — the same on every device (leave empty for none)", p.syncPass, true, { p.syncPass = it }, { dialog = "" })
+        "hidden" -> HiddenDialog(b) { dialog = "" }
     }
 }
 
@@ -1050,5 +1096,66 @@ private fun SearchWithDialog(b: Browser, text: String) {
         },
         confirmButton = {},
         dismissButton = { TextButton(onClick = { b.searchPick = null }) { Text("Cancel") } }
+    )
+}
+
+private val PrivateColor = Color(0xFF7E5FC4)
+
+private fun sleepLabel(v: String) = when (v) {
+    "0" -> "Never"; "5" -> "5 minutes"; "15" -> "15 minutes"; "60" -> "1 hour"; "180" -> "3 hours"; else -> "30 minutes"
+}
+
+private val ReaderIcon = pathIcon(
+    "Reader",
+    "M21,5c-1.11,-0.35 -2.33,-0.5 -3.5,-0.5 -1.95,0 -4.05,0.4 -5.5,1.5 -1.45,-1.1 -3.55,-1.5 -5.5,-1.5S2.45,4.9 1,6v14.65c0,0.25 0.25,0.5 0.5,0.5 0.1,0 0.15,-0.05 0.25,-0.05C3.1,20.45 5.05,20 6.5,20c1.95,0 4.05,0.4 5.5,1.5 1.35,-0.85 3.8,-1.5 5.5,-1.5 1.65,0 3.35,0.3 4.75,1.05 0.1,0.05 0.15,0.05 0.25,0.05 0.25,0 0.5,-0.25 0.5,-0.5V6c-0.6,-0.45 -1.25,-0.75 -2,-1zM21,18.5c-1.1,-0.35 -2.3,-0.5 -3.5,-0.5 -1.7,0 -4.15,0.65 -5.5,1.5V8c1.35,-0.85 3.8,-1.5 5.5,-1.5 1.2,0 2.4,0.15 3.5,0.5v11.5z"
+)
+
+private val PipIcon = pathIcon(
+    "Pip",
+    "M19,7h-8v6h8L19,7zM21,3L3,3c-1.1,0 -2,0.9 -2,2v14c0,1.1 0.9,1.98 2,1.98h18c1.1,0 2,-0.88 2,-1.98L23,5c0,-1.1 -0.9,-2 -2,-2zM21,19.01L3,19.01L3,4.98h18v14.03z"
+)
+
+private val FireIcon = pathIcon(
+    "Fire",
+    "M13.5,0.67s0.74,2.65 0.74,4.8c0,2.06 -1.35,3.73 -3.41,3.73 -2.07,0 -3.63,-1.67 -3.63,-3.73l0.03,-0.36C5.21,7.51 4,10.62 4,14c0,4.42 3.58,8 8,8s8,-3.58 8,-8C20,8.61 17.41,3.8 13.5,0.67zM11.71,19c-1.78,0 -3.22,-1.4 -3.22,-3.14 0,-1.62 1.05,-2.76 2.81,-3.12 1.77,-0.36 3.6,-1.21 4.62,-2.58 0.39,1.29 0.59,2.65 0.59,4.04 0,2.65 -2.15,4.8 -4.8,4.8z"
+)
+
+@Composable
+private fun FireDialog(b: Browser) {
+    val cs = MaterialTheme.colorScheme
+    AlertDialog(
+        onDismissRequest = { b.fireAsk = false },
+        containerColor = cs.surface,
+        title = { Text("Fire") },
+        text = { Text("Close every tab and erase all history, cookies, cache, saved site data and the site log? Your bookmarks and settings are kept.", color = cs.onSurfaceVariant) },
+        confirmButton = { TextButton(onClick = { b.fireAsk = false; b.fire() }) { Text("Erase everything", color = cs.error) } },
+        dismissButton = { TextButton(onClick = { b.fireAsk = false }) { Text("Cancel") } }
+    )
+}
+
+@Composable
+private fun HiddenDialog(b: Browser, onDismiss: () -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    var tick by remember { mutableIntStateOf(0) }
+    val sites = remember(tick) { b.hiddenSites() }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = cs.surface,
+        title = { Text("Hidden elements") },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                if (sites.isEmpty()) Text("Nothing hidden yet. Use the shield or the menu → Hide an element… on any page.", color = cs.onSurfaceVariant)
+                for ((site, n) in sites) {
+                    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(site, color = cs.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text("$n hidden", color = cs.onSurfaceVariant, fontSize = 12.sp)
+                        }
+                        TextButton(onClick = { b.unhide(site); tick++ }) { Text("Show again") }
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Done") } }
     )
 }

@@ -80,6 +80,8 @@ public partial class MainWindow : Window
         _bookmarks.Changed += () => Dispatcher.BeginInvoke(new Action(RefreshBar));
         RefreshBar();
         await _blocker.LoadAsync();
+        await _filters.LoadAsync();
+        _contentScript = _filters.ContentScript(S);
         try
         {
             var opts = new CoreWebView2EnvironmentOptions
@@ -87,7 +89,8 @@ public partial class MainWindow : Window
                 AdditionalBrowserArguments = "--disable-features=msSmartScreenProtection --disable-background-networking --no-pings --disable-breakpad"
             };
             _env = await CoreWebView2Environment.CreateAsync(null, Path.Combine(Settings.Dir, "WebView2"), opts);
-            SiteLog.Add("ENGINE", "WebView2 " + _env.BrowserVersionString);
+            SiteLog.Add("ENGINE", "WebView2 " + _env.BrowserVersionString + (_filters.Loaded ? $" · element-hiding lists {_filters.Version}" : " · element-hiding lists missing"));
+            StartSleepTimer();
         }
         catch (Exception ex)
         {
@@ -118,8 +121,9 @@ public partial class MainWindow : Window
 
     private void SaveSession()
     {
-        S.Session = _tabs.Where(t => !t.IsHome && t.Url.StartsWith("http")).Select(t => t.Url).ToList();
-        var idx = _current == null ? 0 : _tabs.Where(t => !t.IsHome && t.Url.StartsWith("http")).ToList().IndexOf(_current);
+        var kept = _tabs.Where(t => !t.IsHome && !t.Private && t.Url.StartsWith("http")).ToList();
+        S.Session = kept.Select(t => t.ReaderOf ?? t.Url).ToList();
+        var idx = _current == null ? 0 : kept.IndexOf(_current);
         S.SessionIndex = Math.Max(0, idx);
     }
 
@@ -200,9 +204,10 @@ public partial class MainWindow : Window
 
     // ------------------------------------------------------------------ tabs
 
-    private BrowserTab AddTab(BrowserTab? parent)
+    private BrowserTab AddTab(BrowserTab? parent, bool isPrivate = false)
     {
-        var t = new BrowserTab { Parent = parent };
+        // a tab opened from a private tab is private too
+        var t = new BrowserTab { Parent = parent, Private = isPrivate || parent?.Private == true };
         t.PropertyChanged += (_, _) =>
         {
             if (t == _current) RefreshChrome();
@@ -221,6 +226,8 @@ public partial class MainWindow : Window
 
     private void SelectTab(BrowserTab t)
     {
+        if (_current != null) _current.LastActive = DateTime.Now;
+        Wake(t);
         _current = t;
         _suppressTabSelection = true;
         TabList.SelectedItem = t;
@@ -244,6 +251,7 @@ public partial class MainWindow : Window
         bool wasCurrent = t == _current;
         var parent = t.Parent != null && _tabs.Contains(t.Parent) ? t.Parent : null;
         _tabs.RemoveAt(idx);
+        _scriptIds.Remove(t);
         if (t.View != null)
         {
             WebHost.Children.Remove(t.View);
@@ -276,7 +284,11 @@ public partial class MainWindow : Window
         foreach (var t in _tabs) t.TabWidth = w;
     }
 
-    private void Window_SizeChanged(object sender, SizeChangedEventArgs e) => UpdateTabWidths();
+    private void Window_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        UpdateTabWidths();
+        if (_mini) PlaceMiniBar();
+    }
 
     private void TabList_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
@@ -314,8 +326,15 @@ public partial class MainWindow : Window
         var v = new WebView2 { Visibility = Visibility.Collapsed, DefaultBackgroundColor = BgDrawing() };
         t.View = v;
         WebHost.Children.Add(v);
-        await v.EnsureCoreWebView2Async(_env);
+        if (t.Private)
+        {
+            var o = _env!.CreateCoreWebView2ControllerOptions();
+            o.IsInPrivateModeEnabled = true; // in-memory profile, gone when the last private tab closes
+            await v.EnsureCoreWebView2Async(_env, o);
+        }
+        else await v.EnsureCoreWebView2Async(_env);
         ConfigureCore(t, v);
+        await InstallScriptsAsync(t, v.CoreWebView2);
         UpdateVisibility();
         return v;
     }
@@ -348,6 +367,11 @@ public partial class MainWindow : Window
         core.WebResourceRequested += (_, e) => OnRequest(t, e);
         core.NavigationStarting += (_, e) => OnNavigationStarting(t, e);
         core.NavigationCompleted += (_, e) => OnNavigationCompleted(t, core, e);
+        core.ContentLoading += (_, e) =>
+        {
+            if (!e.IsErrorPage) InjectSite(t, core);
+        };
+        core.DOMContentLoaded += (_, _) => InjectSite(t, core);
         core.SourceChanged += (_, _) =>
         {
             var src = core.Source;
@@ -373,7 +397,7 @@ public partial class MainWindow : Window
         };
         core.ProcessFailed += (_, e) =>
         {
-            SiteLog.Add("CRASH", $"{e.ProcessFailedKind} · {e.Reason} · on {t.Host}");
+            Log(t, "CRASH", $"{e.ProcessFailedKind} · {e.Reason} · on {t.Host}");
             if (e.ProcessFailedKind == CoreWebView2ProcessFailedKind.RenderProcessExited || e.ProcessFailedKind == CoreWebView2ProcessFailedKind.RenderProcessUnresponsive)
                 Dispatcher.BeginInvoke(() => core.Reload());
         };
@@ -395,7 +419,7 @@ public partial class MainWindow : Window
             if (!e.IsUserInitiated)
             {
                 e.Handled = true; // pop-up nobody asked for
-                SiteLog.Add("POPUP", $"blocked a pop-up the page opened by itself: {Short(e.Uri)}");
+                Log(t, "POPUP", $"blocked a pop-up the page opened by itself: {Short(e.Uri)}");
                 return;
             }
             var d = e.GetDeferral();
@@ -500,7 +524,7 @@ public partial class MainWindow : Window
                 e.Response = _env!.CreateWebResourceResponse(null, 204, "Blocked", "");
                 t.BlockedCount++;
                 S.BlockedTotal++;
-                if (t.BlockedHosts.Add(host)) SiteLog.Add("BLOCKED", $"{host}  ({e.ResourceContext.ToString().ToLowerInvariant()} on {t.Host})");
+                if (t.BlockedHosts.Add(host)) Log(t, "BLOCKED", $"{host}  ({e.ResourceContext.ToString().ToLowerInvariant()} on {t.Host})");
                 return;
             }
         }
@@ -553,10 +577,10 @@ public partial class MainWindow : Window
             t.Host = UrlUtil.Host(target);
             t.Secure = target.StartsWith("https://");
             UpdateVisibility();
-            if (target != url) SiteLog.Add(target.StartsWith("https://") && url.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ? "UPGRADE" : "CLEANED", $"{Short(url)}  →  {Short(target)}");
+            if (target != url) Log(t, target.StartsWith("https://") && url.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ? "UPGRADE" : "CLEANED", $"{Short(url)}  →  {Short(target)}");
             if (IsBlockedPage(target))
             {
-                SiteLog.Add("BLOCKED", $"page {UrlUtil.Host(target)} is on the blocklist — shown the Blocked page");
+                Log(t, "BLOCKED", $"page {UrlUtil.Host(target)} is on the blocklist — shown the Blocked page");
                 t.ErrorUrl = target;
                 v.CoreWebView2.NavigateToString(BlockedHtml(target));
             }
@@ -593,7 +617,7 @@ public partial class MainWindow : Window
             if (!e.IsUserInitiated)
             {
                 e.Cancel = true; // other apps only open when you actually clicked
-                SiteLog.Add("STOPPED", $"{uri.Split(':')[0]}: link the page opened by itself (not clicked) — {Short(uri)}");
+                Log(t, "STOPPED", $"{uri.Split(':')[0]}: link the page opened by itself (not clicked) — {Short(uri)}");
             }
             return;
         }
@@ -604,7 +628,7 @@ public partial class MainWindow : Window
             if (_upgraded.ContainsKey(https))
             {
                 e.Cancel = true;
-                SiteLog.Add("HTTPS", $"{UrlUtil.Host(uri)} sends https back to http (redirect loop) — showing the choice page");
+                Log(t, "HTTPS", $"{UrlUtil.Host(uri)} sends https back to http (redirect loop) — showing the choice page");
                 t.ErrorUrl = https;
                 t.Loading = false;
                 Dispatcher.BeginInvoke(() => t.View?.CoreWebView2?.NavigateToString(HttpsFailedHtml(https, uri)));
@@ -617,7 +641,9 @@ public partial class MainWindow : Window
             Dispatcher.BeginInvoke(() => _ = LoadAsync(t, uri));
             return;
         }
-        SiteLog.Add(e.IsRedirected ? "REDIRECT" : "OPEN", Short(uri));
+        t.ReaderOf = null;
+        t.PickToken = null;
+        Log(t, e.IsRedirected ? "REDIRECT" : "OPEN", Short(uri));
         t.BlockedHosts.Clear();
         t.ErrorUrl = null;
         t.Url = uri;
@@ -645,16 +671,16 @@ public partial class MainWindow : Window
         {
             if (t.ErrorUrl == null && core.Source.StartsWith("http"))
             {
-                _history.Add(core.Source, core.DocumentTitle);
+                if (!t.Private) _history.Add(core.Source, core.DocumentTitle);
                 var blocked = t.BlockedHosts.Count == 0 ? "nothing blocked" : $"{t.BlockedCount} blocked from {t.BlockedHosts.Count} domain{(t.BlockedHosts.Count == 1 ? "" : "s")}";
-                SiteLog.Add(status >= 400 ? "HTTP " + status : "LOADED", $"{Short(core.Source)}  · {blocked}" + (status >= 400 ? "  · the site itself answered with an error" : ""));
+                Log(t, status >= 400 ? "HTTP " + status : "LOADED", $"{Short(core.Source)}  · {blocked}" + (status >= 400 ? "  · the site itself answered with an error" : ""));
             }
             return;
         }
         if (e.WebErrorStatus == CoreWebView2WebErrorStatus.OperationCanceled || t.ErrorUrl != null) return;
         var failing = t.Url;
         if (!failing.StartsWith("http")) return;
-        SiteLog.Add("ERROR", $"{Short(failing)}  · {e.WebErrorStatus}" + (status > 0 ? $" · HTTP {status}" : "") + (_upgraded.ContainsKey(failing) ? " · (address was upgraded to https)" : ""));
+        Log(t, "ERROR", $"{Short(failing)}  · {e.WebErrorStatus}" + (status > 0 ? $" · HTTP {status}" : "") + (_upgraded.ContainsKey(failing) ? " · (address was upgraded to https)" : ""));
         t.ErrorUrl = failing;
         if (_upgraded.TryGetValue(failing, out var original) && e.WebErrorStatus != CoreWebView2WebErrorStatus.HostNameNotResolved)
             core.NavigateToString(HttpsFailedHtml(failing, original));
@@ -676,6 +702,7 @@ public partial class MainWindow : Window
 
     private void OnInternalMessage(BrowserTab t, CoreWebView2 core, string msg)
     {
+        if (HandlePickMessage(t, msg) || HandleReaderMessage(t, core, msg)) return;
         // only our own error / blocked pages may talk to the browser
         if (t.ErrorUrl == null || !core.Source.StartsWith("data:")) return;
         int i = msg.IndexOf(':');
@@ -688,11 +715,11 @@ public partial class MainWindow : Window
         {
             case "bypass":
                 if (host != null) _bypass.Add(host);
-                SiteLog.Add("ALLOWED", $"{host} opened anyway from the blocked page");
+                Log(t, "ALLOWED", $"{host} opened anyway from the blocked page");
                 break;
             case "http":
                 if (host != null) _httpOk.Add(host);
-                SiteLog.Add("HTTP OK", $"{host} opened over plain http");
+                Log(t, "HTTP OK", $"{host} opened over plain http");
                 break;
         }
         Dispatcher.BeginInvoke(() => _ = LoadAsync(t, url));
@@ -709,6 +736,11 @@ public partial class MainWindow : Window
         ForwardButton.IsEnabled = t.CanForward && !t.IsHome;
         HomeButton.IsEnabled = !t.IsHome;
         PrintButton.IsEnabled = !t.IsHome;
+        ReaderButton.IsEnabled = !t.IsHome;
+        ReaderButton.SetResourceReference(Control.ForegroundProperty, t.ReaderOf != null ? "AccentBrush" : "TextBrush");
+        ReaderButton.ToolTip = t.ReaderOf != null ? "Leave reader view (F9)" : "Reader view (F9)";
+        AddressBorder.BorderThickness = new Thickness(t.Private ? 1.5 : 0);
+        AddressHint.Text = t.Private ? "Search or enter address — private" : "Search or enter address";
         ReloadButton.Content = t.Loading ? "" : "";
         ReloadButton.IsEnabled = !t.IsHome;
         bool safe = t.IsHome || t.Secure;
@@ -720,7 +752,7 @@ public partial class MainWindow : Window
         StarButton.Content = bookmarked ? "" : "";
         StarButton.SetResourceReference(Control.ForegroundProperty, bookmarked ? "AccentBrush" : "TextBrush");
         StarButton.IsEnabled = !t.IsHome;
-        if (!AddressBox.IsKeyboardFocused) AddressBox.Text = t.IsHome ? "" : UrlUtil.DisplayHost(t.Url);
+        if (!AddressBox.IsKeyboardFocused) AddressBox.Text = t.IsHome ? "" : (t.ReaderOf != null ? "Reader · " : "") + UrlUtil.DisplayHost(t.Url);
         Title = t.IsHome ? "Hush" : t.Title + " – Hush";
         UpdateVisibility();
         if (t.IsHome)
@@ -930,6 +962,11 @@ public partial class MainWindow : Window
             ShieldToggle.Visibility = Visibility.Visible;
             ShieldToggle.IsChecked = !S.IsAllowed(t.Host);
         }
+        int hiddenHere = t.Host != null && S.HiddenElements.TryGetValue(t.Host, out var hl) ? hl.Count : 0;
+        ShieldHidden.Text = hiddenHere == 0 ? "" : $"You hid {hiddenHere} element{(hiddenHere == 1 ? "" : "s")} on this site.";
+        ShieldHidden.Visibility = hiddenHere == 0 ? Visibility.Collapsed : Visibility.Visible;
+        ShieldUnhide.Visibility = ShieldHidden.Visibility;
+        ShieldActions.Visibility = t.IsHome ? Visibility.Collapsed : Visibility.Visible;
         ShieldPopup.IsOpen = true;
     }
 
@@ -939,6 +976,7 @@ public partial class MainWindow : Window
         if (t?.Host == null) return;
         S.SetAllowed(t.Host, ShieldToggle.IsChecked != true);
         ShieldPopup.IsOpen = false;
+        RefreshContentScripts();
         ReloadOrStop();
     }
 
@@ -1003,6 +1041,7 @@ public partial class MainWindow : Window
     {
         var w = new SettingsWindow(this, S) { Owner = this };
         w.ShowDialog();
+        RefreshContentScripts();
         HomeHint.Text = "Search with " + SearchEngine.ById(S.Engine).Label;
         ApplyTheme();
         RefreshChrome();
@@ -1518,10 +1557,13 @@ public partial class MainWindow : Window
                 case Key.B: OpenPanel("bookmarks"); return true;
                 case Key.H: OpenPanel("history"); return true;
                 case Key.R: ReloadOrStop(); return true;
-                case Key.P: ShowPrint(); return true;
                 case Key.S when shift: _ = SavePdfAsync(); return true;
                 case Key.Tab: CycleTab(shift ? -1 : 1); return true;
-                case Key.Delete when shift: _ = ClearAndToast(); return true;
+                case Key.Delete when shift: _ = FireAsync(); return true;
+                case Key.N when shift: NewPrivateTab(); return true;
+                case Key.P when shift: _ = PictureInPictureAsync(); return true;
+                case Key.X when shift: _ = StartPickerAsync(); return true;
+                case Key.P: ShowPrint(); return true;
             }
         }
         else if (alt && !ctrl)
@@ -1533,6 +1575,16 @@ public partial class MainWindow : Window
         else if (key == Key.F5)
         {
             ReloadOrStop();
+            return true;
+        }
+        else if (key == Key.F9)
+        {
+            _ = ToggleReaderAsync();
+            return true;
+        }
+        else if (key == Key.Escape && _mini)
+        {
+            _ = ExitMiniAsync();
             return true;
         }
         else if (key == Key.F11)
