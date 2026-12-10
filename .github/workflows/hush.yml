@@ -211,6 +211,22 @@ jobs:
           Start-Sleep -Seconds 4
           Shot "hush-reader.png"
           Stop-Process -Id $p.Id -Force
+          Start-Sleep -Seconds 2
+          # bookmark folders: sample bookmarks with nested folders, Travel and Travel/Portugal left open, then Ctrl+B
+          $dir = Join-Path $env:LOCALAPPDATA "Hush"
+          Copy-Item ..\tools\e2e\bookmarks.json (Join-Path $dir "bookmarks.json") -Force
+          $settings = Get-Content (Join-Path $dir "settings.json") -Raw | ConvertFrom-Json
+          $settings | Add-Member -NotePropertyName ExpandedFolders -NotePropertyValue @("Travel", "Travel/Portugal") -Force
+          $settings.Session = @()
+          $settings | ConvertTo-Json -Depth 6 | Set-Content (Join-Path $dir "settings.json") -Encoding UTF8
+          $p = Start-Process -FilePath ".\Hush.exe" -ArgumentList "http://127.0.0.1:8765/article.html" -PassThru
+          Start-Sleep -Seconds 12
+          $null = $shell.AppActivate($p.Id)
+          Start-Sleep -Milliseconds 500
+          [System.Windows.Forms.SendKeys]::SendWait("^b")
+          Start-Sleep -Seconds 3
+          Shot "hush-folders.png"
+          Stop-Process -Id $p.Id -Force
           Stop-Process -Id $server.Id -Force
           $site = Join-Path $env:LOCALAPPDATA "Hush\site-log.txt"
           if (Test-Path $site) { Get-Content $site | Select-Object -Last 6 }
