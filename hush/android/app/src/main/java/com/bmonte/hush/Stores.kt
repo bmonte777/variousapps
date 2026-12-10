@@ -56,7 +56,33 @@ class BookmarkStore(private val file: File) {
     fun update(id: String, title: String, url: String, folder: String) {
         val i = all.indexOfFirst { it.id == id }
         if (i < 0) return
-        all[i] = all[i].copy(title = title, url = url, folder = folder, updated = System.currentTimeMillis())
+        all[i] = all[i].copy(title = title, url = url, folder = normalizeFolder(folder), updated = System.currentTimeMillis())
+        save()
+    }
+
+    // ---------------------------------------------------------------- folders ("Travel/Portugal")
+
+    /** Bookmarks in this folder and all its subfolders. */
+    fun under(path: String): List<Bookmark> = all.filter { !it.deleted && (it.folder == path || isUnder(path, it.folder)) }
+
+    fun renameFolder(path: String, newName: String) {
+        val parent = path.substringBeforeLast('/', "")
+        val to = joinFolder(parent, newName)
+        if (to == path || to.isEmpty()) return
+        val now = System.currentTimeMillis()
+        for (i in all.indices) {
+            val b = all[i]
+            if (!b.deleted && (b.folder == path || isUnder(path, b.folder))) all[i] = b.copy(folder = to + b.folder.substring(path.length), updated = now)
+        }
+        save()
+    }
+
+    fun deleteFolder(path: String) {
+        val now = System.currentTimeMillis()
+        for (i in all.indices) {
+            val b = all[i]
+            if (!b.deleted && (b.folder == path || isUnder(path, b.folder))) all[i] = b.copy(deleted = true, updated = now)
+        }
         save()
     }
 
@@ -77,12 +103,25 @@ class BookmarkStore(private val file: File) {
 
     fun importItems(items: List<Triple<String, String, String>>): Int {
         var n = 0
+        var changed = false
         for ((title, url, folder) in items) {
-            if (url.isBlank() || findByUrl(url) != null) continue
+            if (url.isBlank()) continue
+            val have = findByUrl(url)
+            if (have != null) {
+                // imported before with only the innermost folder name: give it its full path now
+                if (have.folder.isNotEmpty() && folder != have.folder && folder.endsWith("/" + have.folder)) {
+                    val i = all.indexOfFirst { it.id == have.id }
+                    if (i >= 0) {
+                        all[i] = have.copy(folder = folder, updated = System.currentTimeMillis())
+                        changed = true
+                    }
+                }
+                continue
+            }
             all.add(Bookmark(UUID.randomUUID().toString(), title.ifBlank { UrlUtil.displayHost(url) }, url, folder, System.currentTimeMillis()))
             n++
         }
-        if (n > 0) save()
+        if (n > 0 || changed) save()
         return n
     }
 
@@ -146,14 +185,21 @@ class BookmarkStore(private val file: File) {
             sb.append("<!DOCTYPE NETSCAPE-Bookmark-file-1>\n<META HTTP-EQUIV=\"Content-Type\" CONTENT=\"text/html; charset=UTF-8\">\n<TITLE>Bookmarks</TITLE>\n<H1>Bookmarks</H1>\n<DL><p>\n")
             val live = list.filter { !it.deleted }
             sb.append("    <DT><H3 PERSONAL_TOOLBAR_FOLDER=\"true\">Bookmarks bar</H3>\n    <DL><p>\n")
-            for (b in live.filter { it.folder.isBlank() }) {
-                sb.append("        <DT><A HREF=\"${esc(b.url)}\" ADD_DATE=\"${b.updated / 1000}\">${esc(b.title)}</A>\n")
+            fun level(path: String, pad: String) {
+                val seen = HashSet<String>()
+                for (b in live) {
+                    if (b.folder == path) {
+                        sb.append("$pad<DT><A HREF=\"${esc(b.url)}\" ADD_DATE=\"${b.updated / 1000}\">${esc(b.title)}</A>\n")
+                    } else {
+                        val child = childOf(path, b.folder) ?: continue
+                        if (!seen.add(child)) continue
+                        sb.append("$pad<DT><H3>${esc(lastSegment(child))}</H3>\n$pad<DL><p>\n")
+                        level(child, "$pad    ")
+                        sb.append("$pad</DL><p>\n")
+                    }
+                }
             }
-            for ((folder, items) in live.filter { it.folder.isNotBlank() }.groupBy { it.folder }) {
-                sb.append("        <DT><H3>${esc(folder)}</H3>\n        <DL><p>\n")
-                for (b in items) sb.append("            <DT><A HREF=\"${esc(b.url)}\" ADD_DATE=\"${b.updated / 1000}\">${esc(b.title)}</A>\n")
-                sb.append("        </DL><p>\n")
-            }
+            level("", "        ")
             sb.append("    </DL><p>\n")
             sb.append("</DL><p>\n")
             return sb.toString()
@@ -172,7 +218,7 @@ class BookmarkStore(private val file: File) {
                 when {
                     // the browser's own bookmarks bar becomes Hush's bar (no folder)
                     t.startsWith("<H3", true) -> pending =
-                        if (Regex("PERSONAL_TOOLBAR_FOLDER\\s*=\\s*\"true\"", RegexOption.IGNORE_CASE).containsMatchIn(t)) ""
+                        if (Regex("PERSONAL_TOOLBAR_FOLDER\\s*=\\s*\"true\"", RegexOption.IGNORE_CASE).containsMatchIn(t)) TOOLBAR
                         else unesc(m.groupValues[1].replace(Regex("<[^>]*>"), "").trim())
                     t.startsWith("<A", true) -> {
                         val url = unesc(m.groupValues[2].trim())
@@ -181,13 +227,35 @@ class BookmarkStore(private val file: File) {
                         }
                     }
                     t.startsWith("<DL", true) -> {
-                        stack.add(pending ?: stack.lastOrNull() ?: "")
+                        // folders keep their full path ("Travel/Portugal"); the toolbar folder is Hush's top level
+                        val parent = stack.lastOrNull() ?: ""
+                        stack.add(when (val p = pending) { null -> parent; TOOLBAR -> ""; else -> joinFolder(parent, p) })
                         pending = null
                     }
                     else -> if (stack.isNotEmpty()) stack.removeAt(stack.size - 1)
                 }
             }
             return out
+        }
+
+        private const val TOOLBAR = "\u0001"
+
+        fun joinFolder(parent: String, name: String): String {
+            val n = name.replace('/', '\u2215').trim()
+            if (n.isEmpty()) return parent
+            return if (parent.isEmpty()) n else "$parent/$n"
+        }
+
+        fun normalizeFolder(f: String) = f.split('/').map { it.trim() }.filter { it.isNotEmpty() }.joinToString("/")
+        fun lastSegment(p: String) = p.substringAfterLast('/')
+        fun isUnder(path: String, folder: String) = if (path.isEmpty()) folder.isNotEmpty() else folder.startsWith("$path/")
+
+        /** The direct subfolder of [path] that [folder] lives in, or null. */
+        fun childOf(path: String, folder: String): String? {
+            if (!isUnder(path, folder)) return null
+            val rest = if (path.isEmpty()) folder else folder.substring(path.length + 1)
+            val name = rest.substringBefore('/')
+            return if (path.isEmpty()) name else "$path/$name"
         }
 
         /** Chrome, Edge, Brave, Vivaldi and Opera keep bookmarks in a JSON file called "Bookmarks". */
@@ -203,7 +271,7 @@ class BookmarkStore(private val file: File) {
                             val url = c.optString("url")
                             if (url.startsWith("http", true)) out.add(Triple(c.optString("name"), url, folder))
                         }
-                        "folder" -> walk(c, c.optString("name"))
+                        "folder" -> walk(c, joinFolder(folder, c.optString("name")))
                     }
                 }
             }

@@ -179,7 +179,7 @@ public static class BrowserImport
                 {
                     var n = nodes[k];
                     if (n.Type == 1 && n.Url.StartsWith("http", StringComparison.OrdinalIgnoreCase)) result.Add((n.Title, n.Url, folder));
-                    else if (n.Type == 2) Walk(k, n.Title);
+                    else if (n.Type == 2) Walk(k, BookmarkStore.JoinFolder(folder, n.Title));
                 }
             }
 

@@ -54,6 +54,8 @@ class Prefs(ctx: Context) {
     var readerTheme by PrefStr(sp, "reader_theme", "auto")
     /** Elements hidden with the element blocker: {"host": ["selector", …]} */
     var hiddenElements by PrefStr(sp, "hidden_elements", "{}")
+    /** Bookmark folders left open on the Bookmarks screen (JSON array of paths). */
+    var expandedFolders by PrefStr(sp, "expanded_folders", "[]")
 
     var gistToken by PrefStr(sp, "gist_token", "")
     var gistId by PrefStr(sp, "gist_id", "")

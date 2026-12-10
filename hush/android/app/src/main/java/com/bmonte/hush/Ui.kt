@@ -123,7 +123,8 @@ private fun BookmarksBar(b: Browser) {
     val entries = ArrayList<Pair<Bookmark?, String?>>()
     val seen = HashSet<String>()
     for (m in live) {
-        if (m.folder.isBlank()) entries.add(m to null) else if (seen.add(m.folder)) entries.add(null to m.folder)
+        if (m.folder.isBlank()) entries.add(m to null)
+        else BookmarkStore.childOf("", m.folder)?.let { top -> if (seen.add(top)) entries.add(null to top) }
     }
     LazyRow(
         Modifier.fillMaxWidth().height(42.dp),
@@ -132,7 +133,7 @@ private fun BookmarksBar(b: Browser) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         items(entries, key = { it.first?.id ?: ("f:" + it.second) }) { (m, folder) ->
-            if (m != null) BarChip(b, m) else FolderChip(b, folder!!, live.filter { it.folder == folder })
+            if (m != null) BarChip(b, m) else FolderChip(b, folder!!, live)
         }
     }
 }
@@ -162,20 +163,41 @@ private fun BarChip(b: Browser, m: Bookmark) {
 }
 
 @Composable
-private fun FolderChip(b: Browser, folder: String, marks: List<Bookmark>) {
+private fun FolderChip(b: Browser, folder: String, live: List<Bookmark>) {
     val cs = MaterialTheme.colorScheme
     var open by remember { mutableStateOf(false) }
+    var path by remember { mutableStateOf(folder) } // which folder the menu shows (subfolders open in place)
     Box {
         Row(
             Modifier.height(32.dp).clip(RoundedCornerShape(16.dp)).background(cs.surfaceVariant)
-                .clickable { open = true }
+                .clickable { path = folder; open = true }
                 .padding(start = 12.dp, end = 6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(folder, fontSize = 13.sp, color = cs.onSurface, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 140.dp))
+            Text(BookmarkStore.lastSegment(folder), fontSize = 13.sp, color = cs.onSurface, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 140.dp))
             Icon(Icons.Filled.KeyboardArrowDown, null, tint = cs.onSurfaceVariant, modifier = Modifier.size(18.dp))
         }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }, modifier = Modifier.heightIn(max = 420.dp)) {
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }, modifier = Modifier.heightIn(max = 460.dp)) {
+            if (path != folder) {
+                val parent = path.substringBeforeLast('/', "")
+                DropdownMenuItem(text = { Text("‹  " + BookmarkStore.lastSegment(parent), color = cs.primary) }, onClick = { path = parent })
+                HorizontalDivider()
+            }
+            val marks = live.filter { it.folder == path }
+            val subs = LinkedHashSet<String>()
+            for (m in live) BookmarkStore.childOf(path, m.folder)?.let { subs.add(it) }
+            for (sub in subs) {
+                DropdownMenuItem(
+                    text = {
+                        Column {
+                            Text("▸  " + BookmarkStore.lastSegment(sub), fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 260.dp))
+                            Text("${live.count { it.folder == sub || BookmarkStore.isUnder(sub, it.folder) }} bookmarks", color = cs.onSurfaceVariant, fontSize = 12.sp)
+                        }
+                    },
+                    onClick = { path = sub }
+                )
+            }
+            if (subs.isNotEmpty() && marks.isNotEmpty()) HorizontalDivider()
             for (m in marks) {
                 DropdownMenuItem(
                     text = {
@@ -187,11 +209,13 @@ private fun FolderChip(b: Browser, folder: String, marks: List<Bookmark>) {
                     onClick = { open = false; b.current?.let { t -> b.navigate(t, m.url) } }
                 )
             }
-            HorizontalDivider()
-            DropdownMenuItem(text = { Text("Open all in new tabs") }, onClick = {
-                open = false
-                marks.forEachIndexed { i, m -> b.newTab(m.url, activate = i == 0) }
-            })
+            if (marks.size > 1) {
+                HorizontalDivider()
+                DropdownMenuItem(text = { Text("Open all ${marks.size} in new tabs") }, onClick = {
+                    open = false
+                    marks.forEachIndexed { i, m -> b.newTab(m.url, activate = i == 0) }
+                })
+            }
         }
     }
 }
@@ -741,6 +765,8 @@ private fun BookmarksScreen(b: Browser) {
     var editing by remember { mutableStateOf<Bookmark?>(null) }
     var more by remember { mutableStateOf(false) }
     var importing by remember { mutableStateOf(false) }
+    var renaming by remember { mutableStateOf<String?>(null) }
+    var deleting by remember { mutableStateOf<String?>(null) }
     if (importing) ImportDialog(b) { importing = false }
     Column(Modifier.fillMaxSize()) {
         ScreenHeader("Bookmarks", { b.screen = Screen.Browser }) {
@@ -763,32 +789,65 @@ private fun BookmarksScreen(b: Browser) {
                 )
             }
         } else {
-            val groups = list.sortedBy { it.title.lowercase() }.groupBy { it.folder }.toSortedMap(compareBy<String> { it.lowercase() })
+            val open = remember(b.prefs.expandedFolders) {
+                try { org.json.JSONArray(b.prefs.expandedFolders).let { a -> (0 until a.length()).map { a.getString(it) }.toSet() } } catch (e: Exception) { emptySet() }
+            }
+            fun toggle(path: String) {
+                val next = if (path in open) open - path else open + path
+                b.prefs.expandedFolders = org.json.JSONArray(next.toList()).toString()
+            }
+            val rows = remember(list, open, query) { if (query.isBlank()) bookmarkTree(list, open) else list.map { MarkNode(it, 0, true) } }
             LazyColumn(Modifier.fillMaxSize()) {
-                groups.forEach { (folder, group) ->
-                    if (folder.isNotEmpty()) {
-                        item(key = "f:$folder") {
-                            Text(folder, Modifier.padding(start = 20.dp, top = 16.dp, bottom = 4.dp), color = cs.primary, fontSize = 13.sp, fontWeight = FontWeight.Medium)
-                        }
-                    }
-                    items(group, key = { it.id }) { m ->
-                        Row(
-                            Modifier.fillMaxWidth().clickable {
-                                b.screen = Screen.Browser
-                                b.current?.let { t -> b.navigate(t, m.url) }
-                            }.padding(start = 20.dp, top = 6.dp, bottom = 6.dp, end = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column(Modifier.weight(1f)) {
-                                Text(m.title, color = cs.onBackground, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                Text(UrlUtil.displayHost(m.url), color = cs.onSurfaceVariant, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                items(rows, key = { r -> if (r is FolderNode) "f:" + r.path else "b:" + (r as MarkNode).mark.id }) { r ->
+                    when (r) {
+                        is FolderNode -> FolderLine(b, r, onToggle = { toggle(r.path) }, onRename = { renaming = r.path }, onDelete = { deleting = r.path })
+                        is MarkNode -> {
+                            val m = r.mark
+                            Row(
+                                Modifier.fillMaxWidth().clickable {
+                                    b.screen = Screen.Browser
+                                    b.current?.let { t -> b.navigate(t, m.url) }
+                                }.padding(start = (20 + r.depth * 20).dp, top = 6.dp, bottom = 6.dp, end = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Box(Modifier.size(26.dp).clip(CircleShape).background(cs.primaryContainer), contentAlignment = Alignment.Center) {
+                                    Text(m.title.take(1).uppercase(), fontSize = 12.sp, color = cs.onPrimaryContainer, fontWeight = FontWeight.Medium)
+                                }
+                                Spacer(Modifier.width(12.dp))
+                                Column(Modifier.weight(1f)) {
+                                    Text(m.title, color = cs.onBackground, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    val sub = if (r.showFolder && m.folder.isNotEmpty()) UrlUtil.displayHost(m.url) + "  ·  " + m.folder.replace("/", " › ") else UrlUtil.displayHost(m.url)
+                                    Text(sub, color = cs.onSurfaceVariant, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                }
+                                IconButton(onClick = { editing = m }) { Icon(Icons.Filled.Edit, "Edit", tint = cs.onSurfaceVariant, modifier = Modifier.size(20.dp)) }
                             }
-                            IconButton(onClick = { editing = m }) { Icon(Icons.Filled.Edit, "Edit", tint = cs.onSurfaceVariant, modifier = Modifier.size(20.dp)) }
                         }
                     }
                 }
             }
         }
+    }
+    renaming?.let { path ->
+        TextDialog("Rename folder", BookmarkStore.lastSegment(path), false, { name ->
+            if (name.isNotBlank()) {
+                val to = BookmarkStore.joinFolder(path.substringBeforeLast('/', ""), name)
+                b.bookmarks.renameFolder(path, name)
+                val a = try { org.json.JSONArray(b.prefs.expandedFolders) } catch (e: Exception) { org.json.JSONArray() }
+                val moved = (0 until a.length()).map { a.getString(it) }.map { if (it == path || it.startsWith("$path/")) to + it.substring(path.length) else it }
+                b.prefs.expandedFolders = org.json.JSONArray(moved).toString()
+            }
+        }, { renaming = null })
+    }
+    deleting?.let { path ->
+        val n = b.bookmarks.under(path).size
+        AlertDialog(
+            onDismissRequest = { deleting = null },
+            containerColor = cs.surface,
+            title = { Text("Delete folder") },
+            text = { Text("Delete “${BookmarkStore.lastSegment(path)}” and the $n bookmark${if (n == 1) "" else "s"} in it?", color = cs.onSurfaceVariant) },
+            confirmButton = { TextButton(onClick = { b.bookmarks.deleteFolder(path); deleting = null }) { Text("Delete", color = cs.error) } },
+            dismissButton = { TextButton(onClick = { deleting = null }) { Text("Cancel") } }
+        )
     }
     editing?.let { m ->
         var title by remember(m.id) { mutableStateOf(m.title) }
@@ -802,7 +861,8 @@ private fun BookmarksScreen(b: Browser) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(title, { title = it }, label = { Text("Title") }, singleLine = true)
                     OutlinedTextField(url, { url = it }, label = { Text("Address") }, singleLine = true)
-                    OutlinedTextField(folder, { folder = it }, label = { Text("Folder (optional)") }, singleLine = true)
+                    OutlinedTextField(folder, { folder = it }, label = { Text("Folder (optional)") }, singleLine = true,
+                        supportingText = { Text("Travel/Portugal puts it in a folder inside a folder") })
                 }
             },
             confirmButton = {
@@ -1158,4 +1218,64 @@ private fun HiddenDialog(b: Browser, onDismiss: () -> Unit) {
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text("Done") } }
     )
+}
+
+// ------------------------------------------------------------------------------------ bookmark folders
+
+private sealed interface TreeNode
+private data class FolderNode(val path: String, val depth: Int, val open: Boolean, val count: Int) : TreeNode
+private data class MarkNode(val mark: Bookmark, val depth: Int, val showFolder: Boolean = false) : TreeNode
+
+/** Folders and bookmarks in your own order; a folder sits where its first bookmark is. */
+private fun bookmarkTree(live: List<Bookmark>, open: Set<String>): List<TreeNode> {
+    val rows = ArrayList<TreeNode>()
+    fun level(path: String, depth: Int) {
+        val seen = HashSet<String>()
+        for (m in live) {
+            if (m.folder == path) rows.add(MarkNode(m, depth))
+            else {
+                val child = BookmarkStore.childOf(path, m.folder) ?: continue
+                if (!seen.add(child)) continue
+                val isOpen = child in open
+                rows.add(FolderNode(child, depth, isOpen, live.count { it.folder == child || BookmarkStore.isUnder(child, it.folder) }))
+                if (isOpen) level(child, depth + 1)
+            }
+        }
+    }
+    level("", 0)
+    return rows
+}
+
+private val FolderIcon = pathIcon(
+    "Folder",
+    "M10,4H4c-1.1,0 -1.99,0.9 -1.99,2L2,18c0,1.1 0.9,2 2,2h16c1.1,0 2,-0.9 2,-2V8c0,-1.1 -0.9,-2 -2,-2h-8l-2,-2z"
+)
+
+@Composable
+private fun FolderLine(b: Browser, r: FolderNode, onToggle: () -> Unit, onRename: () -> Unit, onDelete: () -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    var menu by remember { mutableStateOf(false) }
+    Box {
+        Row(
+            Modifier.fillMaxWidth().combinedClickable(onClick = onToggle, onLongClick = { menu = true })
+                .padding(start = (12 + r.depth * 20).dp, top = 10.dp, bottom = 10.dp, end = 16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(if (r.open) Icons.Filled.KeyboardArrowDown else Icons.Filled.KeyboardArrowRight, null, tint = cs.onSurfaceVariant, modifier = Modifier.size(20.dp))
+            Spacer(Modifier.width(4.dp))
+            Icon(FolderIcon, null, tint = cs.primary, modifier = Modifier.size(22.dp))
+            Spacer(Modifier.width(12.dp))
+            Text(BookmarkStore.lastSegment(r.path), Modifier.weight(1f), color = cs.onBackground, fontSize = 16.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text("${r.count}", color = cs.onSurfaceVariant, fontSize = 13.sp)
+        }
+        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+            DropdownMenuItem(text = { Text("Open all in new tabs") }, onClick = {
+                menu = false
+                b.bookmarks.under(r.path).filter { it.folder == r.path }.forEachIndexed { i, m -> b.newTab(m.url, activate = i == 0) }
+                b.screen = Screen.Browser
+            })
+            DropdownMenuItem(text = { Text("Rename folder") }, onClick = { menu = false; onRename() })
+            DropdownMenuItem(text = { Text("Delete folder", color = cs.error) }, onClick = { menu = false; onDelete() })
+        }
+    }
 }
