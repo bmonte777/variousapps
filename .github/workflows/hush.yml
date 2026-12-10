@@ -141,13 +141,44 @@ jobs:
           if ($r -notmatch "cookie=rejected") { Write-Host "::error::Cookie banner was not rejected"; $ok = $false }
           if ($r -match "cookie=accepted") { Write-Host "::error::Cookie banner was accepted"; $ok = $false }
           if ($r -notmatch "ad=none") { Write-Host "::error::Ad box was not hidden"; $ok = $false }
+          if ($r -notmatch "banner=none") { Write-Host "::error::Cookie banner was not hidden"; $ok = $false }
           if (-not $ok) { exit 1 }
           Write-Host "Ad hiding and cookie rejection: OK"
+      - name: Reader view check (screenshots for review)
+        working-directory: hush/out
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          $server = Start-Process python -ArgumentList "..\tools\e2e\server.py" -PassThru -WindowStyle Hidden
+          Start-Sleep -Seconds 2
+          $p = Start-Process -FilePath ".\Hush.exe" -ArgumentList "http://127.0.0.1:8765/article.html" -PassThru
+          Start-Sleep -Seconds 15
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          function Shot($name) {
+            $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+            [System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+            $bmp.Save("$env:GITHUB_WORKSPACE\$name")
+          }
+          Shot "hush-article.png"
+          $shell = New-Object -ComObject WScript.Shell
+          $null = $shell.AppActivate($p.Id)
+          Start-Sleep -Milliseconds 500
+          [System.Windows.Forms.SendKeys]::SendWait("{F9}")
+          Start-Sleep -Seconds 4
+          Shot "hush-reader.png"
+          Stop-Process -Id $p.Id -Force
+          Stop-Process -Id $server.Id -Force
+          $site = Join-Path $env:LOCALAPPDATA "Hush\site-log.txt"
+          if (Test-Path $site) { Get-Content $site | Select-Object -Last 6 }
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: hush-windows-screenshot
-          path: hush-windows.png
+          path: |
+            hush-windows.png
+            hush-article.png
+            hush-reader.png
           if-no-files-found: ignore
       - name: Build the installer
         shell: pwsh
