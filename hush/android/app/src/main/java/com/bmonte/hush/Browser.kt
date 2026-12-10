@@ -69,6 +69,8 @@ class Tab(val id: Int) {
     /** Secret for the element picker's messages, so a page can't fake them. */
     var pickToken: String? = null
     var scriptHandler: androidx.webkit.ScriptHandler? = null
+    /** Whether the page now loading got the page script at document start (otherwise it's added as soon as possible). */
+    var pageHasScript = false
     /** Domains blocked on the page now showing (for the shield and the site log). */
     val blockedHosts: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
 
@@ -553,6 +555,7 @@ class Browser(val activity: MainActivity) {
         }
 
         override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
+            tab.pageHasScript = tab.scriptHandler != null
             if (tab.readerLoading) {
                 tab.readerLoading = false // the reader page itself
             } else {
@@ -958,8 +961,6 @@ class Browser(val activity: MainActivity) {
 
     // ---------------------------------------------------------------- element hiding + cookie banners
 
-    private val docStart = WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)
-
     private fun installScript(tab: Tab, wv: WebView) {
         if (contentScript.isEmpty() || !WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) return
         try {
@@ -980,6 +981,7 @@ class Browser(val activity: MainActivity) {
             }
             t.scriptHandler = null
             installScript(t, wv)
+            if (!t.loading) injectSite(t, wv) // pages already showing get it right away
         }
     }
 
@@ -990,7 +992,11 @@ class Browser(val activity: MainActivity) {
         if (!url.startsWith("http")) return
         val host = UrlUtil.host(url) ?: return
         if (prefs.isAllowed(host)) return
-        if (!docStart && contentScript.isNotEmpty()) view.evaluateJavascript(contentScript, null)
+        // the page started before the script was ready (first page after launch, or an older WebView): add it now
+        if (!tab.pageHasScript && contentScript.isNotEmpty()) {
+            view.evaluateJavascript(contentScript, null)
+            tab.pageHasScript = true
+        }
         val js = filters.siteScript(prefs, host)
         if (js.isNotEmpty()) view.evaluateJavascript(js, null)
     }
