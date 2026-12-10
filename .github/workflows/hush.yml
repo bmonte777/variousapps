@@ -82,6 +82,38 @@ jobs:
         run: |
           cp app/build/outputs/apk/release/app-release.apk Hush.apk
           gh release upload "$RELEASE_TAG" Hush.apk --clobber -R "$GITHUB_REPOSITORY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hush-apk
+          path: hush/android/Hush.apk
+
+  android-e2e:
+    name: Android end-to-end test
+    needs: android
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          name: hush-apk
+      - name: Enable KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Start the test page server
+        run: |
+          pip install pillow --quiet || true
+          nohup python3 hush/tools/e2e/server.py > /tmp/server.log 2>&1 &
+          sleep 2
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: bash hush/tools/e2e/android.sh
 
   windows:
     name: Windows app
