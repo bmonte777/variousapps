@@ -27,6 +27,10 @@ class MainActivity : ComponentActivity() {
     lateinit var browser: Browser
     var fullscreen by mutableStateOf(false)
         private set
+    /** Showing as a small floating video window. */
+    var inPip by mutableStateOf(false)
+        private set
+    private var pipLeftAt = 0L
 
     private var customView: View? = null
     private var customCb: WebChromeClient.CustomViewCallback? = null
@@ -100,8 +104,57 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onStop() {
+        // the floating video window was closed: don't keep playing sound in the background
+        if (System.currentTimeMillis() - pipLeftAt < 2000) {
+            browser.current?.webView?.evaluateJavascript("document.querySelectorAll('video,audio').forEach(function(m){m.pause()})", null)
+        }
         browser.onStop()
         super.onStop()
+    }
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) browser.sleepIdleTabs(true)
+    }
+
+    // ---- picture-in-picture
+
+    fun enterPip() {
+        if (!packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_PICTURE_IN_PICTURE)) {
+            browser.toast("This phone doesn't support picture-in-picture")
+            return
+        }
+        val tab = browser.current ?: return
+        browser.prepareVideoForPip(tab) { ratio ->
+            if (ratio == null) {
+                browser.toast("No video playing on this page")
+                return@prepareVideoForPip
+            }
+            val r = ratio.coerceIn(0.42f, 2.39f) // Android's limits for the window shape
+            try {
+                enterPictureInPictureMode(
+                    android.app.PictureInPictureParams.Builder().setAspectRatio(android.util.Rational((r * 1000).toInt(), 1000)).build()
+                )
+            } catch (e: Exception) {
+                browser.restoreAfterPip(tab)
+                browser.toast("Picture-in-picture isn't available right now")
+            }
+        }
+    }
+
+    /** Leaving the app while a video plays full screen keeps it going in a floating window. */
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        if (fullscreen && !inPip) enterPip()
+    }
+
+    override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: Configuration) {
+        super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
+        inPip = isInPictureInPictureMode
+        if (!isInPictureInPictureMode) {
+            pipLeftAt = System.currentTimeMillis()
+            browser.restoreAfterPip(browser.current)
+        }
     }
 
     override fun onDestroy() {

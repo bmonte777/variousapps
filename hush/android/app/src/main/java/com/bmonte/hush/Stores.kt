@@ -260,6 +260,10 @@ class HistoryStore(private val file: File) {
         save()
     }
 
+    fun removeWhere(test: (HistoryEntry) -> Boolean) {
+        if (items.removeAll(test)) save()
+    }
+
     private fun save() {
         val arr = JSONArray()
         for (e in items) arr.put(JSONObject().put("u", e.url).put("t", e.title).put("d", e.time))

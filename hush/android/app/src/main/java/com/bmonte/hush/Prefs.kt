@@ -45,6 +45,15 @@ class Prefs(ctx: Context) {
     var desktopDefault by PrefBool(sp, "desktop_default", false)
     var clearOnExit by PrefBool(sp, "clear_on_exit", false)
     var bookmarksBar by PrefBool(sp, "bookmarks_bar", true)
+    var hideAds by PrefBool(sp, "hide_ads", true)
+    var rejectCookies by PrefBool(sp, "reject_cookies", true)
+    var syncPass by PrefStr(sp, "sync_pass", "")
+    var sleepMinutes by PrefStr(sp, "sleep_minutes", "30")
+    var readerSize by PrefStr(sp, "reader_size", "19")
+    var readerFont by PrefStr(sp, "reader_font", "serif")
+    var readerTheme by PrefStr(sp, "reader_theme", "auto")
+    /** Elements hidden with the element blocker: {"host": ["selector", …]} */
+    var hiddenElements by PrefStr(sp, "hidden_elements", "{}")
 
     var gistToken by PrefStr(sp, "gist_token", "")
     var gistId by PrefStr(sp, "gist_id", "")
@@ -60,6 +69,7 @@ class Prefs(ctx: Context) {
     val allowVersion = mutableIntStateOf(0)
 
     fun isAllowed(host: String?): Boolean = host != null && allowSet.contains(host)
+    fun allowList(): List<String> = allowSet.toList()
 
     fun setAllowed(host: String, allowed: Boolean) {
         val n = allowSet.toMutableSet()

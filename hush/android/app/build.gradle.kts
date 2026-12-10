@@ -33,6 +33,13 @@ android {
         }
     }
 
+    // page scripts, filters and reader view shared with the Windows app
+    sourceSets {
+        getByName("main") {
+            assets.srcDirs("src/main/assets", "../../shared")
+        }
+    }
+
     buildTypes {
         release {
             signingConfig = if (hasKey) signingConfigs.getByName("release") else signingConfigs.getByName("debug")
