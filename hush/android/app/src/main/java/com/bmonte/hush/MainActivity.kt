@@ -85,7 +85,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         browser = Browser(this)
-        browser.restore(urlFrom(intent))
+        // a link that opened Hush is used once — not again when Android rebuilds the screen
+        browser.restore(if (savedInstanceState == null) urlFrom(intent) else null)
         setContent { HushRoot(browser) }
     }
 
