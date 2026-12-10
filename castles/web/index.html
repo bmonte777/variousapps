@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Castles of Portugal and Spain</title>
 <link rel="stylesheet" href="css/map-libs.css">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https://server.arcgisonline.com; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'">
 <style>
 :root{
   --bg:#f6f3ec; --panel:#fffdf8; --ink:#2b2620; --muted:#6f665a; --line:#e2dccf;
@@ -103,6 +103,12 @@ aside{width:420px;max-width:46vw;display:flex;flex-direction:column;background:v
 
 #toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;z-index:1400;box-shadow:var(--shadow)}
 #detail h2{align-self:center}
+#baseSeg{box-shadow:var(--shadow);background:var(--panel)}
+#baseSeg button{min-height:var(--tap);font-weight:500}
+[data-base="satellite"] .pinwrap span{border-color:#fff;box-shadow:0 0 0 2px rgba(0,0,0,.45),0 0 6px rgba(0,0,0,.8)}
+.leaflet-container{background:var(--sea)}
+/* hide hairline gaps between tiles on phones with fractional pixel ratios */
+img.leaflet-tile{mix-blend-mode:plus-lighter}
 [hidden]{display:none !important}
 
 /* ---------- phones ---------- */
@@ -116,7 +122,8 @@ aside{width:420px;max-width:46vw;display:flex;flex-direction:column;background:v
   main{position:fixed;inset:0}
   #map{position:absolute;inset:0}
   .leaflet-top{top:calc(64px + env(safe-area-inset-top))}
-  .leaflet-control-attribution{display:none}
+  .leaflet-bottom{bottom:var(--sheet-h,150px);transition:bottom .25s ease}
+  .leaflet-control-attribution{font-size:10px;max-width:100vw}
   aside{position:absolute;left:0;right:0;bottom:0;width:auto;max-width:none;height:var(--sheet-h,150px);border:0;border-radius:20px 20px 0 0;box-shadow:0 -2px 14px rgba(0,0,0,.18);transition:height .25s ease;padding-bottom:env(safe-area-inset-bottom)}
   aside.dragging{transition:none}
   .sheet-head{flex-wrap:wrap;padding:0 12px 6px 16px;touch-action:none;cursor:grab}
@@ -143,7 +150,7 @@ aside{width:420px;max-width:46vw;display:flex;flex-direction:column;background:v
   <h4>Display mode</h4>
   <div class="seg full themeSeg" role="group" aria-label="Display mode"></div>
   <button class="btn" id="csv2">Copy CSV</button>
-  <p class="credit">Castle data: Wikidata · Outlines: Natural Earth · Map: Leaflet</p>
+  <p class="credit">Castle data: Wikidata · Maps: Esri · Offline outlines: Natural Earth · Leaflet</p>
 </div>
 <main>
   <aside id="sheet">
@@ -192,11 +199,38 @@ const isPhone = () => phoneMQ.matches;
 const directions = c => isAndroid ? 'geo:' + ll(c) + '?q=' + ll(c) + '(' + encodeURIComponent(c[0]) + ')' : 'https://www.google.com/maps/dir/?api=1&destination=' + ll(c);
 
 /* ---------- map ---------- */
-const map = L.map('map', {preferCanvas:true, minZoom:4, maxZoom:15, zoomControl:false}).setView([40.0,-4.5], 6);
+const map = L.map('map', {preferCanvas:true, minZoom:4, maxZoom:18, zoomControl:false}).setView([40.0,-4.5], 6);
 L.control.zoom({position: 'topright'}).addTo(map);
-map.attributionControl.addAttribution('Castle data: Wikidata · Outlines: Natural Earth');
+map.attributionControl.addAttribution('Castle data: Wikidata');
 map.createPane('landPane').style.zIndex = 150;
 const landRenderer = L.svg({pane:'landPane'});
+/* Esri basemaps (no key). The Natural Earth outlines underneath show when offline. */
+const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/';
+const esri = (path, attribution, opts={}) => L.tileLayer(ESRI + path + '/MapServer/tile/{z}/{y}/{x}', {maxZoom:18, maxNativeZoom: opts.maxNative || 18, attribution, ...opts});
+const BASE = {
+  satellite: () => [esri('World_Imagery', 'Powered by Esri · Imagery: Esri, Maxar, Earthstar Geographics, GIS User Community'),
+                    esri('Reference/World_Boundaries_and_Places', '', {pane:'overlayPane'})],
+  mapDay:    () => [esri('World_Street_Map', 'Powered by Esri · Sources: Esri, HERE, Garmin, USGS, OpenStreetMap contributors')],
+  mapNight:  () => [esri('Canvas/World_Dark_Gray_Base', 'Powered by Esri · Sources: Esri, HERE, Garmin, OpenStreetMap contributors', {maxNative:16}),
+                    esri('Canvas/World_Dark_Gray_Reference', '', {maxNative:16, pane:'overlayPane'})]
+};
+let basemap = 'satellite', baseLayers = [];
+try { basemap = localStorage.getItem('castles-basemap') || 'satellite'; } catch(e){}
+function setBase(){
+  baseLayers.forEach(l => map.removeLayer(l));
+  const night = document.documentElement.dataset.theme === 'night';
+  baseLayers = BASE[basemap === 'map' ? (night ? 'mapNight' : 'mapDay') : 'satellite']();
+  baseLayers.forEach(l => l.addTo(map));
+  document.querySelectorAll('#baseSeg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === basemap)));
+  document.documentElement.dataset.base = basemap;
+}
+const BaseCtl = L.Control.extend({ options:{position:'topleft'}, onAdd(){
+  const d = L.DomUtil.create('div', 'seg baseSeg'); d.id = 'baseSeg'; d.setAttribute('role','group'); d.setAttribute('aria-label','Map type');
+  d.innerHTML = '<button data-v="satellite">Satellite</button><button data-v="map">Map</button>';
+  L.DomEvent.disableClickPropagation(d);
+  d.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; basemap = b.dataset.v; try { localStorage.setItem('castles-basemap', basemap); } catch(e){} setBase(); });
+  return d; }});
+new BaseCtl().addTo(map);
 const landPolys = GEO.map(f => ({iberia: f.n==='Spain'||f.n==='Portugal', poly: L.polygon(f.p.map(poly => poly.map(rg => rg.map(p => [p[1],p[0]]))), {renderer:landRenderer, interactive:false, weight:1}).addTo(map)}));
 
 /* ---------- display mode: System / Light / Dark ---------- */
@@ -208,6 +242,7 @@ function applyTheme(){
   document.documentElement.dataset.theme = night ? 'night' : 'day';
   landPolys.forEach(o => o.poly.setStyle({fillColor: o.iberia ? (night?'#2a2620':'#f1ebdb') : (night?'#1d1a16':'#e3dfd3'), fillOpacity:1, color: night?'#51483a':'#b9a98a'}));
   document.querySelectorAll('.themeSeg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === mode)));
+  setBase();
   if (isAndroid && P.StatusBar){
     try { P.StatusBar.setStyle({style: night ? 'DARK' : 'LIGHT'}); P.StatusBar.setBackgroundColor({color: night ? '#1d1a16' : '#fffdf8'}); } catch(e){}
   }
@@ -311,7 +346,7 @@ function select(i, fromList){
   const mark = () => { if (m._icon) m._icon.classList.add('sel'); };
   if (fromList){
     if (isPhone()) setSheet('peek');
-    cluster.zoomToShowLayer(m, () => { map.panTo(m.getLatLng()); mark(); });
+    cluster.zoomToShowLayer(m, () => { map.setView(m.getLatLng(), Math.max(map.getZoom(), 16)); setTimeout(mark, 400); });
   } else mark();
   $('detailClose').focus({preventScroll:true});
 }
@@ -335,7 +370,7 @@ async function share(c){
 /* ---------- phone bottom sheet ---------- */
 let sheetState = 'peek';
 const snapPx = s => { const h = innerHeight; return s === 'peek' ? 150 : s === 'half' ? Math.round(h * 0.5) : h - 72; };
-function setSheet(s){ sheetState = s; $('sheet').style.setProperty('--sheet-h', snapPx(s) + 'px'); }
+function setSheet(s){ sheetState = s; document.querySelector('main').style.setProperty('--sheet-h', snapPx(s) + 'px'); }
 function dragToClose(el){
   let y0 = null;
   el.onpointerdown = e => { y0 = e.clientY; el.setPointerCapture(e.pointerId); };
@@ -345,7 +380,7 @@ function dragToClose(el){
   const head = $('sheetHead'), sheet = $('sheet'); let y0 = null, h0 = 0, moved = false;
   head.addEventListener('pointerdown', e => { if (!isPhone() || e.target.closest('#filtersBtn')) return; y0 = e.clientY; h0 = sheet.offsetHeight; moved = false; sheet.classList.add('dragging'); head.setPointerCapture(e.pointerId); });
   head.addEventListener('pointermove', e => { if (y0 === null) return; const dy = y0 - e.clientY; if (Math.abs(dy) > 6) moved = true;
-    sheet.style.setProperty('--sheet-h', Math.max(110, Math.min(innerHeight - 72, h0 + dy)) + 'px'); });
+    document.querySelector('main').style.setProperty('--sheet-h', Math.max(110, Math.min(innerHeight - 72, h0 + dy)) + 'px'); });
   head.addEventListener('pointerup', () => { if (y0 === null) return; y0 = null; sheet.classList.remove('dragging');
     if (!moved){ setSheet(sheetState === 'peek' ? 'half' : sheetState === 'half' ? 'full' : 'peek'); return; }
     const h = sheet.offsetHeight; setSheet(['peek','half','full'].reduce((a,b) => Math.abs(snapPx(b)-h) < Math.abs(snapPx(a)-h) ? b : a)); });

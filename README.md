@@ -6,7 +6,7 @@ Bruno's collection of personal apps. Each app lives in its own folder and builds
 |---|---|
 | `hush/` | Hush — quiet web browser: ad/tracker blocking (230k-domain list), https upgrade, link cleaning, smooth full-screen video, bookmarks bar, import from Chrome/Edge/Firefox/Brave/Opera/Vivaldi, bookmarks with secret-Gist sync, Day/Night · Android + Windows |
 | `tea/` | Steep — tea brewing guide (dose, °C, time, timer) · Android + Windows |
-| `castles/` | Castles — map and searchable list of 3,363 castles in Portugal and Spain: filters by country, community and province, Google Maps / OpenStreetMap links, CSV export, offline map, Day/Night · Android + Windows |
+| `castles/` | Castles — map and searchable list of 3,363 castles in Portugal and Spain: filters by country, community and province, Google Maps / OpenStreetMap links, CSV export, Esri satellite and street maps, Day/Night · Android + Windows |
 | `drone-logbook/` | Drone Logbook — DJI flight logbook, battery health, sync · Android + Windows |
 | `shiftclock/` | ShiftClock — sleep, nap, light, caffeine and meal plan for rotating shifts, roster import, alarms, sync · Android + Windows |
 | `hangar/` | Hangar — keeps all my apps up to date (discovery, updates, builds, Actions minutes) plus Quota for API keys and renewals · Android + Windows |
