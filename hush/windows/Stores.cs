@@ -63,7 +63,7 @@ public class BookmarkStore
     {
         b.Title = title;
         b.Url = url;
-        b.Folder = folder;
+        b.Folder = NormalizeFolder(folder);
         b.Updated = Now();
         Save();
     }
@@ -84,14 +84,81 @@ public class BookmarkStore
     public int Import(IEnumerable<(string Title, string Url, string Folder)> items)
     {
         int n = 0;
+        bool changed = false;
         foreach (var (title, url, folder) in items)
         {
-            if (string.IsNullOrWhiteSpace(url) || FindByUrl(url) != null) continue;
+            if (string.IsNullOrWhiteSpace(url)) continue;
+            var have = FindByUrl(url);
+            if (have != null)
+            {
+                // imported before with only the innermost folder name: give it its full path now
+                if (have.Folder.Length > 0 && folder != have.Folder && folder.EndsWith("/" + have.Folder))
+                {
+                    have.Folder = folder;
+                    have.Updated = Now();
+                    changed = true;
+                }
+                continue;
+            }
             All.Add(new Bookmark { Title = string.IsNullOrWhiteSpace(title) ? UrlUtil.DisplayHost(url) : title, Url = url, Folder = folder, Updated = Now() });
             n++;
         }
-        if (n > 0) Save();
+        if (n > 0 || changed) Save();
         return n;
+    }
+
+    // ------------------------------------------------------------------ folders ("Travel/Portugal")
+
+    public static string JoinFolder(string parent, string name)
+    {
+        name = name.Replace('/', '\u2215').Trim();
+        if (name.Length == 0) return parent;
+        return parent.Length == 0 ? name : parent + "/" + name;
+    }
+
+    /// <summary>"Travel / Portugal " → "Travel/Portugal".</summary>
+    public static string NormalizeFolder(string folder) =>
+        string.Join("/", folder.Split('/').Select(x => x.Trim()).Where(x => x.Length > 0));
+
+    public static string LastSegment(string path) => path.Contains('/') ? path.Substring(path.LastIndexOf('/') + 1) : path;
+
+    public static bool IsUnder(string path, string folder) => path.Length == 0 ? folder.Length > 0 : folder.StartsWith(path + "/");
+
+    /// <summary>The direct subfolder of <paramref name="path"/> that <paramref name="folder"/> lives in, or null.</summary>
+    public static string? ChildOf(string path, string folder)
+    {
+        if (!IsUnder(path, folder)) return null;
+        var rest = path.Length == 0 ? folder : folder.Substring(path.Length + 1);
+        var cut = rest.IndexOf('/');
+        return JoinRaw(path, cut < 0 ? rest : rest.Substring(0, cut));
+    }
+
+    private static string JoinRaw(string parent, string name) => parent.Length == 0 ? name : parent + "/" + name;
+
+    /// <summary>Bookmarks in this folder and all its subfolders.</summary>
+    public List<Bookmark> Under(string path) => All.Where(b => !b.Deleted && (b.Folder == path || IsUnder(path, b.Folder))).ToList();
+
+    public void RenameFolder(string path, string newName)
+    {
+        var parent = path.Contains('/') ? path.Substring(0, path.LastIndexOf('/')) : "";
+        var to = JoinFolder(parent, newName);
+        if (to == path || to.Length == 0) return;
+        foreach (var b in Under(path))
+        {
+            b.Folder = to + b.Folder.Substring(path.Length);
+            b.Updated = Now();
+        }
+        Save();
+    }
+
+    public void DeleteFolder(string path)
+    {
+        foreach (var b in Under(path))
+        {
+            b.Deleted = true;
+            b.Updated = Now();
+        }
+        Save();
     }
 
     private void Save()
@@ -142,14 +209,22 @@ public class BookmarkStore
         var live = list.Where(b => !b.Deleted).ToList();
         // everything goes inside the toolbar folder, so other browsers put it on their bookmarks bar too
         sb.Append("    <DT><H3 PERSONAL_TOOLBAR_FOLDER=\"true\">Bookmarks bar</H3>\n    <DL><p>\n");
-        foreach (var b in live.Where(b => b.Folder.Length == 0))
-            sb.Append($"        <DT><A HREF=\"{Esc(b.Url)}\" ADD_DATE=\"{b.Updated / 1000}\">{Esc(b.Title)}</A>\n");
-        foreach (var g in live.Where(b => b.Folder.Length > 0).GroupBy(b => b.Folder))
+        void Level(string path, string pad)
         {
-            sb.Append($"        <DT><H3>{Esc(g.Key)}</H3>\n        <DL><p>\n");
-            foreach (var b in g) sb.Append($"            <DT><A HREF=\"{Esc(b.Url)}\" ADD_DATE=\"{b.Updated / 1000}\">{Esc(b.Title)}</A>\n");
-            sb.Append("        </DL><p>\n");
+            var seen = new HashSet<string>();
+            foreach (var b in live)
+            {
+                if (b.Folder == path)
+                    sb.Append($"{pad}<DT><A HREF=\"{Esc(b.Url)}\" ADD_DATE=\"{b.Updated / 1000}\">{Esc(b.Title)}</A>\n");
+                else if (ChildOf(path, b.Folder) is { } child && seen.Add(child))
+                {
+                    sb.Append($"{pad}<DT><H3>{Esc(LastSegment(child))}</H3>\n{pad}<DL><p>\n");
+                    Level(child, pad + "    ");
+                    sb.Append($"{pad}</DL><p>\n");
+                }
+            }
         }
+        Level("", "        ");
         sb.Append("    </DL><p>\n");
         sb.Append("</DL><p>\n");
         return sb.ToString();
@@ -180,7 +255,7 @@ public class BookmarkStore
                     var url = c.TryGetProperty("url", out var u) ? u.GetString() ?? "" : "";
                     if (url.StartsWith("http", StringComparison.OrdinalIgnoreCase)) result.Add((name, url, folder));
                 }
-                else if (type == "folder") Walk(c, name);
+                else if (type == "folder") Walk(c, JoinFolder(folder, name));
             }
         }
 
@@ -208,7 +283,7 @@ public class BookmarkStore
             var t = m.Value;
             // the other browser's own bookmarks bar becomes Hush's bar (no folder)
             if (t.StartsWith("<H3", StringComparison.OrdinalIgnoreCase))
-                pending = Regex.IsMatch(t, "PERSONAL_TOOLBAR_FOLDER\\s*=\\s*\"true\"", RegexOptions.IgnoreCase) ? "" : StripTags(m.Groups[1].Value);
+                pending = Regex.IsMatch(t, "PERSONAL_TOOLBAR_FOLDER\\s*=\\s*\"true\"", RegexOptions.IgnoreCase) ? "\u0001" : StripTags(m.Groups[1].Value);
             else if (t.StartsWith("<A", StringComparison.OrdinalIgnoreCase))
             {
                 var url = WebUtility.HtmlDecode(m.Groups[2].Value.Trim());
@@ -217,7 +292,9 @@ public class BookmarkStore
             }
             else if (t.StartsWith("<DL", StringComparison.OrdinalIgnoreCase))
             {
-                stack.Add(pending ?? (stack.Count > 0 ? stack[^1] : ""));
+                // folders keep their full path ("Travel/Portugal"); the toolbar folder is Hush's top level
+                var parent = stack.Count > 0 ? stack[^1] : "";
+                stack.Add(pending == null ? parent : pending == "\u0001" ? "" : JoinFolder(parent, pending));
                 pending = null;
             }
             else if (stack.Count > 0) stack.RemoveAt(stack.Count - 1);

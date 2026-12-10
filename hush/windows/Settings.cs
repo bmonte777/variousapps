@@ -27,6 +27,8 @@ public class Settings
     public bool RejectCookies { get; set; } = true;
     /// <summary>Elements you hid with the element blocker, per site.</summary>
     public Dictionary<string, List<string>> HiddenElements { get; set; } = new();
+    /// <summary>Bookmark folders left open in the bookmarks panel.</summary>
+    public List<string> ExpandedFolders { get; set; } = new();
 
     // Tabs
     public int SleepMinutes { get; set; } = 10; // 0 = never

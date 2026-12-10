@@ -1217,9 +1217,11 @@ public partial class MainWindow : Window
         PanelHint.Visibility = q.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
         if (_panelMode == "bookmarks")
         {
-            PanelList.ItemTemplate = (DataTemplate)FindResource("BookmarkTemplate");
-            PanelList.ItemsSource = _bookmarks.Visible()
-                .Where(b => q.Length == 0 || b.Title.Contains(q, StringComparison.OrdinalIgnoreCase) || b.Url.Contains(q, StringComparison.OrdinalIgnoreCase)).ToList();
+            // folders and bookmarks in your own order, folders open and close; searching shows matches from every folder
+            PanelList.ItemTemplate = null;
+            PanelList.ItemsSource = q.Length == 0
+                ? BookmarkTree.Build(_bookmarks.All, new HashSet<string>(S.ExpandedFolders))
+                : BookmarkTree.Search(_bookmarks.All, q);
         }
         else
         {
@@ -1233,7 +1235,17 @@ public partial class MainWindow : Window
     {
         var item = PanelList.SelectedItem;
         if (item == null) return;
-        string? url = (item as Bookmark)?.Url ?? (item as HistoryEntry)?.Url;
+        if (item is FolderRow f)
+        {
+            if (!S.ExpandedFolders.Remove(f.Path)) S.ExpandedFolders.Add(f.Path);
+            S.Save();
+            var keep = PanelScroll();
+            PanelList.SelectedIndex = -1;
+            RefreshPanel();
+            RestorePanelScroll(keep);
+            return;
+        }
+        string? url = (item as MarkRow)?.Mark.Url ?? (item as Bookmark)?.Url ?? (item as HistoryEntry)?.Url;
         PanelList.SelectedIndex = -1;
         if (url != null && _current != null) _ = LoadAsync(_current, url);
     }
@@ -1245,7 +1257,7 @@ public partial class MainWindow : Window
 
     private void EditMark(Bookmark b)
     {
-        var w = new EditBookmarkWindow(b.Title, b.Url, b.Folder) { Owner = this };
+        var w = new EditBookmarkWindow(b.Title, b.Url, b.Folder, _bookmarks.Folders()) { Owner = this };
         if (w.ShowDialog() == true)
         {
             _bookmarks.Update(b, w.TitleText, w.UrlText, w.FolderText);
@@ -1260,6 +1272,91 @@ public partial class MainWindow : Window
         _bookmarks.Remove(b);
         RefreshPanel();
         RefreshChrome();
+    }
+
+    // ------------------------------------------------------------------ bookmark folders
+
+    private double PanelScroll()
+    {
+        var sv = FindChild<ScrollViewer>(PanelList);
+        return sv?.VerticalOffset ?? 0;
+    }
+
+    private void RestorePanelScroll(double offset)
+    {
+        Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() => FindChild<ScrollViewer>(PanelList)?.ScrollToVerticalOffset(offset)));
+    }
+
+    private static T? FindChild<T>(DependencyObject d) where T : DependencyObject
+    {
+        for (int i = 0; i < VisualTreeHelper.GetChildrenCount(d); i++)
+        {
+            var c = VisualTreeHelper.GetChild(d, i);
+            if (c is T t) return t;
+            if (FindChild<T>(c) is { } found) return found;
+        }
+        return null;
+    }
+
+    private void FolderOpenAll_Click(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.Tag is FolderRow f) OpenAll(f.Path);
+    }
+
+    private void FolderRename_Click(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.Tag is not FolderRow f) return;
+        var name = Prompt("Rename folder", "Folder name", f.Name);
+        if (string.IsNullOrWhiteSpace(name)) return;
+        var parent = f.Path.Contains('/') ? f.Path.Substring(0, f.Path.LastIndexOf('/')) : "";
+        var to = BookmarkStore.JoinFolder(parent, name);
+        _bookmarks.RenameFolder(f.Path, name);
+        // keep it (and its open subfolders) open under the new name
+        S.ExpandedFolders = S.ExpandedFolders.Select(x => x == f.Path || x.StartsWith(f.Path + "/") ? to + x.Substring(f.Path.Length) : x).ToList();
+        S.Save();
+        RefreshPanel();
+        RefreshBar();
+    }
+
+    private void FolderDelete_Click(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.Tag is not FolderRow f) return;
+        var n = _bookmarks.Under(f.Path).Count;
+        if (MessageBox.Show(this, $"Delete the folder “{f.Name}” and the {n} bookmark{(n == 1 ? "" : "s")} in it?", "Delete folder",
+                MessageBoxButton.OKCancel, MessageBoxImage.Warning, MessageBoxResult.Cancel) != MessageBoxResult.OK) return;
+        _bookmarks.DeleteFolder(f.Path);
+        RefreshPanel();
+        RefreshBar();
+        RefreshChrome();
+    }
+
+    /// <summary>A small one-line question box.</summary>
+    private string? Prompt(string title, string label, string value)
+    {
+        var box = new TextBox { Text = value, Style = (Style)FindResource("FieldBox"), Margin = new Thickness(0, 4, 0, 0) };
+        var ok = new Button { Content = "Save", Style = (Style)FindResource("PillButton"), IsDefault = true, Margin = new Thickness(8, 0, 0, 0) };
+        var cancel = new Button { Content = "Cancel", Style = (Style)FindResource("PillButton"), IsCancel = true };
+        var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 16, 0, 0) };
+        buttons.Children.Add(cancel);
+        buttons.Children.Add(ok);
+        var panel = new StackPanel { Margin = new Thickness(22, 18, 22, 20) };
+        panel.Children.Add(new TextBlock { Text = label, Style = (Style)FindResource("BodyText") });
+        panel.Children.Add(box);
+        panel.Children.Add(buttons);
+        var w = new Window
+        {
+            Title = title, Owner = this, Width = 400, SizeToContent = SizeToContent.Height, ResizeMode = ResizeMode.NoResize,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner, ShowInTaskbar = false, Content = panel
+        };
+        w.SetResourceReference(BackgroundProperty, "BgBrush");
+        w.SetResourceReference(ForegroundProperty, "TextBrush");
+        ok.Click += (_, _) => w.DialogResult = true;
+        w.Loaded += (_, _) =>
+        {
+            box.Focus();
+            box.SelectAll();
+        };
+        return w.ShowDialog() == true ? box.Text.Trim() : null;
     }
 
     private void DeleteHistory_Click(object sender, RoutedEventArgs e)
@@ -1295,7 +1392,7 @@ public partial class MainWindow : Window
         {
             if (b.Deleted) continue;
             if (b.Folder.Length == 0) list.Add(new BarItem(b, null));
-            else if (seen.Add(b.Folder)) list.Add(new BarItem(null, b.Folder));
+            else if (BookmarkStore.ChildOf("", b.Folder) is { } top && seen.Add(top)) list.Add(new BarItem(null, top));
         }
         return list;
     }
@@ -1444,6 +1541,22 @@ public partial class MainWindow : Window
     {
         var cm = new ContextMenu { PlacementTarget = target, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
         var marks = InFolder(folder);
+        // a subfolder opens in the same place; "‹ back" returns to its parent
+        if (folder.Contains('/'))
+        {
+            var parent = folder.Substring(0, folder.LastIndexOf('/'));
+            cm.Items.Add(MenuEntry("‹  " + BookmarkStore.LastSegment(parent), () => Dispatcher.BeginInvoke(new Action(() => ShowFolderMenu(target, parent)))));
+            cm.Items.Add(new Separator());
+        }
+        var seenSub = new HashSet<string>();
+        foreach (var b in _bookmarks.All)
+        {
+            if (b.Deleted || BookmarkStore.ChildOf(folder, b.Folder) is not { } sub || !seenSub.Add(sub)) continue;
+            var path = sub;
+            cm.Items.Add(MenuEntry("▸  " + BookmarkStore.LastSegment(sub), () => Dispatcher.BeginInvoke(new Action(() => ShowFolderMenu(target, path))),
+                $"{_bookmarks.Under(sub).Count} bookmarks"));
+        }
+        if (seenSub.Count > 0 && marks.Count > 0) cm.Items.Add(new Separator());
         foreach (var m in marks)
         {
             var mi = MenuEntry(m.Title, () => OpenMark(m, (Keyboard.Modifiers & ModifierKeys.Control) != 0), UrlUtil.DisplayHost(m.Url));

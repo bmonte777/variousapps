@@ -1,6 +1,7 @@
 <Window x:Class="Hush.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Hush"
         Title="Hush" Width="1280" Height="820" MinWidth="560" MinHeight="420"
         Background="{DynamicResource BgBrush}" UseLayoutRounding="True" SnapsToDevicePixels="True"
         Icon="Assets/hush.ico" FontFamily="Segoe UI Variable Text, Segoe UI"
@@ -22,6 +23,52 @@
                 </StackPanel>
                 <Button Grid.Column="1" Style="{StaticResource IconButton}" Width="30" Height="30" FontSize="12" Content="&#xE70F;" Tag="{Binding}" Click="EditBookmark_Click" ToolTip="Edit"/>
                 <Button Grid.Column="2" Style="{StaticResource IconButton}" Width="30" Height="30" FontSize="12" Content="&#xE74D;" Tag="{Binding}" Click="DeleteBookmark_Click" ToolTip="Delete"/>
+            </Grid>
+        </DataTemplate>
+
+        <!-- bookmarks panel: folder tree -->
+        <DataTemplate DataType="{x:Type local:FolderRow}">
+            <Grid Margin="{Binding Indent}" Background="Transparent" MinHeight="34">
+                <Grid.ContextMenu>
+                    <ContextMenu>
+                        <MenuItem Header="Open all in new tabs" Tag="{Binding}" Click="FolderOpenAll_Click"/>
+                        <MenuItem Header="Rename folder…" Tag="{Binding}" Click="FolderRename_Click"/>
+                        <MenuItem Header="Delete folder…" Tag="{Binding}" Click="FolderDelete_Click"/>
+                    </ContextMenu>
+                </Grid.ContextMenu>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{Binding Arrow}" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="9" Width="16"
+                           VerticalAlignment="Center" Foreground="{DynamicResource MutedBrush}"/>
+                <TextBlock Grid.Column="1" Text="&#xE8B7;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="15" Margin="2,0,10,0"
+                           VerticalAlignment="Center" Foreground="{DynamicResource AccentBrush}"/>
+                <TextBlock Grid.Column="2" Text="{Binding Name}" Style="{StaticResource BodyText}" FontWeight="Medium" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                <TextBlock Grid.Column="3" Text="{Binding Count}" Style="{StaticResource MutedText}" Margin="8,0,6,0" VerticalAlignment="Center"/>
+            </Grid>
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type local:MarkRow}">
+            <Grid Margin="{Binding Indent}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <Border Width="20" Height="20" CornerRadius="10" Margin="14,0,10,0" Background="{DynamicResource AccentSoftBrush}" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Initial}" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Title}" Style="{StaticResource BodyText}" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Text="{Binding Sub}" Style="{StaticResource MutedText}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+                </StackPanel>
+                <Button Grid.Column="2" Style="{StaticResource IconButton}" Width="30" Height="30" FontSize="12" Content="&#xE70F;" Tag="{Binding Mark}" Click="EditBookmark_Click" ToolTip="Edit"/>
+                <Button Grid.Column="3" Style="{StaticResource IconButton}" Width="30" Height="30" FontSize="12" Content="&#xE74D;" Tag="{Binding Mark}" Click="DeleteBookmark_Click" ToolTip="Delete"/>
             </Grid>
         </DataTemplate>
 

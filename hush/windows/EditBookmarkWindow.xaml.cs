@@ -8,9 +8,10 @@ public partial class EditBookmarkWindow : Window
     public string UrlText => UrlBox.Text.Trim();
     public string FolderText => FolderBox.Text.Trim();
 
-    public EditBookmarkWindow(string title, string url, string folder)
+    public EditBookmarkWindow(string title, string url, string folder, IEnumerable<string>? folders = null)
     {
         InitializeComponent();
+        FolderBox.ItemsSource = (folders ?? Enumerable.Empty<string>()).ToList();
         TitleBox.Text = title;
         UrlBox.Text = url;
         FolderBox.Text = folder;
