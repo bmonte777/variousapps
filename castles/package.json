@@ -1,0 +1,67 @@
+{
+  "name": "castles",
+  "productName": "Castles",
+  "version": "1.0.0",
+  "description": "Map and list of 3,363 castles in Portugal and Spain, with Google Maps and OpenStreetMap links.",
+  "author": "Bruno Monte",
+  "private": true,
+  "main": "desktop/main.js",
+  "scripts": {
+    "data": "node scripts/build-data.mjs",
+    "prep": "npm run data",
+    "desktop": "npm run data && electron .",
+    "dist:win": "electron-builder --win --publish never"
+  },
+  "dependencies": {
+    "@capacitor/android": "6.2.3",
+    "@capacitor/app": "6.0.3",
+    "@capacitor/core": "6.2.3",
+    "@capacitor/share": "6.0.3",
+    "@capacitor/status-bar": "6.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "6.2.3",
+    "electron": "33.4.11",
+    "electron-builder": "25.1.8"
+  },
+  "build": {
+    "appId": "com.bmonte.castles",
+    "productName": "Castles",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "desktop/**",
+      "web/**",
+      "assets/icon.png",
+      "package.json",
+      "!web/data/*.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "Castles-Setup-${version}.exe",
+      "shortcutName": "Castles"
+    },
+    "portable": {
+      "artifactName": "Castles-Portable-${version}.exe"
+    }
+  }
+}
