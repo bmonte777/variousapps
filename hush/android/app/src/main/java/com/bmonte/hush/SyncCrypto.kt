@@ -1,6 +1,5 @@
 package com.bmonte.hush
 
-import android.util.Base64
 import org.json.JSONObject
 import java.security.SecureRandom
 import java.text.Normalizer
@@ -36,8 +35,8 @@ object SyncCrypto {
         return t
     }
 
-    private fun b64(b: ByteArray) = Base64.encodeToString(b, Base64.NO_WRAP)
-    private fun unb64(s: String) = Base64.decode(s, Base64.DEFAULT)
+    private fun b64(b: ByteArray) = java.util.Base64.getEncoder().encodeToString(b)
+    private fun unb64(s: String) = java.util.Base64.getMimeDecoder().decode(s)
 
     fun encrypt(plain: String, pass: String): String {
         val rnd = SecureRandom()

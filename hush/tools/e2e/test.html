@@ -1,0 +1,19 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Hush end-to-end test</title></head>
+<body style="font:16px system-ui;padding:24px">
+<h1>Hush end-to-end test</h1>
+<p>This page reports back whether Hush hid the ad box and answered the cookie banner with "Reject all".</p>
+<div id="AdContent" style="height:60px;background:#c33;color:#fff;padding:8px">AD BOX (EasyList ###AdContent) — should be hidden</div>
+<div class="cookie-banner" role="dialog" style="position:fixed;bottom:0;left:0;right:0;background:#ffd;padding:16px">
+  <p>We use cookies to improve your experience.</p>
+  <button onclick="fetch('/r?cookie=accepted')">Accept all</button>
+  <button onclick="fetch('/r?cookie=rejected')">Reject all</button>
+</div>
+<script>
+setTimeout(function () {
+  var ad = getComputedStyle(document.getElementById('AdContent')).display;
+  var banner = getComputedStyle(document.querySelector('.cookie-banner')).display;
+  fetch('/r?ad=' + ad + '&banner=' + banner);
+}, 6000);
+</script>
+</body></html>

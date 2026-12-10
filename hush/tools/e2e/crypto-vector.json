@@ -1,0 +1,5 @@
+{
+ "passphrase": "Pão-de-Ló 2026 ✓ secret",
+ "plain": "{\"version\": 1, \"bookmarks\": [{\"id\": \"t1\", \"title\": \"Crypto test ✓\", \"url\": \"https://example.com/\", \"folder\": \"\", \"updated\": 1, \"deleted\": false}]}",
+ "sealed": "{\"version\": 2, \"cipher\": \"AES-256-GCM\", \"kdf\": \"PBKDF2-SHA256\", \"iterations\": 210000, \"salt\": \"2Beqw28ZSqB1riF364TVzA==\", \"iv\": \"A31iciatXCSah16G\", \"data\": \"jzViDL7sWCxoYeg+s5OJ/TqSxIcVhNi99uLBbihRF9rojyPBqfLHlocyT3InTB5ItlNj6vM5F4yhd8kCYLGgKY79OUPsMnpBZqzwZUkU5ppcuZCRQjkBPTWS/+eNh9mWimMM2fOPMt7bbMcddE0dz2ttomPNUIwv1HH3GkjpXPeOhoZtwGM/8+7GWP5k0Hk6snYDteijE46CvG+yk8OMAK2yBMM=\"}"
+}

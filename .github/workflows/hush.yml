@@ -76,7 +76,7 @@ jobs:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
           chmod +x gradlew
-          bash scripts/run.sh "Gradle" ./gradlew assembleRelease --no-daemon --console=plain
+          bash scripts/run.sh "Gradle" ./gradlew testReleaseUnitTest assembleRelease --no-daemon --console=plain
       - name: Name and publish the APK
         working-directory: hush/android
         run: |
@@ -97,12 +97,25 @@ jobs:
       - name: Build
         working-directory: hush/windows
         run: dotnet publish Hush.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=false -p:Version=$HUSH_VERSION -o ../out
-      - name: Smoke test (start Hush, take a screenshot)
+      - name: End-to-end test (sync encryption, ad hiding, cookie banners)
         working-directory: hush/out
         shell: pwsh
         run: |
-          $p = Start-Process -FilePath ".\Hush.exe" -PassThru
-          Start-Sleep -Seconds 12
+          # 1. Hush opens a sync file sealed by a standard PBKDF2 + AES-GCM implementation (the Android app is checked against the same file)
+          $asm = [System.Reflection.Assembly]::LoadFrom((Resolve-Path .\Hush.dll))
+          $v = Get-Content ..\tools\e2e\crypto-vector.json -Raw -Encoding UTF8 | ConvertFrom-Json
+          $plain = $asm.GetType('Hush.SyncCrypto').GetMethod('Decrypt').Invoke($null, @($v.sealed, $v.passphrase))
+          if ($plain -ne $v.plain) { Write-Host "::error::Sync decryption does not match"; exit 1 }
+          $again = $asm.GetType('Hush.SyncCrypto').GetMethod('Encrypt').Invoke($null, @($v.plain, $v.passphrase))
+          $back = $asm.GetType('Hush.SyncCrypto').GetMethod('Decrypt').Invoke($null, @($again, $v.passphrase))
+          if ($back -ne $v.plain) { Write-Host "::error::Sync encryption round trip failed"; exit 1 }
+          Write-Host "Sync encryption: OK"
+
+          # 2. Hush opens a test page; the page reports whether the ad box is hidden and which cookie button was pressed
+          $server = Start-Process python -ArgumentList "..\tools\e2e\server.py" -PassThru -WindowStyle Hidden
+          Start-Sleep -Seconds 2
+          $p = Start-Process -FilePath ".\Hush.exe" -ArgumentList "http://127.0.0.1:8765/test.html" -PassThru
+          Start-Sleep -Seconds 25
           if ($p.HasExited) {
             Write-Host "Hush exited early with code $($p.ExitCode)"
             $log = Join-Path $env:LOCALAPPDATA "Hush\crash.log"
@@ -115,9 +128,21 @@ jobs:
           $g = [System.Drawing.Graphics]::FromImage($bmp)
           $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
           $bmp.Save("$env:GITHUB_WORKSPACE\hush-windows.png")
-          $log = Join-Path $env:LOCALAPPDATA "Hush\crash.log"
-          if (Test-Path $log) { Write-Host "crash.log:"; Get-Content $log }
           Stop-Process -Id $p.Id -Force
+          Start-Sleep -Seconds 2
+          $site = Join-Path $env:LOCALAPPDATA "Hush\site-log.txt"
+          if (Test-Path $site) { Write-Host "--- site log"; Get-Content $site | Select-Object -Last 15 }
+          $crash = Join-Path $env:LOCALAPPDATA "Hush\crash.log"
+          if (Test-Path $crash) { Write-Host "--- crash.log"; Get-Content $crash }
+          Stop-Process -Id $server.Id -Force
+          $r = if (Test-Path ..\tools\e2e\results.txt) { Get-Content ..\tools\e2e\results.txt -Raw } else { "" }
+          Write-Host "--- page reported:`n$r"
+          $ok = $true
+          if ($r -notmatch "cookie=rejected") { Write-Host "::error::Cookie banner was not rejected"; $ok = $false }
+          if ($r -match "cookie=accepted") { Write-Host "::error::Cookie banner was accepted"; $ok = $false }
+          if ($r -notmatch "ad=none") { Write-Host "::error::Ad box was not hidden"; $ok = $false }
+          if (-not $ok) { exit 1 }
+          Write-Host "Ad hiding and cookie rejection: OK"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

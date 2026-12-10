@@ -183,6 +183,13 @@
   function attempt() {
     if (done) return;
     tries++;
+    // look past Hush's own hiding rules, so a banner Hush already hid still gets a "reject" answer
+    var sh = style.sheet;
+    if (sh) sh.disabled = true;
+    try { tryClick(); } finally { if (sh) sh.disabled = false; }
+  }
+
+  function tryClick() {
     var rs = roots();
     for (var r = 0; r < rs.length; r++) {
       for (var i = 0; i < KNOWN.length; i++) {
