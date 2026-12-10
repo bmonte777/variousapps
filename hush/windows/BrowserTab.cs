@@ -17,6 +17,7 @@ public class BrowserTab : INotifyPropertyChanged
     private int _blocked;
     private bool _isHome = true;
     private double _tabWidth = 200;
+    private bool _sleeping;
 
     public string Title { get => _title; set => Set(ref _title, string.IsNullOrWhiteSpace(value) ? "New tab" : value); }
     public string Url { get => _url; set => Set(ref _url, value); }
@@ -28,6 +29,15 @@ public class BrowserTab : INotifyPropertyChanged
     public bool IsHome { get => _isHome; set => Set(ref _isHome, value); }
 
     public double TabWidth { get => _tabWidth; set => Set(ref _tabWidth, value); }
+    /// <summary>Frozen to save memory and battery; wakes when you open it.</summary>
+    public bool Sleeping { get => _sleeping; set => Set(ref _sleeping, value); }
+    /// <summary>Private tab: own cookies and storage (wiped when the last private tab closes), no history, no session.</summary>
+    public bool Private { get; init; }
+    public DateTime LastActive { get; set; } = DateTime.Now;
+    /// <summary>When reader view is showing: the page it was made from.</summary>
+    public string? ReaderOf { get; set; }
+    /// <summary>Secret for the element picker's messages, so a page can't fake them.</summary>
+    public string? PickToken { get; set; }
 
     public string? Host { get; set; }
     public string? ErrorUrl { get; set; }

@@ -28,6 +28,8 @@
                     <CheckBox x:Name="BlockBox" Content="Block ads and trackers" Margin="0,4" Click="Option_Click"/>
                     <CheckBox x:Name="HttpsBox" Content="Always use secure connections (https)" Margin="0,4" Click="Option_Click"/>
                     <CheckBox x:Name="StripBox" Content="Remove tracking codes from links" Margin="0,4" Click="Option_Click"/>
+                    <CheckBox x:Name="HideAdsBox" Content="Hide the empty boxes ads leave behind" Margin="0,4" Click="Option_Click"/>
+                    <CheckBox x:Name="CookieBox" Content="Reject cookie banners automatically" Margin="0,4" Click="Option_Click"/>
                     <CheckBox x:Name="ClearBox" Content="Clear history, cookies and cache when Hush closes" Margin="0,4" Click="Option_Click"/>
                     <TextBlock x:Name="ListInfo" Style="{StaticResource MutedText}" Margin="0,10,0,6" TextWrapping="Wrap"/>
                     <StackPanel Orientation="Horizontal">
@@ -51,6 +53,32 @@
                 </StackPanel>
             </Border>
 
+            <TextBlock Text="TABS" Style="{StaticResource SectionLabel}"/>
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="Put tabs you haven't looked at to sleep after" Style="{StaticResource BodyText}"/>
+                    <ComboBox x:Name="SleepBox" Foreground="Black" Margin="0,8,0,0" Width="180" HorizontalAlignment="Left" SelectionChanged="Sleep_Changed">
+                        <ComboBoxItem Content="Never" Tag="0"/>
+                        <ComboBoxItem Content="5 minutes" Tag="5"/>
+                        <ComboBoxItem Content="10 minutes" Tag="10"/>
+                        <ComboBoxItem Content="15 minutes" Tag="15"/>
+                        <ComboBoxItem Content="30 minutes" Tag="30"/>
+                        <ComboBoxItem Content="1 hour" Tag="60"/>
+                    </ComboBox>
+                    <TextBlock Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,8,0,0"
+                               Text="Sleeping tabs use almost no memory or battery and wake instantly when you open them. Tabs playing sound stay awake."/>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Text="HIDDEN ELEMENTS" Style="{StaticResource SectionLabel}"/>
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource MutedText}" TextWrapping="Wrap"
+                               Text="Things you hid with “Hide an element…”. Remove a site to see its elements again."/>
+                    <StackPanel x:Name="HiddenList" Margin="0,8,0,0"/>
+                </StackPanel>
+            </Border>
+
             <TextBlock Text="BOOKMARKS" Style="{StaticResource SectionLabel}"/>
             <Border Style="{StaticResource Card}">
                 <StackPanel>
@@ -70,6 +98,12 @@
                     <PasswordBox x:Name="TokenBox" Padding="8,6" FontSize="14" PasswordChanged="Token_Changed"
                                  Background="{DynamicResource SurfaceAltBrush}" Foreground="{DynamicResource TextBrush}"
                                  BorderBrush="{DynamicResource LineBrush}" CaretBrush="{DynamicResource TextBrush}"/>
+                    <TextBlock Text="Passphrase (optional — encrypts your bookmarks so only your devices can read them)" Style="{StaticResource BodyText}" Margin="0,12,0,4" TextWrapping="Wrap"/>
+                    <PasswordBox x:Name="PassBox" Padding="8,6" FontSize="14" PasswordChanged="Pass_Changed"
+                                 Background="{DynamicResource SurfaceAltBrush}" Foreground="{DynamicResource TextBrush}"
+                                 BorderBrush="{DynamicResource LineBrush}" CaretBrush="{DynamicResource TextBrush}"/>
+                    <TextBlock Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,4,0,0"
+                               Text="Use the same passphrase on every device. Hush can't recover it — if it's lost, set a new one everywhere and sync again."/>
                     <TextBlock Text="Gist ID (filled in automatically; paste it to join an existing sync)" Style="{StaticResource BodyText}" Margin="0,12,0,4" TextWrapping="Wrap"/>
                     <TextBox x:Name="GistBox" Style="{StaticResource FieldBox}" TextChanged="Gist_Changed"/>
                     <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
