@@ -32,7 +32,8 @@ export interface Engine {
   open(a: { path: string }): Promise<void>;
   share(a: { paths: string[] }): Promise<void>;
   search(a: { job: string; path: string; query: string; max: number }): Promise<{ entries: Entry[]; truncated: boolean }>;
-  download(a: { job: string; url: string; dest: string; size: number }): Promise<void>;
+  /** With aesKey/aesIv (hex) the bytes are AES-128-CTR decrypted on the way to disk (MEGA). */
+  download(a: { job: string; url: string; dest: string; size: number; aesKey?: string; aesIv?: string }): Promise<void>;
   upload(a: { job: string; url: string; path: string; size: number }): Promise<{ body: string }>;
   readText(a: { path: string; max: number }): Promise<{ text: string; truncated: boolean }>;
   /** Plain HTTPS GET made by the native side, so there is no CORS and no WebView limit. */

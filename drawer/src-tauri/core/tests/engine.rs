@@ -243,6 +243,11 @@ fn network_get_download_upload() {
                 let body = b"{\"result\":0}";
                 write!(st, "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n", body.len()).unwrap();
                 st.write_all(body).unwrap();
+            } else if head.starts_with("GET /mega") {
+                // MEGA serves encrypted bytes (vector from scripts/test-mega.mjs).
+                let body = hex(MEGA_CIPHER);
+                write!(st, "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n", body.len()).unwrap();
+                st.write_all(&body).unwrap();
             } else {
                 let body = b"hello from server";
                 write!(st, "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n", body.len()).unwrap();
@@ -259,10 +264,38 @@ fn network_get_download_upload() {
     run_job(&jobs, &sk, "d1", "download", |j| net::download(j, &format!("{base}/f"), &dest, 0)).unwrap();
     assert_eq!(fs::read_to_string(&dest).unwrap(), "hello from server");
     assert!(!Path::new(&format!("{dest}.part")).exists());
+    let mdest = s(&t.path().join("mega.txt"));
+    run_job(&jobs, &sk, "d2", "download", |j| net::download_decrypt(j, &format!("{base}/mega"), &mdest, 0, Some((MEGA_KEY, MEGA_IV)))).unwrap();
+    assert_eq!(fs::read_to_string(&mdest).unwrap(), MEGA_PLAIN);
     let up = t.path().join("up.bin");
     fs::write(&up, vec![7u8; 300_000]).unwrap();
     let body = run_job(&jobs, &sk, "u1", "upload", |j| net::upload(j, &format!("{base}/up"), &s(&up))).unwrap().unwrap();
     assert!(body.contains("result"));
     assert_eq!(got.lock().unwrap().len(), 300_000);
     assert_eq!(log.lock().unwrap().last().unwrap().state, "done");
+}
+
+// AES-128-CTR vector made by scripts/test-mega.mjs --vector (same key derivation as megajs).
+const MEGA_KEY: &str = "3e1ea0cb0d94943a8997db4b04d43ea7";
+const MEGA_IV: &str = "c2018cc188d6d1d10000000000000000";
+const MEGA_PLAIN: &str = "Drawer decrypts MEGA files on the device. 0123456789";
+const MEGA_CIPHER: &str = "27fb6f53cb3e2be16faf8ac6a52d5af27767e0e60b22d1001ad5b60596ee0b45545b41e5a9b7adaecf5ccf2b6a9913b744e805cb";
+
+fn hex(s: &str) -> Vec<u8> {
+    (0..s.len()).step_by(2).map(|i| u8::from_str_radix(&s[i..i + 2], 16).unwrap()).collect()
+}
+
+#[test]
+fn mega_ctr_decrypts_in_pieces() {
+    use aes::cipher::StreamCipher;
+    let mut data = hex(MEGA_CIPHER);
+    let mut c = net::ctr_cipher(MEGA_KEY, MEGA_IV).unwrap();
+    // uneven pieces, as reads from the network arrive
+    let (a, b) = data.split_at_mut(7);
+    c.apply_keystream(a);
+    let (b1, b2) = b.split_at_mut(20);
+    c.apply_keystream(b1);
+    c.apply_keystream(b2);
+    assert_eq!(String::from_utf8(data).unwrap(), MEGA_PLAIN);
+    assert!(net::ctr_cipher("zz", MEGA_IV).is_err());
 }

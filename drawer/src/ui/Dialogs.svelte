@@ -10,6 +10,7 @@
   import type { ArchiveFormat } from '../lib/types';
   import Icon from './Icon.svelte';
   import PCloudSheet from './PCloudSheet.svelte';
+  import MegaSheet from './MegaSheet.svelte';
 
   const d = $derived(app.dialog);
   const narrow = $derived(typeof window !== 'undefined' && window.innerWidth < 700);
@@ -182,6 +183,8 @@
           </div>
         {:else if d.type === 'pcloud'}
           <PCloudSheet />
+        {:else if d.type === 'mega'}
+          <MegaSheet />
         {/if}
       </div>
     {/if}

@@ -6,6 +6,7 @@ use std::fs::{self, File};
 use std::io::{Read, Write};
 use std::path::Path;
 use std::time::Duration;
+use aes::cipher::{KeyIvInit, StreamCipher};
 use ureq::config::Config;
 use ureq::tls::{TlsConfig, TlsProvider};
 use ureq::{Agent, SendBody};
@@ -26,7 +27,37 @@ pub fn http_get(url: &str) -> R<String> {
     resp.body_mut().read_to_string().map_err(err)
 }
 
+/// AES-128 in CTR mode with a big-endian 128-bit counter, as MEGA uses for file contents.
+type Ctr = ctr::Ctr128BE<aes::Aes128>;
+
+fn unhex16(s: &str) -> R<[u8; 16]> {
+    let b = s.as_bytes();
+    if b.len() != 32 {
+        return Err("Bad decryption key.".into());
+    }
+    let mut out = [0u8; 16];
+    for (i, o) in out.iter_mut().enumerate() {
+        let h = std::str::from_utf8(&b[2 * i..2 * i + 2]).map_err(err)?;
+        *o = u8::from_str_radix(h, 16).map_err(|_| "Bad decryption key.".to_string())?;
+    }
+    Ok(out)
+}
+
+/// Builds the decryptor for a (key, iv) pair in hex.
+pub fn ctr_cipher(key_hex: &str, iv_hex: &str) -> R<impl StreamCipher> {
+    Ok(Ctr::new(&unhex16(key_hex)?.into(), &unhex16(iv_hex)?.into()))
+}
+
 pub fn download(job: &Job, url: &str, dest: &str, expected: u64) -> R<()> {
+    download_decrypt(job, url, dest, expected, None)
+}
+
+/// Like [download]; with `aes` = (key, iv) in hex the bytes are AES-128-CTR decrypted on the way to disk.
+pub fn download_decrypt(job: &Job, url: &str, dest: &str, expected: u64, aes: Option<(&str, &str)>) -> R<()> {
+    let mut cipher = match aes {
+        Some((k, iv)) => Some(ctr_cipher(k, iv)?),
+        None => None,
+    };
     let out = Path::new(dest);
     if let Some(p) = out.parent() {
         fs::create_dir_all(p).map_err(err)?;
@@ -50,6 +81,9 @@ pub fn download(job: &Job, url: &str, dest: &str, expected: u64) -> R<()> {
             let n = r.read(&mut buf).map_err(err)?;
             if n == 0 {
                 break;
+            }
+            if let Some(c) = cipher.as_mut() {
+                c.apply_keystream(&mut buf[..n]);
             }
             f.write_all(&buf[..n]).map_err(err)?;
             job.add(n as u64);

@@ -74,6 +74,14 @@ t('join and parent work on Android, Windows, archives and pCloud', () => {
   assert.equal(parent('pcloud:/A/B'), 'pcloud:/A');
   assert.equal(parent('pcloud:/A'), 'pcloud:/');
   assert.equal(parent('pcloud:/'), null);
+  assert.equal(join('mega:/', 'Docs'), 'mega:/Docs');
+  assert.equal(parent('mega:/A/B'), 'mega:/A');
+  assert.equal(parent('mega:/A'), 'mega:/');
+  assert.equal(parent('mega:/'), null);
+  assert.equal(basename('mega:/'), 'MEGA');
+  assert.equal(basename('mega:/Photos/a.jpg'), 'a.jpg');
+  assert.equal(kindOf('mega:/Photos'), 'mega');
+  assert.deepEqual(crumbs('mega:/Photos/2026', []).map((x) => x.label), ['MEGA', 'Photos', '2026']);
   assert.equal(isWindowsPath('D:\\x'), true);
   assert.equal(isWindowsPath('/x'), false);
 });

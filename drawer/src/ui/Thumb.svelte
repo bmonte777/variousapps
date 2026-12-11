@@ -39,7 +39,8 @@
     src = null;
     const e = entry;
     const k = kindOf(e.path);
-    if (!settings.thumbnails || e.isDir || !box || k === 'archive' || !hasThumb(e.name)) return;
+    // MEGA thumbnails are encrypted separately; those files keep their icon.
+    if (!settings.thumbnails || e.isDir || !box || k === 'archive' || k === 'mega' || !hasThumb(e.name)) return;
     let dead = false;
     const io = new IntersectionObserver((hits) => {
       if (!hits[0].isIntersecting) return;

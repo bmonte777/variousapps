@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { app, msg, pcloudSignOut, toast, openPCloud } from '../lib/app.svelte';
+  import { app, msg, pcloudSignOut, toast, openPCloud, megaSignOut, openMega } from '../lib/app.svelte';
   import { settings, set, save } from '../lib/settings.svelte';
   import { THEMES } from '../lib/themes';
   import { createGist, pull, push, syncConfigured } from '../lib/sync';
@@ -112,8 +112,23 @@
     </section>
 
     <section class="group">
+      <h3>MEGA</h3>
+      <div class="panel">
+        {#if settings.mega}
+          <div class="setrow">
+            <span class="grow"><span style="display:block">{app.megaUser?.email || settings.mega.email}</span>
+              {#if app.megaUser?.quota}<span class="sub num">{formatSize(app.megaUser.used)} used of {formatSize(app.megaUser.quota)}</span>{/if}</span>
+            <button class="btn" onclick={megaSignOut}>Sign out</button>
+          </div>
+        {:else}
+          <div class="setrow"><span class="grow"><span style="display:block">Not signed in</span><span class="sub">Browse, upload and download your MEGA files</span></span><button class="btn primary" onclick={() => ((app.settingsOpen = false), openMega())}>Sign in</button></div>
+        {/if}
+      </div>
+    </section>
+
+    <section class="group">
       <h3>Sync between devices</h3>
-      <p style="margin:0;color:var(--muted)">Look, view, sort and bookmarks follow you through a secret GitHub Gist. Paste a token with only the <b>gist</b> scope. Your pCloud sign-in and the token never leave this device.</p>
+      <p style="margin:0;color:var(--muted)">Look, view, sort and bookmarks follow you through a secret GitHub Gist. Paste a token with only the <b>gist</b> scope. Your pCloud and MEGA sign-ins and the token never leave this device.</p>
       <div class="panel" style="padding:12px 14px;display:flex;flex-direction:column;gap:12px">
         <div class="field"><label for="gt">GitHub token</label><input id="gt" class="input" type="password" bind:value={settings.gistToken} onchange={() => save()} autocomplete="off" spellcheck="false" /></div>
         <div class="field"><label for="gi">Gist ID</label><input id="gi" class="input num" bind:value={settings.gistId} onchange={() => save()} autocomplete="off" spellcheck="false" placeholder="Leave empty to create one" /></div>

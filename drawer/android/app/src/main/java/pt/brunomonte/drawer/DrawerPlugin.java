@@ -55,6 +55,10 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import javax.crypto.Cipher;
+import javax.crypto.CipherOutputStream;
+import javax.crypto.spec.IvParameterSpec;
+import javax.crypto.spec.SecretKeySpec;
 import org.json.JSONObject;
 
 /**
@@ -998,6 +1002,9 @@ public class DrawerPlugin extends Plugin {
         final String url = call.getString("url", "");
         final String dest = call.getString("dest");
         final long expected = call.getData().optLong("size", 0);
+        // MEGA: the server sends encrypted bytes; decrypt them (AES-128-CTR) on the way to disk.
+        final String aesKey = call.getString("aesKey", null);
+        final String aesIv = call.getString("aesIv", null);
         runJob(call, "download", job -> {
             File out = need(dest);
             File part = new File(out.getAbsolutePath() + ".part");
@@ -1012,7 +1019,7 @@ public class DrawerPlugin extends Plugin {
                 job.filesTotal = 1;
                 job.name = out.getName();
                 job.emit(true);
-                try (InputStream in = c.getInputStream(); OutputStream os = new FileOutputStream(part)) {
+                try (InputStream in = c.getInputStream(); OutputStream os = ctrDecrypt(new FileOutputStream(part), aesKey, aesIv)) {
                     Fs.copyStream(in, os, job);
                 } catch (IOException e) {
                     part.delete();
@@ -1029,6 +1036,26 @@ public class DrawerPlugin extends Plugin {
                 c.disconnect();
             }
         });
+    }
+
+    /** Wraps [out] so what is written gets AES-128-CTR decrypted, when a key and iv (hex) are given. */
+    static OutputStream ctrDecrypt(OutputStream out, String keyHex, String ivHex) throws IOException {
+        if (keyHex == null || keyHex.isEmpty()) return out;
+        try {
+            Cipher c = Cipher.getInstance("AES/CTR/NoPadding");
+            c.init(Cipher.DECRYPT_MODE, new SecretKeySpec(unhex(keyHex), "AES"), new IvParameterSpec(unhex(ivHex)));
+            return new CipherOutputStream(out, c);
+        } catch (java.security.GeneralSecurityException e) {
+            out.close();
+            throw new IOException("Could not decrypt this file: " + e.getMessage());
+        }
+    }
+
+    static byte[] unhex(String s) {
+        if (s == null || s.length() % 2 != 0) throw new IllegalArgumentException("Bad key");
+        byte[] b = new byte[s.length() / 2];
+        for (int i = 0; i < b.length; i++) b[i] = (byte) Integer.parseInt(s.substring(2 * i, 2 * i + 2), 16);
+        return b;
     }
 
     @PluginMethod

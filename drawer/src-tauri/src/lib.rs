@@ -107,6 +107,11 @@ struct DownloadArg {
     dest: String,
     #[serde(default)]
     size: u64,
+    /// MEGA: AES-128-CTR key and starting block (hex); the bytes are decrypted on the way to disk.
+    #[serde(default, rename = "aesKey")]
+    aes_key: Option<String>,
+    #[serde(default, rename = "aesIv")]
+    aes_iv: Option<String>,
 }
 #[derive(Deserialize)]
 struct UploadArg {
@@ -296,7 +301,15 @@ async fn drawer_http_get(a: UrlArg) -> Res {
 #[tauri::command]
 async fn drawer_download(app: AppHandle, jobs: State<'_, core::Jobs>, a: DownloadArg) -> Res {
     let (jobs, sink) = (jobs.inner().clone(), sink(&app));
-    blocking(move || core::run_job(&jobs, &sink, &a.job, "download", |j| core::net::download(j, &a.url, &a.dest, a.size)).map(|_| Value::Null)).await
+    blocking(move || core::run_job(&jobs, &sink, &a.job, "download", |j| {
+            let aes = match (&a.aes_key, &a.aes_iv) {
+                (Some(k), Some(iv)) if !k.is_empty() => Some((k.as_str(), iv.as_str())),
+                _ => None,
+            };
+            core::net::download_decrypt(j, &a.url, &a.dest, a.size, aes)
+        })
+        .map(|_| Value::Null))
+        .await
 }
 
 #[tauri::command]

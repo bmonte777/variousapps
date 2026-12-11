@@ -4,6 +4,7 @@
 import type { ThemeId } from './themes';
 import type { SortKey } from './format';
 import type { PCloudAuth } from './pcloud';
+import type { MegaSession } from './mega';
 
 export interface Bookmark {
   label: string;
@@ -26,6 +27,7 @@ export interface Settings {
   lastPath: string;
   bookmarks: Bookmark[];
   pcloud: PCloudAuth | null;
+  mega: MegaSession | null;
   gistId: string;
   gistToken: string;
   /** When the synced part last changed (ms). */
@@ -47,12 +49,13 @@ export const DEFAULTS: Settings = {
   lastPath: '',
   bookmarks: [],
   pcloud: null,
+  mega: null,
   gistId: '',
   gistToken: '',
   syncedAt: 0,
 };
 
-/** The fields that travel through the Gist. Tokens and the pCloud sign-in never do. */
+/** The fields that travel through the Gist. Tokens and the pCloud and MEGA sign-ins never do. */
 export const SYNCED: (keyof Settings)[] = ['theme', 'mode', 'view', 'sortKey', 'sortDesc', 'foldersFirst', 'showHidden', 'thumbnails', 'confirmDelete', 'useTrash', 'startPath', 'bookmarks'];
 
 const KEY = 'drawer.settings.v1';

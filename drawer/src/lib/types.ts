@@ -10,7 +10,7 @@ export interface Entry {
   hidden: boolean;
 }
 
-export type RootKind = 'internal' | 'sd' | 'usb' | 'drive' | 'place' | 'pcloud';
+export type RootKind = 'internal' | 'sd' | 'usb' | 'drive' | 'place' | 'pcloud' | 'mega';
 
 export interface Root {
   id: string;

@@ -1,10 +1,11 @@
 // Everything the screens share: where you are, what is selected, the clipboard, running jobs and
-// the operations (open, paste, delete, rename, archives, pCloud). The screens only call these.
+// the operations (open, paste, delete, rename, archives, pCloud, MEGA). The screens only call these.
 
 import { SvelteSet } from 'svelte/reactivity';
 import { engine, newJob } from './engine';
 import * as pc from './pcloud';
-import { ARCH, PCLOUD, archivePath, basename, extOf, isInside, join, kindOf, parent, splitArchive } from './paths';
+import * as mg from './mega';
+import { ARCH, MEGA, PCLOUD, archivePath, basename, extOf, isCloud, isInside, join, kindOf, parent, splitArchive } from './paths';
 import { badName, isArchiveName, plural, uniqueName, viewable } from './format';
 import { indexArchive, innerParent } from './archive';
 import { settings, set, save } from './settings.svelte';
@@ -31,6 +32,7 @@ export type Dialog =
   | { type: 'properties'; entries: Entry[] }
   | { type: 'sort' }
   | { type: 'pcloud' }
+  | { type: 'mega' }
   | { type: 'menu'; entry: Entry | null; x: number; y: number };
 
 export const app = $state({
@@ -55,6 +57,7 @@ export const app = $state({
   sidebarOpen: false,
   selecting: false,
   pcloudUser: null as pc.PCloudUser | null,
+  megaUser: null as mg.MegaUser | null,
 });
 
 export const selected = new SvelteSet<string>();
@@ -178,6 +181,13 @@ export async function init() {
     pc.setAuth(settings.pcloud);
     void pc.userInfo().then((u) => (app.pcloudUser = u)).catch(() => {});
   }
+  if (settings.mega) {
+    void mg
+      .restore(settings.mega)
+      .then(() => mg.userInfo())
+      .then((u) => (app.megaUser = u))
+      .catch(() => {});
+  }
   if (!app.gate) await begin();
   app.ready = true;
 }
@@ -221,10 +231,16 @@ async function archiveTree(archive: string, password?: string): Promise<Map<stri
   return tree;
 }
 
+/** Set by reload(): the next MEGA listing fetches the tree again instead of using the copy in memory. */
+let forceList = false;
+
 async function listAt(path: string): Promise<Entry[]> {
   const k = kindOf(path);
+  const force = forceList;
+  forceList = false;
   if (k === 'local') return (await engine.list({ path })).entries;
   if (k === 'pcloud') return pc.listFolder(path);
+  if (k === 'mega') return mg.listFolder(path, force);
   const { archive, inner } = splitArchive(path);
   const tree = await archiveTree(archive);
   return (tree.get(inner) ?? []).map((e) => ({ name: basename(e.path), path: archivePath(archive, e.path), isDir: e.isDir, size: e.size, mtime: e.mtime, hidden: false }));
@@ -279,6 +295,7 @@ export async function go(path: string, push = true, first = false) {
 }
 
 export function reload() {
+  forceList = true;
   return go(app.path, false);
 }
 
@@ -376,6 +393,11 @@ async function materialize(e: Entry): Promise<string | null> {
     const ok = await native('extract', `Opening ${e.name}`, (job) => engine.archiveExtract({ job, path: archive, dest: dir, entries: [inner], base: innerParent(inner), overwrite: true }));
     return ok ? join(dir, e.name) : null;
   }
+  if (k === 'mega') {
+    const d = await mg.download(e.path);
+    const ok = await native('download', `Opening ${e.name}`, (job) => engine.download({ job, url: d.url, dest: local, size: d.size, aesKey: d.aesKey, aesIv: d.aesIv }));
+    return ok ? local : null;
+  }
   const url = await pc.fileLink(e.path);
   const ok = await native('download', `Opening ${e.name}`, (job) => engine.download({ job, url, dest: local, size: e.size }));
   return ok ? local : null;
@@ -404,7 +426,7 @@ export async function openEntry(e: Entry) {
   }
 }
 
-/** URL for showing an entry inside the viewer (local file, or a pCloud link). */
+/** URL for showing an entry inside the viewer (local file, a pCloud link, or a decrypted MEGA copy). */
 export async function viewUrl(e: Entry): Promise<string> {
   const k = kindOf(e.path);
   if (k === 'local') return engine.fileUrl(e.path);
@@ -500,17 +522,18 @@ export async function paste() {
       const { archive } = splitArchive(items[0].path);
       const inner = items.map((i) => splitArchive(i.path).inner);
       ok = await native('extract', `Extracting ${plural(plan.length, 'item')}`, (job) => engine.archiveExtract({ job, path: archive, dest, entries: inner, base: innerParent(inner[0]), overwrite }));
-    } else if (sk === 'local' && dk === 'pcloud') {
-      ok = await uploadAll(plan.map((p) => ({ from: p.it.path, to: p.to, isDir: p.it.isDir, size: p.it.size })), move);
-    } else if (sk === 'pcloud' && dk === 'local') {
-      ok = await downloadAll(plan.map((p) => ({ from: p.it.path, to: p.to, isDir: p.it.isDir, size: p.it.size })), move);
-    } else if (sk === 'pcloud' && dk === 'pcloud') {
+    } else if (sk === 'local' && isCloud(dk)) {
+      ok = await uploadAll(dk, plan.map((p) => ({ from: p.it.path, to: p.to, isDir: p.it.isDir, size: p.it.size })), move);
+    } else if (isCloud(sk) && dk === 'local') {
+      ok = await downloadAll(sk, plan.map((p) => ({ from: p.it.path, to: p.to, isDir: p.it.isDir, size: p.it.size })), move);
+    } else if (isCloud(sk) && sk === dk) {
+      const c = CLOUD[sk];
       const j = addJob(move ? 'move' : 'copy', title);
       try {
         for (const p of plan) {
           j.name = p.it.name;
-          if (move) await pc.rename(p.it.path, p.to);
-          else await pc.copy(p.it.path, p.to);
+          if (move) await c.rename(p.it.path, p.to);
+          else await c.copy(p.it.path, p.to);
           j.files++;
         }
         finishJob(j.id, 'done');
@@ -519,6 +542,8 @@ export async function paste() {
         finishJob(j.id, 'error', msg(e));
         toast(msg(e), 'error');
       }
+    } else if (isCloud(sk) && isCloud(dk)) {
+      toast(`Copy from ${CLOUD[sk].label} to your phone or PC first, then on to ${CLOUD[dk].label}.`, 'error');
     } else {
       toast('That combination isn’t supported yet.', 'error');
     }
@@ -528,7 +553,14 @@ export async function paste() {
   }
 }
 
-// ------------------------------------------------------------------ pCloud transfers
+// ------------------------------------------------------------------ cloud transfers
+/** What the two clouds have in common, so paste, delete, rename and new folder treat them alike. */
+const CLOUD = {
+  pcloud: { label: 'pCloud', list: (p: string) => pc.listFolder(p), ensureFolder: async (p: string) => void (await pc.ensureFolder(p)), remove: pc.remove, rename: pc.rename, copy: pc.copy, mkdir: pc.mkdir },
+  mega: { label: 'MEGA', list: (p: string) => mg.listFolder(p), ensureFolder: mg.ensureFolder, remove: mg.remove, rename: mg.rename, copy: mg.copy, mkdir: mg.mkdir },
+} as const;
+type CloudKind = keyof typeof CLOUD;
+
 interface Xfer {
   from: string;
   to: string;
@@ -536,23 +568,24 @@ interface Xfer {
   size: number;
 }
 
-async function uploadAll(list: Xfer[], move: boolean): Promise<boolean> {
-  const j = addJob('upload', `Uploading ${plural(list.length, 'item')} to pCloud`);
+async function uploadAll(cloud: CloudKind, list: Xfer[], move: boolean): Promise<boolean> {
+  const c = CLOUD[cloud];
+  const j = addJob('upload', `Uploading ${plural(list.length, 'item')} to ${c.label}`);
   try {
     for (const x of list) {
       if (cancelled.has(j.id)) break;
       if (x.isDir) {
         const w = await engine.walk({ path: x.from });
-        await pc.ensureFolder(x.to);
+        await c.ensureFolder(x.to);
         j.filesTotal += w.files.length;
-        for (const d of w.dirs) await pc.ensureFolder(join(x.to, d));
+        for (const d of w.dirs) await c.ensureFolder(join(x.to, d));
         for (const f of w.files) {
           if (cancelled.has(j.id)) break;
-          await uploadOne(j, join(x.from, f.rel), join(x.to, f.rel), f.size);
+          await uploadOne(cloud, j, join(x.from, f.rel), join(x.to, f.rel), f.size);
         }
       } else {
         j.filesTotal += 1;
-        await uploadOne(j, x.from, x.to, x.size);
+        await uploadOne(cloud, j, x.from, x.to, x.size);
       }
     }
     if (cancelled.has(j.id)) {
@@ -569,8 +602,17 @@ async function uploadAll(list: Xfer[], move: boolean): Promise<boolean> {
   }
 }
 
-async function uploadOne(j: JobView, local: string, remote: string, size: number) {
+async function uploadOne(cloud: CloudKind, j: JobView, local: string, remote: string, size: number) {
   j.name = basename(local);
+  if (cloud === 'mega') {
+    // megajs encrypts and sends the file itself; there is no native job to follow.
+    const base = j.done;
+    await mg.upload(engine.fileUrl(local), remote, size, (n) => (j.done = base + n), () => cancelled.has(j.id));
+    j.total += size;
+    j.done = base + size;
+    j.files++;
+    return;
+  }
   const url = await pc.uploadUrl(parent(remote) ?? PCLOUD + '/', basename(remote));
   // The engine reports bytes for this file under its own job id; map them onto ours.
   const sub = newJob();
@@ -587,16 +629,21 @@ async function uploadOne(j: JobView, local: string, remote: string, size: number
   j.done = base + size;
   j.files++;
 }
-async function downloadAll(list: Xfer[], move: boolean): Promise<boolean> {
-  const j = addJob('download', `Downloading ${plural(list.length, 'item')} from pCloud`);
+async function downloadAll(cloud: CloudKind, list: Xfer[], move: boolean): Promise<boolean> {
+  const c = CLOUD[cloud];
+  const j = addJob('download', `Downloading ${plural(list.length, 'item')} from ${c.label}`);
   const fetchOne = async (from: string, to: string, size: number) => {
     j.name = basename(from);
-    const url = await pc.fileLink(from);
     const sub = newJob();
     const base = j.done;
     subJobs.set(sub, { parent: j.id, base });
     try {
-      await engine.download({ job: sub, url, dest: to, size });
+      if (cloud === 'mega') {
+        const d = await mg.download(from);
+        await engine.download({ job: sub, url: d.url, dest: to, size: d.size, aesKey: d.aesKey, aesIv: d.aesIv });
+      } else {
+        await engine.download({ job: sub, url: await pc.fileLink(from), dest: to, size });
+      }
     } finally {
       subJobs.delete(sub);
     }
@@ -605,7 +652,7 @@ async function downloadAll(list: Xfer[], move: boolean): Promise<boolean> {
   };
   const walkRemote = async (dir: string, localDir: string) => {
     await engine.mkdir({ path: localDir });
-    for (const e of await pc.listFolder(dir)) {
+    for (const e of await c.list(dir)) {
       if (cancelled.has(j.id)) return;
       if (e.isDir) await walkRemote(e.path, join(localDir, e.name));
       else {
@@ -629,7 +676,7 @@ async function downloadAll(list: Xfer[], move: boolean): Promise<boolean> {
       finishJob(j.id, 'cancelled');
       return false;
     }
-    if (move) for (const x of list) await pc.remove(x.from);
+    if (move) for (const x of list) await c.remove(x.from);
     finishJob(j.id, 'done');
     return true;
   } catch (e) {
@@ -647,22 +694,26 @@ export async function deleteSelected() {
   if (k === 'archive') return toast('Archives are read-only here.', 'error');
   const what = items.length === 1 ? `“${items[0].name}”` : plural(items.length, 'item');
   const toBin = k === 'local' && settings.useTrash;
+  const them = items.length === 1 ? 'it' : 'them';
   if (settings.confirmDelete) {
-    const ok = await askConfirm(
-      toBin ? 'Move to the bin?' : 'Delete for good?',
-      toBin ? `${what} will go to the bin, where you can bring ${items.length === 1 ? 'it' : 'them'} back.` : `${what} will be deleted and can’t be brought back.`,
-      toBin ? 'Move to bin' : 'Delete',
-      !toBin,
-    );
+    const ok =
+      k === 'mega'
+        ? await askConfirm('Move to MEGA’s Rubbish Bin?', `${what} will go to the Rubbish Bin in your MEGA account, where you can bring ${them} back from mega.nz.`, 'Move to Rubbish Bin')
+        : await askConfirm(
+            toBin ? 'Move to the bin?' : 'Delete for good?',
+            toBin ? `${what} will go to the bin, where you can bring ${them} back.` : `${what} will be deleted and can’t be brought back.`,
+            toBin ? 'Move to bin' : 'Delete',
+            !toBin,
+          );
     if (!ok) return;
   }
   clearSelection();
-  if (k === 'pcloud') {
+  if (isCloud(k)) {
     const j = addJob('delete', `Deleting ${plural(items.length, 'item')}`);
     try {
       for (const e of items) {
         j.name = e.name;
-        await pc.remove(e.path);
+        await CLOUD[k].remove(e.path);
         j.files++;
       }
       finishJob(j.id, 'done');
@@ -684,7 +735,8 @@ export async function renameEntry(e: Entry) {
   if (!name || name.trim() === e.name) return;
   const to = join(parent(e.path) ?? app.path, name.trim());
   try {
-    if (kindOf(e.path) === 'pcloud') await pc.rename(e.path, to);
+    const k = kindOf(e.path);
+    if (isCloud(k)) await CLOUD[k].rename(e.path, to);
     else await engine.rename({ path: e.path, to });
     clearSelection();
     await reload();
@@ -701,7 +753,8 @@ export async function newFolder() {
   if (!name) return;
   const path = join(app.path, name.trim());
   try {
-    if (kindOf(path) === 'pcloud') await pc.mkdir(path);
+    const k = kindOf(path);
+    if (isCloud(k)) await CLOUD[k].mkdir(path);
     else await engine.mkdir({ path });
     await reload();
   } catch (e) {
@@ -845,6 +898,25 @@ export function pcloudSignOut() {
   set('pcloud', null);
   app.pcloudUser = null;
   if (kindOf(app.path) === 'pcloud') void go(app.roots[0]?.path ?? '', false);
+}
+
+export function openMega() {
+  if (settings.mega) void go(MEGA + '/');
+  else app.dialog = { type: 'mega' };
+}
+
+export async function megaSignedIn(s: mg.MegaSession, user: mg.MegaUser) {
+  set('mega', s);
+  app.megaUser = user;
+  app.dialog = null;
+  await go(MEGA + '/');
+}
+
+export function megaSignOut() {
+  mg.signOut();
+  set('mega', null);
+  app.megaUser = null;
+  if (kindOf(app.path) === 'mega') void go(app.roots[0]?.path ?? '', false);
 }
 
 export { ARCH, extOf };

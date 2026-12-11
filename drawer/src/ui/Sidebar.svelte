@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { app, go, openPCloud, showTrash } from '../lib/app.svelte';
+  import { app, go, openMega, openPCloud, showTrash } from '../lib/app.svelte';
   import { settings, set } from '../lib/settings.svelte';
   import { formatSize } from '../lib/format';
   import { isInside, kindOf, PCLOUD } from '../lib/paths';
@@ -56,6 +56,13 @@
       <span class="grow">
         <span class="label" style="display:block">pCloud</span>
         <span class="sub" style="display:block">{settings.pcloud ? app.pcloudUser?.email || settings.pcloud.email : 'Not signed in'}</span>
+      </span>
+    </button>
+    <button class="nav" class:on={kindOf(app.path) === 'mega' && app.view === 'files'} onclick={openMega}>
+      <Icon name="cloud" size={22} />
+      <span class="grow">
+        <span class="label" style="display:block">MEGA</span>
+        <span class="sub" style="display:block">{settings.mega ? app.megaUser?.email || settings.mega.email : 'Not signed in'}</span>
       </span>
     </button>
   </div>

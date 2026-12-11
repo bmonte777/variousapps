@@ -1,12 +1,13 @@
 # Drawer
 
-A personal file manager for Android and Windows. Browse Documents, Downloads, SD cards and USB drives, open zip / 7z / rar / tar files like folders, and reach pCloud.
+A personal file manager for Android and Windows. Browse Documents, Downloads, SD cards and USB drives, open zip / 7z / rar / tar files like folders, and reach pCloud and MEGA.
 
 ## What it does
 - **Storage**: internal storage, SD card, USB drives plugged into the phone, Documents, Downloads, Camera, Pictures, Music, Movies (Android); every drive and the usual user folders (Windows).
 - **Everyday file work**: copy, move, rename, new folder, delete, bin with restore, search in the current folder tree, properties, share / open with, list or grid with previews for pictures, videos, PDFs and APKs.
 - **Archives**: browse inside zip, 7z, rar, tar, tar.gz / .bz2 / .xz and single .gz / .bz2 / .xz; extract everything or just the selection; create zip (optional AES password), 7z or tar.gz. RAR is read-only.
 - **pCloud**: sign in with email and password (or paste an access token); browse, download, upload, copy, move, rename, delete.
+- **MEGA**: sign in with email and password (and the authenticator code if two-factor is on); browse, download, upload, copy, move, rename, new folder, delete to MEGA's Rubbish Bin. Files are decrypted on the device as they download.
 - **Five designs, each with Day and Night**: Manifest, Tideline, Phosphor, Riso, Kiln.
 - **Settings sync** through a secret GitHub Gist (theme, view, sort, bookmarks; never passwords).
 

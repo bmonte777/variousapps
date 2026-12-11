@@ -2,15 +2,29 @@
 //   local     /storage/emulated/0/Download   or   C:\Users\me\Documents
 //   archive   <archive file>::/inner/folder
 //   pcloud    pcloud:/Photos/2026
+//   mega      mega:/Photos/2026
 // Everything here is pure so the tests can run it under plain Node.
 
 export const ARCH = '::';
 export const PCLOUD = 'pcloud:';
+export const MEGA = 'mega:';
 
-export type LocKind = 'local' | 'archive' | 'pcloud';
+export type LocKind = 'local' | 'archive' | 'pcloud' | 'mega';
+
+/** The two clouds share one path shape: "<prefix>/folder/file". */
+const CLOUDS: Record<'pcloud' | 'mega', { prefix: string; label: string }> = {
+  pcloud: { prefix: PCLOUD, label: 'pCloud' },
+  mega: { prefix: MEGA, label: 'MEGA' },
+};
+export const isCloud = (k: LocKind): k is 'pcloud' | 'mega' => k === 'pcloud' || k === 'mega';
+const cloudOf = (p: string) => {
+  const k = kindOf(p);
+  return isCloud(k) ? CLOUDS[k] : null;
+};
 
 export function kindOf(p: string): LocKind {
   if (p.startsWith(PCLOUD)) return 'pcloud';
+  if (p.startsWith(MEGA)) return 'mega';
   if (p.includes(ARCH)) return 'archive';
   return 'local';
 }
@@ -40,9 +54,10 @@ export function basename(p: string): string {
     return inner ? basename(inner) : basename(archive);
   }
   const t = p.replace(/[\\/]+$/, '');
-  if (kindOf(t) === 'pcloud') {
-    const body = t.slice(PCLOUD.length);
-    return body === '' || body === '/' ? 'pCloud' : body.slice(body.lastIndexOf('/') + 1);
+  const c = cloudOf(t);
+  if (c) {
+    const body = t.slice(c.prefix.length);
+    return body === '' || body === '/' ? c.label : body.slice(body.lastIndexOf('/') + 1);
   }
   const i = Math.max(t.lastIndexOf('/'), t.lastIndexOf('\\'));
   return i < 0 ? t : t.slice(i + 1) || t;
@@ -63,9 +78,10 @@ export function join(dir: string, name: string): string {
     const { archive, inner } = splitArchive(dir);
     return archivePath(archive, inner ? `${inner}/${name}` : name);
   }
-  if (k === 'pcloud') {
-    const body = dir.slice(PCLOUD.length).replace(/\/+$/, '');
-    return `${PCLOUD}${body}/${name}`;
+  if (isCloud(k)) {
+    const { prefix } = CLOUDS[k];
+    const body = dir.slice(prefix.length).replace(/\/+$/, '');
+    return `${prefix}${body}/${name}`;
   }
   const s = sepOf(dir);
   return dir.endsWith('/') || dir.endsWith('\\') ? dir + name : dir + s + name;
@@ -79,11 +95,12 @@ export function parent(p: string): string | null {
     const i = inner.lastIndexOf('/');
     return i < 0 ? archivePath(archive, '') : archivePath(archive, inner.slice(0, i));
   }
-  if (k === 'pcloud') {
-    const body = p.slice(PCLOUD.length).replace(/\/+$/, '');
+  if (isCloud(k)) {
+    const { prefix } = CLOUDS[k];
+    const body = p.slice(prefix.length).replace(/\/+$/, '');
     if (body === '' || body === '/') return null;
     const i = body.lastIndexOf('/');
-    return PCLOUD + (i <= 0 ? '/' : body.slice(0, i));
+    return prefix + (i <= 0 ? '/' : body.slice(0, i));
   }
   const t = p.replace(/[\\/]+$/, '');
   if (/^[A-Za-z]:$/.test(t)) return null;
@@ -128,12 +145,13 @@ export function crumbs(p: string, roots: { label: string; path: string }[]): Cru
     }
     return out;
   }
-  if (k === 'pcloud') {
-    const out: Crumb[] = [{ label: 'pCloud', path: PCLOUD + '/' }];
+  if (isCloud(k)) {
+    const { prefix, label } = CLOUDS[k];
+    const out: Crumb[] = [{ label, path: prefix + '/' }];
     let acc = '';
-    for (const part of p.slice(PCLOUD.length).split('/').filter(Boolean)) {
+    for (const part of p.slice(prefix.length).split('/').filter(Boolean)) {
       acc += '/' + part;
-      out.push({ label: part, path: PCLOUD + acc });
+      out.push({ label: part, path: prefix + acc });
     }
     return out;
   }
