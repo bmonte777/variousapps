@@ -4,6 +4,8 @@
  * session lives in cookies, so this keeps its own cookie jar and follows redirects by hand.
  */
 import fs from 'node:fs';
+import http from 'node:http';
+import https from 'node:https';
 import path from 'node:path';
 import { paths } from './config';
 
@@ -60,37 +62,68 @@ export class CookieJar {
 
 interface Req { method?: 'GET' | 'POST'; headers?: Record<string, string>; body?: string; timeoutMs?: number }
 
-/** fetch with this jar's cookies, following up to 12 redirects; returns the final response and URL. */
-async function request(jar: CookieJar, url: string, req: Req = {}): Promise<{ res: Response; url: string }> {
+/** Minimal response, like fetch's, from Node's https (full control of the headers sent). */
+export interface Res { status: number; ok: boolean; url: string; setCookie: string[]; location: string | null; body: Buffer; text(): string }
+
+/**
+ * One HTTPS request with exactly the headers given — the same plain requests the app's Rust client
+ * (reqwest) makes: no fetch extras (sec-fetch-*, accept-language), no compression.
+ */
+function once(url: URL, method: string, headers: Record<string, string>, body: string | undefined, timeoutMs: number): Promise<Res> {
+  return new Promise((resolve, reject) => {
+    const req = (url.protocol === 'http:' ? http : https).request(url, { method, headers: { ...headers, ...(body != null ? { 'Content-Length': String(Buffer.byteLength(body)) } : {}) } }, (res) => {
+      const chunks: Buffer[] = [];
+      res.on('data', (c: Buffer) => chunks.push(c));
+      res.on('end', () => {
+        const buf = Buffer.concat(chunks);
+        const sc = res.headers['set-cookie'];
+        resolve({ status: res.statusCode ?? 0, ok: (res.statusCode ?? 0) >= 200 && (res.statusCode ?? 0) < 300, url: url.toString(), setCookie: Array.isArray(sc) ? sc : sc ? [sc] : [], location: (res.headers.location as string | undefined) ?? null, body: buf, text: () => buf.toString('utf8') });
+      });
+      res.on('error', reject);
+    });
+    req.setTimeout(timeoutMs, () => req.destroy(new Error(`no answer within ${Math.round(timeoutMs / 1000)} s`)));
+    req.on('error', reject);
+    if (body != null) req.write(body);
+    req.end();
+  });
+}
+
+/** Request with this jar's cookies, following up to 12 redirects (Referer set like reqwest does). */
+export async function request(jar: CookieJar, url: string, req: Req = {}): Promise<Res> {
   let current = new URL(url);
   let method = req.method ?? 'GET';
   let body = req.body;
+  let referer: string | null = null;
   for (let hop = 0; hop < 13; hop++) {
-    const headers: Record<string, string> = { 'User-Agent': UA, ...(req.headers ?? {}) };
+    const headers: Record<string, string> = { 'User-Agent': UA, Accept: '*/*', ...(req.headers ?? {}) };
+    if (method === 'GET') delete headers['Content-Type'];
     const cookie = jar.header(current);
     if (cookie) headers.Cookie = cookie;
-    if (method === 'GET') { delete headers['Content-Type']; }
-    const ctl = new AbortController();
-    const t = setTimeout(() => ctl.abort(), req.timeoutMs ?? 120_000);
-    let res: Response;
+    if (referer) headers.Referer = referer;
+    let res: Res;
     try {
-      res = await fetch(current, { method, headers, body: method === 'GET' ? undefined : body, redirect: 'manual', signal: ctl.signal });
+      res = await once(current, method, headers, method === 'GET' ? undefined : body, req.timeoutMs ?? 120_000);
     } catch (e) {
       throw new Error(`Could not reach the DGT portal (${(e as Error).message}). Check the internet connection.`);
-    } finally { clearTimeout(t); }
-    const set = typeof res.headers.getSetCookie === 'function' ? res.headers.getSetCookie() : (res.headers.get('set-cookie') ? [res.headers.get('set-cookie')!] : []);
-    jar.store(current, set);
-    const loc = res.headers.get('location');
-    if ([301, 302, 303, 307, 308].includes(res.status) && loc) {
-      await res.arrayBuffer().catch(() => undefined);
-      const next = new URL(loc, current);
+    }
+    jar.store(current, res.setCookie);
+    if ([301, 302, 303, 307, 308].includes(res.status) && res.location) {
+      const next = new URL(res.location, current);
       if (res.status === 303 || ((res.status === 301 || res.status === 302) && method === 'POST')) { method = 'GET'; body = undefined; }
+      referer = current.protocol === 'https:' && next.protocol === 'http:' ? null : current.toString().replace(/#.*$/, '');
       current = next;
       continue;
     }
-    return { res, url: current.toString() };
+    return res;
   }
   throw new Error('The DGT portal redirected too many times.');
+}
+
+/** Short description of a failed answer, for the message the pilot sees. */
+function why(res: Res): string {
+  const host = new URL(res.url).host;
+  const snippet = res.text().replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 140);
+  return `HTTP ${res.status} from ${host}${snippet ? ` — "${snippet}"` : ''}`;
 }
 
 // ---------------------------------------------------------------- sign-in form
@@ -126,18 +159,17 @@ export function parseLoginForm(html: string): { action: string; fields: [string,
 
 async function searchOk(jar: CookieJar): Promise<boolean> {
   try {
-    const { res, url } = await request(jar, SEARCH, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: '{"bbox":[-7.66,39.198,-7.659,39.199],"collections":["MDT-2m"],"limit":1}' });
-    const text = await res.text();
-    return res.ok && !url.startsWith(AUTH_HOST) && text.trimStart().startsWith('{');
+    const res = await request(jar, SEARCH, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: '{"bbox":[-7.66,39.198,-7.659,39.199],"collections":["MDT-2m"],"limit":1}' });
+    return res.ok && !res.url.startsWith(AUTH_HOST) && res.text().trimStart().startsWith('{');
   } catch { return false; }
 }
 
 async function login(user: string, password: string): Promise<CookieJar> {
   const jar = new CookieJar();
-  await request(jar, MAIN).then((r) => r.res.arrayBuffer()).catch(() => undefined);
+  await request(jar, MAIN).catch(() => undefined);
   const q = new URLSearchParams({ client_id: CLIENT_ID, response_type: 'code', redirect_uri: REDIRECT, scope: 'openid profile email' });
   const page = await request(jar, `${AUTH}?${q}`);
-  const html = await page.res.text();
+  const html = page.text();
   const form = parseLoginForm(html);
   if (!form) {
     if (!page.url.startsWith(AUTH_HOST) && (await searchOk(jar))) return jar;
@@ -146,7 +178,7 @@ async function login(user: string, password: string): Promise<CookieJar> {
   const fields = form.fields.filter(([k]) => k !== 'username' && k !== 'password');
   fields.push(['username', user], ['password', password]);
   const res = await request(jar, form.action, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', Origin: AUTH_HOST }, body: new URLSearchParams(fields).toString() });
-  const body = await res.res.text().catch(() => '');
+  const body = res.text();
   if (res.url.startsWith(AUTH_HOST) && parseLoginForm(body)) {
     const low = body.toLowerCase();
     if (low.includes('verify') && low.includes('email')) throw new Error("DGT says the account's email address is not confirmed yet. Open the confirmation email from DGT first.");
@@ -173,11 +205,11 @@ export async function search(user: string, password: string, bbox: number[], col
   const body = JSON.stringify({ bbox, collections: [collection], limit: 200 });
   for (let attempt = 0; attempt < 2; attempt++) {
     const jar = await jarFor(user, password, attempt > 0);
-    const { res, url } = await request(jar, SEARCH, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body });
-    const text = await res.text();
-    const bounced = url.startsWith(AUTH_HOST) || url.includes('/login');
+    const res = await request(jar, SEARCH, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body });
+    const text = res.text();
+    const bounced = res.url.startsWith(AUTH_HOST) || res.url.includes('/login');
     if (res.ok && !bounced && text.trimStart().startsWith('{')) return text;
-    if (attempt === 1) throw new Error(`The DGT data search failed (HTTP ${res.status}).`);
+    if (attempt === 1) throw new Error(`The DGT data search failed (${why(res)}).`);
   }
   throw new Error('unreachable');
 }
@@ -195,14 +227,14 @@ export async function tile(user: string, password: string, url: string, name: st
   try { const b = fs.readFileSync(file); if (b.length > 1024) return new Uint8Array(b); } catch { /* not cached */ }
   for (let attempt = 0; attempt < 2; attempt++) {
     const jar = await jarFor(user, password, attempt > 0);
-    const { res, url: final } = await request(jar, url, { timeoutMs: 300_000 });
-    const bytes = new Uint8Array(await res.arrayBuffer());
-    const bounced = final.startsWith(AUTH_HOST) || final.includes('/login');
+    const res = await request(jar, url, { timeoutMs: 300_000 });
+    const bytes = new Uint8Array(res.body.buffer, res.body.byteOffset, res.body.byteLength);
+    const bounced = res.url.startsWith(AUTH_HOST) || res.url.includes('/login');
     if (res.ok && !bounced && isTiff(bytes)) {
       try { fs.mkdirSync(paths.lidarCache, { recursive: true }); fs.writeFileSync(file, bytes); } catch { /* cache is optional */ }
       return bytes;
     }
-    if (attempt === 1) throw new Error(`A DGT tile could not be downloaded (HTTP ${res.status}).`);
+    if (attempt === 1) throw new Error(`A DGT tile could not be downloaded (${why(res)}). Planning this place once in the MyMavic4 app downloads the tiles into the shared cache, and Claude then uses them.`);
   }
   throw new Error('unreachable');
 }
