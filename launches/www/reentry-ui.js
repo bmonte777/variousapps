@@ -80,59 +80,92 @@
     });
   }
 
-  function stQuery(c, url) {
-    return api.httpPost(R.ST_LOGIN, R.stLoginBody(c.user, c.pass, url)).then(function (r) {
-      if (r.status === 401) { var e = new Error('login failed: check the e-mail and password'); e.login = true; throw e; }
-      if (r.status === 429) throw new Error('asks to wait before the next request');
-      if (r.status !== 200) throw new Error('answered ' + r.status + ': ' + R.snippet(r.text));
-      return R.stParse(r.text);
+  /**
+   * Space-Track needs a sign-in session: log in, keep its cookie, run the queries, log out.
+   * Web code cannot keep that cookie, so the app's native side does it (spacetrack in lib.rs on
+   * Windows, LaunchesNative.spaceTrack on Android) and returns one answer per query.
+   */
+  var nativeWait = {};
+  window.__launchesNativeDone = function (id, json) {
+    var p = nativeWait[id]; if (!p) return;
+    delete nativeWait[id];
+    var r = null; try { r = JSON.parse(json); } catch (e) {}
+    if (r) p.res(r); else p.rej(new Error('the phone sent an unreadable answer'));
+  };
+  function stSession(c, urls) {
+    var p;
+    if (api.tauri) {
+      p = api.tauri.core.invoke('spacetrack', { user: c.user, pass: c.pass, urls: urls });
+    } else if (api.native && api.native.spaceTrack) {
+      p = new Promise(function (res, rej) {
+        var id = 's' + Date.now() + Math.floor(Math.random() * 1e6);
+        nativeWait[id] = { res: res, rej: rej };
+        try { api.native.spaceTrack(id, c.user, c.pass, JSON.stringify(urls)); } catch (e) { delete nativeWait[id]; rej(e); return; }
+        setTimeout(function () { if (nativeWait[id]) { delete nativeWait[id]; rej(new Error('took too long to answer')); } }, 120000);
+      });
+    } else {
+      return Promise.reject(new Error('needs the Windows or Android app'));
+    }
+    return p.then(function (r) {
+      if (r.loginFailed) { var e = new Error('login failed: check the e-mail and password'); e.login = true; throw e; }
+      if (r.error) throw new Error(r.error);
+      return r.results || [];
     });
+  }
+  function stRows(r) {
+    if (!r) throw new Error('no answer');
+    if (r.status === 429) throw new Error('asks to wait before the next request');
+    if (r.status !== 200) throw new Error('answered ' + r.status + ': ' + R.snippet(r.body));
+    return R.stParse(r.body);
   }
 
   /**
    * Space-Track, on its own schedule (space-track.org/documentation#/api):
    *   decay once a day; TIP once an hour, or every 10 min while an object is within 12 h.
    * Refresh does not bypass this. TIPs are kept between checks, as Space-Track asks.
+   * One sign-in per check, for both queries.
    */
   var DAY = 864e5;
+  var ST_STORE = 'reentry.st3';
   function fetchSpaceTrack() {
     var c = creds();
     if (!c) return Promise.resolve(null);
-    var st = api.load('reentry.st2', null) || { decay: [], tip: [] };
+    var st = api.load(ST_STORE, null) || { decay: [], tip: [] };
     var now = Date.now(), errs = [];
     var decayDue = !st.decayTry || now - st.decayTry > (st.decayTs && st.decayTry === st.decayTs ? 23 * H : 6 * H);
     var tipGap = soonest(st) < 12 ? 10 * 60e3 : 60 * 60e3;
     var tipDue = !st.tipTry || now - st.tipTry >= tipGap;
-    var chain = Promise.resolve();
-    if (decayDue) {
-      chain = chain.then(function () {
-        st.decayTry = Date.now();
-        return stQuery(c, R.stQueries().decay).then(function (rows) {
-          // keep only the newest message per object: that is all the app uses
-          var by = {};
-          slim(rows).forEach(function (r) {
-            var k = r.NORAD_CAT_ID, p = by[k];
-            if (!p || (R.parseStDate(r.MSG_EPOCH) || 0) > (R.parseStDate(p.MSG_EPOCH) || 0)) by[k] = r;
-          });
-          st.decay = Object.keys(by).map(function (k) { return by[k]; }); st.decayTs = st.decayTry;
-        }, function (e) { errs.push(e); });
+    if (!decayDue && !tipDue) return Promise.resolve(st);
+    var urls = [], which = [];
+    if (decayDue) { urls.push(R.stQueries().decay); which.push('decay'); st.decayTry = now; }
+    if (tipDue) { urls.push(R.stQueries(st.tipTs ? (now - st.tipTs) / DAY + 0.003 : 4).tip); which.push('tip'); st.tipTry = now; }
+    return stSession(c, urls).then(function (results) {
+      which.forEach(function (w, i) {
+        try {
+          var rows = stRows(results[i]);
+          if (w === 'decay') {
+            // keep only the newest message per object: that is all the app uses
+            var by = {};
+            slim(rows).forEach(function (r) {
+              var k = r.NORAD_CAT_ID, p = by[k];
+              if (!p || (R.parseStDate(r.MSG_EPOCH) || 0) > (R.parseStDate(p.MSG_EPOCH) || 0)) by[k] = r;
+            });
+            st.decay = Object.keys(by).map(function (k) { return by[k]; }); st.decayTs = st.decayTry;
+          } else {
+            st.tip = (st.tip || []).concat(slim(rows)).filter(function (r) {
+              var a = R.parseStDate(r.DECAY_EPOCH); return a && a > Date.now() - 2 * DAY;
+            });
+            st.tipTs = st.tipTry;
+          }
+        } catch (e) { errs.push(e); }
       });
-    }
-    if (tipDue) {
-      chain = chain.then(function () {
-        if (errs.length && errs[0].login) return;
-        var days = st.tipTs ? (Date.now() - st.tipTs) / DAY + 0.003 : 4;
-        st.tipTry = Date.now();
-        return stQuery(c, R.stQueries(days).tip).then(function (rows) {
-          var keep = (st.tip || []).concat(slim(rows)).filter(function (r) {
-            var a = R.parseStDate(r.DECAY_EPOCH); return a && a > Date.now() - 2 * DAY;
-          });
-          st.tip = keep; st.tipTs = st.tipTry;
-        }, function (e) { errs.push(e); });
-      });
-    }
-    return chain.then(function () {
-      api.save('reentry.st2', st);
+    }, function (e) {
+      errs.push(e);
+      // a failed sign-in or connection spent no data: allow a new try in 10 minutes
+      if (decayDue && st.decayTry === now) st.decayTry = st.decayTs && now - st.decayTs < 23 * H ? st.decayTs : now - 6 * H + 10 * 60e3;
+      if (tipDue && st.tipTry === now) st.tipTry = now - 50 * 60e3;
+    }).then(function () {
+      api.save(ST_STORE, st);
       if (errs.length && !st.decayTs && !st.tipTs) throw errs[0];
       if (errs.length) { var e = errs[0]; st.warn = e.message; st.login = !!e.login; } else { st.warn = null; st.login = false; }
       return st;
@@ -164,7 +197,7 @@
       return st;
     }, function (e) {
       errs.spacetrack = e.message || String(e); if (e.login) errs.login = true;
-      return api.load('reentry.st2', null);
+      return api.load(ST_STORE, null);
     });
     S.busy = Promise.all([aP, sP]).then(function (res) {
       var st = res[1];
@@ -182,7 +215,7 @@
 
   /** Rebuild the list from what is saved, without the network (start-up). */
   function fromSaved() {
-    var a = api.load('reentry.aero', null), st = api.load('reentry.st2', null), meta = api.load('reentry.data', null);
+    var a = api.load('reentry.aero', null), st = api.load(ST_STORE, null), meta = api.load('reentry.data', null);
     if (!a && !st) return null;
     var list = R.merge(a ? a.rows : [], st ? R.parseDecay(st.decay) : [], st ? R.parseTip(st.tip) : {}, Date.now());
     return { ts: meta ? meta.ts : (a ? a.ts : 0), list: list, errs: meta ? meta.errs || {} : {}, stTs: st ? Math.max(st.decayTs || 0, st.tipTs || 0) || null : null };
@@ -424,7 +457,7 @@
     var old = api.load('spacetrack', null) || {};
     if (c.user !== old.user || c.pass !== old.pass) {
       api.save('spacetrack', c.user && c.pass ? c : null);
-      try { localStorage.removeItem('launches.reentry.st'); localStorage.removeItem('launches.reentry.st2'); } catch (e) {}
+      try { localStorage.removeItem('launches.reentry.st'); localStorage.removeItem('launches.reentry.st2'); localStorage.removeItem('launches.' + ST_STORE); } catch (e) {}
       if (S.data) S.data.ts = 0;
     }
   }

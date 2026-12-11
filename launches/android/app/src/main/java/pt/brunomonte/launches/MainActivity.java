@@ -16,6 +16,8 @@ import androidx.core.content.ContextCompat;
 
 import com.getcapacitor.BridgeActivity;
 
+import org.json.JSONObject;
+
 /**
  * Capacitor activity plus the small "LaunchesNative" bridge the web code uses:
  * open links in the browser (as in 2.2) and, from 2.3, hand over the reentry alert list
@@ -89,6 +91,16 @@ public class MainActivity extends BridgeActivity {
                 if (any) askNotificationPermission();
             } catch (Exception ignored) {
             }
+        }
+
+        /** Space-Track sign-in session off the main thread; the answer goes back to the page. */
+        @JavascriptInterface
+        public void spaceTrack(final String id, final String user, final String pass, final String urlsJson) {
+            new Thread(() -> {
+                final String out = SpaceTrack.run(user, pass, urlsJson);
+                runOnUiThread(() -> getBridge().getWebView().evaluateJavascript(
+                        "window.__launchesNativeDone(" + JSONObject.quote(id) + "," + JSONObject.quote(out) + ")", null));
+            }, "spacetrack").start();
         }
 
         /** Background check of the Aerospace list every 6 hours, also with the app closed. */

@@ -64,6 +64,61 @@ async fn http_post(url: String, body: String) -> Result<HttpReply, String> {
     Ok(HttpReply { status, body })
 }
 
+const ST_BASE: &str = "https://www.space-track.org";
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct StReply {
+    login_failed: bool,
+    error: Option<String>,
+    results: Vec<HttpReply>,
+}
+
+/// Space-Track session: log in (their cookie is kept only inside this call), run each query
+/// on Space-Track's own API, log out. Only basicspacedata queries on space-track.org.
+#[tauri::command]
+async fn spacetrack(user: String, pass: String, urls: Vec<String>) -> Result<StReply, String> {
+    let allowed = format!("{ST_BASE}/basicspacedata/query/");
+    if urls.is_empty() || urls.len() > 4 || urls.iter().any(|u| !u.starts_with(&allowed)) {
+        return Err("Only Space-Track queries are allowed".into());
+    }
+    let c = reqwest::Client::builder()
+        .user_agent(UA)
+        .cookie_store(true)
+        .timeout(Duration::from_secs(90))
+        .connect_timeout(Duration::from_secs(20))
+        .build()
+        .map_err(|e| e.to_string())?;
+    let login = c
+        .post(format!("{ST_BASE}/ajaxauth/login"))
+        .form(&[("identity", user.as_str()), ("password", pass.as_str())])
+        .send()
+        .await
+        .map_err(|e| e.to_string())?;
+    let status = login.status().as_u16();
+    let body = login.text().await.unwrap_or_default();
+    if status == 401 || body.contains("\"Login\":\"Failed\"") || body.contains("Failed") {
+        return Ok(StReply { login_failed: true, error: None, results: vec![] });
+    }
+    if status != 200 {
+        let short: String = body.chars().take(160).collect();
+        return Ok(StReply { login_failed: false, error: Some(format!("login answered {status}: {short}")), results: vec![] });
+    }
+    let mut results = Vec::with_capacity(urls.len());
+    for u in &urls {
+        match c.get(u).header("Accept", "application/json").send().await {
+            Ok(r) => {
+                let status = r.status().as_u16();
+                let body = r.text().await.unwrap_or_default();
+                results.push(HttpReply { status, body });
+            }
+            Err(e) => results.push(HttpReply { status: 0, body: e.to_string() }),
+        }
+    }
+    let _ = c.get(format!("{ST_BASE}/ajaxauth/logout")).send().await;
+    Ok(StReply { login_failed: false, error: None, results })
+}
+
 #[tauri::command]
 fn open_url(app: AppHandle, url: String) -> Result<(), String> {
     if !(url.starts_with("https://") || url.starts_with("http://")) {
@@ -82,7 +137,7 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_notification::init())
-        .invoke_handler(tauri::generate_handler![http_get, http_post, open_url, notify])
+        .invoke_handler(tauri::generate_handler![http_get, http_post, open_url, notify, spacetrack])
         .run(tauri::generate_context!())
         .expect("error while running Launches");
 }
