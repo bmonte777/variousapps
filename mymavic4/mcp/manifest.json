@@ -1,0 +1,76 @@
+{
+  "manifest_version": "0.3",
+  "name": "mymavic4",
+  "display_name": "MyMavic4",
+  "version": "1.0.0",
+  "description": "Plan DJI Mavic 4 Pro capture missions for Gaussian splats, maps and panoramas, check them, and load them onto the RC Pro 2.",
+  "long_description": "MyMavic4 for Claude uses the MyMavic4 planning engine. Give a place or coordinates and Claude plans the whole capture: splat rings and top cap, 70 mm detail ring, façade scans, cinematic shots and a loading test. Every flight is checked for clearance against nearby buildings and trees (OpenStreetMap, plus DGT LiDAR in Portugal), and for light, wind, battery time and splat coverage, with a short gap-fill flight for any weak spots. Claude shows a satellite preview, saves the KMZ mission pack, and loads it onto the RC Pro 2 over USB (with backups). Plans also appear in the MyMavic4 Windows app, and the extension reads the app's settings (map key, DGT account, filters, defaults), so there is nothing to set up.",
+  "author": { "name": "Bruno" },
+  "repository": { "type": "git", "url": "https://github.com/bmonte777/variousapps" },
+  "icon": "icon.png",
+  "server": {
+    "type": "node",
+    "entry_point": "server/index.js",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/server/index.js"],
+      "env": {
+        "MM4_OUTPUT_DIR": "${user_config.output_folder}",
+        "MM4_DGT_USER": "${user_config.dgt_user}",
+        "MM4_DGT_PASSWORD": "${user_config.dgt_password}",
+        "MM4_MAPTILER_KEY": "${user_config.maptiler_key}"
+      }
+    }
+  },
+  "user_config": {
+    "output_folder": {
+      "type": "directory",
+      "title": "Mission packs folder",
+      "description": "Where mission packs (KMZ files, summary, processing notes) are saved.",
+      "required": false,
+      "default": "${DOCUMENTS}/MyMavic4 Missions"
+    },
+    "dgt_user": {
+      "type": "string",
+      "title": "DGT account email (optional)",
+      "description": "Leave empty to use the account saved in the MyMavic4 app (Settings › LiDAR heights).",
+      "required": false
+    },
+    "dgt_password": {
+      "type": "string",
+      "title": "DGT password (optional)",
+      "description": "Leave empty to use the app's.",
+      "sensitive": true,
+      "required": false
+    },
+    "maptiler_key": {
+      "type": "string",
+      "title": "MapTiler key (optional)",
+      "description": "Leave empty to use the app's.",
+      "sensitive": true,
+      "required": false
+    }
+  },
+  "tools": [
+    { "name": "plan_subject", "description": "Plan a building or monument for a Gaussian splat (rings, cap, detail, façades, video), with clearance, light, wind and coverage checks." },
+    { "name": "plan_area", "description": "Plan grid, crosshatch, oblique or spiral passes over an area." },
+    { "name": "plan_corridor", "description": "Plan passes along a bridge, wall or river." },
+    { "name": "plan_panorama", "description": "Plan a super-resolution panorama (70 mm or 168 mm)." },
+    { "name": "adjust_plan", "description": "Move the take-off, correct heights, raise a flight, change detail, day or time, and plan again." },
+    { "name": "check_coverage", "description": "Splat coverage check with weak spots and a gap-fill flight." },
+    { "name": "preview_plan", "description": "Draw the flights over satellite imagery." },
+    { "name": "weather", "description": "14-day splat and video verdicts, hourly wind at 80 m, sun times." },
+    { "name": "export_pack", "description": "Save the KMZ mission pack, summary and processing notes." },
+    { "name": "controller_status", "description": "Check the RC Pro 2 over USB and list its waypoint missions." },
+    { "name": "load_to_controller", "description": "Load missions into DJI Fly placeholders, with backups and checks." },
+    { "name": "restore_controller", "description": "Put back a placeholder from its backup." },
+    { "name": "search_place", "description": "Find a place by name, coordinates or map link." },
+    { "name": "list_projects", "description": "List MyMavic4 projects." }
+  ],
+  "keywords": ["drone", "dji", "mavic", "waypoints", "gaussian splatting", "photogrammetry", "kmz"],
+  "license": "Personal use",
+  "compatibility": {
+    "platforms": ["win32"],
+    "runtimes": { "node": ">=18.0.0" }
+  }
+}

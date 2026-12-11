@@ -1,0 +1,23 @@
+{
+  "name": "mymavic4-mcp",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "MyMavic4 for Claude: plan Mavic 4 Pro capture missions, check them and load them onto the RC Pro 2.",
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "node typecheck.mjs",
+    "test": "node typecheck.mjs && node build.mjs && node test/dgt-check.mjs && node test/run.mjs",
+    "pack": "node build.mjs && node pack.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "jpeg-js": "^0.4.4",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2"
+  }
+}

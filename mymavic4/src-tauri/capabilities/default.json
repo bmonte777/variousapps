@@ -17,6 +17,8 @@
     "fs:allow-open",
     "fs:allow-read",
     "fs:allow-read-dir",
+    "fs:allow-remove",
+    "fs:allow-rename",
     { "identifier": "fs:scope", "allow": [{ "path": "**" }, { "path": "**/*" }] },
     "opener:default",
     { "identifier": "opener:allow-open-url", "allow": [{ "url": "https://*" }] },

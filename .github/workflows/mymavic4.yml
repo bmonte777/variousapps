@@ -49,6 +49,30 @@ jobs:
           gh release create "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" --title "MyMavic4 — latest build" --latest=false \
             --notes "**Windows 11**: download **MyMavic4-Setup.exe** and run it. **Android tablet (Xiaomi Pad 7)**: download **MyMavic4.apk** on the tablet and open it. Every new build replaces these files."
 
+  claude:
+    name: MyMavic4 for Claude (desktop extension)
+    needs: [test, release]
+    runs-on: ubuntu-latest
+    env: { GH_TOKEN: "${{ github.token }}", MM4_MCP_VERSION: "1.0.${{ github.run_number }}" }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm, cache-dependency-path: "mymavic4/package-lock.json\nmymavic4/mcp/package-lock.json" }
+      - name: Install
+        run: |
+          npm ci --no-audit --no-fund
+          cd mcp && npm ci --no-audit --no-fund
+      - name: Type check, build, end-to-end test (simulated internet and controller)
+        working-directory: mymavic4/mcp
+        run: npm test
+      - name: Package and publish the extension
+        working-directory: mymavic4/mcp
+        run: |
+          node pack.mjs
+          cp dist/MyMavic4-for-Claude.mcpb "$RUNNER_TEMP/"
+          gh release upload "$RELEASE_TAG" "$RUNNER_TEMP/MyMavic4-for-Claude.mcpb" --clobber -R "$GITHUB_REPOSITORY"
+          gh release edit "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" --notes "**Windows 11**: download **MyMavic4-Setup.exe** and run it. **Android tablet (Xiaomi Pad 7)**: download **MyMavic4.apk** on the tablet and open it. **Claude**: download **MyMavic4-for-Claude.mcpb** and double-click it to add MyMavic4 to the Claude desktop app. Every new build replaces these files."
+
   windows:
     name: Windows installer
     needs: [test, release]

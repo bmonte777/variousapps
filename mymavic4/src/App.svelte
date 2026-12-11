@@ -7,7 +7,8 @@
   import SettingsView from './ui/SettingsView.svelte';
   import View3D from './ui/View3D.svelte';
   import Icon from './ui/Icon.svelte';
-  import { settings, saveSettings, current, store, visibleProjects } from './lib/state.svelte';
+  import { settings, saveSettings, current, store, visibleProjects, mergeIncoming, type Project } from './lib/state.svelte';
+  import { takeInbox, bridgeOn } from './lib/bridge';
   import { session } from './lib/session.svelte';
   import { isAndroid } from './lib/platform';
 
@@ -21,6 +22,29 @@
   if (!store.currentId && visibleProjects()[0]) store.currentId = visibleProjects()[0].id;
 
   $effect(() => { document.documentElement.dataset.theme = settings.theme; });
+
+  // Plans made in Claude (MyMavic4 for Claude) arrive through the inbox.
+  let fromClaude = $state('');
+  let claudeTimer: ReturnType<typeof setTimeout> | undefined;
+  async function checkInbox() {
+    const got = await takeInbox<Project>().catch(() => []);
+    if (!got.length) return;
+    for (const p of got) if (session.planFor === p.id) { session.plan = null; session.coverage = null; }
+    const titles = mergeIncoming(got);
+    if (!titles.length) return;
+    if (!store.currentId) store.currentId = got[got.length - 1].id;
+    fromClaude = titles.length === 1 ? `Planned in Claude: ${titles[0]} — open it in Projects.` : `Planned in Claude: ${titles.join(', ')}.`;
+    clearTimeout(claudeTimer);
+    claudeTimer = setTimeout(() => (fromClaude = ''), 9000);
+  }
+  $effect(() => {
+    if (!bridgeOn) return;
+    checkInbox();
+    const t = setInterval(checkInbox, 5000);
+    const f = () => checkInbox();
+    window.addEventListener('focus', f);
+    return () => { clearInterval(t); window.removeEventListener('focus', f); };
+  });
   function toggleTheme() { settings.theme = settings.theme === 'day' ? 'night' : 'day'; saveSettings(); }
 </script>
 
@@ -52,6 +76,7 @@
 
   <div class="toasts">
     {#if session.busy}<div class="toast glass busy" role="status">{session.busy}</div>{/if}
+    {#if fromClaude}<button class="toast glass claude" onclick={() => { tab = 'projects'; fromClaude = ''; }}>{fromClaude}</button>{/if}
     {#if session.error}<div class="toast glass err" role="alert"><span>{session.error}</span><button class="x" aria-label="Close" onclick={() => (session.error = '')}><Icon name="x" size={15} /></button></div>{/if}
   </div>
 </div>
@@ -93,6 +118,7 @@
   }
   .toast { pointer-events: auto; border-radius: 999px; padding: 9px 18px; font-size: 14.5px; display: flex; align-items: center; gap: 10px; }
   .busy::before { content: ''; width: 13px; height: 13px; border: 2px solid var(--accent); border-right-color: transparent; border-radius: 50%; animation: spin 0.8s linear infinite; flex: none; }
+  .claude { border-color: var(--accent); font-weight: 500; }
   .err { border-color: var(--bad); border-radius: 18px; padding-right: 8px; }
   .err span { flex: 1; }
   @keyframes spin { to { transform: rotate(360deg); } }

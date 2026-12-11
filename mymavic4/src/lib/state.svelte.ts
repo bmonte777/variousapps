@@ -1,5 +1,6 @@
 /** App state: settings and projects (persisted locally, projects synced through a Gist). */
 import type { DetailLevel, LatLon, Obstacle, PlanOptions, AreaOptions, CorridorOptions, PanoOptions } from './engine';
+import { shareSettings, shareProjects } from './bridge';
 
 export interface Settings {
   maptilerKey: string;
@@ -95,14 +96,31 @@ const DEFAULT_SETTINGS: Settings = {
 
 const loaded = read(SKEY, DEFAULT_SETTINGS);
 export const settings = $state<Settings>({ ...loaded, presets: loaded.presets ?? [], defaults: { ...DEFAULT_SETTINGS.defaults, ...loaded.defaults } });
-export function saveSettings() { localStorage.setItem(SKEY, JSON.stringify(settings)); }
+export function saveSettings() { localStorage.setItem(SKEY, JSON.stringify(settings)); shareSettings($state.snapshot(settings) as unknown as Record<string, unknown>); }
 
 function loadProjects(): Project[] {
   try { return JSON.parse(localStorage.getItem(PKEY) || '[]'); } catch { return []; }
 }
 export const store = $state<{ projects: Project[]; currentId: string | null }>({ projects: loadProjects(), currentId: null });
 
-export function persistProjects() { localStorage.setItem(PKEY, JSON.stringify(store.projects)); }
+export function persistProjects() { localStorage.setItem(PKEY, JSON.stringify(store.projects)); shareProjects($state.snapshot(store.projects)); }
+
+/** Projects planned with Claude (MyMavic4 for Claude): add or update them here; newest edit wins. Returns the titles taken in. */
+export function mergeIncoming(incoming: Project[]): string[] {
+  const taken: string[] = [];
+  for (const p of incoming) {
+    const i = store.projects.findIndex((x) => x.id === p.id);
+    if (i >= 0 && store.projects[i].updatedAt >= p.updatedAt) continue;
+    if (i >= 0) store.projects[i] = p; else store.projects.push(p);
+    taken.push(p.title);
+  }
+  if (taken.length) persistProjects();
+  return taken;
+}
+
+// Share the current state once at start (the extension reads it).
+shareSettings($state.snapshot(settings) as unknown as Record<string, unknown>);
+shareProjects($state.snapshot(store.projects));
 
 export const current = () => store.projects.find((p) => p.id === store.currentId) ?? null;
 export const visibleProjects = () => store.projects.filter((p) => !p.deleted).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));

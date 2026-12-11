@@ -4,6 +4,7 @@
   import { findController, adbTransport, mtpTransport, type ControllerState } from '../lib/adb';
   import { detectSlots, autoAssign, upload, restore, missionKmz, type Slot, type Assignment, type UploadRecord, type Transport, type Mission } from '../lib/engine';
   import { writeBackup, readBackup, isTauri } from '../lib/platform';
+  import { claudeUploads } from '../lib/bridge';
 
   let { goto }: { goto: (tab: string) => void } = $props();
   const p = $derived(current());
@@ -11,6 +12,12 @@
 
   const MKEY = 'mm4-uploads';
   let manifest = $state<UploadRecord[]>(JSON.parse(localStorage.getItem(MKEY) || '[]'));
+  // Loads made from Claude (MyMavic4 for Claude) are listed too, so they can be restored here.
+  claudeUploads().then((extra) => {
+    const seen = new Set(manifest.map((r) => `${r.uuid}|${r.at}`));
+    const add = extra.filter((r) => !seen.has(`${r.uuid}|${r.at}`));
+    if (add.length) manifest = [...manifest, ...add].sort((a, b) => a.at.localeCompare(b.at));
+  });
   let ctl = $state<ControllerState | null>(null);
   let slots = $state<Slot[]>([]);
   let pick = $state<Record<string, string>>({});
