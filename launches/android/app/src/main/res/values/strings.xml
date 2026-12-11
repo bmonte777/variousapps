@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Launches</string>
+    <string name="title_activity_main">Launches</string>
+    <string name="package_name">pt.brunomonte.launches</string>
+    <string name="custom_url_scheme">pt.brunomonte.launches</string>
+</resources>

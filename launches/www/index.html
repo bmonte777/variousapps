@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Launches</title>
+<script>
+  // Day/Night before first paint (saved choice, else the device setting)
+  (function () {
+    var t = null; try { t = localStorage.getItem('launches.theme'); } catch (e) {}
+    if (!t) t = (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'night' : 'day';
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="top-row">
+      <div>
+        <div class="by">Bruno Monte /</div>
+        <h1 id="title">Launches_</h1>
+      </div>
+      <div class="tools">
+        <button class="btn" id="themeBtn" type="button" aria-label="Switch Day or Night mode"></button>
+        <button class="btn icon" id="settingsBtn" type="button" aria-label="Settings" title="Settings">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>
+        </button>
+      </div>
+    </div>
+    <nav class="mtabs" id="mainTabs" aria-label="Sections">
+      <a href="#/" data-main="launches">Launches</a>
+      <a href="#/transits" data-main="transits">Transits</a>
+      <a href="#/trains" data-main="trains">Trains</a>
+      <a href="#/reentries" data-main="reentries">Reentries</a>
+    </nav>
+    <div class="top-row" id="listBar">
+      <div class="statusline" id="statusline" aria-live="polite"></div>
+      <button class="btn primary" id="refreshBtn" type="button">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="square" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg>
+        <span>Refresh</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="listView">
+    <div class="controls">
+      <div class="seg" role="group" aria-label="Which launches">
+        <button type="button" data-tab="upcoming" aria-pressed="true">Upcoming</button>
+        <button type="button" data-tab="previous" aria-pressed="false">Recent</button>
+      </div>
+      <label class="search">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+        <span class="sr">Search launches</span>
+        <input id="q" type="search" placeholder="Rocket, mission, company, site…" autocomplete="off">
+      </label>
+      <div class="chips" id="regions" role="group" aria-label="Region"></div>
+    </div>
+    <div class="list" id="list"></div>
+  </main>
+
+  <main id="detailView" class="detail hidden"></main>
+
+  <main id="skyView" class="detail hidden"></main>
+
+  <main id="reView" class="detail hidden"></main>
+
+  <footer>
+    <span>Data: The Space Devs · Launch Library 2 · Reentries: Aerospace, Space-Track</span>
+    <span id="ver">v2.3</span>
+  </footer>
+</div>
+
+<div class="sheet-bg hidden" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="sheet">
+    <div class="top-row"><h2 id="sheetTitle">Settings</h2><button class="btn" type="button" id="sheetClose">Close</button></div>
+    <div class="field">
+      <label for="apiKey">Launch Library API key (optional)</label>
+      <input id="apiKey" type="text" autocomplete="off" spellcheck="false" placeholder="Leave empty to use the free access">
+      <div class="note">Free access allows 15 refreshes an hour. Supporters of The Space Devs on Patreon get a key with a higher limit; paste it here and the app uses it.</div>
+    </div>
+    <div class="field">
+      <label for="cartoKey">CARTO map key (Day and Night maps)</label>
+      <input id="cartoKey" type="text" autocomplete="off" spellcheck="false" placeholder="Paste the key CARTO e-mailed you">
+      <div class="note">Free from carto.com/basemaps/apikey (e-mail only, no account). Without it the Day and Night maps may show a CARTO watermark. Satellite needs no key.</div>
+    </div>
+    <div class="field">
+      <label>Time shown</label>
+      <div class="seg" role="group" aria-label="Time zone">
+        <button type="button" data-tz="local" aria-pressed="true">This device</button>
+        <button type="button" data-tz="utc" aria-pressed="false">UTC</button>
+      </div>
+    </div>
+    <div id="reSettings"></div>
+    <div class="links">
+      <button class="btn" type="button" id="saveKey">Save</button>
+      <button class="btn" type="button" id="clearCache">Clear saved launches</button>
+    </div>
+    <div class="note" id="about"></div>
+  </div>
+</div>
+
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="vendor/world.js"></script>
+<script src="vendor/satellite.js"></script>
+<script src="route.js"></script>
+<script src="warnings.js"></script>
+<script src="vendor/astronomy.js"></script>
+<script src="sky.js"></script>
+<script src="transits.js"></script>
+<script src="trains.js"></script>
+<script src="aircraft.js"></script>
+<script src="sky-ui.js"></script>
+<script src="reentries.js"></script>
+<script src="reentry-ui.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

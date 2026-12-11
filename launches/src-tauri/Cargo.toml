@@ -1,0 +1,29 @@
+[package]
+name = "launches"
+version = "2.3.0"
+description = "Launches — worldwide rocket launches with estimated routes, transits, Starlink trains and reentries"
+authors = ["Bruno Monte"]
+edition = "2021"
+rust-version = "1.77"
+
+[lib]
+name = "launches_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-opener = "2"
+tauri-plugin-notification = "2"
+# Windows' own TLS (SChannel), so every server the system trusts works.
+reqwest = { version = "0.12", default-features = false, features = ["native-tls", "charset", "http2", "gzip"] }
+serde = { version = "1", features = ["derive"] }
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true
