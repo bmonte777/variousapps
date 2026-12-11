@@ -126,11 +126,25 @@
 
   /* ---------- Space-Track ---------- */
 
-  function stQueries(nowDays) {
+  /** First words of a server answer, for error messages. */
+  function snippet(t) {
+    var x = textOf(String(t || '')).slice(0, 140);
+    return x || '(empty)';
+  }
+
+  /**
+   * Space-Track's own limits (space-track.org/documentation#/api):
+   *   decay  once a day   predictions for objects due from yesterday on, messages of the last 30 days
+   *   tip    once an hour (every 10 min while an object is within 12 h): only TIPs inserted since
+   *          the last check, so the app keeps what it already has
+   * Written exactly as their documentation writes them (%3E for ">"), no ranges, no "+".
+   */
+  function stQueries(tipDays) {
     var q = ST + '/basicspacedata/query/class/';
+    var d = Math.min(4, Math.max(0.005, tipDays || 4));
     return {
-      decay: q + 'decay/DECAY_EPOCH/now-1--now%2B' + (nowDays || 60) + '/MSG_TYPE/Prediction/orderby/DECAY_EPOCH%20asc/format/json',
-      tip: q + 'tip/DECAY_EPOCH/%3Enow-1/orderby/MSG_EPOCH%20desc/limit/400/format/json'
+      decay: q + 'decay/DECAY_EPOCH/%3Enow-1/MSG_EPOCH/%3Enow-30/format/json',
+      tip: q + 'tip/INSERT_EPOCH/%3Enow-' + d.toFixed(3) + '/format/json'
     };
   }
   function stLoginBody(user, pass, query) {
@@ -141,7 +155,7 @@
     var j = null;
     try { j = JSON.parse(text); } catch (e) {}
     if (j && !Array.isArray(j) && (j.Login === 'Failed' || j.error)) { var e1 = new Error(j.error || 'Space-Track login failed: check the e-mail and password'); e1.login = true; throw e1; }
-    if (!Array.isArray(j)) { var e2 = new Error('Space-Track sent an unexpected answer'); throw e2; }
+    if (!Array.isArray(j)) { var e2 = new Error('Space-Track sent an unexpected answer: ' + snippet(text)); throw e2; }
     return j;
   }
   /** decay rows → newest prediction per object */
@@ -317,7 +331,7 @@
     ST_LOGIN: ST + '/ajaxauth/login',
     PLACES: PLACES,
     parseAerospace: parseAerospace, parseWindow: parseWindow, parseAeroDate: parseAeroDate,
-    stQueries: stQueries, stLoginBody: stLoginBody, stParse: stParse,
+    stQueries: stQueries, snippet: snippet, stLoginBody: stLoginBody, stParse: stParse,
     parseDecay: parseDecay, parseTip: parseTip, parseStDate: parseStDate,
     merge: merge, isLarge: isLarge, dueWithin: dueWithin, guessWindowH: guessWindowH,
     track: track, trackSpan: trackSpan, distKm: distKm

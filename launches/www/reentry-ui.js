@@ -10,8 +10,8 @@
  * Alerts: a large object due within 48 h raises a notification once.
  *   Windows  the app checks every hour while it is open (tray-less, like the rest of Launches).
  *   Android  the list is handed to the phone (LaunchesNative.setAlerts), which schedules each
- *            alert for 48 h before the predicted time, and a background check reads the
- *            Aerospace list every 6 hours even when the app is closed.
+ *            alert for 48 h before the predicted time, so it comes even with the app closed.
+ *            Space-Track's predictions reach weeks ahead, so opening the app now and then is enough.
  */
 (function () {
   'use strict';
@@ -19,7 +19,6 @@
   var $ = function (s, el) { return (el || document).querySelector(s); };
   var H = 3600e3;
   var MAX_AGE_MIN = 60;          // both sources update a few times a day; once an hour is plenty
-  var ST_MIN_GAP_MIN = 10;       // never ask Space-Track more often than this, even on Refresh
   var ORBIT_MAX_AGE_MIN = 120;   // CelesTrak asks for no more than one download per object every 2 h
   var ALERT_H = 48;
   var CT = 'https://celestrak.org/NORAD/elements/gp.php';
@@ -54,11 +53,26 @@
 
   /* ---------- fetching ---------- */
 
+  /**
+   * Aerospace (no account). Their site may refuse requests from apps (403); the app then leaves
+   * it alone for a day, says so, and offers the page to open in the browser instead.
+   */
+  var AERO_PAUSE = 24 * H;
   function fetchAerospace() {
+    var blocked = api.load('reentry.aeroBlocked', 0);
+    if (blocked && Date.now() - blocked < AERO_PAUSE) {
+      var e0 = new Error('refuses requests from apps'); e0.blocked = true;
+      return Promise.reject(e0);
+    }
     return api.httpGet(R.AERO_LIST + '?page=0').then(function (r) {
-      if (r.status !== 200) throw new Error('Aerospace answered ' + r.status);
+      if (r.status === 403) {
+        api.save('reentry.aeroBlocked', Date.now());
+        var e = new Error('refuses requests from apps'); e.blocked = true; throw e;
+      }
+      if (r.status !== 200) throw new Error('answered ' + r.status);
+      api.save('reentry.aeroBlocked', 0);
       var rows = R.parseAerospace(r.text);
-      if (!rows.length) throw new Error('Aerospace list could not be read');
+      if (!rows.length) throw new Error('the list could not be read');
       // a second page keeps objects whose window is still open after newer ones push them down
       return api.httpGet(R.AERO_LIST + '?page=1').then(function (r2) {
         return r2.status === 200 ? rows.concat(R.parseAerospace(r2.text)) : rows;
@@ -68,28 +82,60 @@
 
   function stQuery(c, url) {
     return api.httpPost(R.ST_LOGIN, R.stLoginBody(c.user, c.pass, url)).then(function (r) {
-      if (r.status === 401) { var e = new Error('Space-Track login failed: check the e-mail and password'); e.login = true; throw e; }
-      if (r.status === 429) throw new Error('Space-Track asks to wait before the next request');
-      if (r.status !== 200) throw new Error('Space-Track answered ' + r.status);
+      if (r.status === 401) { var e = new Error('login failed: check the e-mail and password'); e.login = true; throw e; }
+      if (r.status === 429) throw new Error('asks to wait before the next request');
+      if (r.status !== 200) throw new Error('answered ' + r.status + ': ' + R.snippet(r.text));
       return R.stParse(r.text);
     });
   }
-  function fetchSpaceTrack(force) {
+
+  /**
+   * Space-Track, on its own schedule (space-track.org/documentation#/api):
+   *   decay once a day; TIP once an hour, or every 10 min while an object is within 12 h.
+   * Refresh does not bypass this. TIPs are kept between checks, as Space-Track asks.
+   */
+  var DAY = 864e5;
+  function fetchSpaceTrack() {
     var c = creds();
     if (!c) return Promise.resolve(null);
-    var prev = api.load('reentry.st', null);
-    var gap = force ? ST_MIN_GAP_MIN : MAX_AGE_MIN;
-    if (prev && api.minsAgo(prev.ts) < gap) return Promise.resolve(prev);
-    var q = R.stQueries(60);
-    return stQuery(c, q.decay).then(function (decay) {
-      // the TIP class allows one request an hour (one every 10 min in the last 12 h)
-      var tipOld = prev && prev.tip && api.minsAgo(prev.tipTs || 0) < (soonest(prev) < 12 ? 10 : 60);
-      var tipP = tipOld ? Promise.resolve(prev.tip) : stQuery(c, q.tip).then(function (t) { return t; }, function () { return prev ? prev.tip : []; });
-      return tipP.then(function (tip) {
-        var out = { ts: Date.now(), tipTs: tipOld ? prev.tipTs : Date.now(), decay: decay, tip: tip };
-        api.save('reentry.st', slimSt(out));
-        return out;
+    var st = api.load('reentry.st2', null) || { decay: [], tip: [] };
+    var now = Date.now(), errs = [];
+    var decayDue = !st.decayTry || now - st.decayTry > (st.decayTs && st.decayTry === st.decayTs ? 23 * H : 6 * H);
+    var tipGap = soonest(st) < 12 ? 10 * 60e3 : 60 * 60e3;
+    var tipDue = !st.tipTry || now - st.tipTry >= tipGap;
+    var chain = Promise.resolve();
+    if (decayDue) {
+      chain = chain.then(function () {
+        st.decayTry = Date.now();
+        return stQuery(c, R.stQueries().decay).then(function (rows) {
+          // keep only the newest message per object: that is all the app uses
+          var by = {};
+          slim(rows).forEach(function (r) {
+            var k = r.NORAD_CAT_ID, p = by[k];
+            if (!p || (R.parseStDate(r.MSG_EPOCH) || 0) > (R.parseStDate(p.MSG_EPOCH) || 0)) by[k] = r;
+          });
+          st.decay = Object.keys(by).map(function (k) { return by[k]; }); st.decayTs = st.decayTry;
+        }, function (e) { errs.push(e); });
       });
+    }
+    if (tipDue) {
+      chain = chain.then(function () {
+        if (errs.length && errs[0].login) return;
+        var days = st.tipTs ? (Date.now() - st.tipTs) / DAY + 0.003 : 4;
+        st.tipTry = Date.now();
+        return stQuery(c, R.stQueries(days).tip).then(function (rows) {
+          var keep = (st.tip || []).concat(slim(rows)).filter(function (r) {
+            var a = R.parseStDate(r.DECAY_EPOCH); return a && a > Date.now() - 2 * DAY;
+          });
+          st.tip = keep; st.tipTs = st.tipTry;
+        }, function (e) { errs.push(e); });
+      });
+    }
+    return chain.then(function () {
+      api.save('reentry.st2', st);
+      if (errs.length && !st.decayTs && !st.tipTs) throw errs[0];
+      if (errs.length) { var e = errs[0]; st.warn = e.message; st.login = !!e.login; } else { st.warn = null; st.login = false; }
+      return st;
     });
   }
   function soonest(st) {
@@ -97,10 +143,9 @@
     ((st && st.tip) || []).forEach(function (r) { var a = R.parseStDate(r.DECAY_EPOCH); if (a && a > Date.now()) t = Math.min(t, (a - Date.now()) / H); });
     return t;
   }
-  function slimSt(o) {
-    var keep = ['NORAD_CAT_ID', 'OBJECT_NAME', 'INTLDES', 'COUNTRY', 'RCS_SIZE', 'RCS', 'MSG_EPOCH', 'DECAY_EPOCH', 'WINDOW', 'LAT', 'LON', 'DIRECTION', 'HIGH_INTEREST', 'NEXT_REPORT', 'INCL'];
-    function pick(r) { var x = {}; keep.forEach(function (k) { if (r[k] != null && r[k] !== '') x[k] = r[k]; }); return x; }
-    return { ts: o.ts, tipTs: o.tipTs, decay: (o.decay || []).map(pick), tip: (o.tip || []).map(pick) };
+  function slim(rows) {
+    var keep = ['NORAD_CAT_ID', 'OBJECT_NAME', 'INTLDES', 'COUNTRY', 'RCS_SIZE', 'RCS', 'MSG_EPOCH', 'INSERT_EPOCH', 'DECAY_EPOCH', 'MSG_TYPE', 'WINDOW', 'LAT', 'LON', 'DIRECTION', 'HIGH_INTEREST', 'NEXT_REPORT', 'INCL'];
+    return (rows || []).map(function (r) { var x = {}; keep.forEach(function (k) { if (r[k] != null && r[k] !== '') x[k] = r[k]; }); return x; });
   }
 
   /** Both sources; whichever works is used. */
@@ -111,17 +156,20 @@
     setBusy(true);
     var errs = {};
     var aP = fetchAerospace().then(function (rows) { api.save('reentry.aero', { ts: Date.now(), rows: rows }); return rows; }, function (e) {
-      errs.aerospace = e.message || String(e);
+      errs.aerospace = String(e.message || e).replace(/^Aerospace:?\s*/i, '');
       var old = api.load('reentry.aero', null); return old ? old.rows : [];
     });
-    var sP = fetchSpaceTrack(force).catch(function (e) {
+    var sP = fetchSpaceTrack().then(function (st) {
+      if (st && st.warn) { errs.spacetrack = st.warn; if (st.login) errs.login = true; }
+      return st;
+    }, function (e) {
       errs.spacetrack = e.message || String(e); if (e.login) errs.login = true;
-      return api.load('reentry.st', null);
+      return api.load('reentry.st2', null);
     });
     S.busy = Promise.all([aP, sP]).then(function (res) {
       var st = res[1];
       var list = R.merge(res[0], st ? R.parseDecay(st.decay) : [], st ? R.parseTip(st.tip) : {}, Date.now());
-      S.data = { ts: Date.now(), list: list, errs: errs, stTs: st ? st.ts : null };
+      S.data = { ts: Date.now(), list: list, errs: errs, stTs: st ? Math.max(st.decayTs || 0, st.tipTs || 0) || null : null };
       api.save('reentry.data', { ts: S.data.ts, errs: errs, stTs: S.data.stTs });
       return checkNear().then(function () { alerts(); return S.data; });
     }).then(function (d) { setBusy(false); S.busy = null; return d; }, function (e) { setBusy(false); S.busy = null; throw e; });
@@ -134,10 +182,10 @@
 
   /** Rebuild the list from what is saved, without the network (start-up). */
   function fromSaved() {
-    var a = api.load('reentry.aero', null), st = api.load('reentry.st', null), meta = api.load('reentry.data', null);
+    var a = api.load('reentry.aero', null), st = api.load('reentry.st2', null), meta = api.load('reentry.data', null);
     if (!a && !st) return null;
     var list = R.merge(a ? a.rows : [], st ? R.parseDecay(st.decay) : [], st ? R.parseTip(st.tip) : {}, Date.now());
-    return { ts: meta ? meta.ts : Math.max(a ? a.ts : 0, st ? st.ts : 0), list: list, errs: meta ? meta.errs || {} : {}, stTs: st ? st.ts : null };
+    return { ts: meta ? meta.ts : (a ? a.ts : 0), list: list, errs: meta ? meta.errs || {} : {}, stTs: st ? Math.max(st.decayTs || 0, st.tipTs || 0) || null : null };
   }
 
   /* ---------- orbits (CelesTrak) and the Portugal check ---------- */
@@ -218,8 +266,8 @@
     var bits = [];
     if (D && D.ts) bits.push('<span>Updated ' + esc(api.agoText(D.ts)) + '</span>');
     var e = (D && D.errs) || {};
-    bits.push(e.aerospace ? '<span class="warn">Aerospace: ' + esc(e.aerospace) + '</span>' : '<span>Aerospace ✓</span>');
-    if (creds()) bits.push(e.spacetrack ? '<span class="warn">Space-Track: ' + esc(e.spacetrack) + '</span>' : '<span>Space-Track ✓</span>');
+    bits.push(e.aerospace ? '<span class="warn">Aerospace ' + esc(e.aerospace) + ' · <a data-ext href="' + esc(R.AERO_LIST) + '">open its list</a></span>' : '<span>Aerospace ✓</span>');
+    if (creds()) bits.push(e.spacetrack ? '<span class="warn">Space-Track ' + esc(e.spacetrack) + '</span>' : '<span>Space-Track ✓' + (D && D.stTs ? ' (' + esc(api.agoText(D.stTs)) + ')' : '') + '</span>');
     else bits.push('<span>Space-Track: add your login in Settings</span>');
     return bits.join('');
   }
@@ -364,7 +412,7 @@
     return '<div class="field"><label for="stUser">Space-Track login (reentries)</label>' +
       '<input id="stUser" type="email" autocomplete="username" spellcheck="false" placeholder="E-mail" value="' + esc(c.user || '') + '">' +
       '<input id="stPass" type="password" autocomplete="current-password" placeholder="Password" value="' + esc(c.pass || '') + '">' +
-      '<div class="note">Free account from space-track.org. Adds long-range predictions for everything tracked, radar size and, in the last 4 days, the official TIP messages. Without it the list comes from Aerospace only. Kept on this device only.</div></div>' +
+      '<div class="note">Free account from space-track.org: the main source for reentries (predictions weeks ahead for everything tracked, radar size and, in the last 4 days, the official TIP messages). Asked once a day, and TIPs once an hour, as Space-Track allows. Aerospace adds its list when its site answers. Kept on this device only.</div></div>' +
       '<div class="field"><label>Reentry alerts</label><div class="seg" role="group" aria-label="Reentry alerts">' +
       '<button type="button" data-realert="1" aria-pressed="' + alertsOn() + '">On</button><button type="button" data-realert="0" aria-pressed="' + !alertsOn() + '">Off</button></div>' +
       '<div class="note">A notification when a rocket body or other large object is due within 48 hours.</div></div>';
@@ -376,7 +424,7 @@
     var old = api.load('spacetrack', null) || {};
     if (c.user !== old.user || c.pass !== old.pass) {
       api.save('spacetrack', c.user && c.pass ? c : null);
-      try { localStorage.removeItem('launches.reentry.st'); } catch (e) {}
+      try { localStorage.removeItem('launches.reentry.st'); localStorage.removeItem('launches.reentry.st2'); } catch (e) {}
       if (S.data) S.data.ts = 0;
     }
   }
@@ -393,7 +441,6 @@
         api.save('reentryAlerts', on);
         document.querySelectorAll('[data-realert]').forEach(function (b) { b.setAttribute('aria-pressed', String(b === al)); });
         if (api.native && api.native.setAlerts && !on) try { api.native.setAlerts('[]'); } catch (e) {}
-        if (api.native && api.native.setBackground) try { api.native.setBackground(on); } catch (e) {}
         if (on) alerts();
         return;
       }
@@ -405,8 +452,9 @@
       var b = t.closest('[data-reall]');
       if (b) { api.save('reentryAll', b.getAttribute('data-reall') === '1'); renderList(); }
     });
-    // keep checking while the app is open, so alerts come even if the tab is never opened
-    if (api.native && api.native.setBackground) try { api.native.setBackground(alertsOn()); } catch (e) {}
+    // 2.3.1 had a background check of the Aerospace list on Android; Aerospace refuses app
+    // requests, so it is switched off. Alerts are scheduled from the predictions the app loads.
+    if (api.native && api.native.setBackground) try { api.native.setBackground(false); } catch (e) {}
     setTimeout(function () { refresh(false).then(function () { if (location.hash === '#/reentries') renderList(); }).catch(function () {}); }, 4000);
     S.timer = setInterval(function () {
       refresh(false).then(function () { if (location.hash === '#/reentries') renderList(); }).catch(function () {});
