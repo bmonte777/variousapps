@@ -1083,7 +1083,7 @@
     $('#sheet').classList.add('hidden');
   });
   $('#clearCache').addEventListener('click', function () {
-    ['list.upcoming', 'list.previous', 'details', 'throttle', 'warnings', 'tracked', 'reentry.aero', 'reentry.st', 'reentry.st2', 'reentry.data', 'reentry.near', 'reentry.aeroBlocked'].forEach(function (k) { try { localStorage.removeItem(KEY + k); } catch (e) {} });
+    ['list.upcoming', 'list.previous', 'details', 'throttle', 'warnings', 'tracked', 'reentry.aero', 'reentry.st', 'reentry.st2', 'reentry.st3', 'reentry.data', 'reentry.near', 'reentry.aeroBlocked'].forEach(function (k) { try { localStorage.removeItem(KEY + k); } catch (e) {} });
     state.lists = { upcoming: null, previous: null }; state.details = {}; state.throttle = null; state.warnings = null; state.tracked = null;
     toast('Saved launches cleared'); renderStatus(); renderList();
   });
