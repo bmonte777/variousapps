@@ -78,6 +78,14 @@ ok('space-track login failure is reported', () => {
   assert.throws(() => R.stParse('{"Login":"Failed"}'), /login failed/i);
   assert.deepEqual(R.stParse('[]'), []);
 });
+ok('space-track queries use the documented form', () => {
+  const q = R.stQueries(0.042);
+  assert.equal(q.decay, 'https://www.space-track.org/basicspacedata/query/class/decay/DECAY_EPOCH/%3Enow-1/MSG_EPOCH/%3Enow-30/format/json');
+  assert.equal(q.tip, 'https://www.space-track.org/basicspacedata/query/class/tip/INSERT_EPOCH/%3Enow-0.042/format/json');
+  assert.ok(!/[+ ]|--/.test(q.decay + q.tip));
+  assert.match(R.stQueries().tip, /now-4\.000\//, 'first TIP check covers 4 days');
+  assert.match(R.stQueries(0.001).tip, /now-0\.005\//, 'never less than Space-Track\'s 10-minute window');
+});
 ok('login body is form-encoded', () => {
   assert.equal(R.stLoginBody('a@b.pt', 'p&w=1', 'https://x/y?z'), 'identity=a%40b.pt&password=p%26w%3D1&query=https%3A%2F%2Fx%2Fy%3Fz');
 });
