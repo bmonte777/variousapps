@@ -1,0 +1,20 @@
+{
+  "name": "launches",
+  "private": true,
+  "version": "2.3.0",
+  "description": "Launches — worldwide rocket launches with estimated routes, transits, Starlink trains and reentry predictions — Android and Windows",
+  "author": "Bruno Monte",
+  "scripts": {
+    "test": "node scripts/test-reentries.mjs",
+    "tauri": "tauri",
+    "icons": "tauri icon assets/icon.png"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.6.0",
+    "@capacitor/core": "^8.6.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.6.0",
+    "@tauri-apps/cli": "^2.12.4"
+  }
+}

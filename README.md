@@ -5,6 +5,7 @@ Bruno's collection of personal apps. Each app lives in its own folder and builds
 | Folder | App |
 |---|---|
 | `hush/` | Hush — quiet web browser: ad/tracker blocking (230k-domain list), cookie-banner rejection, private tabs, reader view, picture-in-picture, sleeping tabs, element blocker, encrypted sync, https upgrade, link cleaning, smooth full-screen video, bookmarks bar, import from Chrome/Edge/Firefox/Brave/Opera/Vivaldi, bookmarks with secret-Gist sync, Day/Night · Android + Windows |
+| `launches/` | Launches — worldwide rocket launches with estimated routes (Launch Library 2, NGA hazard areas, CelesTrak), Sun/Moon transits, Starlink trains, and reentry predictions (Aerospace + Space-Track) with ground track, passes near Portugal/Azores/Madeira and 48 h alerts, Day/Night · Android + Windows |
 | `tea/` | Steep — tea brewing guide (dose, °C, time, timer) · Android + Windows |
 | `castles/` | Castles — map and searchable list of 3,363 castles in Portugal and Spain: filters by country, community and province, Google Maps / OpenStreetMap links, CSV export, Esri satellite and street maps, Day/Night · Android + Windows |
 | `drone-logbook/` | Drone Logbook — DJI flight logbook, battery health, sync · Android + Windows |
